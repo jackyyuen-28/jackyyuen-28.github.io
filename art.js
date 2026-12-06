@@ -57,40 +57,59 @@ const UNIT_IMG = {
 
 /* ============ 3. 貼圖預載與連續無縫油畫戰場繪製引擎 ============ */
 const TEX_CACHE = new Map();
-let texPendingCallbacks = [];
+const PAT_CACHE = new Map();
+let _redrawRaf = null;
+let _latestRedrawTarget = null;
+
+function scheduleBattlefieldRedraw(canvas, battle, sq) {
+  _latestRedrawTarget = { canvas, battle, sq };
+  if (_redrawRaf) return;
+  _redrawRaf = requestAnimationFrame(() => {
+    _redrawRaf = null;
+    const tgt = _latestRedrawTarget;
+    _latestRedrawTarget = null;
+    if (tgt) paintContinuousBattlefield(tgt.canvas, tgt.battle, tgt.sq);
+  });
+}
 
 function getTexture(src, onReady) {
   let entry = TEX_CACHE.get(src);
   if (entry) {
     if (entry.loaded) return entry.img;
-    if (onReady) texPendingCallbacks.push(onReady);
+    if (onReady) entry.waiting = true;
     return null;
   }
   const img = new Image();
-  entry = { img, loaded: false };
+  entry = { img, loaded: false, waiting: !!onReady };
   TEX_CACHE.set(src, entry);
-  if (onReady) texPendingCallbacks.push(onReady);
   img.onload = () => {
     entry.loaded = true;
-    const cbs = texPendingCallbacks.slice();
-    texPendingCallbacks = [];
-    cbs.forEach(fn => { try { fn(); } catch (e) {} });
+    if (entry.waiting && _latestRedrawTarget) {
+      entry.waiting = false;
+      scheduleBattlefieldRedraw(_latestRedrawTarget.canvas, _latestRedrawTarget.battle, _latestRedrawTarget.sq);
+    }
   };
   img.src = src;
   return null;
 }
 
 function makeScaledPattern(ctx, img, size) {
-  const off = document.createElement("canvas");
-  off.width = size;
-  off.height = size;
-  const octx = off.getContext("2d");
-  octx.drawImage(img, 0, 0, size, size);
+  const key = `${img.src}|${size}`;
+  let off = PAT_CACHE.get(key);
+  if (!off) {
+    off = document.createElement("canvas");
+    off.width = size;
+    off.height = size;
+    const octx = off.getContext("2d");
+    octx.drawImage(img, 0, 0, size, size);
+    PAT_CACHE.set(key, off);
+  }
   return ctx.createPattern(off, "repeat");
 }
 
 function paintContinuousBattlefield(canvas, battle, sq) {
   if (!canvas || !battle) return;
+  _latestRedrawTarget = { canvas, battle, sq };
   const rows = battle.rows, cols = battle.cols;
   const W = Math.max(1, cols * sq), H = Math.max(1, rows * sq);
   if (canvas.width !== W || canvas.height !== H) {
@@ -98,7 +117,7 @@ function paintContinuousBattlefield(canvas, battle, sq) {
     canvas.height = H;
   }
   const ctx = canvas.getContext("2d");
-  const redraw = () => paintContinuousBattlefield(canvas, battle, sq);
+  const redraw = true;
 
   // 1. 故事主題連續底層地貌（將整張地圖視為同一幅連貫風景畫）
   let baseCode = ".";
