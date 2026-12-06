@@ -372,7 +372,96 @@ function computeThreatSet(st, enemySide) {
   return set;
 }
 
-/* ============ 4. 全景聖地地圖與 120 篇篩選 ============ */
+/* ============ 4. 三界輿圖、自由縮放拖曳與 120 篇防重疊分佈 ============ */
+let activeMapRealm = "world"; // "world" | "canaan" | "celestial"
+let mapView = { x: 0, y: 0, w: 1000, h: 520 };
+let isMapDragging = false;
+let mapDragMoved = false;
+
+const CELESTIAL_IDS = new Set([1, 2, 3, 51, 53, 77, 87, 88, 115, 116, 117, 118, 119, 120]);
+const CELESTIAL_COORDS = {
+  1:   [170, 125], 2: [185, 365], 3: [260, 240],
+  51:  [765, 130], 53: [835, 225], 77: [345, 155],
+  87:  [360, 345], 88: [425, 185], 115: [625, 160],
+  116: [755, 345], 117: [655, 325], 118: [835, 385],
+  119: [565, 385], 120: [500, 260]
+};
+
+function isCanaanChapter(b) {
+  if (CELESTIAL_IDS.has(b.id)) return false;
+  return b.mapX >= 580 && b.mapX <= 695 && b.mapY >= 270 && b.mapY <= 440;
+}
+
+function getPinCoords(b, idxInRealm) {
+  if (activeMapRealm === "celestial") {
+    const c = CELESTIAL_COORDS[b.id];
+    if (c) return { x: c[0], y: c[1] };
+    return { x: 200 + ((b.id * 73) % 600), y: 120 + ((b.id * 41) % 280) };
+  }
+  if (activeMapRealm === "canaan") {
+    // 將迦南座標 (585..690, 280..410) 等比展開至寬闊 1000x520 迦南詳圖，並以黃金角螺旋大幅疏散重疊關卡
+    const nx = 440 + ((b.mapX - 646) / 48) * 340;
+    const ny = 105 + ((b.mapY - 295) / 80) * 280;
+    const angle = idxInRealm * 2.39996;
+    const rad = 14 + Math.sqrt(idxInRealm % 25) * 22;
+    return {
+      x: Math.max(295, Math.min(890, nx + Math.cos(angle) * rad)),
+      y: Math.max(55, Math.min(465, ny + Math.sin(angle) * rad * 0.85))
+    };
+  }
+  // 凡塵列國圖：黃金角微幅疏散重疊光點（縮放越大，間距視覺越寬裕）
+  const zoom = 1000 / mapView.w;
+  const spread = zoom > 2.2 ? 0.55 : 1.0;
+  const angle = b.id * 2.39996;
+  const rad = ((b.id * 11) % 24) * spread;
+  return {
+    x: Math.max(24, Math.min(976, b.mapX + Math.cos(angle) * rad)),
+    y: Math.max(24, Math.min(496, b.mapY + Math.sin(angle) * rad * 0.72))
+  };
+}
+
+function applyMapViewBox() {
+  const svgMap = document.getElementById("worldmap");
+  if (!svgMap) return;
+  mapView.w = Math.max(165, Math.min(1000, mapView.w));
+  mapView.h = mapView.w * 0.52;
+  mapView.x = Math.max(0, Math.min(1000 - mapView.w, mapView.x));
+  mapView.y = Math.max(0, Math.min(520 - mapView.h, mapView.y));
+  svgMap.setAttribute("viewBox", `${mapView.x.toFixed(1)} ${mapView.y.toFixed(1)} ${mapView.w.toFixed(1)} ${mapView.h.toFixed(1)}`);
+
+  const zoom = 1000 / mapView.w;
+  const badge = document.getElementById("map-zoom-badge");
+  if (badge) badge.textContent = `${zoom.toFixed(1)}×`;
+
+  // 縮放時同步微調光點半徑，避免放大後圖標過大擋住地圖
+  const scaleInv = Math.max(0.32, 1 / Math.pow(zoom, 0.65));
+  document.querySelectorAll("#pins .pin .pin-inner").forEach(el => {
+    el.setAttribute("transform", `scale(${scaleInv.toFixed(3)})`);
+  });
+}
+
+function zoomMap(factor, anchorX = 500, anchorY = 260) {
+  const newW = Math.max(165, Math.min(1000, mapView.w / factor));
+  const newH = newW * 0.52;
+  const ratio = newW / mapView.w;
+  mapView.x = anchorX - (anchorX - mapView.x) * ratio;
+  mapView.y = anchorY - (anchorY - mapView.y) * ratio;
+  mapView.w = newW;
+  mapView.h = newH;
+  applyMapViewBox();
+}
+
+function switchMapRealm(realm) {
+  activeMapRealm = realm;
+  document.querySelectorAll("#map-realm-tabs [data-realm]").forEach(b => b.classList.toggle("active", b.dataset.realm === realm));
+  document.getElementById("layer-world")?.classList.toggle("hidden", realm !== "world");
+  document.getElementById("layer-canaan")?.classList.toggle("hidden", realm !== "canaan");
+  document.getElementById("layer-celestial")?.classList.toggle("hidden", realm !== "celestial");
+  mapView = { x: 0, y: 0, w: 1000, h: 520 };
+  applyMapViewBox();
+  renderWorldMapPins();
+}
+
 function renderWorldMapPins() {
   const gridG = document.getElementById("gridlines");
   if (gridG && !gridG.children.length) {
@@ -386,8 +475,12 @@ function renderWorldMapPins() {
   const listEl = document.getElementById("battle-list-items");
   const q = activeSearchQuery.trim().toLowerCase();
 
-  const filtered = BATTLES.filter(b => {
+  // 左側地圖只顯示屬於該維度的關卡；右側清單搜尋時可搜全卷，未搜尋時跟隨三界切換或全卷
+  const filteredList = BATTLES.filter(b => {
     if (activeTheaterFilter !== "all" && b.theater !== activeTheaterFilter) return false;
+    if (!q && activeMapRealm === "celestial" && !CELESTIAL_IDS.has(b.id)) return false;
+    if (!q && activeMapRealm === "canaan" && !isCanaanChapter(b)) return false;
+    if (!q && activeMapRealm === "world" && CELESTIAL_IDS.has(b.id)) return false;
     const h = BIBLICAL_HEROES[b.heroId];
     if (q && !(
       b.nameZh.toLowerCase().includes(q) ||
@@ -401,25 +494,36 @@ function renderWorldMapPins() {
     return true;
   });
 
-  pinsG.innerHTML = filtered.map(b => {
+  const mapPins = filteredList.filter(b => {
+    if (activeMapRealm === "celestial") return CELESTIAL_IDS.has(b.id);
+    if (activeMapRealm === "canaan") return isCanaanChapter(b);
+    return !CELESTIAL_IDS.has(b.id);
+  });
+
+  const zoom = 1000 / mapView.w;
+  const scaleInv = Math.max(0.32, 1 / Math.pow(zoom, 0.65)).toFixed(3);
+
+  pinsG.innerHTML = mapPins.map((b, idx) => {
     const won = userStats.wonIds.includes(b.id) ? "won-pin" : "";
-    const jx = b.mapX + ((b.id * 7) % 15) - 7;
-    const jy = b.mapY + ((b.id * 11) % 15) - 7;
-    return `<g class="pin th-${b.theater} ${won}" data-id="${b.id}" transform="translate(${jx},${jy})">
-      <circle class="pin-ring" r="8"/>
-      <circle class="pin-dot" r="4.8"/>
+    const pt = getPinCoords(b, idx);
+    return `<g class="pin th-${b.theater} ${won}" data-id="${b.id}" transform="translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)})">
+      <g class="pin-inner" transform="scale(${scaleInv})">
+        <circle class="pin-ring" r="7.5"/>
+        <circle class="pin-dot" r="4.4"/>
+      </g>
     </g>`;
   }).join("");
 
-  listEl.innerHTML = filtered.map(b => {
+  listEl.innerHTML = filteredList.map(b => {
     const won = userStats.wonIds.includes(b.id);
     const hero = BIBLICAL_HEROES[b.heroId];
     const titleDisplay = langMode === "en" ? b.nameEn : b.nameZh;
     const subEn = langMode === "bi" ? `<div class="bl-en">${b.nameEn} · ${b.enRef}</div>` : "";
+    const realmTag = CELESTIAL_IDS.has(b.id) ? "✨ " : "";
     return `<button class="bl-item" data-id="${b.id}">
       <span class="bl-idx">#${String(b.id).padStart(3, "0")}</span>
       <div class="bl-main">
-        <div class="bl-name">${won ? "✅ " : ""}${titleDisplay}</div>
+        <div class="bl-name">${won ? "✅ " : ""}${realmTag}${titleDisplay}</div>
         ${subEn}
         <div class="bl-meta">👑 ${T(hero.name, hero.enName)} vs ${T(b.foeZh, b.foeEn)}</div>
       </div>
@@ -430,18 +534,20 @@ function renderWorldMapPins() {
   const eraHud = document.getElementById("map-era-hud");
   if (eraHud) {
     const eraHeroMap = {
-      all: "david", pentateuch: "moses", joshua: "joshua", kingdom: "david",
+      all: activeMapRealm === "celestial" ? "john" : (activeMapRealm === "canaan" ? "joshua" : "david"),
+      pentateuch: "moses", joshua: "joshua", kingdom: "david",
       prophets: "daniel", gospels: "peter", acts: "paul"
     };
     const ehId = eraHeroMap[activeTheaterFilter] || "david";
     const eh = BIBLICAL_HEROES[ehId];
-    const eraWon = filtered.filter(b => userStats.wonIds.includes(b.id)).length;
+    const eraWon = filteredList.filter(b => userStats.wonIds.includes(b.id)).length;
+    const realmName = activeMapRealm === "celestial" ? T("天界靈域", "Celestial") : (activeMapRealm === "canaan" ? T("迦南詳圖", "Canaan") : T("凡塵列國", "Earthly"));
     eraHud.innerHTML = `
       <img src="${eh.portraitImg || "assets/portrait-david.jpg"}" alt="${eh.enName}">
       <div>
         <div style="color:var(--accent);font-weight:800;font-size:12.5px">👑 ${T(eh.name, eh.enName)}</div>
         <div style="font-size:10.5px;color:#ffe180">LDR:${eh.ldr} WAR:${eh.war} INT:${eh.int} FAI:${eh.fai}</div>
-        <div style="font-size:10.5px;color:var(--dim)">${T("進度", "Progress")}: ${eraWon} / ${filtered.length}</div>
+        <div style="font-size:10.5px;color:var(--dim)">${realmName} · ${eraWon} / ${filteredList.length}</div>
       </div>
     `;
   }
@@ -468,7 +574,7 @@ function renderWorldMapPins() {
       hoverCard.style.top = y + "px";
     });
     pin.addEventListener("mouseleave", () => hoverCard.classList.remove("visible"));
-    pin.addEventListener("click", () => openBriefing(b));
+    pin.addEventListener("click", () => { if (!mapDragMoved) openBriefing(b); });
   });
 
   listEl.querySelectorAll(".bl-item").forEach(btn => {
@@ -825,14 +931,22 @@ function buildBoard() {
         </div>`;
       }
 
-      html += `<div class="${cls}" style="${terrainTileStyle(t)}" data-r="${r}" data-c="${c}">${terrainTileSvg(t)}${mark}${pieceHtml}</div>`;
+      html += `<div class="${cls}" data-r="${r}" data-c="${c}">${terrainTileSvg(t)}${mark}${pieceHtml}</div>`;
     }
   }
   boardEl.innerHTML = html;
+  paintContinuousBattlefield(document.getElementById("terrain-canvas"), st.battle, sq);
   VFX.resize(sq * st.cols, sq * st.rows);
 
+  const hoverPill = document.getElementById("terrain-hover-pill");
   boardEl.querySelectorAll(".cell").forEach(cell => {
-    cell.addEventListener("click", () => onCellClick(+cell.dataset.r, +cell.dataset.c));
+    const r = +cell.dataset.r, c = +cell.dataset.c;
+    cell.addEventListener("click", () => onCellClick(r, c));
+    cell.addEventListener("mouseenter", () => {
+      if (!hoverPill || !state) return;
+      const t = TERRAIN[terrAt(state, r, c)] || TERRAIN["."];
+      hoverPill.textContent = `⛰️ ${coordName(state, r, c)} · ${T(t.name, t.en)} (${t.def >= 0 ? "+" : ""}${t.def}% DEF) — ${T(t.desc, t.enDesc)}`;
+    });
   });
 }
 
@@ -1987,8 +2101,54 @@ function initEvents() {
   });
 
   const svgMap = document.getElementById("worldmap");
-  document.getElementById("btn-zoom-canaan").addEventListener("click", () => svgMap.setAttribute("viewBox", "510 260 220 220"));
-  document.getElementById("btn-zoom-all").addEventListener("click", () => svgMap.setAttribute("viewBox", "0 0 1000 520"));
+  const vp = document.getElementById("map-viewport");
+  document.querySelectorAll("#map-realm-tabs [data-realm]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      BiblicalAudio.playHarpNote(523.25, 0.25);
+      switchMapRealm(btn.dataset.realm);
+    });
+  });
+  document.getElementById("btn-zoom-in").addEventListener("click", () => zoomMap(1.45, mapView.x + mapView.w / 2, mapView.y + mapView.h / 2));
+  document.getElementById("btn-zoom-out").addEventListener("click", () => zoomMap(1 / 1.45, mapView.x + mapView.w / 2, mapView.y + mapView.h / 2));
+  document.getElementById("btn-zoom-all").addEventListener("click", () => {
+    mapView = { x: 0, y: 0, w: 1000, h: 520 };
+    applyMapViewBox();
+  });
+
+  if (vp && svgMap) {
+    vp.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const rect = svgMap.getBoundingClientRect();
+      const fx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const fy = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      const ax = mapView.x + fx * mapView.w;
+      const ay = mapView.y + fy * mapView.h;
+      zoomMap(e.deltaY < 0 ? 1.25 : 1 / 1.25, ax, ay);
+    }, { passive: false });
+
+    let dragStart = null;
+    vp.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      isMapDragging = true;
+      mapDragMoved = false;
+      dragStart = { x: e.clientX, y: e.clientY, vx: mapView.x, vy: mapView.y };
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!isMapDragging || !dragStart) return;
+      const dx = e.clientX - dragStart.x;
+      const dy = e.clientY - dragStart.y;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) mapDragMoved = true;
+      const rect = svgMap.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      mapView.x = dragStart.vx - (dx / rect.width) * mapView.w;
+      mapView.y = dragStart.vy - (dy / rect.height) * mapView.h;
+      applyMapViewBox();
+    });
+    window.addEventListener("pointerup", () => {
+      isMapDragging = false;
+      setTimeout(() => { mapDragMoved = false; }, 30);
+    });
+  }
 
   document.getElementById("btn-brief-back").addEventListener("click", () => {
     document.body.className = `theme-map lang-${langMode}`;

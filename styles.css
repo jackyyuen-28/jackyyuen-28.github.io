@@ -77,7 +77,9 @@ body.lang-en .t-zh-only { display: none !important; }
   padding: 8px; background: radial-gradient(circle at 50% 50%, #112233, #050a12 92%);
   overflow: hidden;
 }
-#map-viewport { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+#map-viewport { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; cursor: grab; user-select: none; }
+#map-viewport:active { cursor: grabbing; }
+.map-mini-btn.active { background: var(--accent); color: #160e04; border-color: #ffe699; font-weight: 800; }
 #worldmap {
   width: 100%; height: 100%; max-height: calc(100vh - 105px);
   border: 2px solid var(--line); border-radius: 8px;
@@ -105,6 +107,7 @@ body.lang-en .t-zh-only { display: none !important; }
   border-radius: 14px; padding: 3px 9px; font-size: 11px; font-family: inherit; cursor: pointer;
 }
 .map-mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+.map-mini-btn.active { background: linear-gradient(135deg, #ffe49c, #d4a138); color: #160e04 !important; border-color: #fff2c2; font-weight: 900; }
 #map-hint {
   position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
   color: #f5eedc; font-size: 11.5px; letter-spacing: 0.8px;
@@ -117,8 +120,8 @@ body.lang-en .t-zh-only { display: none !important; }
 
 /* 地圖光點 */
 .pin { cursor: pointer; }
-.pin .pin-dot { fill: var(--accent); filter: url(#pinGlow); transition: transform .15s, fill .15s; transform-origin: center; transform-box: fill-box; }
-.pin .pin-ring { fill: none; stroke: var(--accent); stroke-width: 1.5; opacity: .85; transform-origin: center; transform-box: fill-box; animation: pulse 2.4s ease-out infinite; }
+.pin .pin-dot { fill: var(--accent); stroke: rgba(15,10,5,0.85); stroke-width: 1px; transition: transform .15s, fill .15s; transform-origin: center; transform-box: fill-box; }
+.pin .pin-ring { fill: none; stroke: var(--accent); stroke-width: 1.4; opacity: .55; }
 @keyframes pulse { 0% { transform: scale(.55); opacity: 1; } 100% { transform: scale(2.4); opacity: 0; } }
 .pin:hover .pin-dot, .pin.lit .pin-dot { transform: scale(1.9); fill: #fff7d6 !important; stroke: #dfba64; stroke-width: 1.5px; }
 .pin.th-pentateuch .pin-dot { fill: #f09e42; } .pin.th-pentateuch .pin-ring { stroke: #f09e42; }
@@ -273,25 +276,30 @@ body.lang-en .t-zh-only { display: none !important; }
 #row-labels { display: flex; flex-direction: column; }
 #row-labels span, #col-labels span { display: flex; align-items: center; justify-content: center; color: var(--dim); font-size: 10.5px; }
 #col-labels { grid-column: 2; display: flex; }
-#board-stack { position: relative; grid-column: 2; }
+#board-stack { position: relative; grid-column: 2; border: 3px solid var(--accent); border-radius: 7px; overflow: hidden; box-shadow: 0 12px 44px rgba(0,0,0,.85), 0 0 24px rgba(229,190,102,.22); background: #0d0a08; }
+#terrain-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
 #board {
-  display: grid; border: 3px solid var(--accent); border-radius: 6px; overflow: hidden;
-  box-shadow: 0 10px 40px rgba(0,0,0,.8), 0 0 22px rgba(229,190,102,.18);
-  background: #0d0a08;
+  display: grid; position: relative; z-index: 2;
+  background: transparent;
 }
 #vfx-canvas {
   position: absolute; inset: 0; width: 100%; height: 100%;
   pointer-events: none; z-index: 20;
 }
+.terrain-hover-pill {
+  font-size: 11px; color: #ffe699; background: rgba(20, 14, 8, 0.88);
+  border: 1px solid rgba(229, 190, 102, 0.45); border-radius: 14px; padding: 2px 12px;
+  letter-spacing: 0.4px;
+}
 
-/* 精美 AI 油畫地形圖塊 */
+/* 連續油畫戰場上隱約的格線與地理微光 cues */
 .cell {
   position: relative; width: var(--sq, 64px); height: var(--sq, 64px);
-  cursor: default; border: 0.5px solid rgba(255, 224, 150, 0.14);
-  box-shadow: inset 0 0 6px rgba(0,0,0,0.35);
-  transition: transform .12s, box-shadow .12s;
+  cursor: default; border: 0.5px solid rgba(255, 232, 168, 0.11);
+  background: transparent;
+  transition: background .12s, box-shadow .12s;
 }
-.cell:hover { box-shadow: inset 0 0 0 1.5px rgba(255, 230, 140, 0.55); z-index: 2; }
+.cell:hover { background: rgba(255, 235, 160, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 235, 160, 0.48); z-index: 3; }
 .terr-badge-overlay {
   position: absolute; top: 2px; left: 2px; font-size: 11px; z-index: 2;
   background: rgba(15, 10, 5, 0.72); border: 1px solid rgba(255, 220, 120, 0.6);
