@@ -907,26 +907,28 @@ function saveSnapshot() {
 
 async function executeMarch(p, tr, tc, path) {
   const st = state;
+  if (st.board[tr][tc]) return;
   saveSnapshot();
   st.busy = true;
   const fr = p.r, fc = p.c;
   const def = PIECE_DEFS[p.type];
   BiblicalAudio.playMarch(def.domain);
 
+  st.board[fr][fc] = null;
   if (path && path.length > 0) {
     for (const step of path) {
-      st.board[p.r][p.c] = null;
+      const occupant = st.board[step.r][step.c];
       p.r = step.r; p.c = step.c;
-      st.board[p.r][p.c] = p;
+      if (!occupant) st.board[step.r][step.c] = p;
       buildBoard();
-      VFX.addParticles(p.r, p.c, def.domain === "water" ? "#7cdfff" : "#d9c287", 5);
+      if (occupant) VFX.addRing(step.r, step.c, "#ffe688", 24);
+      VFX.addParticles(step.r, step.c, def.domain === "water" ? "#7cdfff" : "#d9c287", 5);
       await new Promise(res => setTimeout(res, 75));
+      if (!occupant) st.board[step.r][step.c] = null;
     }
-  } else {
-    st.board[fr][fc] = null;
-    p.r = tr; p.c = tc;
-    st.board[tr][tc] = p;
   }
+  p.r = tr; p.c = tc;
+  st.board[tr][tc] = p;
 
   p.hasMoved = true;
   st.lastMove = { fr, fc, tr, tc };
@@ -1576,11 +1578,12 @@ async function runAiTurn() {
           sc += Math.random() * 6;
           if (sc > bestScore) { bestScore = sc; bestMove = m; }
         }
-        if (bestMove) {
-          st.board[ai.r][ai.c] = null;
+        if (bestMove && !st.board[bestMove.r][bestMove.c]) {
+          const ofr = ai.r, ofc = ai.c;
+          st.board[ofr][ofc] = null;
           ai.r = bestMove.r; ai.c = bestMove.c;
           st.board[ai.r][ai.c] = ai;
-          st.lastMove = { fr: ai.r, fc: ai.c, tr: bestMove.r, tc: bestMove.c };
+          st.lastMove = { fr: ofr, fc: ofc, tr: bestMove.r, tc: bestMove.c };
           buildBoard();
           await new Promise(res => setTimeout(res, 140));
         }
