@@ -164,7 +164,8 @@ body.gaze-on #gaze-caption { opacity: 1; }
 }
 .lang-btn.active { background: var(--amber); color: #06090e; }
 
-.btns { display: flex; gap: 3px; flex-wrap: wrap; justify-content: flex-end; max-width: 440px; }
+.btns { display: flex; gap: 3px; flex-wrap: wrap; justify-content: flex-end; max-width: 640px; }
+@media (max-width: 1400px) { .btns .hb .en-s { display: none; } }
 .hb {
   background: rgba(18,27,41,0.94); color: var(--txt); border: 1px solid rgba(232,185,99,0.45);
   padding: 4px 7px; font-size: 10.5px; border-radius: 4px; cursor: pointer;
