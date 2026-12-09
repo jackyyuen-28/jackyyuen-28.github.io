@@ -377,14 +377,34 @@
     .theme-noir .card-title-en { color: #7dd3fc; }
     .theme-noir .cta-btn { background: linear-gradient(135deg, #38bdf8, #6366f1); color: #ffffff; }
     .gp-noir { background: rgba(14, 165, 233, 0.22); border: 1px solid rgba(125, 211, 252, 0.55); color: #bae6fd; }
-    .scene-noir { background: #050b16; }
-    .scene-noir .scene-bg-img { filter: saturate(1.2) brightness(0.85); }
-    .img-credit {
-      position: absolute; right: 10px; bottom: 8px; z-index: 3;
-      font-size: 9px; color: rgba(226, 232, 240, 0.75);
-      background: rgba(2, 6, 23, 0.6); padding: 2px 7px; border-radius: 5px;
+    .scene-noir {
+      background: radial-gradient(circle at 75% 40%, rgba(56, 189, 248, 0.35), transparent 58%),
+                  radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.25), transparent 55%),
+                  linear-gradient(135deg, #0b1930 0%, #152c4e 55%, #1e1b4b 100%);
     }
-    .img-credit a { color: #bae6fd; }
+    .diorama-anime {
+      position: absolute;
+      right: 18px;
+      bottom: -6px;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .diorama-anime img {
+      height: 142px;
+      width: 142px;
+      object-fit: cover;
+      border-radius: 16px;
+      border: 2px solid rgba(125, 211, 252, 0.75);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .diorama-anime .a1 { transform: rotate(-5deg) translateY(6px); }
+    .diorama-anime .a2 { transform: rotate(5deg) translateY(2px); border-color: rgba(52, 211, 153, 0.75); }
+    .game-card:hover .diorama-anime .a1 { transform: rotate(-8deg) translateY(-4px) scale(1.04); }
+    .game-card:hover .diorama-anime .a2 { transform: rotate(8deg) translateY(-8px) scale(1.04); }
     .scene-poets .scene-bg-img {
       object-position: center 58%;
     }
@@ -555,14 +575,15 @@
       <!-- ==================== 00. NOIR BIO-DETECTIVE ==================== -->
       <a class="game-card theme-noir" data-category="science" href="https://jackyyuen-28.github.io/detective-biolab-noir/">
         <div class="card-scene scene-noir">
-          <img class="scene-bg-img" src="assets/portal/noir-biolab-cc4.jpg" alt="Fluorescence imaging experiment (CC BY 4.0)" />
-          <div class="scene-vignette"></div>
           <div class="scene-top-row">
             <span class="index-num">01 / FORENSIC MYSTERY</span>
             <span class="new-pill">NEW · 最新上架</span>
           </div>
+          <div class="diorama-anime" aria-hidden="true">
+            <img class="a1" src="detective-biolab-noir/assets/soma.jpg" alt="白羽 蒼真" />
+            <img class="a2" src="detective-biolab-noir/assets/rin.jpg" alt="橘 凜" />
+          </div>
           <span class="genre-pill gp-noir">🔬 科學教育・偵探推理 · Forensic Detective</span>
-          <span class="img-credit">Photo: Y. Kandurov, K. Kandurova, D. Stavtsev · <span style="color:#bae6fd;text-decoration:underline;cursor:pointer;" onclick="event.preventDefault();event.stopPropagation();window.open('https://commons.wikimedia.org/wiki/File:Fluorescence_Imaging_Experiment_01.jpg','_blank','noopener')">CC BY 4.0</span></span>
         </div>
 
         <div class="card-body">
