@@ -309,7 +309,7 @@
     .game-card:hover .diorama-cards .c2 { transform: rotate(0deg) translateY(-10px) scale(1.04); }
     .game-card:hover .diorama-cards .c3 { transform: rotate(13deg) translateX(-14px) translateY(2px); }
 
-    /* Visual Dioramas 2, 3, 4: Custom Tactical / Arcade SVG Mini-Previews */
+    /* Visual Dioramas: Custom SVG Mini-Previews + Full-Bleed Real Art Banners */
     .diorama-svg {
       position: absolute;
       right: 14px;
@@ -323,6 +323,32 @@
     }
     .game-card:hover .diorama-svg {
       transform: translateY(-52%) scale(1.04);
+    }
+    .scene-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 1;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+    }
+    .game-card:hover .scene-bg-img {
+      transform: scale(1.07);
+    }
+    .scene-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: linear-gradient(180deg, rgba(4, 7, 15, 0.58) 0%, rgba(4, 7, 15, 0.12) 45%, rgba(4, 7, 15, 0.82) 100%);
+      pointer-events: none;
+    }
+    .scene-ww2 .scene-bg-img {
+      filter: contrast(1.08) brightness(0.92);
+    }
+    .scene-poets .scene-bg-img {
+      object-position: center 35%;
     }
 
     /* Card Content Body */
@@ -606,35 +632,14 @@
         </div>
       </a>
 
-      <!-- ==================== 02. COVENANT CHRONICLES ==================== -->
+      <!-- ==================== 03. COVENANT CHRONICLES ==================== -->
       <a class="game-card theme-gold" data-category="strategy" href="https://jackyyuen-28.github.io/covenant-chronicles/">
         <div class="card-scene scene-covenant">
+          <img class="scene-bg-img" src="assets/portal/covenant-banner.jpg" alt="Covenant Chronicles — Ark of the Covenant &amp; Red Sea Artwork" />
+          <div class="scene-vignette"></div>
           <div class="scene-top-row">
             <span class="index-num">03 / TACTICAL RPG</span>
           </div>
-          <!-- Custom Tactical Hex Map + 5-Stat Leader Radar SVG Preview -->
-          <svg class="diorama-svg" viewBox="0 0 240 158" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <rect x="6" y="10" width="228" height="138" rx="14" fill="rgba(18,11,5,0.72)" stroke="rgba(234,184,84,0.42)" stroke-width="1.2"/>
-            <!-- Mini Campaign Grid -->
-            <g stroke="rgba(234,184,84,0.22)" stroke-width="0.9">
-              <path d="M22 44 L126 44 M22 76 L126 76 M22 108 L126 108"/>
-              <path d="M48 26 L48 128 M78 26 L78 128 M108 26 L108 128"/>
-            </g>
-            <!-- Route & Unit Tokens -->
-            <path d="M36 108 Q64 78 92 60 T118 38" stroke="#facc15" stroke-width="2.2" stroke-dasharray="4 3"/>
-            <circle cx="36" cy="108" r="8" fill="#d97706" stroke="#fef08a" stroke-width="1.6"/>
-            <circle cx="92" cy="60" r="8" fill="#eab308" stroke="#ffffff" stroke-width="1.6"/>
-            <circle cx="118" cy="38" r="6" fill="#ef4444" stroke="#fecaca" stroke-width="1.4"/>
-            <text x="24" y="136" fill="#fde68a" font-size="8.5" font-weight="800" font-family="JetBrains Mono">120 CAMPAIGNS</text>
-            <!-- 5-Stat Leader Radar Chart -->
-            <g transform="translate(178, 76)">
-              <polygon points="0,-36 34,-11 21,29 -21,29 -34,-11" fill="rgba(234,184,84,0.08)" stroke="rgba(234,184,84,0.35)" stroke-width="1"/>
-              <polygon points="0,-20 19,-6 12,16 -12,16 -19,-6" fill="none" stroke="rgba(234,184,84,0.22)" stroke-width="0.8"/>
-              <polygon points="0,-30 28,-8 14,22 -18,18 -26,-9" fill="rgba(250,204,21,0.34)" stroke="#fde047" stroke-width="1.6"/>
-              <text x="0" y="-40" text-anchor="middle" fill="#fde68a" font-size="7.5" font-weight="800">LEAD</text>
-              <text x="0" y="42" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-weight="700">38 HEROES</text>
-            </g>
-          </svg>
           <span class="genre-pill gp-gold">⚔️ 歷史文化・策略戰棋 RPG · Strategy RPG</span>
         </div>
 
@@ -680,32 +685,14 @@
         </div>
       </a>
 
-      <!-- ==================== 03. WWII WAR ROOM CHESS ==================== -->
+      <!-- ==================== 04. WWII WAR ROOM CHESS ==================== -->
       <a class="game-card theme-steel" data-category="strategy" href="https://jackyyuen-28.github.io/ww2-warroom-chess/">
         <div class="card-scene scene-ww2">
+          <img class="scene-bg-img" src="assets/portal/ww2-banner.jpg" alt="WWII Normandy Landing 1944 — Public Domain Historical Photography" />
+          <div class="scene-vignette"></div>
           <div class="scene-top-row">
             <span class="index-num">04 / WAR CHESS</span>
           </div>
-          <!-- Custom WWII Topographic War Room Chessboard SVG Preview -->
-          <svg class="diorama-svg" viewBox="0 0 240 158" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <rect x="6" y="10" width="228" height="138" rx="14" fill="rgba(10,16,28,0.78)" stroke="rgba(148,163,184,0.4)" stroke-width="1.2"/>
-            <!-- Topographic Contour Lines -->
-            <path d="M18 118 Q68 85 110 98 T222 60" stroke="rgba(56,189,248,0.28)" stroke-width="1.4" fill="none"/>
-            <path d="M18 134 Q82 104 134 114 T222 86" stroke="rgba(56,189,248,0.18)" stroke-width="1.2" fill="none"/>
-            <!-- Chess Tactical Grid -->
-            <g stroke="rgba(148,163,184,0.18)" stroke-width="0.9">
-              <rect x="26" y="26" width="188" height="92" rx="4"/>
-              <path d="M63 26 V118 M101 26 V118 M139 26 V118 M177 26 V118"/>
-              <path d="M26 56 H214 M26 87 H214"/>
-            </g>
-            <!-- Miniature Army Pieces & Advance Arrow -->
-            <path d="M52 96 L120 72 L166 48" stroke="#38bdf8" stroke-width="2.4" stroke-dasharray="5 3"/>
-            <polygon points="170,46 160,44 165,54" fill="#38bdf8"/>
-            <rect x="38" y="88" width="20" height="14" rx="3" fill="#0284c7" stroke="#bae6fd" stroke-width="1.3"/>
-            <rect x="110" y="64" width="20" height="14" rx="3" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="1.3"/>
-            <rect x="168" y="34" width="20" height="14" rx="3" fill="#dc2626" stroke="#fecaca" stroke-width="1.3"/>
-            <text x="26" y="136" fill="#cbd5e1" font-size="8.5" font-weight="800" font-family="JetBrains Mono">1931–1945 · BATTLE OF HK</text>
-          </svg>
           <span class="genre-pill gp-steel">🎖 歷史軍事・戰略象棋 · Tactical War Chess</span>
         </div>
 
@@ -751,65 +738,45 @@
         </div>
       </a>
 
-      <!-- ==================== 04. THE KING OF POETS ==================== -->
+      <!-- ==================== 05. THE KING OF POETS ==================== -->
       <a class="game-card theme-crimson" data-category="literature" href="https://jackyyuen-28.github.io/king-of-poets/">
         <div class="card-scene scene-poets">
+          <img class="scene-bg-img" src="assets/portal/poets-ingame.jpg" alt="The King of Poets — Live In-Game 2D Fighting Screenshot" />
+          <div class="scene-vignette"></div>
           <div class="scene-top-row">
             <span class="index-num">05 / 2D ARCADE FIGHTER</span>
+            <span class="index-num" style="background:rgba(225,29,72,0.78); border-color:rgba(253,164,175,0.55); color:#fff;">IN-GAME 實機畫面</span>
           </div>
-          <!-- Custom 2D Arcade Fighter Versus HUD SVG Preview -->
-          <svg class="diorama-svg" viewBox="0 0 240 158" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <rect x="6" y="10" width="228" height="138" rx="14" fill="rgba(26,6,14,0.78)" stroke="rgba(251,113,133,0.45)" stroke-width="1.2"/>
-            <!-- P1 & P2 Arcade HP Bars -->
-            <rect x="18" y="24" width="84" height="10" rx="3" fill="#1e293b"/>
-            <rect x="18" y="24" width="70" height="10" rx="3" fill="url(#hp1)"/>
-            <rect x="138" y="24" width="84" height="10" rx="3" fill="#1e293b"/>
-            <rect x="156" y="24" width="66" height="10" rx="3" fill="url(#hp2)"/>
-            <text x="120" y="33" text-anchor="middle" fill="#fde047" font-size="11" font-weight="900" font-family="JetBrains Mono">VS</text>
-            <!-- Fighter Silhouettes + Energy Clash -->
-            <circle cx="64" cy="84" r="18" fill="rgba(251,113,133,0.22)" stroke="#fb7185" stroke-width="1.8"/>
-            <text x="64" y="89" text-anchor="middle" fill="#ffe4e6" font-size="13" font-weight="900">詩</text>
-            <circle cx="176" cy="84" r="18" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="1.8"/>
-            <text x="176" y="89" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="900">詞</text>
-            <!-- Slash & Combo Burst -->
-            <path d="M90 84 L112 72 L106 86 L146 84" stroke="#fde047" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-            <text x="120" y="114" text-anchor="middle" fill="#fda4af" font-size="9.5" font-weight="900" font-family="JetBrains Mono">COMBO × 12 · K.O.!</text>
-            <text x="120" y="136" text-anchor="middle" fill="#cbd5e1" font-size="8.5" font-weight="800" font-family="JetBrains Mono">24 POETS · 12 STAGES</text>
-            <defs>
-              <linearGradient id="hp1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#fbbf24"/></linearGradient>
-              <linearGradient id="hp2" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#a855f7"/></linearGradient>
-            </defs>
-          </svg>
           <span class="genre-pill gp-rose">🥊 文學藝術・2D 街機格鬥 · Poetry Arcade Fighter</span>
         </div>
 
         <div class="card-body">
           <div class="title-row">
-            <h2 class="card-title-zh zh-only">詩王爭霸</h2>
-            <div class="card-title-en">THE KING OF POETS · 2D POETRY ARCADE FIGHTER</div>
+            <h2 class="card-title-zh zh-only">當代詩皇爭霸戰（詩王爭霸）</h2>
+            <div class="card-title-en">THE KING OF POETS · 2D CONTEMPORARY POETRY FIGHTER</div>
           </div>
 
           <div class="hook-box">
             <div class="hook-label">⚡ 一秒看懂玩法 · HOW IT PLAYS</div>
             <div class="loop-steps zh-only">
-              <span class="step-chip">1. 挑選 24 位跨代詩壇豪傑</span>
+              <span class="step-chip">1. 挑選 24 位世界／香港當代詩人</span>
               <span class="step-arrow">→</span>
-              <span class="step-chip">2. 12 互動舞台 2D 連段格鬥</span>
+              <span class="step-chip">2. 12 互動舞台 SNK 風 2D 格鬥</span>
               <span class="step-arrow">→</span>
-              <span class="step-chip">3. 詩詞典故必殺技 KO 對手</span>
+              <span class="step-chip">3. 釋放詩句隱喻必殺技 KO</span>
             </div>
             <div class="loop-steps en-only" style="margin-top:4px; font-weight:600; color:#94a3b8; font-size:11px;">
-              <span>Choose from 24 Poets</span>
+              <span>Pick from 24 Contemporary Poets</span>
               <span class="step-arrow">→</span>
-              <span>Brawl on 12 Interactive Stages</span>
+              <span>SNK-Style 2D Brawl on 12 Stages</span>
               <span class="step-arrow">→</span>
-              <span>Unleash Poetic Combos &amp; K.O.</span>
+              <span>Unleash Poetic Super Combos</span>
             </div>
           </div>
 
           <div>
-            <p class="desc-zh zh-only">獨樹一幟的文學主題 2D 街機格鬥對戰！集結 24 位跨時代詩人與 12 座互動詩意舞台，把千古名句與典故化為華麗連招與必殺技，展開熱血文化交鋒。</p>
-            <p class="desc-en en-only">An electrifying 2D arcade fighting game celebrating world poetry! Select from 24 iconic poets across 12 interactive stages, turning literary allusions and famous verses into high-impact combat combos.</p>
+            <p class="desc-zh zh-only">致敬 NeoGeo / SNK 的當代詩歌 2D 街機格鬥大作！集結聶魯達、也斯等 24 位世界與香港當代詩人與 12 座互動詩意舞台，把經典詩行與隱喻化作華麗必殺技熱血對決。</p>
+            <p class="desc-en en-only">A NeoGeo / SNK-inspired 2D contemporary poetry arcade fighter! Choose from 24 iconic world and Hong Kong poets (like Pablo Neruda &amp; Yesi) across 12 interactive stages, turning poetic metaphors into electrifying super combos.</p>
           </div>
 
           <div class="spec-strip">
