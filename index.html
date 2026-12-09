@@ -373,6 +373,18 @@
     .scene-ww2 .scene-bg-img {
       filter: contrast(1.08) brightness(0.92);
     }
+    .game-card.theme-noir:hover { border-color: rgba(56, 189, 248, 0.85); }
+    .theme-noir .card-title-en { color: #7dd3fc; }
+    .theme-noir .cta-btn { background: linear-gradient(135deg, #38bdf8, #6366f1); color: #ffffff; }
+    .gp-noir { background: rgba(14, 165, 233, 0.22); border: 1px solid rgba(125, 211, 252, 0.55); color: #bae6fd; }
+    .scene-noir { background: #050b16; }
+    .scene-noir .scene-bg-img { filter: saturate(1.2) brightness(0.85); }
+    .img-credit {
+      position: absolute; right: 10px; bottom: 8px; z-index: 3;
+      font-size: 9px; color: rgba(226, 232, 240, 0.75);
+      background: rgba(2, 6, 23, 0.6); padding: 2px 7px; border-radius: 5px;
+    }
+    .img-credit a { color: #bae6fd; }
     .scene-poets .scene-bg-img {
       object-position: center 58%;
     }
@@ -509,7 +521,7 @@
     <div class="topbar">
       <div class="brand-mark">
         <span class="brand-dot"></span>
-        <span>JACKY YUEN'S GAME STUDIO · 5 PLAYABLE WORLDS</span>
+        <span>JACKY YUEN'S GAME STUDIO · 6 PLAYABLE WORLDS</span>
       </div>
       <div class="lang-switch" role="group" aria-label="Language mode">
         <button class="lang-btn active" onclick="setLang('both', this)">雙語 / Both</button>
@@ -529,7 +541,7 @@
 
       <!-- Category Filter Tabs -->
       <nav class="filter-bar" aria-label="Game Categories">
-        <button class="filter-btn active" onclick="filterGames('all', this)">✦ 全部 All (5)</button>
+        <button class="filter-btn active" onclick="filterGames('all', this)">✦ 全部 All (6)</button>
         <button class="filter-btn" onclick="filterGames('cinema', this)">🎬 電影 Cinema</button>
         <button class="filter-btn" onclick="filterGames('science', this)">🧬 科學 Science</button>
         <button class="filter-btn" onclick="filterGames('strategy', this)">♟ 戰棋 Strategy</button>
@@ -540,12 +552,66 @@
     <!-- 5-Game Showcase Grid -->
     <main class="grid" id="games-grid">
 
+      <!-- ==================== 00. NOIR BIO-DETECTIVE ==================== -->
+      <a class="game-card theme-noir" data-category="science" href="https://jackyyuen-28.github.io/detective-biolab-noir/">
+        <div class="card-scene scene-noir">
+          <img class="scene-bg-img" src="assets/portal/noir-biolab-cc4.jpg" alt="Fluorescence imaging experiment (CC BY 4.0)" />
+          <div class="scene-vignette"></div>
+          <div class="scene-top-row">
+            <span class="index-num">01 / FORENSIC MYSTERY</span>
+            <span class="new-pill">NEW · 最新上架</span>
+          </div>
+          <span class="genre-pill gp-noir">🔬 科學教育・偵探推理 · Forensic Detective</span>
+          <span class="img-credit">Photo: Y. Kandurov, K. Kandurova, D. Stavtsev · <a href="https://commons.wikimedia.org/wiki/File:Fluorescence_Imaging_Experiment_01.jpg" target="_blank" rel="noopener" onclick="event.stopPropagation()">CC BY 4.0</a></span>
+        </div>
+
+        <div class="card-body">
+          <div class="title-row">
+            <h2 class="card-title-zh zh-only">名偵探生化鑑識檔案</h2>
+            <div class="card-title-en">NOIR BIO-DETECTIVE · FORENSIC ANIME MYSTERY</div>
+          </div>
+
+          <div class="hook-box">
+            <div class="hook-label">⚡ 一秒看懂玩法 · HOW IT PLAYS</div>
+            <div class="loop-steps zh-only">
+              <span class="step-chip">1. UV／魯米諾勘查現場</span>
+              <span class="step-arrow">→</span>
+              <span class="step-chip">2. 7 種生化實驗</span>
+              <span class="step-arrow">→</span>
+              <span class="step-chip">3. 推理指認黑鴉真兇</span>
+            </div>
+            <div class="loop-steps en-only" style="margin-top:4px; font-weight:600; color:#94a3b8; font-size:11px;">
+              <span>Search Scenes with UV &amp; Luminol</span>
+              <span class="step-arrow">→</span>
+              <span>Run 7 Lab Assays</span>
+              <span class="step-arrow">→</span>
+              <span>Deduce the Culprit</span>
+            </div>
+          </div>
+
+          <div>
+            <p class="desc-zh zh-only">日本動畫風格的鑑識推理遊戲！化身天才偵探白羽蒼真，與黑鴉組織鬥智。7 宗案件涵蓋 ELISA、PCR 與 DNA 電泳、TLC 層析、ABO/Rh 血型凝集、酸鹼滴定、GC-MS 質譜及米氏酵素動力學，程度由中學至大學。</p>
+            <p class="desc-en en-only">An anime-styled forensic mystery. Play genius detective Shirohane Soma against the NOIR syndicate across 7 cases using ELISA, PCR &amp; gel electrophoresis, TLC, blood typing, titration, GC-MS and enzyme kinetics, from secondary-school to university level.</p>
+          </div>
+
+          <div class="spec-strip">
+            <span class="spec-item">🕵️ 7 宗連環案件</span>
+            <span class="spec-item">🧪 7 種互動實驗</span>
+            <span class="spec-item">📘 科學鑑識手冊</span>
+          </div>
+
+          <div class="card-footer">
+            <span class="play-meta">🌐 繁體中文 · ZH</span>
+            <span class="cta-btn">▶ 開始調查 Play</span>
+          </div>
+        </div>
+      </a>
+
       <!-- ==================== 01. ETERNITY AND A DAY ==================== -->
       <a class="game-card theme-amber" data-category="cinema" href="https://jackyyuen-28.github.io/eternity-and-a-day/">
         <div class="card-scene scene-eternity">
           <div class="scene-top-row">
-            <span class="index-num">01 / CINEMA LEXICON RPG</span>
-            <span class="new-pill">NEW · 最新上架</span>
+            <span class="index-num">02 / CINEMA LEXICON RPG</span>
           </div>
           <!-- Cinema Filmstrip & Lexicon Card SVG Accent -->
           <svg class="diorama-svg" viewBox="0 0 240 158" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -607,7 +673,7 @@
       <a class="game-card theme-cyan" data-category="science" href="https://jackyyuen-28.github.io/plasmid-race/">
         <div class="card-scene scene-synbio">
           <div class="scene-top-row">
-            <span class="index-num">02 / CARD STRATEGY</span>
+            <span class="index-num">03 / CARD STRATEGY</span>
           </div>
           <!-- Real 3-Card Fanned Preview -->
           <div class="diorama-cards" aria-hidden="true">
@@ -667,7 +733,7 @@
           <img class="scene-bg-img" src="assets/portal/covenant-banner.jpg" alt="Covenant Chronicles — Ark of the Covenant &amp; Red Sea Artwork" />
           <div class="scene-vignette"></div>
           <div class="scene-top-row">
-            <span class="index-num">03 / TACTICAL RPG</span>
+            <span class="index-num">04 / TACTICAL RPG</span>
           </div>
           <span class="genre-pill gp-gold">⚔️ 歷史文化・策略戰棋 RPG · Strategy RPG</span>
         </div>
@@ -720,7 +786,7 @@
           <img class="scene-bg-img" src="assets/portal/ww2-banner.jpg" alt="WWII Normandy Landing 1944 — Public Domain Historical Photography" />
           <div class="scene-vignette"></div>
           <div class="scene-top-row">
-            <span class="index-num">04 / WAR CHESS</span>
+            <span class="index-num">05 / WAR CHESS</span>
           </div>
           <span class="genre-pill gp-steel">🎖 歷史軍事・戰略象棋 · Tactical War Chess</span>
         </div>
@@ -773,7 +839,7 @@
           <img class="scene-bg-img" src="assets/portal/poets-ingame.jpg" alt="The King of Poets — Live In-Game 2D Fighting Screenshot" />
           <div class="scene-vignette"></div>
           <div class="scene-top-row">
-            <span class="index-num">05 / 2D ARCADE FIGHTER</span>
+            <span class="index-num">06 / 2D ARCADE FIGHTER</span>
           </div>
           <span class="genre-pill gp-rose">🥊 文學藝術・2D 街機格鬥 · Poetry Arcade Fighter</span>
         </div>
