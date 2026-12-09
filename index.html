@@ -99,25 +99,51 @@
     body.lang-zh .en-only { display: none !important; }
     body.lang-en .zh-only { display: none !important; }
 
-    /* Hero Section */
+    /* Hero Section — Sleek Editorial Minimalism */
     .hero {
       text-align: center;
       margin-bottom: 30px;
+      padding: 6px 0 4px;
+    }
+    .hero-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3.2px;
+      text-transform: uppercase;
+      color: rgba(234, 184, 84, 0.85);
+      margin-bottom: 10px;
     }
     .hero h1 {
-      font-family: 'Noto Serif TC', 'Outfit', serif;
-      font-size: clamp(32px, 4.8vw, 52px);
+      font-family: 'Outfit', 'Noto Serif TC', sans-serif;
+      font-size: clamp(38px, 6vw, 64px);
       font-weight: 900;
-      letter-spacing: 2px;
-      background: linear-gradient(95deg, #fef08a 0%, #eab854 34%, #67e8f9 68%, #c084fc 100%);
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      background: linear-gradient(100deg, #ffffff 0%, #fef08a 38%, #67e8f9 75%, #c084fc 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
       margin-bottom: 10px;
-      line-height: 1.15;
+      line-height: 1.05;
     }
-    .hero .sub-zh { font-size: 16.5px; color: #e2e8f0; font-weight: 500; margin-bottom: 4px; }
-    .hero .sub-en { font-size: 13.5px; color: #94a3b8; letter-spacing: 0.4px; margin-bottom: 22px; }
+    .hero-tagline {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 1.8px;
+      color: #94a3b8;
+      margin-bottom: 26px;
+    }
+    .hero-tagline::before,
+    .hero-tagline::after {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.45), transparent);
+    }
 
     /* Category Filter Tabs */
     .filter-bar {
@@ -348,7 +374,7 @@
       filter: contrast(1.08) brightness(0.92);
     }
     .scene-poets .scene-bg-img {
-      object-position: center 35%;
+      object-position: center 58%;
     }
 
     /* Card Content Body */
@@ -494,17 +520,20 @@
 
     <!-- Hero Header -->
     <header class="hero">
-      <h1>Jacky Yuen's Game Studio</h1>
-      <p class="sub-zh zh-only">五種截然不同的原創玩法：電影詩學卡牌 RPG・合成生物卡牌・聖經史詩戰棋・二戰沙盤象棋・古典詩詞格鬥</p>
-      <p class="sub-en en-only">Five Distinct Playable Worlds — Cinema Lexicon RPG · SynBio Card Battler · Biblical Strategy RPG · WWII Tactical Chess · 2D Poetry Fighter</p>
+      <div class="hero-eyebrow">JACKY YUEN · INTERACTIVE ARCHIVE</div>
+      <h1>PLAYABLE WORLDS</h1>
+      <div class="hero-tagline">
+        <span class="zh-only">原創互動遊戲館</span>
+        <span class="en-only">ORIGINAL WEB GAMES</span>
+      </div>
 
       <!-- Category Filter Tabs -->
       <nav class="filter-bar" aria-label="Game Categories">
-        <button class="filter-btn active" onclick="filterGames('all', this)">✦ 全部作品 All (5)</button>
-        <button class="filter-btn" onclick="filterGames('cinema', this)">🎬 電影詩學 Cinema &amp; RPG (1)</button>
-        <button class="filter-btn" onclick="filterGames('science', this)">🧬 科學卡牌 Science &amp; Card (1)</button>
-        <button class="filter-btn" onclick="filterGames('strategy', this)">♟ 歷史戰棋 Strategy &amp; War (2)</button>
-        <button class="filter-btn" onclick="filterGames('literature', this)">🥊 文學格鬥 Arcade Fighter (1)</button>
+        <button class="filter-btn active" onclick="filterGames('all', this)">✦ 全部 All (5)</button>
+        <button class="filter-btn" onclick="filterGames('cinema', this)">🎬 電影 Cinema</button>
+        <button class="filter-btn" onclick="filterGames('science', this)">🧬 科學 Science</button>
+        <button class="filter-btn" onclick="filterGames('strategy', this)">♟ 戰棋 Strategy</button>
+        <button class="filter-btn" onclick="filterGames('literature', this)">🥊 格鬥 Fighter</button>
       </nav>
     </header>
 
@@ -745,7 +774,6 @@
           <div class="scene-vignette"></div>
           <div class="scene-top-row">
             <span class="index-num">05 / 2D ARCADE FIGHTER</span>
-            <span class="index-num" style="background:rgba(225,29,72,0.78); border-color:rgba(253,164,175,0.55); color:#fff;">IN-GAME 實機畫面</span>
           </div>
           <span class="genre-pill gp-rose">🥊 文學藝術・2D 街機格鬥 · Poetry Arcade Fighter</span>
         </div>
