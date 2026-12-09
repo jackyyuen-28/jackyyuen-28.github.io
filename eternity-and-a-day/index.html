@@ -2760,7 +2760,7 @@ const Art = (function () {
       // Subtle elemental color tint at bottom of photo window
       const tint = c.createLinearGradient(0, ah * 0.55, 0, ah);
       tint.addColorStop(0, 'rgba(0,0,0,0)');
-      tint.addColorStop(1, el.col + '55');
+      tint.addColorStop(1, (el.color || '#3b82c4') + '55');
       c.fillStyle = tint; c.fillRect(0, ah * 0.55, aw, ah * 0.45);
     } else {
       (M[card.motif] || M.book)(c, aw, ah);
@@ -3204,7 +3204,7 @@ const Battle = {
       const b = document.createElement('button');
       b.className = 'cb'; b.type = 'button'; b.style.textAlign = 'left';
       const E = EL[mv.el] || EL.NOS;
-      b.style.borderLeftColor = E.col;
+      b.style.borderLeftColor = E.color || '#e8b963';
       const w = this.wxMul(mv.el);
       const eff = mv.pw > 0 ? (E.strong === foe.el ? ' ⚡1.6×' : (E.weak === foe.el ? ' ▽0.65×' : '')) : '';
       b.innerHTML = `<div class="mv-top"><span><span class="mv-key">${idx + 1}</span><b>${I18n.i(mv.zh, mv.en)}</b></span><span style="font-size:10px;color:${E.glow};white-space:nowrap">[${elName(mv.el)}${mv.pw ? ' ' + Math.round(mv.pw * w) : ''}${eff}]</span></div><span style="font-size:10.5px;color:#cfd8e4">${I18n.i(mv.dz, mv.de)}</span>`;
