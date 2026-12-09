@@ -1,63 +1,518 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jacky Yuen's Game Studio ｜ 互動戰棋與文化遊戲館</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: radial-gradient(circle at 50% 15%, #23180e, #0a0705 80%);
-    color: #f6efe0; font-family: "Noto Serif TC", Georgia, serif; padding: 28px;
-  }
-  h1 { color: #eab854; font-size: 30px; letter-spacing: 3px; text-align: center; margin-bottom: 8px; }
-  p.sub { color: #b8a382; font-size: 14px; text-align: center; margin-bottom: 30px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px; max-width: 1080px; width: 100%; }
-  .card {
-    display: flex; flex-direction: column; justify-content: space-between;
-    background: linear-gradient(155deg, rgba(36,26,17,0.96), rgba(16,11,7,0.98));
-    border: 1.5px solid #6b502b; border-radius: 12px; padding: 22px; text-decoration: none; color: inherit;
-    box-shadow: 0 12px 32px rgba(0,0,0,0.75); transition: transform .18s, border-color .18s;
-  }
-  .card:hover { transform: translateY(-4px); border-color: #eab854; }
-  .card h2 { color: #ffe699; font-size: 20px; margin-bottom: 6px; }
-  .card .en { color: #8ee5ff; font-size: 12.5px; margin-bottom: 10px; font-weight: 600; }
-  .card p { color: #cfc0a5; font-size: 13.5px; line-height: 1.65; margin-bottom: 18px; }
-  .cta {
-    display: inline-block; align-self: flex-start; padding: 8px 16px; border-radius: 6px;
-    background: linear-gradient(135deg, #ecc976, #b88829); color: #160e04; font-weight: 800; font-size: 13px;
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jacky Yuen's Game Studio ｜ 互動戰棋・文化競技・科學教育遊戲館</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #06080f;
+      --bg-card: rgba(14, 19, 32, 0.86);
+      --gold: #eab854;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --crimson: #fb7185;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Outfit', 'Noto Sans TC', sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      background-image:
+        radial-gradient(ellipse 75% 45% at 20% 0%, rgba(234, 184, 84, 0.14), transparent 60%),
+        radial-gradient(ellipse 70% 45% at 85% 10%, rgba(56, 189, 248, 0.13), transparent 60%),
+        radial-gradient(ellipse 60% 50% at 50% 100%, rgba(168, 85, 247, 0.10), transparent 65%),
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+      background-attachment: fixed;
+      padding: 40px 20px 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+    }
+
+    /* Hero Header */
+    .hero {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .studio-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(234, 184, 84, 0.1);
+      border: 1px solid rgba(234, 184, 84, 0.32);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-family: 'Noto Serif TC', 'Outfit', serif;
+      font-size: clamp(30px, 4.5vw, 48px);
+      font-weight: 900;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #fef08a 0%, #eab854 38%, #67e8f9 75%, #c084fc 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 10px;
+    }
+    .hero .sub-zh {
+      font-size: 16px;
+      color: #e2e8f0;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .hero .sub-en {
+      font-size: 13.5px;
+      color: #94a3b8;
+      letter-spacing: 0.4px;
+      margin-bottom: 22px;
+    }
+
+    /* Quick Metrics Strip */
+    .metrics {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .metric-chip {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px;
+      padding: 8px 16px;
+      font-size: 12px;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .metric-chip strong { color: #f8fafc; font-weight: 800; }
+
+    /* Category Filter Tabs */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+    .filter-btn {
+      cursor: pointer;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.75);
+      color: #cbd5e1;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .filter-btn:hover {
+      border-color: rgba(234, 184, 84, 0.6);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+    .filter-btn.active {
+      background: linear-gradient(135deg, #facc15, #d97706);
+      border-color: #fde047;
+      color: #0b0906;
+      box-shadow: 0 8px 24px rgba(234, 179, 8, 0.28);
+    }
+
+    /* 2x2 Responsive Showcase Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .game-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border-radius: 22px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .game-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 26px 56px rgba(0, 0, 0, 0.72);
+    }
+    .game-card.theme-gold:hover { border-color: rgba(234, 184, 84, 0.75); }
+    .game-card.theme-cyan:hover { border-color: rgba(56, 189, 248, 0.8); }
+    .game-card.theme-crimson:hover { border-color: rgba(251, 113, 133, 0.75); }
+    .game-card.theme-steel:hover { border-color: rgba(148, 163, 184, 0.85); }
+
+    .game-card.is-hidden { display: none; }
+
+    /* Visual Banner Header */
+    .card-banner {
+      position: relative;
+      height: 158px;
+      padding: 18px 22px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .banner-synbio {
+      background: radial-gradient(circle at 80% 30%, rgba(34, 211, 238, 0.35), transparent 55%),
+                  linear-gradient(135deg, #061326 0%, #0b2438 55%, #161135 100%);
+    }
+    .banner-covenant {
+      background: radial-gradient(circle at 80% 25%, rgba(234, 184, 84, 0.35), transparent 55%),
+                  linear-gradient(135deg, #241608 0%, #3a230b 55%, #18100a 100%);
+    }
+    .banner-poets {
+      background: radial-gradient(circle at 80% 30%, rgba(244, 63, 94, 0.34), transparent 55%),
+                  linear-gradient(135deg, #260916 0%, #3d1022 55%, #190b1f 100%);
+    }
+    .banner-ww2 {
+      background: radial-gradient(circle at 80% 25%, rgba(148, 163, 184, 0.3), transparent 55%),
+                  linear-gradient(135deg, #111827 0%, #1f2937 55%, #0b111c 100%);
+    }
+
+    .banner-emblem {
+      position: absolute;
+      right: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 74px;
+      opacity: 0.24;
+      pointer-events: none;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5));
+    }
+    .banner-art-thumb {
+      position: absolute;
+      right: 22px;
+      top: 14px;
+      height: 132px;
+      width: auto;
+      border-radius: 10px;
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      transform: rotate(3deg);
+      transition: transform 0.3s ease;
+    }
+    .game-card:hover .banner-art-thumb {
+      transform: rotate(0deg) scale(1.05);
+    }
+
+    .cat-tag {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      backdrop-filter: blur(8px);
+    }
+    .cat-synbio { background: rgba(6, 182, 212, 0.2); border: 1px solid rgba(34, 211, 238, 0.5); color: #67e8f9; }
+    .cat-strategy { background: rgba(234, 179, 8, 0.18); border: 1px solid rgba(250, 204, 21, 0.45); color: #fde047; }
+    .cat-arcade { background: rgba(244, 63, 94, 0.2); border: 1px solid rgba(251, 113, 133, 0.5); color: #fda4af; }
+
+    .new-ribbon {
+      position: absolute;
+      top: 14px;
+      left: 18px;
+      z-index: 3;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #10b981, #06b6d4);
+      color: #021118;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+
+    /* Card Content Body */
+    .card-body {
+      padding: 22px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .card-title-zh {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 22px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.3;
+      margin-bottom: 3px;
+    }
+    .card-title-en {
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .theme-cyan .card-title-en { color: #38bdf8; }
+    .theme-gold .card-title-en { color: #facc15; }
+    .theme-crimson .card-title-en { color: #fb7185; }
+    .theme-steel .card-title-en { color: #cbd5e1; }
+
+    .desc-zh {
+      font-size: 13.5px;
+      line-height: 1.68;
+      color: #e2e8f0;
+      margin-bottom: 8px;
+    }
+    .desc-en {
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #94a3b8;
+    }
+
+    .features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+    }
+    .feat-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .lang-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      transition: filter 0.2s ease, transform 0.2s ease;
+    }
+    .theme-cyan .cta-btn { background: linear-gradient(135deg, #22d3ee, #10b981); color: #02141a; }
+    .theme-gold .cta-btn { background: linear-gradient(135deg, #fde047, #d97706); color: #160e04; }
+    .theme-crimson .cta-btn { background: linear-gradient(135deg, #fb7185, #e11d48); color: #ffffff; }
+    .theme-steel .cta-btn { background: linear-gradient(135deg, #e2e8f0, #94a3b8); color: #0f172a; }
+    .game-card:hover .cta-btn { filter: brightness(1.1); transform: translateX(2px); }
+
+    footer {
+      margin-top: 44px;
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.7;
+    }
+  </style>
 </head>
 <body>
-  <h1>📜 Jacky Yuen's Game Studio</h1>
-  <p class="sub">歷史文化與策略戰棋遊戲作品集 · Interactive Strategy &amp; Educational Games</p>
-  <div class="grid">
-    <a class="card" href="https://jackyyuen-28.github.io/covenant-chronicles/">
-      <div>
-        <h2>⚔️ 聖約經緯：永恆對局</h2>
-        <div class="en">Covenant Chronicles: The Eternal Campaign</div>
-        <p>三國志 8 式聖經策略戰棋 RPG！120 篇無縫連續油畫戰場、38 位聖經領袖五維雷達、三界可縮放輿圖、多聲部交響聖樂與中英對照庇哩亞查經。</p>
+  <div class="container">
+    <!-- Hero Header -->
+    <header class="hero">
+      <div class="studio-pill">✦ ORIGINAL INTERACTIVE ARCHIVE · 原創互動遊戲館 ✦</div>
+      <h1>Jacky Yuen's Game Studio</h1>
+      <p class="sub-zh">融合歷史戰棋、古典文學競技與合成生物學的跨領域互動遊戲作品集</p>
+      <p class="sub-en">Cross-Disciplinary Interactive Web Games — History, Strategy, Literature &amp; Synthetic Biology</p>
+
+      <div class="metrics">
+        <div class="metric-chip">🎮 <strong>4</strong> 款原創網頁遊戲 · Original Games</div>
+        <div class="metric-chip">🌐 <strong>中英雙語</strong> · Bilingual ZH / EN</div>
+        <div class="metric-chip">⚡ <strong>免安裝即玩</strong> · Instant Browser Play</div>
       </div>
-      <span class="cta">▶ 進入遊玩 Play Now</span>
-    </a>
-    <a class="card" href="https://jackyyuen-28.github.io/king-of-poets/">
-      <div>
-        <h2>🏮 詩王爭霸</h2>
-        <div class="en">King of Poets</div>
-        <p>古典詩詞與文化競技對戰遊戲，融合歷史典故與趣味挑戰。</p>
-      </div>
-      <span class="cta">▶ 進入遊玩 Play Now</span>
-    </a>
-    <a class="card" href="https://jackyyuen-28.github.io/ww2-warroom-chess/">
-      <div>
-        <h2>🎖 烽煙棋局 · 二戰作戰室</h2>
-        <div class="en">WWII WAR ROOM CHESS · 120 BATTLES</div>
-        <p>連續實景地形圖與立體微縮軍棋的二戰戰略象棋，收錄 1931–1945 年 120 場歷史戰役、香港保衛戰專屬沙盤與歷史將領系統。</p>
-      </div>
-      <span class="cta">▶ 進入遊玩 Play Now</span>
-    </a>
+
+      <!-- Category Filter Tabs -->
+      <nav class="filter-bar" aria-label="Game Categories">
+        <button class="filter-btn active" onclick="filterGames('all', this)">✦ 全部作品 All (4)</button>
+        <button class="filter-btn" onclick="filterGames('science', this)">🧬 科學教育與卡牌 Science &amp; Card (1)</button>
+        <button class="filter-btn" onclick="filterGames('strategy', this)">♟ 歷史與策略戰棋 Strategy &amp; History (2)</button>
+        <button class="filter-btn" onclick="filterGames('literature', this)">🏮 文學與動作競技 Literature &amp; Arcade (1)</button>
+      </nav>
+    </header>
+
+    <!-- 4-Game Showcase Grid -->
+    <main class="grid" id="games-grid">
+
+      <!-- 1. THE PLASMID RACE (NEW!) -->
+      <a class="game-card theme-cyan" data-category="science" href="https://jackyyuen-28.github.io/plasmid-race/">
+        <div class="card-banner banner-synbio">
+          <span class="new-ribbon">NEW · 最新上架</span>
+          <img class="banner-art-thumb" src="plasmid-race/assets/cards/BOX - front.jpg" alt="The Plasmid Race Box Art" onerror="this.style.display='none'" />
+          <span class="cat-tag cat-synbio">🧬 科學教育・卡牌策略 · SynBio Card Game</span>
+        </div>
+        <div class="card-body">
+          <div>
+            <h2 class="card-title-zh">🧬 質粒競速：合成生物學卡牌大賽</h2>
+            <div class="card-title-en">THE PLASMID RACE · CUHK-HongKong-SBS iGEM Edition</div>
+            <p class="desc-zh">化身分生領域傳奇科學家，運用 54 張官方原畫卡牌拼裝符合科學邏輯的 5 卡基因表達鏈！結合雙動平衡／單動精準雙模式、即時動態質粒環、T4 DNA 連接酶瞬間反制、CRISPR-Cas9/Cas12a 編輯攻防與完整合成生物學圖鑑。</p>
+            <p class="desc-en">Step into the shoes of legendary molecular biologists in this 54-card synbio tabletop battle! Assemble a scientifically valid 5-card Gene Expression Chain, counter Enzyme Digests out-of-turn with T4 DNA Ligase, strike with CRISPR-Cas9/Cas12a, and explore the interactive Bio-Wiki.</p>
+            <div class="features">
+              <span class="feat-pill">54 張官方原畫卡牌</span>
+              <span class="feat-pill">即時質粒環視覺化</span>
+              <span class="feat-pill">T4 連接酶瞬間反制</span>
+              <span class="feat-pill">27 種生科圖鑑百科</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <span class="lang-badge">🌐 中英雙語對照 · ZH / EN</span>
+            <span class="cta-btn">▶ 進入實驗室 Play Now</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- 2. COVENANT CHRONICLES -->
+      <a class="game-card theme-gold" data-category="strategy" href="https://jackyyuen-28.github.io/covenant-chronicles/">
+        <div class="card-banner banner-covenant">
+          <div class="banner-emblem">⚔️</div>
+          <span class="cat-tag cat-strategy">♟ 歷史文化・策略戰棋 RPG · Strategy RPG</span>
+        </div>
+        <div class="card-body">
+          <div>
+            <h2 class="card-title-zh">⚔️ 聖約經緯：永恆對局</h2>
+            <div class="card-title-en">Covenant Chronicles: The Eternal Campaign</div>
+            <p class="desc-zh">《三國志 8》風格的史詩級聖經策略戰棋 RPG！橫跨 120 篇無縫連續油畫戰場、38 位聖經領袖五維能力雷達、三界可縮放歷史輿圖、多聲部交響聖樂，並深度整合中英對照庇哩亞查經系統。</p>
+            <p class="desc-en">A Romance of the Three Kingdoms-inspired biblical strategy RPG featuring 120 seamless oil-painted battlefields, 38 historical leaders with 5-stat radar charts, zoomable multi-realm campaign maps, orchestral sacred music, and bilingual Berean Bible study.</p>
+            <div class="features">
+              <span class="feat-pill">120 篇油畫戰場</span>
+              <span class="feat-pill">38 位領袖五維雷達</span>
+              <span class="feat-pill">多聲部交響聖樂</span>
+              <span class="feat-pill">庇哩亞查經系統</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <span class="lang-badge">🌐 中英雙語對照 · ZH / EN</span>
+            <span class="cta-btn">▶ 進入遊玩 Play Now</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- 3. WWII WAR ROOM CHESS -->
+      <a class="game-card theme-steel" data-category="strategy" href="https://jackyyuen-28.github.io/ww2-warroom-chess/">
+        <div class="card-banner banner-ww2">
+          <div class="banner-emblem">🎖️</div>
+          <span class="cat-tag cat-strategy">♟ 歷史軍事・戰略象棋 · Historical War Chess</span>
+        </div>
+        <div class="card-body">
+          <div>
+            <h2 class="card-title-zh">🎖 烽煙棋局 · 二戰作戰室</h2>
+            <div class="card-title-en">WWII War Room Chess · 120 Historical Battles</div>
+            <p class="desc-zh">融合連續實景地形沙盤與立體微縮軍棋的二戰戰略象棋！完整收錄 1931–1945 年全球 120 場關鍵歷史戰役，特別打造「香港保衛戰」專屬地形沙盤與二戰名將指揮技能系統。</p>
+            <p class="desc-en">A tactile WWII tactical chess wargame combining continuous realistic terrain maps with miniature command pieces. Relive 120 pivotal historical battles from 1931 to 1945, including a dedicated Battle of Hong Kong campaign sandbox and historical generals.</p>
+            <div class="features">
+              <span class="feat-pill">1931–1945 120 戰役</span>
+              <span class="feat-pill">香港保衛戰專屬沙盤</span>
+              <span class="feat-pill">實景地形微縮軍棋</span>
+              <span class="feat-pill">歷史將領指揮系統</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <span class="lang-badge">🌐 中英雙語 · ZH / EN</span>
+            <span class="cta-btn">▶ 進入作戰室 Play Now</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- 4. THE KING OF POETS -->
+      <a class="game-card theme-crimson" data-category="literature" href="https://jackyyuen-28.github.io/king-of-poets/">
+        <div class="card-banner banner-poets">
+          <div class="banner-emblem">🏮</div>
+          <span class="cat-tag cat-arcade">🏮 文學藝術・2D 街機格鬥 · Poetry Arcade Fighter</span>
+        </div>
+        <div class="card-body">
+          <div>
+            <h2 class="card-title-zh">🏮 詩王爭霸</h2>
+            <div class="card-title-en">THE KING OF POETS · 2D Poetry Arcade Fighter</div>
+            <p class="desc-zh">獨樹一幟的文學主題 2D 街機格鬥對戰遊戲！集結 24 位跨時代詩壇豪傑與 12 個互動詩意舞台，將詩詞意象、歷史典故化為華麗必殺技，體驗以詩會友、熱血交鋒的文化競技！</p>
+            <p class="desc-en">An electrifying 2D arcade fighting game celebrating poetry and literature! Choose from 24 iconic poets across 12 interactive stages, unleashing literary allusions and poetic verses as signature combat combos in fast-paced cultural duels.</p>
+            <div class="features">
+              <span class="feat-pill">24 位可選詩人角色</span>
+              <span class="feat-pill">12 座互動詩意舞台</span>
+              <span class="feat-pill">詩詞典故必殺技</span>
+              <span class="feat-pill">2D 復古街機對戰</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <span class="lang-badge">🌐 中英雙語 · ZH / EN</span>
+            <span class="cta-btn">▶ 開始對決 Play Now</span>
+          </div>
+        </div>
+      </a>
+
+    </main>
+
+    <footer>
+      <div>© 2026 Jacky Yuen's Game Studio · 互動戰棋、文學競技與科學教育原創作品集</div>
+      <div>Built for open education &amp; interactive storytelling · Hosted on GitHub Pages</div>
+    </footer>
   </div>
+
+  <script>
+    function filterGames(category, btnEl) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      document.querySelectorAll('.game-card').forEach(card => {
+        if (category === 'all' || card.dataset.category === category) {
+          card.classList.remove('is-hidden');
+        } else {
+          card.classList.add('is-hidden');
+        }
+      });
+    }
+  </script>
 </body>
 </html>
