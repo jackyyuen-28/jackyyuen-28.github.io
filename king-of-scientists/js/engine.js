@@ -128,6 +128,8 @@
       this.aiDifficulty = "NORMAL";
 
       this.discFilter = "all";
+      this.charPage = 0;
+      this.stagePage = 0;
       this.p1Team = [];
       this.p2Team = [];
       this.p1Idx = 0;
@@ -1555,13 +1557,18 @@
         this.addHotspot(fx, 66, fw, 32, () => {
           global.BioAudio.play("ui");
           this.discFilter = flt.id;
+          this.charPage = 0;
         });
         fx += fw + 8;
       });
 
-      const list = this.reg.fighters.filter(
+      const fullList = this.reg.fighters.filter(
         (f) => this.discFilter === "all" || f.discipline === this.discFilter
       );
+      const perPage = 12;
+      const totalPages = Math.max(1, Math.ceil(fullList.length / perPage));
+      this.charPage = clamp(this.charPage, 0, totalPages - 1);
+      const list = fullList.slice(this.charPage * perPage, (this.charPage + 1) * perPage);
       const cols = 4;
       const cellW = 190;
       const cellH = 148;
@@ -1751,6 +1758,35 @@
         global.BioAudio.play("ui");
         this.screen = "TITLE";
       });
+
+      if (totalPages > 1) {
+        const pyBtn = 650;
+        const drawPageBtn = (bx, label, enabled, onClick) => {
+          ctx.fillStyle = enabled ? "#ffffff" : "#f1f5f9";
+          ctx.strokeStyle = enabled ? "#0284c7" : "#cbd5e1";
+          ctx.beginPath();
+          ctx.roundRect(bx, pyBtn, 44, 38, 8);
+          ctx.fill();
+          ctx.stroke();
+          ctx.textAlign = "center";
+          ctx.fillStyle = enabled ? "#0284c7" : "#94a3b8";
+          ctx.font = "800 15px 'JetBrains Mono', monospace";
+          ctx.fillText(label, bx + 22, pyBtn + 24);
+          if (enabled) this.addHotspot(bx, pyBtn, 44, 38, onClick);
+        };
+        drawPageBtn(320, "◀", this.charPage > 0, () => {
+          global.BioAudio.play("ui");
+          this.charPage--;
+        });
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#475569";
+        ctx.font = "700 13px 'JetBrains Mono', monospace";
+        ctx.fillText(`${this.charPage + 1} / ${totalPages}`, 404, pyBtn + 24);
+        drawPageBtn(444, "▶", this.charPage < totalPages - 1, () => {
+          global.BioAudio.play("ui");
+          this.charPage++;
+        });
+      }
     }
 
     drawTeamSlots(ctx, team, size, x, y, color) {
@@ -1799,7 +1835,12 @@
       const startX = 40;
       const startY = 82;
 
-      this.reg.stages.forEach((st, idx) => {
+      const sPerPage = 12;
+      const sTotalPages = Math.max(1, Math.ceil(this.reg.stages.length / sPerPage));
+      this.stagePage = clamp(this.stagePage, 0, sTotalPages - 1);
+      const stageSlice = this.reg.stages.slice(this.stagePage * sPerPage, (this.stagePage + 1) * sPerPage);
+
+      stageSlice.forEach((st, idx) => {
         const c = idx % cols;
         const r = Math.floor(idx / cols);
         const x = startX + c * (cardW + gap);
