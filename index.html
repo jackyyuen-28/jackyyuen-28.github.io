@@ -197,6 +197,283 @@
       font-weight: 600;
     }
 
+    /* ================= HEADER ACTIONS & SUBTLE PROFILE ================= */
+    .header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      flex-shrink: 0;
+    }
+
+    .header-actions-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--rule-strong);
+      flex-shrink: 0;
+    }
+
+    .profile-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .profile-trigger {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 0;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      transition: color 0.3s var(--ease-editorial);
+      white-space: nowrap;
+    }
+
+    .profile-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--gold);
+      opacity: 0.55;
+      transition: opacity 0.3s var(--ease-editorial), transform 0.3s var(--ease-editorial);
+    }
+
+    .profile-trigger::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.35s var(--ease-editorial);
+    }
+
+    .profile-wrap:hover .profile-trigger,
+    .profile-wrap.is-open .profile-trigger {
+      color: var(--ink);
+    }
+
+    .profile-wrap:hover .profile-dot,
+    .profile-wrap.is-open .profile-dot {
+      opacity: 1;
+      transform: scale(1.2);
+    }
+
+    .profile-wrap:hover .profile-trigger::after,
+    .profile-wrap.is-open .profile-trigger::after {
+      transform: scaleX(1);
+    }
+
+    .profile-popover {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 14px);
+      width: 460px;
+      max-width: calc(100vw - 32px);
+      background: #FDFBF7;
+      border: 1px solid rgba(140, 109, 63, 0.28);
+      box-shadow: 0 24px 60px rgba(22, 21, 19, 0.11), 0 2px 8px rgba(22, 21, 19, 0.04);
+      padding: 26px 28px 28px;
+      z-index: 80;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(8px) scale(0.985);
+      filter: blur(2px);
+      transition: opacity 0.32s var(--ease-editorial), transform 0.38s var(--ease-editorial), filter 0.38s var(--ease-editorial), visibility 0s linear 0.38s;
+    }
+
+    .profile-popover::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -16px;
+      height: 16px;
+    }
+
+    .profile-popover::after {
+      content: "";
+      position: absolute;
+      left: -1px;
+      right: -1px;
+      top: -1px;
+      height: 1.5px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.5s var(--ease-editorial);
+    }
+
+    .profile-wrap.is-open .profile-popover {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+      transition: opacity 0.38s var(--ease-editorial), transform 0.38s var(--ease-editorial), filter 0.38s var(--ease-editorial), visibility 0s linear 0s;
+    }
+
+    .profile-wrap.is-open .profile-popover::after {
+      transform: scaleX(1);
+    }
+
+    .profile-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .profile-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .profile-name {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 22px;
+      font-weight: 500;
+      line-height: 1.15;
+      color: #161513;
+      margin-top: 4px;
+    }
+
+    .profile-lang-select {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .profile-lang-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border: 1px solid var(--rule-strong);
+      background: #F6F3ED;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      white-space: nowrap;
+      transition: border-color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .profile-lang-btn:hover,
+    .profile-lang-select.is-open .profile-lang-btn {
+      border-color: var(--rule-gold);
+      background: #FFFFFF;
+    }
+
+    .profile-lang-chevron {
+      color: var(--ink-muted);
+      transition: transform 0.28s var(--ease-editorial), color 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .profile-lang-select.is-open .profile-lang-chevron {
+      transform: rotate(180deg);
+      color: var(--gold);
+    }
+
+    .profile-lang-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      min-width: 138px;
+      background: #FDFBF7;
+      border: 1px solid var(--rule-strong);
+      box-shadow: 0 14px 32px rgba(22, 21, 19, 0.12);
+      padding: 4px 0;
+      z-index: 20;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(4px);
+      transition: opacity 0.2s var(--ease-editorial), transform 0.22s var(--ease-editorial), visibility 0s linear 0.22s;
+    }
+
+    .profile-lang-select.is-open .profile-lang-menu {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+      transition: opacity 0.2s var(--ease-editorial), transform 0.22s var(--ease-editorial), visibility 0s linear 0s;
+    }
+
+    .profile-lang-opt {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      padding: 7px 14px;
+      text-align: left;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', 'PingFang TC', 'PingFang SC', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Microsoft JhengHei', sans-serif;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--ink-secondary);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .profile-lang-opt:hover {
+      background: #F6F3ED;
+      color: var(--ink);
+    }
+
+    .profile-lang-opt[aria-selected="true"] {
+      color: var(--gold-bright);
+      font-weight: 600;
+    }
+
+    .profile-lang-opt[aria-selected="true"]::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 5px;
+      bottom: 5px;
+      width: 2px;
+      background: var(--gold);
+    }
+
+    .profile-bio {
+      margin-top: 16px;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', 'PingFang TC', 'PingFang SC', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Microsoft JhengHei', sans-serif;
+      font-size: 13.5px;
+      line-height: 1.85;
+      color: #3F3C36;
+      transition: opacity 0.16s ease;
+    }
+
+    .profile-bio.is-fading {
+      opacity: 0;
+    }
+
+    @media (max-width: 520px) {
+      .header-actions {
+        gap: 12px;
+      }
+
+      .profile-popover {
+        right: -8px;
+        width: min(420px, calc(100vw - 24px));
+        padding: 22px 20px 24px;
+      }
+    }
+
     /* ================= HERO ================= */
     .hero {
       padding: clamp(64px, 9.5vw, 112px) 0 clamp(40px, 6vw, 60px);
@@ -810,9 +1087,49 @@
         <a class="nav-link" href="#education" data-i18n="navEducation">科學教育</a>
       </nav>
 
-      <div class="lang-toggle" role="group" aria-label="Language selection">
-        <button type="button" class="lang-btn" id="btn-lang-zh" data-lang="zh" aria-pressed="true">繁體中文</button>
-        <button type="button" class="lang-btn" id="btn-lang-en" data-lang="en" aria-pressed="false">English</button>
+      <div class="header-actions">
+        <div class="profile-wrap" id="profile-wrap">
+          <button type="button" class="profile-trigger" id="profile-trigger" aria-expanded="false" aria-controls="profile-popover">
+            <span class="profile-dot" aria-hidden="true"></span>
+            <span>Profile</span>
+          </button>
+
+          <div class="profile-popover" id="profile-popover" role="region" aria-label="Author Profile">
+            <div class="profile-head">
+              <div>
+                <div class="profile-eyebrow">PROFILE</div>
+                <div class="profile-name">Jacky Man-leuk Yuen</div>
+              </div>
+
+              <div class="profile-lang-select" id="profile-lang-select">
+                <button type="button" class="profile-lang-btn" id="profile-lang-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Profile language">
+                  <span id="profile-lang-label">English</span>
+                  <svg class="profile-lang-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true">
+                    <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+                <div class="profile-lang-menu" id="profile-lang-menu" role="listbox" aria-label="Select profile language">
+                  <button type="button" class="profile-lang-opt" role="option" data-plang="en" aria-selected="true">English</button>
+                  <button type="button" class="profile-lang-opt" role="option" data-plang="zh-Hant" aria-selected="false">繁體中文</button>
+                  <button type="button" class="profile-lang-opt" role="option" data-plang="zh-Hans" aria-selected="false">简体中文</button>
+                  <button type="button" class="profile-lang-opt" role="option" data-plang="fr" aria-selected="false">Français</button>
+                  <button type="button" class="profile-lang-opt" role="option" data-plang="de" aria-selected="false">Deutsch</button>
+                  <button type="button" class="profile-lang-opt" role="option" data-plang="es" aria-selected="false">Español</button>
+                  <button type="button" class="profile-lang-opt" role="option" data-plang="ja" aria-selected="false">日本語</button>
+                </div>
+              </div>
+            </div>
+
+            <p class="profile-bio" id="profile-bio" lang="en"></p>
+          </div>
+        </div>
+
+        <span class="header-actions-divider" aria-hidden="true"></span>
+
+        <div class="lang-toggle" role="group" aria-label="Language selection">
+          <button type="button" class="lang-btn" id="btn-lang-zh" data-lang="zh" aria-pressed="true">繁體中文</button>
+          <button type="button" class="lang-btn" id="btn-lang-en" data-lang="en" aria-pressed="false">English</button>
+        </div>
       </div>
     </div>
   </header>
@@ -1370,6 +1687,133 @@
     });
 
     applyLang(resolveInitialLang());
+
+    /* ================= SUBTLE HOVER PROFILE ================= */
+    const PROFILE_BIOS = {
+      en: {
+        label: "English",
+        text: "Jacky Man-leuk Yuen is an educator specializing in secondary- and tertiary-level biochemistry, prose, and contemporary poetry, as well as an award-winning poet working at the intersection of science and literature. Holding a PhD in Biochemistry from the Faculty of Medicine at The Chinese University of Hong Kong (CUHK), he serves as a Part-time Lecturer at CUHK’s School of Biomedical Sciences, Scientific Consultant at Ayesda Bio (UK), STEAM Director at Eureka Language Services Limited, and a seasoned iGEM mentor to international teams. Bridging international literature, molecular biology, and creative technology, he currently focuses on gamified STEM and humanities education—building games and curricula that turn complex ideas into playable experiences."
+      },
+      "zh-Hant": {
+        label: "繁體中文",
+        text: "阮文略是一位專注於中學及大專程度生物化學、散文與現代詩的教育工作者，同時亦是筆耕多年的作家，致力於科學與文學的跨界實踐。他擁有香港中文大學醫學院生物化學哲學博士學位，現任香港中文大學生物醫學學院兼職講師、英國 Ayesda Bio 科研顧問、雅理加語言培訓中心 STEAM 總監，並多年擔任多支國際 iGEM 隊伍的導師。他致力連結國際文學、分子生物學與創意科技，目前專注於遊戲化 STEM 及人文教育——開發互動遊戲及課程，將複雜概念轉化為可玩、可探索的體驗。"
+      },
+      "zh-Hans": {
+        label: "简体中文",
+        text: "阮文略是一位专注于中学及大学程度生物化学、散文与现代诗的教育工作者，同时也是作家，致力于科学与文学的跨界实践。他拥有香港中文大学医学院生物化学哲学博士学位，现任香港中文大学生物医学学院兼职讲师、英国 Ayesda Bio 科研顾问、雅理加语言培训中心 STEAM 总监，并多年担任多支国际 iGEM 队伍的导师。他致力于连接国际文学、分子生物学与创意科技，目前专注于游戏化 STEM 及人文教育——开发互动游戏及课程，将复杂概念转化为可玩、可探索的体验。"
+      },
+      fr: {
+        label: "Français",
+        text: "Jacky Man-leuk Yuen est un éducateur spécialisé dans l’enseignement secondaire et universitaire de la biochimie, de la prose et de la poésie contemporaine, ainsi qu’un poète primé travaillant à la croisée des sciences et de la littérature. Titulaire d’un doctorat en biochimie de la Faculté de médecine de l’Université chinoise de Hong Kong (CUHK), il est chargé de cours à temps partiel à l’École des sciences biomédicales de la CUHK, consultant scientifique chez Ayesda Bio (Royaume-Uni), directeur STEAM chez Eureka Language Services Limited et mentor iGEM chevronné auprès d’équipes internationales. Jetant des ponts entre la littérature internationale, la biologie moléculaire et les technologies créatives, il se consacre actuellement à la ludification de l’éducation STEM et des sciences humaines, en concevant des jeux et des programmes pédagogiques qui transforment des idées complexes en expériences ludiques."
+      },
+      de: {
+        label: "Deutsch",
+        text: "Jacky Man-leuk Yuen ist ein Pädagoge mit Schwerpunkt auf Biochemie, Prosa und zeitgenössischer Lyrik im Sekundar- und Hochschulbereich sowie ein preisgekrönter Dichter, der an der Schnittstelle von Wissenschaft und Literatur arbeitet. Er promovierte in Biochemie an der Medizinischen Fakultät der Chinese University of Hong Kong (CUHK) und ist als Teilzeitdozent an der School of Biomedical Sciences der CUHK, als wissenschaftlicher Berater bei Ayesda Bio (UK), als STEAM-Direktor bei Eureka Language Services Limited sowie als langjähriger iGEM-Mentor für internationale Teams tätig. Indem er internationale Literatur, Molekularbiologie und kreative Technologien verbindet, konzentriert er sich derzeit auf spielerische MINT- und Geisteswissenschaften-Bildung – er entwickelt Spiele und Lehrpläne, die komplexe Ideen in spielbare Erlebnisse verwandeln."
+      },
+      es: {
+        label: "Español",
+        text: "Jacky Man-leuk Yuen es un educador especializado en bioquímica, prosa y poesía contemporánea a nivel secundario y universitario, así como un poeta galardonado que trabaja en la intersección de la ciencia y la literatura. Doctor en Bioquímica por la Facultad de Medicina de la Universidad China de Hong Kong (CUHK), ejerce como profesor a tiempo parcial en la Escuela de Ciencias Biomédicas de la CUHK, consultor científico en Ayesda Bio (Reino Unido), director de STEAM en Eureka Language Services Limited y experimentado mentor de iGEM para equipos internacionales. Tendiendo puentes entre la literatura internacional, la biología molecular y la tecnología creativa, actualmente se centra en la educación gamificada en STEM y humanidades, creando juegos y planes de estudio que transforman ideas complejas en experiencias jugables."
+      },
+      ja: {
+        label: "日本語",
+        text: "阮文略（Jacky Man-leuk Yuen）は、中等・高等教育レベルの生化学、散文、現代詩を専門とする教育者であり、科学と文学の交差点で活動する受賞詩人です。香港中文大学（CUHK）医学部にて生化学の博士号を取得し、現在は香港中文大学生物医学学院の非常勤講師、英国Ayesda Bioの科学顧問、Eureka Language Services LimitedのSTEAMディレクターを務めるほか、長年にわたり国際的なiGEMチームのメンターとして指導にあたっています。国際文学、分子生物学、クリエイティブ・テクノロジーを結びつけ、現在はゲーミフィケーションを取り入れたSTEMおよび人文科学教育に注力し、複雑な概念を遊べる体験へと変えるゲームやカリキュラムを制作しています。"
+      }
+    };
+
+    (function initProfile() {
+      const wrap = document.getElementById("profile-wrap");
+      const trigger = document.getElementById("profile-trigger");
+      const langSelect = document.getElementById("profile-lang-select");
+      const langBtn = document.getElementById("profile-lang-btn");
+      const langLabel = document.getElementById("profile-lang-label");
+      const bioEl = document.getElementById("profile-bio");
+      const opts = document.querySelectorAll(".profile-lang-opt");
+
+      let closeTimer = null;
+      let fadeTimer = null;
+
+      function setProfileOpen(open) {
+        clearTimeout(closeTimer);
+        wrap.classList.toggle("is-open", open);
+        trigger.setAttribute("aria-expanded", open ? "true" : "false");
+        if (!open) setLangMenuOpen(false);
+      }
+
+      function setLangMenuOpen(open) {
+        langSelect.classList.toggle("is-open", open);
+        langBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+
+      function setProfileLang(code, animate) {
+        const entry = PROFILE_BIOS[code] || PROFILE_BIOS.en;
+        langLabel.textContent = entry.label;
+        opts.forEach(opt => {
+          opt.setAttribute("aria-selected", opt.dataset.plang === code ? "true" : "false");
+        });
+
+        clearTimeout(fadeTimer);
+        if (!animate) {
+          bioEl.textContent = entry.text;
+          bioEl.setAttribute("lang", code);
+          return;
+        }
+
+        bioEl.classList.add("is-fading");
+        fadeTimer = setTimeout(() => {
+          bioEl.textContent = entry.text;
+          bioEl.setAttribute("lang", code);
+          bioEl.classList.remove("is-fading");
+        }, 160);
+      }
+
+      wrap.addEventListener("mouseenter", () => {
+        setProfileOpen(true);
+      });
+
+      wrap.addEventListener("mouseleave", () => {
+        if (langSelect.classList.contains("is-open")) return;
+        closeTimer = setTimeout(() => setProfileOpen(false), 180);
+      });
+
+      trigger.addEventListener("click", e => {
+        e.stopPropagation();
+        setProfileOpen(!wrap.classList.contains("is-open"));
+      });
+
+      langBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        setLangMenuOpen(!langSelect.classList.contains("is-open"));
+      });
+
+      opts.forEach(opt => {
+        opt.addEventListener("click", e => {
+          e.stopPropagation();
+          setProfileLang(opt.dataset.plang, true);
+          setLangMenuOpen(false);
+        });
+      });
+
+      document.addEventListener("click", e => {
+        if (!wrap.contains(e.target)) {
+          setProfileOpen(false);
+        } else if (!langSelect.contains(e.target)) {
+          setLangMenuOpen(false);
+        }
+      });
+
+      document.addEventListener("keydown", e => {
+        if (e.key !== "Escape") return;
+        if (langSelect.classList.contains("is-open")) {
+          setLangMenuOpen(false);
+          langBtn.focus();
+        } else if (wrap.classList.contains("is-open")) {
+          setProfileOpen(false);
+          trigger.focus();
+        }
+      });
+
+      setProfileLang("en", false);
+    })();
   </script>
 </body>
 </html>
