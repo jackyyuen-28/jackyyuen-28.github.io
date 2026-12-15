@@ -4,16 +4,15 @@
 
 const App = (() => {
   let state = {
-    view: 'hub', // 'hub' | 'case'
+    view: 'hub',
     caseId: null,
-    phase: 'scene', // 'scene' | 'lab' | 'deduction'
+    phase: 'scene',
     shields: 3,
-    clearedCases: {}, // { case1: 'S', ... }
+    clearedCases: {},
     dialogueQueue: [],
     dialogueIdx: 0
   };
 
-  // Load saved progress from localStorage if available
   try {
     const saved = localStorage.getItem('noir_biodetective_progress');
     if (saved) state.clearedCases = JSON.parse(saved);
@@ -27,14 +26,64 @@ const App = (() => {
 
   function init() {
     bindGlobalButtons();
+    updateLangButtons();
     renderEncyclopedia();
+    I18n.onChange(() => refreshCurrentView());
     openHub();
   }
 
+  function updateLangButtons() {
+    const cur = I18n.getMode();
+    document.querySelectorAll('.lang-switch-btn').forEach(btn => {
+      const active = btn.getAttribute('data-lang') === cur;
+      btn.className = `lang-switch-btn px-2.5 py-1 rounded-md transition-colors ${
+        active ? 'bg-sky-500 text-slate-950' : 'text-slate-400 hover:text-white'
+      }`;
+    });
+  }
+
+  function refreshCurrentView() {
+    updateLangButtons();
+    renderEncyclopedia();
+    if (!document.getElementById('vn-dialogue-bar').classList.contains('hidden')) {
+      renderDialogueLine();
+    }
+    if (state.view === 'hub') {
+      renderHub();
+    } else {
+      updateHUD();
+      const caseData = CASES.find(c => c.id === state.caseId);
+      const mountEl = document.getElementById('workspace-content');
+      if (state.phase === 'scene') SceneEngine.rerender();
+      else if (state.phase === 'deduction') DeductionEngine.rerender();
+      else if (state.phase === 'lab' && caseData) {
+        if (caseData.labType === 'elisa') LabELISA.rerender();
+        else if (caseData.labType === 'gel') LabGel.rerender();
+        else if (caseData.labType === 'tlc') LabTLC.rerender();
+        else if (caseData.labType === 'blood') LabBlood.rerender();
+        else if (caseData.labType === 'titration') LabTitration.rerender();
+        else if (caseData.labType === 'gcms') LabGCMS.rerender();
+        else if (caseData.labType === 'kinetics') LabKinetics.rerender();
+      }
+    }
+  }
+
   function bindGlobalButtons() {
+    document.querySelectorAll('.lang-switch-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        SoundFX.click();
+        I18n.setMode(btn.getAttribute('data-lang'));
+      });
+    });
+
+    document.getElementById('btn-bgm-toggle').addEventListener('click', () => {
+      const on = SoundFX.toggleBGM();
+      document.getElementById('btn-bgm-toggle').textContent = on ? '🎵 BGM: ON' : '🎵 BGM: OFF';
+    });
+
     document.getElementById('btn-sound-toggle').addEventListener('click', () => {
       const isMuted = SoundFX.toggleMute();
-      document.getElementById('btn-sound-toggle').textContent = isMuted ? '🔇 靜音' : '🔊 音效';
+      document.getElementById('btn-sound-toggle').textContent = isMuted ? '🔇 SFX: OFF' : '🔊 SFX: ON';
     });
 
     document.getElementById('btn-open-encyclopedia').addEventListener('click', () => {
@@ -60,6 +109,7 @@ const App = (() => {
     state.view = 'hub';
     state.caseId = null;
     closeDialogue();
+    SoundFX.setTheme('noir');
     document.getElementById('case-hud').classList.add('hidden');
     document.getElementById('btn-hub-return').classList.add('hidden');
     document.getElementById('hub-view').classList.remove('hidden');
@@ -70,7 +120,7 @@ const App = (() => {
   function renderHub() {
     const clearedCount = Object.keys(state.clearedCases).length;
     const grid = document.getElementById('case-cards-grid');
-    document.getElementById('hub-progress-badge').textContent = `已偵破案件：${clearedCount} / ${CASES.length}`;
+    document.getElementById('hub-progress-badge').textContent = I18n.t(`已偵破案件：${clearedCount} / ${CASES.length}`, `Solved: ${clearedCount} / ${CASES.length}`);
 
     grid.innerHTML = CASES.map((c, idx) => {
       const rank = state.clearedCases[c.id];
@@ -84,12 +134,14 @@ const App = (() => {
                 : `<span class="text-xs text-amber-400 font-bold">${c.difficulty}</span>`
               }
             </div>
-            <h3 class="text-xl font-serif-jp font-black text-white group-hover:text-sky-300 transition-colors">${c.title}</h3>
-            <p class="text-xs text-slate-400 mt-0.5 mb-3">${c.subtitle}</p>
-            <p class="text-xs text-slate-300 leading-relaxed mb-4">${c.briefing}</p>
+            <h3 class="text-xl font-serif-jp font-black text-white group-hover:text-sky-300 transition-colors">
+              ${I18n.block(c.title, c.titleEn, 'text-xs font-tech text-sky-300/90 font-bold block mt-0.5 uppercase tracking-wider')}
+            </h3>
+            <p class="text-xs text-slate-400 mt-1 mb-3">${I18n.t(c.subtitle, c.subtitleEn)}</p>
+            <p class="text-xs text-slate-300 leading-relaxed mb-4">${I18n.block(c.briefing, c.briefingEn, 'text-[11px] text-slate-400 mt-1.5 block leading-relaxed')}</p>
             <div class="p-2.5 rounded-xl bg-slate-950/75 border border-slate-800 mb-4">
-              <div class="text-[10px] text-rose-400 font-bold uppercase tracking-wider mb-1">🧪 核心生化實驗</div>
-              <div class="text-xs font-bold text-slate-100">${c.labName}</div>
+              <div class="text-[10px] text-rose-400 font-bold uppercase tracking-wider mb-1">🧪 ${I18n.t('核心生化實驗', 'Core Bio-Lab')}</div>
+              <div class="text-xs font-bold text-slate-100">${I18n.t(c.labName, c.labNameEn)}</div>
             </div>
             <div class="flex flex-wrap gap-1.5 mb-5">
               ${c.scienceTags.map(t => `<span class="text-[10px] px-2 py-0.5 rounded bg-slate-800/90 text-sky-300 border border-slate-700 font-mono-sci">${t}</span>`).join('')}
@@ -100,7 +152,7 @@ const App = (() => {
               ? 'bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white shadow-lg shadow-rose-600/25'
               : 'bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white shadow-lg shadow-sky-600/25'
           }">
-            ${rank ? '重新調查此案' : '啟動調查任務 →'}
+            ${rank ? I18n.t('重新調查此案', 'Replay Case') : I18n.t('啟動調查任務 →', 'Start Investigation →')}
           </button>
         </div>
       `;
@@ -112,10 +164,6 @@ const App = (() => {
         startCase(btn.getAttribute('data-start-case'));
       });
     });
-
-    // Render Villain Preview Avatar in Hub
-    const villainBox = document.getElementById('hub-villain-avatar');
-    if (villainBox) villainBox.innerHTML = AnimeArtwork.absinthePortraitSVG();
   }
 
   function startCase(caseId) {
@@ -150,15 +198,15 @@ const App = (() => {
     const caseData = CASES.find(c => c.id === state.caseId);
     if (!caseData) return;
 
-    document.getElementById('hud-case-title').textContent = `${caseData.code} · ${caseData.title}`;
+    document.getElementById('hud-case-title').textContent = `${caseData.code} · ${I18n.t(caseData.title, caseData.titleEn)}`;
     document.getElementById('hud-shields').innerHTML = Array.from({ length: 3 }, (_, i) =>
       `<span class="${i < state.shields ? 'text-rose-500' : 'text-slate-700'} text-base">♥</span>`
     ).join('');
 
     const phases = [
-      { id: 'scene', label: '01 現場搜查' },
-      { id: 'lab', label: '02 生化鑑識' },
-      { id: 'deduction', label: '03 真相推理' }
+      { id: 'scene', label: I18n.t('01 現場搜查', '01 Scene') },
+      { id: 'lab', label: I18n.t('02 生化鑑識', '02 Bio-Lab') },
+      { id: 'deduction', label: I18n.t('03 真相推理', '03 Deduction') }
     ];
     const stepper = document.getElementById('hud-stepper');
     stepper.innerHTML = phases.map(p => {
@@ -174,7 +222,6 @@ const App = (() => {
       `;
     }).join('');
 
-    // Allow jumping between phases for smooth review/testing
     stepper.querySelectorAll('[data-jump-phase]').forEach(btn => {
       btn.addEventListener('click', () => {
         SoundFX.click();
@@ -189,10 +236,12 @@ const App = (() => {
     if (!caseData || !mountEl) return;
 
     if (state.phase === 'scene') {
+      SoundFX.setTheme('noir');
       SceneEngine.mount(caseData, mountEl, {
         onProceedToLab: () => setPhase('lab')
       });
     } else if (state.phase === 'lab') {
+      SoundFX.setTheme('lab');
       const callbacks = { onLabComplete: () => setPhase('deduction') };
       if (caseData.labType === 'elisa') LabELISA.mount(mountEl, callbacks);
       else if (caseData.labType === 'gel') LabGel.mount(mountEl, callbacks);
@@ -202,6 +251,7 @@ const App = (() => {
       else if (caseData.labType === 'gcms') LabGCMS.mount(mountEl, callbacks);
       else if (caseData.labType === 'kinetics') LabKinetics.mount(mountEl, callbacks);
     } else if (state.phase === 'deduction') {
+      SoundFX.setTheme('deduction');
       DeductionEngine.mount(caseData, mountEl, {
         onCaseCleared: (cid, rank) => {
           state.clearedCases[cid] = rank;
@@ -211,7 +261,6 @@ const App = (() => {
     }
   }
 
-  // --- Visual Novel Dialogue System ---
   function showDialogue(lines) {
     if (!lines || !lines.length) return;
     state.dialogueQueue = lines;
@@ -229,15 +278,11 @@ const App = (() => {
     const char = CHARACTERS[line.speaker] || CHARACTERS.soma;
     const avatarWrap = document.getElementById('vn-avatar');
     avatarWrap.className = `w-20 h-20 sm:w-24 sm:h-24 rounded-2xl portrait-frame shrink-0 ${char.theme === 'crimson' ? 'villain' : ''}`;
-    if (char.avatar === 'svg:absinthe') {
-      avatarWrap.innerHTML = AnimeArtwork.absinthePortraitSVG();
-    } else {
-      avatarWrap.innerHTML = `<img src="${char.avatar}" alt="${char.name}" class="w-full h-full object-cover"/>`;
-    }
+    avatarWrap.innerHTML = `<img src="${char.avatar}" alt="${char.name}" class="w-full h-full object-cover"/>`;
 
     const nameColor = char.theme === 'crimson' ? 'text-rose-400' : char.theme === 'emerald' ? 'text-emerald-400' : 'text-sky-400';
-    document.getElementById('vn-speaker').innerHTML = `<span class="${nameColor}">${char.name}</span> <span class="text-[11px] text-slate-400 font-normal ml-2">${char.title}</span>`;
-    document.getElementById('vn-text').textContent = line.text;
+    document.getElementById('vn-speaker').innerHTML = `<span class="${nameColor}">${I18n.t(char.name, char.nameEn)}</span> <span class="text-[11px] text-slate-400 font-normal ml-2">${I18n.t(char.title, char.titleEn)}</span>`;
+    document.getElementById('vn-text').innerHTML = I18n.block(line.text, line.textEn, 'text-[11px] text-sky-200/80 mt-1 block');
     document.getElementById('vn-counter').textContent = `${state.dialogueIdx + 1} / ${state.dialogueQueue.length}`;
   }
 
@@ -257,7 +302,6 @@ const App = (() => {
     state.dialogueIdx = 0;
   }
 
-  // --- Anime Dramatic Cut-In ---
   function triggerCutIn(title, subtitle) {
     const overlay = document.getElementById('cutin-overlay');
     document.getElementById('cutin-title').textContent = title;
@@ -274,7 +318,6 @@ const App = (() => {
     updateHUD();
   }
 
-  // --- Toast Notifications ---
   function showToast(msg, type = 'info') {
     const box = document.getElementById('toast-container');
     const toast = document.createElement('div');
@@ -285,26 +328,33 @@ const App = (() => {
       : type === 'success'
       ? 'bg-emerald-600/95 border-emerald-300/60'
       : 'bg-sky-600/95 border-sky-300/60';
-    toast.className = `px-5 py-2.5 rounded-full border text-white text-xs sm:text-sm font-bold shadow-2xl animate-fade-up backdrop-blur-md ${bg}`;
+    toast.className = `px-5 py-2.5 rounded-full border text-white text-xs sm:text-sm font-bold shadow-2xl animate-fade-up backdrop-blur-md text-center ${bg}`;
     toast.textContent = msg;
     box.appendChild(toast);
     setTimeout(() => toast.remove(), 3600);
   }
 
-  // --- Forensic Science Encyclopedia ---
   function renderEncyclopedia() {
     const list = document.getElementById('encyclopedia-list');
+    const mode = I18n.getMode();
     list.innerHTML = ENCYCLOPEDIA_ENTRIES.map(e => `
       <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-700/80 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-[11px] px-2.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 font-bold">${e.tag}</span>
-          <span class="text-[11px] text-amber-300 font-mono-sci">${e.level}</span>
+          <span class="text-[11px] px-2.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 font-bold">${I18n.t(e.tag, e.tagEn)}</span>
+          <span class="text-[11px] text-amber-300 font-mono-sci">${I18n.t(e.level, e.levelEn)}</span>
         </div>
-        <h4 class="text-lg font-bold text-white">${e.title}</h4>
-        <p class="text-xs text-slate-300 leading-relaxed">${e.summary}</p>
-        <ul class="list-disc pl-5 space-y-1.5 text-xs text-slate-300 leading-relaxed pt-1">
-          ${e.details.map(d => `<li>${d}</li>`).join('')}
-        </ul>
+        <h4 class="text-lg font-bold text-white">${I18n.block(e.title, e.titleEn, 'text-xs text-sky-300 font-normal block mt-0.5')}</h4>
+        <p class="text-xs text-slate-300 leading-relaxed">${I18n.block(e.summary, e.summaryEn)}</p>
+        ${mode !== 'en' ? `
+          <ul class="list-disc pl-5 space-y-1.5 text-xs text-slate-300 leading-relaxed pt-1">
+            ${e.details.map(d => `<li>${d}</li>`).join('')}
+          </ul>
+        ` : ''}
+        ${mode !== 'zh' && e.detailsEn ? `
+          <ul class="list-disc pl-5 space-y-1.5 text-xs text-sky-200/80 leading-relaxed pt-1 border-t border-slate-800">
+            ${e.detailsEn.map(d => `<li>${d}</li>`).join('')}
+          </ul>
+        ` : ''}
       </div>
     `).join('');
   }
