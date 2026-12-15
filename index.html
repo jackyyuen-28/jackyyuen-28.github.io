@@ -3,27 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jacky Yuen ｜ 原創互動作品與科學教育典藏</title>
-  <meta name="description" content="集結七部免安裝網頁原創互動作品與雙語合成生物學乾實驗室，橫跨生化鑑識、當代詩學、歷史戰棋、電影敘事與計算生物學。" />
-  <meta property="og:title" content="Jacky Yuen ｜ 原創互動作品與科學教育典藏" />
-  <meta property="og:description" content="七部免安裝瀏覽器互動典藏與 iGEM 雙語合成生物學乾實驗室教育平台。" />
+  <title>Jacky Yuen ｜ 互動作品與科學教育檔案館</title>
+  <meta name="description" content="Jacky Yuen — 互動遊戲、當代文學、歷史戰棋與 iGEM 合成生物學乾實驗室平台。" />
+  <meta property="og:title" content="Jacky Yuen — Interactive Archive" />
+  <meta property="og:description" content="Seven browser-native interactive works and bilingual iGEM synthetic biology dry-lab platforms." />
   <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #07080A;
-      --surface: #0D0F13;
-      --surface-hover: #12151B;
-      --ink: #F2EFE9;
-      --ink-secondary: #A6A196;
-      --ink-muted: #6F6B62;
-      --gold: #C8A96E;
-      --gold-bright: #DFC48D;
-      --rule: rgba(242, 239, 233, 0.09);
-      --rule-strong: rgba(242, 239, 233, 0.16);
-      --rule-gold: rgba(200, 169, 110, 0.34);
+      --bg: #F6F3ED;
+      --surface: #FDFBF7;
+      --surface-hover: #FFFFFF;
+      --ink: #161513;
+      --ink-secondary: #524E47;
+      --ink-muted: #847E73;
+      --gold: #8C6D3F;
+      --gold-bright: #6F532B;
+      --rule: rgba(22, 21, 19, 0.10);
+      --rule-strong: rgba(22, 21, 19, 0.18);
+      --rule-gold: rgba(140, 109, 63, 0.45);
+      --shadow-card: 0 1px 2px rgba(22, 21, 19, 0.03);
+      --shadow-hover: 0 18px 42px rgba(22, 21, 19, 0.08);
 
       --font-serif: 'Cormorant Garamond', 'Noto Serif TC', Georgia, serif;
       --font-sans: 'Plus Jakarta Sans', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -51,7 +53,7 @@
       min-height: 100vh;
       font-family: var(--font-sans);
       background-color: var(--bg);
-      background-image: radial-gradient(ellipse 70% 38% at 50% 0%, rgba(200, 169, 110, 0.06), transparent 70%);
+      background-image: radial-gradient(ellipse 80% 42% at 50% 0%, rgba(255, 255, 255, 0.72), transparent 72%);
       background-repeat: no-repeat;
       color: var(--ink);
       line-height: 1.6;
@@ -82,7 +84,7 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(7, 8, 10, 0.84);
+      background: rgba(246, 243, 237, 0.88);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--rule);
@@ -190,55 +192,50 @@
     }
 
     .lang-btn[aria-pressed="true"] {
-      background: var(--gold);
-      color: #07080A;
+      background: var(--ink);
+      color: #FDFBF7;
       font-weight: 600;
     }
 
     /* ================= HERO ================= */
     .hero {
-      padding: clamp(60px, 9vw, 108px) 0 clamp(40px, 6vw, 64px);
+      padding: clamp(64px, 9.5vw, 112px) 0 clamp(40px, 6vw, 60px);
     }
 
     .hero-eyebrow {
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 500;
-      letter-spacing: 0.22em;
+      letter-spacing: 0.24em;
       text-transform: uppercase;
       color: var(--gold);
-      margin-bottom: 22px;
+      margin-bottom: 18px;
     }
 
     .hero-title {
-      font-family: var(--font-serif);
-      font-size: clamp(2.4rem, 5.4vw, 4.6rem);
-      font-weight: 500;
-      line-height: 1.08;
-      letter-spacing: -0.015em;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(3rem, 6.6vw, 5.6rem);
+      font-weight: 400;
+      line-height: 1.04;
+      letter-spacing: -0.02em;
       color: var(--ink);
       max-width: 960px;
-      margin-bottom: 24px;
-    }
-
-    html[lang="zh-Hant"] .hero-title {
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      line-height: 1.18;
+      margin-bottom: 20px;
     }
 
     .hero-title em {
       font-style: italic;
-      color: var(--gold-bright);
+      color: var(--gold);
       font-weight: 400;
     }
 
-    .hero-subtitle {
-      max-width: 660px;
-      font-size: 15.5px;
-      line-height: 1.8;
-      color: var(--ink-secondary);
-      margin-bottom: 48px;
+    .hero-disciplines {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 44px;
     }
 
     /* Architectural Ledger Strip */
@@ -396,13 +393,15 @@
       flex-direction: column;
       background: var(--surface);
       border: 1px solid var(--rule);
-      transition: border-color 0.45s var(--ease-editorial), background-color 0.45s var(--ease-editorial), transform 0.45s var(--ease-editorial);
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.45s var(--ease-editorial), background-color 0.45s var(--ease-editorial), box-shadow 0.45s var(--ease-editorial), transform 0.45s var(--ease-editorial);
       overflow: hidden;
     }
 
     .work-card:hover {
       border-color: var(--rule-gold);
       background: var(--surface-hover);
+      box-shadow: var(--shadow-hover);
       transform: translateY(-2px);
     }
 
@@ -420,8 +419,7 @@
     .work-media {
       position: relative;
       aspect-ratio: 16 / 10;
-      background-color: #05070B;
-      background-image: radial-gradient(circle at 50% 35%, rgba(200, 169, 110, 0.08), transparent 72%);
+      background-color: #EDE8DF;
       overflow: hidden;
       border-bottom: 1px solid var(--rule);
     }
@@ -451,28 +449,28 @@
     }
 
     .work-media.media-eternity img {
-      filter: saturate(0.78) contrast(1.06) brightness(0.88);
+      filter: saturate(0.88) contrast(1.03);
     }
 
     .work-media.media-ww2 img {
-      filter: contrast(1.08) brightness(0.92);
+      filter: contrast(1.05);
     }
 
     .work-media.media-contain {
-      background: radial-gradient(circle at 50% 45%, #0D121D 0%, #05070B 78%);
-      padding: 16px;
+      background: radial-gradient(circle at 50% 45%, #161B26 0%, #0E1117 80%);
+      padding: 18px;
     }
 
     .work-media.media-contain img {
       object-fit: contain;
-      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.72));
+      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.55));
     }
 
     .work-vignette {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: linear-gradient(180deg, rgba(7, 8, 10, 0.05) 0%, rgba(7, 8, 10, 0) 55%, rgba(7, 8, 10, 0.42) 100%);
+      box-shadow: inset 0 0 0 1px rgba(22, 21, 19, 0.04);
     }
 
     .work-body {
@@ -616,14 +614,16 @@
       justify-content: space-between;
       background: var(--surface);
       border: 1px solid var(--rule);
+      box-shadow: var(--shadow-card);
       padding: clamp(26px, 3vw, 36px);
       gap: 22px;
-      transition: border-color 0.45s var(--ease-editorial), background-color 0.45s var(--ease-editorial), transform 0.45s var(--ease-editorial);
+      transition: border-color 0.45s var(--ease-editorial), background-color 0.45s var(--ease-editorial), box-shadow 0.45s var(--ease-editorial), transform 0.45s var(--ease-editorial);
     }
 
     .edu-card:hover {
       border-color: var(--rule-gold);
       background: var(--surface-hover);
+      box-shadow: var(--shadow-hover);
       transform: translateY(-2px);
     }
 
@@ -650,12 +650,14 @@
       padding: 22px clamp(22px, 3vw, 32px);
       background: var(--surface);
       border: 1px solid var(--rule);
-      transition: border-color 0.45s var(--ease-editorial), background-color 0.45s var(--ease-editorial);
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.45s var(--ease-editorial), background-color 0.45s var(--ease-editorial), box-shadow 0.45s var(--ease-editorial);
     }
 
     .citation-strip:hover {
       border-color: var(--rule-gold);
       background: var(--surface-hover);
+      box-shadow: var(--shadow-hover);
     }
 
     .citation-left {
@@ -801,8 +803,6 @@
     <div class="container header-inner">
       <a class="brand" href="#top" id="brand-link">
         <span class="brand-name">JACKY YUEN</span>
-        <span class="brand-divider" aria-hidden="true"></span>
-        <span class="brand-sub" data-i18n="brandSub">作品館</span>
       </a>
 
       <nav class="primary-nav" aria-label="Primary Navigation">
@@ -821,11 +821,9 @@
     <!-- Hero -->
     <section class="hero">
       <div class="container">
-        <div class="hero-eyebrow" data-i18n="heroEyebrow">JACKY YUEN · 原創互動典藏</div>
-        <h1 class="hero-title" id="hero-title">互動世界與科學教育典藏</h1>
-        <p class="hero-subtitle" data-i18n="heroSubtitle">
-          集結七部免安裝網頁原創互動作品與雙語合成生物學乾實驗室，橫跨生化鑑識、當代詩學、歷史戰棋、電影敘事與計算生物學。
-        </p>
+        <div class="hero-eyebrow">SELECTED WORKS</div>
+        <h1 class="hero-title">Interactive <em>Archive</em></h1>
+        <p class="hero-disciplines">GAMES · LITERATURE · SCIENCE</p>
 
         <div class="ledger" aria-label="Archive Overview">
           <div class="ledger-item">
@@ -905,14 +903,10 @@
     const I18N = {
       zh: {
         htmlLang: "zh-Hant",
-        pageTitle: "Jacky Yuen ｜ 原創互動作品與科學教育典藏",
-        metaDesc: "集結七部免安裝網頁原創互動作品與雙語合成生物學乾實驗室，橫跨生化鑑識、當代詩學、歷史戰棋、電影敘事與計算生物學。",
-        brandSub: "作品館",
+        pageTitle: "Jacky Yuen ｜ 互動作品與科學教育檔案館",
+        metaDesc: "Jacky Yuen — 互動遊戲、當代文學、歷史戰棋與 iGEM 合成生物學乾實驗室平台。",
         navWorks: "互動作品",
         navEducation: "科學教育",
-        heroEyebrow: "JACKY YUEN · 原創互動典藏",
-        heroTitleHtml: "互動世界與科學教育典藏",
-        heroSubtitle: "集結七部免安裝網頁原創互動作品與雙語合成生物學乾實驗室，橫跨生化鑑識、當代詩學、歷史戰棋、電影敘事與計算生物學。",
         statWorks: "原創互動作品",
         statStages: "戰役、舞台與鑑識章節",
         statCurriculum: "雙語乾實驗室教材檔案",
@@ -926,21 +920,17 @@
         sec2Eyebrow: "第二部 · 科學教育與乾實驗室",
         sec2Title: "合成生物學乾實驗室與雙語課程",
         sec2Desc: "獨立於互動遊戲館之外，專為香港高小（P5–P6）與高中（S4–S6）師生課堂教學及居家自學設計的開放式計算生物學教育生態。",
-        footerCopy: "© 2026 Jacky Yuen · 原創互動作品與科學教育典藏",
+        footerCopy: "© 2026 Jacky Yuen · 互動作品與科學教育檔案館",
         footerWorks: "作品總覽",
         footerEdu: "乾實驗室",
         footerNote: "免安裝瀏覽器即時體驗"
       },
       en: {
         htmlLang: "en",
-        pageTitle: "Jacky Yuen — Interactive Works & STEM Education Archive",
-        metaDesc: "A curated collection of seven browser-native interactive works and bilingual synthetic biology dry-lab platforms spanning forensic chemistry, world poetry, historical strategy, cinema, and computational modeling.",
-        brandSub: "ARCHIVE",
+        pageTitle: "Jacky Yuen — Interactive Archive",
+        metaDesc: "Seven browser-native interactive works and bilingual iGEM synthetic biology dry-lab platforms.",
         navWorks: "Works",
         navEducation: "Education",
-        heroEyebrow: "JACKY YUEN · INTERACTIVE ARCHIVE",
-        heroTitleHtml: "Worlds of <em>Play, Literature &amp; Science</em>",
-        heroSubtitle: "A curated collection of seven browser-native interactive works and bilingual synthetic biology dry-lab platforms spanning forensic chemistry, world poetry, historical strategy, cinema, and computational modeling.",
         statWorks: "Interactive Works",
         statStages: "Stages, Battles & Cases",
         statCurriculum: "Bilingual Curriculum Files",
@@ -1350,9 +1340,6 @@
         const key = el.getAttribute("data-i18n");
         if (dict[key] !== undefined) el.textContent = dict[key];
       });
-
-      const heroTitle = document.getElementById("hero-title");
-      if (heroTitle) heroTitle.innerHTML = dict.heroTitleHtml;
 
       document.querySelectorAll(".lang-btn").forEach(btn => {
         btn.setAttribute("aria-pressed", btn.dataset.lang === currentLang ? "true" : "false");
