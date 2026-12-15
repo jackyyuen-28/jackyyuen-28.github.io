@@ -1,0 +1,511 @@
+/* Bio-Type: Tactical Lab — Japanese Shonen Manga Stylesheet */
+:root {
+  --manga-paper: #f5f0e4;
+  --manga-cream: #fffdf8;
+  --manga-ink: #111827;
+  --manga-ink-soft: #334155;
+  --manga-cyan: #06b6d4;
+  --manga-emerald: #10b981;
+  --manga-amber: #f59e0b;
+  --manga-crimson: #ef4444;
+  --manga-violet: #8b5cf6;
+  --manga-blue: #2563eb;
+  --shadow-sm: 3px 3px 0 #111827;
+  --shadow-md: 5px 5px 0 #111827;
+  --shadow-lg: 7px 7px 0 #111827;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--manga-paper);
+  color: var(--manga-ink);
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-image:
+    radial-gradient(rgba(17, 24, 39, 0.085) 1px, transparent 1px),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0%, rgba(245, 240, 228, 0.9) 100%);
+  background-size: 16px 16px, 100% 100%;
+}
+
+.font-manga-display {
+  font-family: 'Bangers', 'Dela Gothic One', 'Noto Sans TC', sans-serif;
+  letter-spacing: 0.04em;
+}
+
+.font-manga-jp {
+  font-family: 'Dela Gothic One', 'Noto Sans TC', sans-serif;
+}
+
+.font-mono-lab {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Manga Panel & Ink Borders */
+.manga-panel {
+  background: var(--manga-cream);
+  border: 3px solid var(--manga-ink);
+  box-shadow: var(--shadow-md);
+  border-radius: 12px;
+  position: relative;
+}
+
+.manga-panel-sm {
+  background: var(--manga-cream);
+  border: 2.5px solid var(--manga-ink);
+  box-shadow: var(--shadow-sm);
+  border-radius: 10px;
+}
+
+.manga-btn {
+  border: 2.5px solid var(--manga-ink);
+  box-shadow: 3px 3px 0 #111827;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+  cursor: pointer;
+  user-select: none;
+}
+
+.manga-btn:hover:not(:disabled) {
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 4.5px 4.5px 0 #111827;
+}
+
+.manga-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #111827;
+}
+
+.manga-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: 2px 2px 0 rgba(17, 24, 39, 0.45);
+}
+
+.manga-ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #111827;
+  color: #facc15;
+  padding: 4px 14px;
+  transform: skewX(-10deg);
+  border: 2px solid #111827;
+  box-shadow: 3px 3px 0 #06b6d4;
+}
+
+.manga-ribbon > * {
+  transform: skewX(10deg);
+}
+
+/* Top Navigation Bar */
+.manga-topbar {
+  background: #fffdf8;
+  border-bottom: 3px solid #111827;
+  box-shadow: 0 4px 0 rgba(17, 24, 39, 0.12);
+  position: sticky;
+  top: 0;
+  z-index: 45;
+}
+
+/* Halftone Overlay helper */
+.halftone-bg {
+  background-image: radial-gradient(rgba(17, 24, 39, 0.11) 1.1px, transparent 1.1px);
+  background-size: 9px 9px;
+}
+
+.speedlines-bg {
+  background: repeating-conic-gradient(
+    from 0deg at 50% 50%,
+    rgba(17, 24, 39, 0.045) 0deg 4deg,
+    transparent 4deg 11deg
+  );
+}
+
+/* School Colors */
+.school-NT { --school-color: #7c3aed; --school-bg: #f3e8ff; }
+.school-NF { --school-color: #059669; --school-bg: #d1fae5; }
+.school-SJ { --school-color: #2563eb; --school-bg: #dbeafe; }
+.school-SP { --school-color: #d97706; --school-bg: #fef3c7; }
+
+/* Kingdom Colors */
+.kgd-Bacteria { --kgd-color: #059669; --kgd-bg: #d1fae5; }
+.kgd-Plant    { --kgd-color: #16a34a; --kgd-bg: #dcfce7; }
+.kgd-Fungi    { --kgd-color: #d97706; --kgd-bg: #fef3c7; }
+.kgd-Animal   { --kgd-color: #e11d48; --kgd-bg: #ffe4e6; }
+.kgd-Virus    { --kgd-color: #7c3aed; --kgd-bg: #ede9fe; }
+
+/* Setup Cards */
+.mbti-card {
+  background: #fffdf8;
+  border: 2.5px solid #111827;
+  box-shadow: 3px 3px 0 #111827;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+
+.mbti-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 5px 5px 0 #111827;
+}
+
+.mbti-card.is-selected {
+  background: #fef9c3;
+  border-color: #111827;
+  box-shadow: 0 0 0 3px #facc15, 5px 5px 0 #111827;
+}
+
+.org-card {
+  background: #fffdf8;
+  border: 2.5px solid #111827;
+  box-shadow: 3px 3px 0 #111827;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.org-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 5px 5px 0 #111827;
+}
+
+.org-card.is-selected {
+  background: #ecfdf5;
+  box-shadow: 0 0 0 3px #10b981, 5px 5px 0 #111827;
+}
+
+/* Manga Arena & Combatant Frames */
+.arena-stage {
+  background:
+    radial-gradient(circle at 50% 48%, rgba(250, 204, 21, 0.14) 0%, transparent 56%),
+    repeating-conic-gradient(from 0deg at 50% 50%, rgba(17, 24, 39, 0.035) 0deg 3deg, transparent 3deg 10deg),
+    #fbf7ed;
+  border: 3px solid #111827;
+  box-shadow: var(--shadow-md);
+  border-radius: 14px;
+  position: relative;
+  overflow: hidden;
+}
+
+.portrait-frame {
+  border: 3px solid #111827;
+  box-shadow: 4px 4px 0 #111827;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #111827;
+  position: relative;
+}
+
+.portrait-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Manga Speech Bubble (Fukidashi) */
+.manga-bubble {
+  position: relative;
+  background: #ffffff;
+  color: #111827;
+  border: 2.5px solid #111827;
+  box-shadow: 3px 3px 0 #111827;
+  border-radius: 14px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  opacity: 0;
+  transform: scale(0.88) translateY(4px);
+  transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+
+.manga-bubble.show {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+.manga-bubble::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  bottom: -10px;
+  width: 14px;
+  height: 14px;
+  background: #ffffff;
+  border-right: 2.5px solid #111827;
+  border-bottom: 2.5px solid #111827;
+  transform: rotate(45deg);
+}
+
+/* HP Bar Fighting-Game Manga Style */
+.hp-track {
+  height: 14px;
+  background: #1e293b;
+  border: 2.5px solid #111827;
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+}
+
+.hp-fill {
+  height: 100%;
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, transparent 55%);
+}
+
+/* Hand Cards */
+.hand-tray {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 18px 12px 10px;
+  scrollbar-width: thin;
+}
+
+@media (min-width: 1024px) {
+  .hand-tray {
+    justify-content: center;
+    gap: 0;
+  }
+  .hand-tray .manga-card {
+    margin-left: -14px;
+  }
+  .hand-tray .manga-card:first-child {
+    margin-left: 0;
+  }
+}
+
+.manga-card {
+  width: 112px;
+  min-width: 112px;
+  height: 166px;
+  background: #fffdf8;
+  border: 2.5px solid #111827;
+  box-shadow: 3px 3px 0 #111827;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+  user-select: none;
+  flex-shrink: 0;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, z-index 0s;
+}
+
+.manga-card:hover {
+  transform: translateY(-14px) scale(1.05);
+  box-shadow: 6px 10px 0 #111827;
+  z-index: 30;
+}
+
+.manga-card.is-selected {
+  transform: translateY(-18px) scale(1.07);
+  box-shadow: 0 0 0 3px #facc15, 6px 12px 0 #111827;
+  z-index: 35;
+}
+
+.card-type-B { --card-accent: #475569; --card-tint: #e2e8f0; }
+.card-type-P { --card-accent: #d97706; --card-tint: #fef3c7; }
+.card-type-G { --card-accent: #2563eb; --card-tint: #dbeafe; }
+.card-type-T { --card-accent: #dc2626; --card-tint: #fee2e2; }
+.card-type-R { --card-accent: #059669; --card-tint: #d1fae5; }
+.card-type-E { --card-accent: #7c3aed; --card-tint: #ede9fe; }
+
+.card-art-window {
+  height: 76px;
+  border-bottom: 2px solid #111827;
+  background: var(--card-tint);
+  position: relative;
+  overflow: hidden;
+}
+
+.card-art-window img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Plasmid Slot */
+.plasmid-slot {
+  border: 2.5px dashed #475569;
+  background: #f8fafc;
+  border-radius: 10px;
+  min-height: 92px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: all 0.16s ease;
+}
+
+.plasmid-slot.is-filled {
+  border-style: solid;
+  border-color: #111827;
+  background: #fffdf8;
+  box-shadow: 2px 2px 0 #111827;
+}
+
+.plasmid-slot.can-equip {
+  border-style: solid;
+  border-color: #0284c7;
+  background: #e0f2fe;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.35), 3px 3px 0 #111827;
+  cursor: pointer;
+  animation: pulseEquip 1s infinite ease-in-out;
+}
+
+@keyframes pulseEquip {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+/* Combat Animations */
+@keyframes mangaShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-10px) rotate(-4deg); filter: brightness(1.4) contrast(1.3); }
+  45% { transform: translateX(10px) rotate(4deg); }
+  70% { transform: translateX(-6px) rotate(-2deg); }
+}
+
+@keyframes mangaHeal {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 transparent); }
+  50% { transform: scale(1.06); filter: drop-shadow(0 0 18px #10b981); }
+}
+
+@keyframes mangaAttackUp {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.1) translateY(-14px); }
+  100% { transform: scale(1); }
+}
+
+@keyframes mangaAttackDown {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.1) translateY(14px); }
+  100% { transform: scale(1); }
+}
+
+.anim-dmg { animation: mangaShake 0.42s ease-out; }
+.anim-heal { animation: mangaHeal 0.55s ease-out; }
+.anim-atk { animation: mangaAttackUp 0.32s ease-out; }
+.anim-atk-ai { animation: mangaAttackDown 0.32s ease-out; }
+
+/* Manga Cut-In Overlay */
+.cutin-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(17, 24, 39, 0.36);
+}
+
+.cutin-strip {
+  width: 100%;
+  max-width: 980px;
+  height: 150px;
+  background: linear-gradient(95deg, #111827 0%, #1e293b 55%, #0f172a 100%);
+  border-top: 5px solid #facc15;
+  border-bottom: 5px solid #facc15;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 28px;
+  position: relative;
+  overflow: hidden;
+  transform: skewY(-2deg);
+  animation: cutinSlide 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.cutin-strip.is-ai {
+  border-top-color: #ef4444;
+  border-bottom-color: #ef4444;
+}
+
+.cutin-speedlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    -18deg,
+    rgba(255, 255, 255, 0.08) 0px,
+    rgba(255, 255, 255, 0.08) 4px,
+    transparent 4px,
+    transparent 16px
+  );
+  pointer-events: none;
+}
+
+@keyframes cutinSlide {
+  0% { opacity: 0; transform: skewY(-2deg) translateX(-18%) scaleY(0.7); }
+  18% { opacity: 1; transform: skewY(-2deg) translateX(0) scaleY(1); }
+  80% { opacity: 1; transform: skewY(-2deg) translateX(0) scaleY(1); }
+  100% { opacity: 0; transform: skewY(-2deg) translateX(18%) scaleY(0.85); }
+}
+
+/* Floating Comic Starburst Damage */
+.dmg-burst {
+  position: absolute;
+  z-index: 40;
+  pointer-events: none;
+  font-family: 'Bangers', 'Dela Gothic One', sans-serif;
+  font-size: 28px;
+  letter-spacing: 0.04em;
+  padding: 4px 12px;
+  border: 2.5px solid #111827;
+  box-shadow: 3px 3px 0 #111827;
+  border-radius: 10px;
+  transform: rotate(-6deg);
+  animation: dmgPop 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes dmgPop {
+  0% { opacity: 0; transform: translateY(10px) scale(0.5) rotate(-10deg); }
+  25% { opacity: 1; transform: translateY(-10px) scale(1.18) rotate(-4deg); }
+  100% { opacity: 0; transform: translateY(-38px) scale(0.95) rotate(2deg); }
+}
+
+/* SVG Impact Overlay */
+.fx-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 38;
+}
+
+@keyframes fxFlash {
+  0% { opacity: 0; transform: scale(0.55) rotate(-12deg); }
+  25% { opacity: 1; transform: scale(1.12) rotate(0deg); }
+  100% { opacity: 0; transform: scale(1.35) rotate(8deg); }
+}
+
+.fx-anim {
+  animation: fxFlash 0.55s ease-out forwards;
+}
+
+/* Scrollbar styling */
+.scroll-manga::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scroll-manga::-webkit-scrollbar-track {
+  background: rgba(17, 24, 39, 0.06);
+  border-radius: 999px;
+}
+.scroll-manga::-webkit-scrollbar-thumb {
+  background: rgba(17, 24, 39, 0.35);
+  border-radius: 999px;
+}

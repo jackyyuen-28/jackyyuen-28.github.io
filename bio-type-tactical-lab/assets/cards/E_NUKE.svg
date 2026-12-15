@@ -1,0 +1,47 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg-E_NUKE" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef2f2"/>
+      <stop offset="100%" stop-color="#fca5a5"/>
+    </linearGradient>
+    <pattern id="dots-E_NUKE" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.4" fill="#111827" opacity="0.12"/>
+    </pattern>
+    <radialGradient id="glow-E_NUKE" cx="50%" cy="46%" r="50%">
+      <stop offset="0%" stop-color="#dc2626" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#dc2626" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg-E_NUKE)"/>
+  <rect width="256" height="256" fill="url(#dots-E_NUKE)"/>
+  <circle cx="128" cy="122" r="112" fill="url(#glow-E_NUKE)"/>
+  <polygon points="186,128 312.9,123.4 312.9,132.6" fill="#111827" opacity="0.11"/>
+<polygon points="184.3,141.9 308.7,167.8 306.5,176.7" fill="#111827" opacity="0.11"/>
+<polygon points="179.4,155 293.9,209.9 289.6,218" fill="#111827" opacity="0.11"/>
+<polygon points="171.4,166.5 269.5,247.2 263.4,254.1" fill="#111827" opacity="0.11"/>
+<polygon points="160.9,175.7 236.9,277.6 229.3,282.8" fill="#111827" opacity="0.11"/>
+<polygon points="148.6,182.2 197.9,299.3 189.3,302.6" fill="#111827" opacity="0.11"/>
+<polygon points="135,185.6 154.9,311 145.7,312.2" fill="#111827" opacity="0.11"/>
+<polygon points="121,185.6 110.3,312.2 101.1,311" fill="#111827" opacity="0.11"/>
+<polygon points="107.4,182.2 66.7,302.6 58.1,299.3" fill="#111827" opacity="0.11"/>
+<polygon points="95.1,175.7 26.7,282.8 19.1,277.6" fill="#111827" opacity="0.11"/>
+<polygon points="84.6,166.5 -7.4,254.1 -13.5,247.2" fill="#111827" opacity="0.11"/>
+<polygon points="76.6,155 -33.6,218 -37.9,209.9" fill="#111827" opacity="0.11"/>
+<polygon points="71.7,141.9 -50.5,176.7 -52.7,167.8" fill="#111827" opacity="0.11"/>
+<polygon points="70,128 -56.9,132.6 -56.9,123.4" fill="#111827" opacity="0.11"/>
+<polygon points="71.7,114.1 -52.7,88.2 -50.5,79.3" fill="#111827" opacity="0.11"/>
+<polygon points="76.6,101 -37.9,46.1 -33.6,38" fill="#111827" opacity="0.11"/>
+<polygon points="84.6,89.5 -13.5,8.8 -7.4,1.9" fill="#111827" opacity="0.11"/>
+<polygon points="95.1,80.3 19.1,-21.6 26.7,-26.8" fill="#111827" opacity="0.11"/>
+<polygon points="107.4,73.8 58.1,-43.3 66.7,-46.6" fill="#111827" opacity="0.11"/>
+<polygon points="121,70.4 101.1,-55 110.3,-56.2" fill="#111827" opacity="0.11"/>
+<polygon points="135,70.4 145.7,-56.2 154.9,-55" fill="#111827" opacity="0.11"/>
+<polygon points="148.6,73.8 189.3,-46.6 197.9,-43.3" fill="#111827" opacity="0.11"/>
+<polygon points="160.9,80.3 229.3,-26.8 236.9,-21.6" fill="#111827" opacity="0.11"/>
+<polygon points="171.4,89.5 263.4,1.9 269.5,8.8" fill="#111827" opacity="0.11"/>
+<polygon points="179.4,101 289.6,38 293.9,46.1" fill="#111827" opacity="0.11"/>
+<polygon points="184.3,114.1 306.5,79.3 308.7,88.2" fill="#111827" opacity="0.11"/>
+
+  <polygon points="128,18 152,72 212,42 182,98 238,124 182,152 214,210 154,182 128,238 102,182 42,210 74,152 18,124 74,98 44,42 104,72" fill="#ef4444" stroke="#111827" stroke-width="5.5"/><polygon points="128,46 146,88 186,68 164,108 206,126 164,146 186,184 146,164 128,206 110,164 70,184 92,146 50,126 92,108 70,68 110,88" fill="#f97316" stroke="#111827" stroke-width="4"/><circle cx="128" cy="126" r="34" fill="#fef08a" stroke="#111827" stroke-width="4.5"/>
+  <rect x="4" y="4" width="248" height="248" fill="none" stroke="#111827" stroke-width="6"/>
+</svg>

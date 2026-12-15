@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bio-Type: Tactical Lab | 戰術實驗室 3v3 漫畫卡牌對戰</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Dela+Gothic+One&family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+TC:wght@500;700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="manga-topbar px-3 sm:px-6 py-2.5">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <a href="https://jackyyuen-28.github.io/" class="manga-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-black">
+          <span>←</span>
+          <span data-i18n="backArchive">返回作品館</span>
+        </a>
+        <div class="flex items-center gap-2">
+          <div class="manga-ribbon">
+            <span class="font-manga-display text-sm sm:text-base tracking-wider" data-i18n="gameTitle">BIO-TYPE: 戰術實驗室</span>
+          </div>
+          <span class="hidden md:inline text-xs font-bold text-slate-600" data-i18n="gameSubtitle">3v3 合成生物學 × 科研人格漫畫對戰</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="openManual(0)" class="manga-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-300 text-slate-900 text-xs font-black">
+          <span>📖</span>
+          <span data-i18n="manualBtn">戰術說明書</span>
+        </button>
+
+        <button type="button" id="btn-sound" onclick="toggleSound()" class="manga-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-black">
+          🔊 <span>音效：開</span>
+        </button>
+
+        <div class="inline-flex rounded-lg border-2 border-slate-900 bg-white p-0.5 shadow-[2px_2px_0_#111827]" role="group" aria-label="Language toggle">
+          <button id="lang-btn-zh" type="button" onclick="setLanguage('zh')" class="px-3 py-1 rounded-md text-xs font-black transition bg-slate-900 text-amber-300">繁體中文</button>
+          <button id="lang-btn-en" type="button" onclick="setLanguage('en')" class="px-3 py-1 rounded-md text-xs font-black transition text-slate-700">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SETUP SCREEN -->
+  <main id="screen-setup" class="flex-1 w-full max-w-[1400px] mx-auto px-3 sm:px-6 py-5">
+    <div class="manga-panel p-4 sm:p-6 mb-5 halftone-bg">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <h1 class="font-manga-jp text-2xl sm:text-3xl font-black text-slate-900 tracking-tight" data-i18n="setupHeading">戰術部署：組建你的 3v3 生物戰隊</h1>
+          <p class="text-xs sm:text-sm font-bold text-slate-700 mt-1" data-i18n="setupSub">先選擇一位 MBTI 科研指揮官，再招募 3 隻跨界門模式生物出戰！</p>
+        </div>
+        <button type="button" onclick="randomDraft()" class="manga-btn px-4 py-2 rounded-xl bg-cyan-300 text-slate-900 text-xs sm:text-sm font-black shrink-0" data-i18n="randomDraftBtn">
+          🎲 隨機推薦編隊
+        </button>
+      </div>
+      <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px] font-bold">
+        <div class="px-3 py-1.5 rounded-lg border-2 border-slate-900 bg-white" data-i18n="counterKingdomHint">界門克制 (×1.5)：細菌 → 植物 → 真菌 → 動物 → 病毒 → 細菌</div>
+        <div class="px-3 py-1.5 rounded-lg border-2 border-slate-900 bg-white" data-i18n="counterSchoolHint">學派克制 (×1.2)：理性派 NT → 理想派 NF → 護衛派 SJ → 藝術派 SP → 理性派 NT</div>
+      </div>
+      <div class="mt-2 px-3 py-1.5 rounded-lg border-2 border-slate-900 bg-amber-100 text-[11px]">
+        <strong data-i18n="synergyGuideTitle">四大被動共鳴 (Synergy)：</strong>
+        <span data-i18n="synergyGuideBody">NT+病毒(攻擊+5基傷) · NF+植物(回合初+10HP) · SJ+細菌(初始MaxHP+15) · SP+真菌(技能-1MAT)</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- STEP 1: MBTI COMMANDER -->
+      <section class="lg:col-span-5 manga-panel p-4 flex flex-col">
+        <div class="flex items-center justify-between border-b-2 border-slate-900 pb-2 mb-3">
+          <span class="font-black text-sm text-slate-900" data-i18n="step1Label">STEP 1 · 選擇科研官 (MBTI)</span>
+          <span class="text-[11px] font-mono-lab font-bold px-2 py-0.5 rounded bg-violet-200 border border-slate-900">16 TYPES</span>
+        </div>
+        <div id="setup-mbti-grid" class="grid grid-cols-2 gap-2.5 max-h-[540px] overflow-y-auto scroll-manga pr-1"></div>
+      </section>
+
+      <!-- STEP 2: 3v3 ORGANISMS -->
+      <section class="lg:col-span-7 manga-panel p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between border-b-2 border-slate-900 pb-2">
+          <span class="font-black text-sm text-slate-900" data-i18n="step2Label">STEP 2 · 招募 3 隻模式生物</span>
+          <span class="text-[11px] font-mono-lab font-bold px-2 py-0.5 rounded bg-emerald-200 border border-slate-900">3 / 11 ROSTER</span>
+        </div>
+
+        <div id="setup-roster" class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl border-2 border-slate-900 bg-amber-50"></div>
+        <div id="setup-synergy-banner" class="px-3 py-2 rounded-xl border-2 border-slate-900 bg-white text-xs font-bold"></div>
+
+        <div id="setup-org-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[340px] overflow-y-auto scroll-manga pr-1"></div>
+
+        <div id="setup-org-preview" class="p-3 rounded-xl border-2 border-slate-900 bg-slate-50"></div>
+
+        <button id="btn-start" type="button" onclick="startGame()" disabled class="manga-btn w-full py-3.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-slate-900 font-black text-base tracking-wide" data-i18n="startBattleBtn">
+          ⚡ 進入漫畫對決場 (INITIALIZE)
+        </button>
+      </section>
+    </div>
+  </main>
+
+  <!-- BATTLE SCREEN -->
+  <main id="screen-battle" class="hidden flex-1 w-full max-w-[1440px] mx-auto px-2.5 sm:px-5 py-3 flex flex-col gap-3">
+    <!-- Battle Status Strip -->
+    <div class="manga-panel-sm px-3 py-2 flex flex-wrap items-center justify-between gap-2 bg-white">
+      <div id="ui-turn" class="px-3 py-1 rounded-lg border-2 border-slate-900 bg-cyan-300 text-slate-900 text-xs font-black">PLAYER TURN</div>
+      <div id="ui-log" class="flex-1 mx-2 px-3 py-1 rounded-lg border-2 border-slate-900 text-[11px] font-mono-lab font-bold truncate text-center bg-emerald-100 text-slate-900">...</div>
+      <button id="btn-endturn" type="button" onclick="endTurn()" class="manga-btn px-4 py-1.5 rounded-lg bg-rose-500 text-white text-xs font-black" data-i18n="endTurnBtn">結束回合</button>
+    </div>
+
+    <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-0">
+      <!-- LEFT: MANGA COMBAT ARENA -->
+      <section class="lg:col-span-7 arena-stage p-3 sm:p-4 flex flex-col justify-between gap-3">
+        <!-- AI Combatant Row -->
+        <div class="manga-panel-sm p-3 bg-rose-50/90 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3 flex-1 min-w-0">
+            <div id="ai-ava-wrap" class="portrait-frame w-20 h-20 sm:w-24 sm:h-24 shrink-0 relative">
+              <img id="ai-ava-img" src="" alt="AI Organism"/>
+              <div id="ai-fx-layer" class="fx-overlay"></div>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span id="ai-name" class="text-sm sm:text-base font-black text-slate-900 truncate">AI Organism</span>
+                <span id="ai-kgd" class="text-[10px] font-black px-1.5 py-0.5 rounded border-2 border-slate-900">Bacteria</span>
+              </div>
+              <div class="flex items-center justify-between text-xs font-mono-lab font-black mb-1">
+                <span>HP</span>
+                <span><span id="ai-hp">0</span> / <span id="ai-maxhp">0</span></span>
+              </div>
+              <div class="hp-track mb-1.5">
+                <div id="ai-hp-bar" class="hp-fill bg-rose-500" style="width: 100%"></div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div id="ai-status" class="flex flex-wrap gap-1"></div>
+                <span class="px-2 py-0.5 rounded border-2 border-slate-900 bg-amber-200 text-xs font-mono-lab font-black">⚔ <span id="ai-atk">0</span></span>
+              </div>
+              <div id="ai-plasmids" class="flex flex-wrap gap-1 mt-1.5"></div>
+            </div>
+          </div>
+
+          <!-- AI Rival Persona & Bench -->
+          <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0 relative">
+            <div id="ai-speech" class="manga-bubble max-w-[210px] sm:absolute sm:-top-12 sm:right-0 z-20">...</div>
+            <div class="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-xl border-2 border-slate-900">
+              <img id="ai-rival-img" src="" alt="Rival" class="w-10 h-10 rounded-lg border border-slate-900 object-cover"/>
+              <div class="text-left leading-tight">
+                <div id="ai-persona-name" class="text-[11px] font-black text-slate-900"></div>
+                <div id="ai-persona-role" class="text-[9px] text-slate-600"></div>
+                <div class="mt-0.5 flex items-center gap-1">
+                  <span id="ai-mbti-name" class="text-[10px] font-mono-lab font-bold"></span>
+                  <span id="ai-mbti-badge"></span>
+                </div>
+              </div>
+            </div>
+            <div id="ai-bench-dots" class="flex items-center gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- VS & COUNTER STRIP -->
+        <div class="flex items-center justify-center py-1">
+          <span id="vs-counter-badge" class="font-manga-display px-4 py-1 rounded-full border-2 border-slate-900 bg-white text-slate-900 text-base shadow-[2px_2px_0_#111827]">VS</span>
+        </div>
+
+        <!-- PLAYER Combatant Row -->
+        <div class="manga-panel-sm p-3 bg-cyan-50/90 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <!-- Bench & Commander Skill -->
+          <div class="flex flex-col gap-2 sm:w-56 shrink-0">
+            <div class="p-2 rounded-xl border-2 border-slate-900 bg-white">
+              <div class="text-[10px] font-black text-slate-600 mb-1" data-i18n="benchTitle">備戰區 BENCH（免費切換）</div>
+              <div id="p-bench" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <button id="btn-mbti" type="button" onclick="useMbtiSkill()" class="manga-btn p-2 rounded-xl bg-violet-100 hover:bg-violet-200 text-left flex items-center gap-2">
+              <img id="p-cmd-img" src="" alt="Commander" class="w-10 h-10 rounded-lg border-2 border-slate-900 object-cover bg-white shrink-0"/>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span id="p-mbti-id" class="text-[10px] font-mono-lab font-black text-violet-900 truncate">INTJ</span>
+                  <span id="p-mbti-cd" class="text-[10px] font-mono-lab font-black">READY</span>
+                </div>
+                <div id="p-mbti-skill-name" class="text-xs font-black text-slate-900 truncate">Skill</div>
+                <div id="p-mbti-skill-desc" class="text-[9.5px] text-slate-700 leading-tight line-clamp-2">...</div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Active Player Organism -->
+          <div class="flex items-center gap-3 flex-1 min-w-0 flex-row-reverse sm:flex-row">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span id="p-name" class="text-sm sm:text-base font-black text-slate-900 truncate">Player Organism</span>
+                <span id="p-kgd" class="text-[10px] font-black px-1.5 py-0.5 rounded border-2 border-slate-900">Bacteria</span>
+              </div>
+              <div class="flex items-center justify-between text-xs font-mono-lab font-black mb-1">
+                <span>HP</span>
+                <span><span id="p-hp">0</span> / <span id="p-maxhp">0</span></span>
+              </div>
+              <div class="hp-track mb-1.5">
+                <div id="p-hp-bar" class="hp-fill bg-emerald-500" style="width: 100%"></div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div id="p-status" class="flex flex-wrap gap-1"></div>
+                <span class="px-2 py-0.5 rounded border-2 border-slate-900 bg-amber-200 text-xs font-mono-lab font-black">⚔ <span id="p-atk">0</span></span>
+              </div>
+              <div id="p-plasmids" class="flex flex-wrap gap-1 mt-1.5"></div>
+            </div>
+            <div id="p-ava-wrap" class="portrait-frame w-24 h-24 sm:w-28 sm:h-28 shrink-0 relative">
+              <img id="p-ava-img" src="" alt="Player Organism"/>
+              <div id="p-fx-layer" class="fx-overlay"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: COMMAND CONSOLE, PLASMID WORKBENCH & HAND -->
+      <aside class="lg:col-span-5 manga-panel p-3 flex flex-col gap-3 bg-[#fffdf8]">
+        <!-- Resources & Skills -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-black text-slate-900 uppercase" data-i18n="resTitle">生物能量與招式 (SKILLS)</span>
+            <div class="flex items-center gap-2 font-mono-lab text-xs font-black">
+              <span class="px-2.5 py-1 rounded-lg border-2 border-slate-900 bg-amber-200">⚡ ATP <span id="p-atp">3</span>/10</span>
+              <span class="px-2.5 py-1 rounded-lg border-2 border-slate-900 bg-emerald-200">🧪 MAT <span id="p-mat">3</span>/10</span>
+            </div>
+          </div>
+          <div id="p-skills" class="flex flex-col gap-1.5"></div>
+        </div>
+
+        <!-- Plasmid Workbench -->
+        <div class="border-t-2 border-slate-900 pt-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
+            <span class="text-xs font-black text-slate-900 uppercase" data-i18n="plasmidTitle">質粒裝配台 (3-SLOT WORKBENCH)</span>
+            <span class="text-[10px] font-bold text-slate-600" data-i18n="plasmidHint">順序：[B]骨架 → [P]啟動子 → [G]基因(1~3) → [T]終止子</span>
+          </div>
+          <div id="p-slots" class="flex gap-2"></div>
+        </div>
+
+        <!-- Hand Tray -->
+        <div class="border-t-2 border-slate-900 pt-2.5 flex-1 flex flex-col min-h-[195px]">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[11px] font-black text-slate-800" data-i18n="handTitle">戰術手牌（上限 7 張）</span>
+            <button id="btn-recycle" type="button" onclick="recycleHand()" class="manga-btn px-2.5 py-1 rounded-lg bg-slate-100 text-[10px] font-black text-slate-900" data-i18n="recycleBtn">
+              ♻️ 回收重抽 (1次/回合)
+            </button>
+          </div>
+          <div id="p-hand" class="hand-tray flex-1"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- MANGA CUT-IN HOST -->
+  <div id="cutin-host"></div>
+
+  <!-- PLASMID REPORT MODAL -->
+  <div id="modal-report" class="fixed inset-0 z-[130] hidden bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="manga-panel max-w-md w-full p-5 text-center bg-white">
+      <div class="text-4xl mb-1">🧬✨</div>
+      <h2 class="font-manga-jp text-xl font-black text-slate-900 mb-1" data-i18n="plasmidReportTitle">質粒轉錄完成！</h2>
+      <p class="text-xs font-bold text-slate-600 mb-3" data-i18n="plasmidReportSub">融合基因組件已永久加持於當前出戰生物身上：</p>
+      <div id="report-logs" class="p-3 rounded-xl border-2 border-slate-900 bg-slate-900 text-amber-300 font-mono-lab text-xs text-left space-y-1 mb-4"></div>
+      <button type="button" onclick="closeReport()" class="manga-btn w-full py-2.5 rounded-xl bg-cyan-300 text-slate-900 font-black text-sm" data-i18n="confirmBtn">確認繼續</button>
+    </div>
+  </div>
+
+  <!-- BILINGUAL OFFICIAL MANUAL MODAL -->
+  <div id="modal-manual" class="fixed inset-0 z-[140] hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="manga-panel max-w-4xl w-full max-h-[88vh] flex flex-col bg-[#fffdf8] overflow-hidden">
+      <div class="px-4 py-3 border-b-2 border-slate-900 bg-amber-100 flex items-center justify-between gap-2 shrink-0">
+        <h2 class="font-black text-sm sm:text-base text-slate-900" data-i18n="manualTitle">BIO-TYPE: TACTICAL LAB 官方雙語戰術說明書</h2>
+        <button type="button" onclick="closeManual()" class="manga-btn px-3 py-1 rounded-lg bg-white text-xs font-black">✕</button>
+      </div>
+      <div id="manual-tabs" class="px-4 py-2.5 border-b-2 border-slate-900 bg-white flex flex-wrap gap-2 shrink-0"></div>
+      <div id="manual-body" class="p-4 overflow-y-auto scroll-manga flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ENDGAME MODAL -->
+  <div id="modal-end" class="fixed inset-0 z-[150] hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="manga-panel max-w-md w-full p-6 text-center bg-slate-900 text-white">
+      <div id="end-icon" class="text-6xl mb-3">🏆</div>
+      <h1 id="end-title" class="font-manga-display text-4xl mb-2 text-amber-300">VICTORY</h1>
+      <p id="end-desc" class="text-sm text-slate-300 mb-6"></p>
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button type="button" onclick="location.reload()" class="manga-btn px-6 py-2.5 rounded-xl bg-amber-300 text-slate-900 font-black text-sm" data-i18n="restartBtn">重新部署 RESTART</button>
+        <a href="https://jackyyuen-28.github.io/" class="manga-btn px-6 py-2.5 rounded-xl bg-white text-slate-900 font-black text-sm" data-i18n="backPortalBtn">返回作品館</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="audio.js"></script>
+  <script src="engine.js"></script>
+</body>
+</html>
