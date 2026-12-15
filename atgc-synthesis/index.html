@@ -117,10 +117,10 @@
     }
   </style>
 </head>
-<body class="relative flex flex-col min-h-screen lg:h-screen w-screen overflow-y-auto lg:overflow-hidden select-none">
+<body class="relative flex flex-col min-h-screen w-full overflow-x-hidden overflow-y-auto select-none">
 
   <!-- SLIM TOP HEADER BAR (~48px) -->
-  <header class="w-full px-3 sm:px-5 pt-2.5 pb-1.5 shrink-0 z-30">
+  <header class="w-full px-3 sm:px-5 pt-2 pb-1 shrink-0 z-30">
     <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2 bg-[#FAF9F6]/95 backdrop-blur-md border border-[rgba(24,24,27,0.1)] rounded-2xl px-3.5 py-1.5 shadow-[0_2px_10px_rgba(24,24,27,0.04)]">
 
       <!-- Left Cluster: Archive, Setup (in-game), Title & Compact Meta -->
@@ -246,25 +246,25 @@
   </main>
 
   <!-- GAMEPLAY WORKBENCH VIEW (MAXIMIZED PLAY SPACE) -->
-  <section id="game-view" class="view flex-col items-center w-full flex-1 lg:min-h-0 px-3 sm:px-5 pb-3 pt-1 animate-fade-in z-10">
-    <div class="w-full max-w-[1440px] flex flex-col flex-1 lg:min-h-0 gap-2.5">
+  <section id="game-view" class="view flex-col items-center w-full flex-1 px-3 sm:px-5 pb-3 pt-1 animate-fade-in z-10">
+    <div class="w-full max-w-[1440px] flex flex-col flex-1 gap-2.5">
 
       <!-- Main 12-Column Arena: 2 (Opponents) + 8 (Expanded Bench) + 2 (Market) -->
-      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 lg:min-h-0">
+      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 items-stretch">
 
         <!-- Left (col-span-2): Compact Opponent Sequencers -->
-        <aside class="lg:col-span-2 panel-surface rounded-2xl p-2.5 flex flex-col lg:min-h-0">
+        <aside class="lg:col-span-2 panel-surface rounded-2xl p-2.5 flex flex-col">
           <div class="flex items-center justify-between mb-2 px-1 shrink-0">
             <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#57534E]" data-i18n="opponentsTitle">對手定序儀</h3>
             <span class="w-1.5 h-1.5 rounded-full bg-[#7A6342]/60"></span>
           </div>
-          <div id="bh-opponents-container" class="flex-1 overflow-y-auto space-y-2 no-scrollbar min-h-0"></div>
+          <div id="bh-opponents-container" class="flex-1 overflow-y-auto space-y-2 no-scrollbar max-h-[380px]"></div>
         </aside>
 
         <!-- Center (col-span-8): Spacious Primary Synthesis Workbench -->
-        <div class="lg:col-span-8 panel-surface rounded-3xl p-3.5 sm:p-4 flex flex-col lg:min-h-0">
+        <div class="lg:col-span-8 panel-surface rounded-3xl p-3 sm:p-4 flex flex-col">
           <!-- Workbench Toolbar -->
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b border-[rgba(24,24,27,0.08)] shrink-0">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2 border-b border-[rgba(24,24,27,0.08)] shrink-0">
             <div class="flex items-center gap-3">
               <span class="font-serif-ed text-base sm:text-lg font-semibold text-[#18181B]" data-i18n="benchBadge">個人實驗工作檯</span>
               <div class="bg-white px-3 py-1 rounded-xl border border-[rgba(24,24,27,0.1)] flex items-center gap-2 shadow-xs">
@@ -295,63 +295,75 @@
           </div>
 
           <!-- Twin Architectural Frosted-Glass Tubes -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1 lg:min-h-0">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 flex-1">
             <!-- Tube Alpha -->
-            <div class="tube-glass p-3.5 sm:p-4 flex flex-col lg:min-h-0">
-              <div class="flex justify-between items-center mb-1.5 shrink-0">
-                <span class="font-serif-ed text-base font-semibold text-[#18181B]" data-i18n="tubeAlpha">試管 α · Tube Alpha</span>
-                <span class="text-[11px] bg-[#FAF9F6] px-2.5 py-0.5 rounded-lg border border-[rgba(24,24,27,0.1)] font-mono-ed font-semibold text-[#5C492E]">
-                  <span data-i18n="lblYield">產量</span>: <span id="bh-p-s0-val" class="text-sm font-bold text-[#18181B]">0</span> <span data-i18n="lblPts">分</span>
-                </span>
+            <div class="tube-glass p-3 sm:p-3.5 flex flex-col justify-between">
+              <div>
+                <div class="flex justify-between items-center mb-1">
+                  <span class="font-serif-ed text-base font-semibold text-[#18181B]" data-i18n="tubeAlpha">試管 α · Tube Alpha</span>
+                  <span class="text-[11px] bg-[#FAF9F6] px-2 py-0.5 rounded-lg border border-[rgba(24,24,27,0.1)] font-mono-ed font-semibold text-[#5C492E]">
+                    <span data-i18n="lblYield">產量</span>: <span id="bh-p-s0-val" class="text-sm font-bold text-[#18181B]">0</span> <span data-i18n="lblPts">分</span>
+                  </span>
+                </div>
+                <div class="flex justify-between text-[10px] font-mono-ed text-[#858076] px-5 mb-1">
+                  <span>5' → 3' <span data-i18n="lblTemplate">(模板)</span></span>
+                  <span>3' ← 5' <span data-i18n="lblComp">(互補)</span></span>
+                </div>
+                <div class="relative px-2">
+                  <div class="absolute left-4 top-2 bottom-2 w-0.5 bg-[rgba(122,99,66,0.18)] rounded-full pointer-events-none"></div>
+                  <div class="absolute right-4 top-2 bottom-2 w-0.5 bg-[rgba(122,99,66,0.18)] rounded-full pointer-events-none"></div>
+                  <div id="bh-p-s0-cards" class="flex flex-col justify-start gap-1.5 w-full py-1 relative z-10"></div>
+                </div>
               </div>
-              <div class="flex justify-between text-[10px] font-mono-ed text-[#858076] px-3 mb-1.5 shrink-0">
-                <span>5' → 3' <span data-i18n="lblTemplate">(模板)</span></span>
-                <span>3' ← 5' <span data-i18n="lblComp">(互補)</span></span>
-              </div>
-              <div id="bh-p-s0-cards" class="flex-1 flex flex-col justify-center gap-1.5 w-full overflow-y-auto no-scrollbar py-1"></div>
-              <div class="mt-2.5 grid grid-cols-2 gap-2 shrink-0">
-                <button onclick="harvestStrand(0, 0)" id="btn-harvest-s0" class="col-span-2 py-2 bg-[#FAF9F6] hover:bg-[#EFECE5] text-[#5C492E] border border-[#7A6342]/30 rounded-xl text-xs font-semibold transition-colors cursor-pointer" data-i18n="btnHarvest">收割研發經費</button>
-                <button onclick="plantToStrand(0, 'EXTEND')" id="btn-extend-s0" class="col-span-1 py-2 bg-[#F0F9FF] hover:bg-[#0369A1] hover:text-white text-[#0369A1] border border-[#BAE6FD] rounded-xl text-xs font-semibold transition-colors hidden cursor-pointer" data-i18n="btnExtend">延伸模板</button>
-                <button onclick="plantToStrand(0, 'PAIR')" id="btn-pair-s0" class="col-span-1 py-2 bg-[#ECFDF5] hover:bg-[#15803D] hover:text-white text-[#15803D] border border-[#A7F3D0] rounded-xl text-xs font-semibold transition-colors hidden cursor-pointer" data-i18n="btnPair">互補配對</button>
+              <div class="mt-2 flex gap-1.5 shrink-0">
+                <button onclick="plantToStrand(0, 'EXTEND')" id="btn-extend-s0" class="flex-1 py-1.5 bg-[#F0F9FF] hover:bg-[#0369A1] hover:text-white text-[#0369A1] border border-[#BAE6FD] rounded-xl text-xs font-semibold transition-colors hidden cursor-pointer" data-i18n="btnExtend">延伸模板</button>
+                <button onclick="plantToStrand(0, 'PAIR')" id="btn-pair-s0" class="flex-1 py-1.5 bg-[#ECFDF5] hover:bg-[#15803D] hover:text-white text-[#15803D] border border-[#A7F3D0] rounded-xl text-xs font-semibold transition-colors hidden cursor-pointer" data-i18n="btnPair">互補配對</button>
+                <button onclick="harvestStrand(0, 0)" id="btn-harvest-s0" class="flex-1 py-1.5 bg-[#FAF9F6] hover:bg-[#EFECE5] text-[#5C492E] border border-[#7A6342]/30 rounded-xl text-xs font-semibold transition-colors cursor-pointer" data-i18n="btnHarvest">收割經費</button>
               </div>
             </div>
 
             <!-- Tube Beta -->
-            <div class="tube-glass p-3.5 sm:p-4 flex flex-col lg:min-h-0">
-              <div class="flex justify-between items-center mb-1.5 shrink-0">
-                <span class="font-serif-ed text-base font-semibold text-[#18181B]" data-i18n="tubeBeta">試管 β · Tube Beta</span>
-                <span class="text-[11px] bg-[#FAF9F6] px-2.5 py-0.5 rounded-lg border border-[rgba(24,24,27,0.1)] font-mono-ed font-semibold text-[#5C492E]">
-                  <span data-i18n="lblYield">產量</span>: <span id="bh-p-s1-val" class="text-sm font-bold text-[#18181B]">0</span> <span data-i18n="lblPts">分</span>
-                </span>
+            <div class="tube-glass p-3 sm:p-3.5 flex flex-col justify-between">
+              <div>
+                <div class="flex justify-between items-center mb-1">
+                  <span class="font-serif-ed text-base font-semibold text-[#18181B]" data-i18n="tubeBeta">試管 β · Tube Beta</span>
+                  <span class="text-[11px] bg-[#FAF9F6] px-2 py-0.5 rounded-lg border border-[rgba(24,24,27,0.1)] font-mono-ed font-semibold text-[#5C492E]">
+                    <span data-i18n="lblYield">產量</span>: <span id="bh-p-s1-val" class="text-sm font-bold text-[#18181B]">0</span> <span data-i18n="lblPts">分</span>
+                  </span>
+                </div>
+                <div class="flex justify-between text-[10px] font-mono-ed text-[#858076] px-5 mb-1">
+                  <span>5' → 3' <span data-i18n="lblTemplate">(模板)</span></span>
+                  <span>3' ← 5' <span data-i18n="lblComp">(互補)</span></span>
+                </div>
+                <div class="relative px-2">
+                  <div class="absolute left-4 top-2 bottom-2 w-0.5 bg-[rgba(122,99,66,0.18)] rounded-full pointer-events-none"></div>
+                  <div class="absolute right-4 top-2 bottom-2 w-0.5 bg-[rgba(122,99,66,0.18)] rounded-full pointer-events-none"></div>
+                  <div id="bh-p-s1-cards" class="flex flex-col justify-start gap-1.5 w-full py-1 relative z-10"></div>
+                </div>
               </div>
-              <div class="flex justify-between text-[10px] font-mono-ed text-[#858076] px-3 mb-1.5 shrink-0">
-                <span>5' → 3' <span data-i18n="lblTemplate">(模板)</span></span>
-                <span>3' ← 5' <span data-i18n="lblComp">(互補)</span></span>
-              </div>
-              <div id="bh-p-s1-cards" class="flex-1 flex flex-col justify-center gap-1.5 w-full overflow-y-auto no-scrollbar py-1"></div>
-              <div class="mt-2.5 grid grid-cols-2 gap-2 shrink-0">
-                <button onclick="harvestStrand(0, 1)" id="btn-harvest-s1" class="col-span-2 py-2 bg-[#FAF9F6] hover:bg-[#EFECE5] text-[#5C492E] border border-[#7A6342]/30 rounded-xl text-xs font-semibold transition-colors cursor-pointer" data-i18n="btnHarvest">收割研發經費</button>
-                <button onclick="plantToStrand(1, 'EXTEND')" id="btn-extend-s1" class="col-span-1 py-2 bg-[#F0F9FF] hover:bg-[#0369A1] hover:text-white text-[#0369A1] border border-[#BAE6FD] rounded-xl text-xs font-semibold transition-colors hidden cursor-pointer" data-i18n="btnExtend">延伸模板</button>
-                <button onclick="plantToStrand(1, 'PAIR')" id="btn-pair-s1" class="col-span-1 py-2 bg-[#ECFDF5] hover:bg-[#15803D] hover:text-white text-[#15803D] border border-[#A7F3D0] rounded-xl text-xs font-semibold transition-colors hidden cursor-pointer" data-i18n="btnPair">互補配對</button>
+              <div class="mt-2 flex gap-1.5 shrink-0">
+                <button onclick="plantToStrand(1, 'EXTEND')" id="btn-extend-s1" class="flex-1 py-1.5 bg-[#F0F9FF] hover:bg-[#0369A1] hover:text-white text-[#0369A1] border border-[#BAE6FD] rounded-xl text-xs font-semibold transition-colors hidden cursor-pointer" data-i18n="btnExtend">延伸模板</button>
+                <button onclick="plantToStrand(1, 'PAIR')" id="btn-pair-s1" class="flex-1 py-1.5 bg-[#ECFDF5] hover:bg-[#15803D] hover:text-white text-[#15803D] border border-[#A7F3D0] rounded-xl text-xs font-semibold transition-colors hidden cursor-pointer" data-i18n="btnPair">互補配對</button>
+                <button onclick="harvestStrand(0, 1)" id="btn-harvest-s1" class="flex-1 py-1.5 bg-[#FAF9F6] hover:bg-[#EFECE5] text-[#5C492E] border border-[#7A6342]/30 rounded-xl text-xs font-semibold transition-colors cursor-pointer" data-i18n="btnHarvest">收割經費</button>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Right (col-span-2): Compact Reagent Market Pool -->
-        <aside class="lg:col-span-2 panel-surface rounded-2xl p-2.5 flex flex-col lg:min-h-0">
+        <aside class="lg:col-span-2 panel-surface rounded-2xl p-2.5 flex flex-col">
           <div class="flex items-center justify-between mb-2 px-1 shrink-0">
             <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#7A6342]" data-i18n="marketTitle">試劑市場池</h3>
             <span class="text-[9px] font-mono-ed text-[#858076] uppercase" data-i18n="marketSub">Phase 3</span>
           </div>
-          <div id="bh-market-container" class="flex-1 overflow-y-auto space-y-2.5 no-scrollbar min-h-0 flex flex-col justify-start"></div>
+          <div id="bh-market-container" class="flex-1 overflow-y-auto space-y-2.5 no-scrollbar flex flex-col justify-start max-h-[380px]"></div>
         </aside>
 
       </div>
 
       <!-- EXPANDED FULL-WIDTH FIFO HAND QUEUE TRAY -->
-      <div class="w-full bg-[#FAF9F6] border border-[rgba(24,24,27,0.1)] rounded-2xl px-4 py-3 shrink-0 shadow-[0_2px_12px_rgba(24,24,27,0.04)]">
-        <div class="flex justify-between items-center mb-2">
+      <div class="w-full bg-[#FAF9F6] border border-[rgba(24,24,27,0.1)] rounded-2xl px-4 py-2.5 shrink-0 shadow-[0_2px_12px_rgba(24,24,27,0.04)]">
+        <div class="flex justify-between items-center mb-1.5">
           <div class="flex items-center gap-2">
             <span class="inline-block w-2 h-2 rounded-full bg-[#7A6342]"></span>
             <span class="text-[11px] text-[#5C492E] font-bold tracking-wide" data-i18n="queueFront">最前端（優先合成） →</span>
@@ -359,7 +371,7 @@
           <span class="text-[11px] text-[#858076] font-medium hidden md:inline" data-i18n="queueHint">嚴格先進先出隊列：後方分子處於待機狀態，需依序合成推進</span>
           <span class="text-[11px] text-[#858076] font-semibold tracking-wide" data-i18n="queueBack">← 隊列尾端</span>
         </div>
-        <div id="bh-hand-container" class="flex gap-3 overflow-x-auto py-1.5 px-1 no-scrollbar justify-start items-center min-h-[8.5rem]"></div>
+        <div id="bh-hand-container" class="flex gap-2.5 overflow-x-auto py-1 px-1 no-scrollbar justify-start items-center min-h-[7rem]"></div>
       </div>
 
     </div>
@@ -1328,12 +1340,18 @@
       return `<div class="flex-1 mx-2"></div>`;
     }
 
-    function renderTubeBaseChip(card) {
+    function renderTubeBaseChip(card, expectedHint = null) {
       if (!card) {
-        return `<div class="w-10 h-9 rounded-xl border border-dashed border-[rgba(24,24,27,0.16)] bg-[#F4F2EE]/40 shrink-0"></div>`;
+        if (expectedHint) {
+          return `
+            <div class="w-14 h-8 rounded-lg border border-dashed border-[#7A6342]/45 bg-[#FAF9F6] flex items-center justify-center shrink-0" title="Pair with ${expectedHint}">
+              <span class="font-mono-ed text-[10px] font-bold text-[#7A6342]/70">${expectedHint}?</span>
+            </div>`;
+        }
+        return `<div class="w-14 h-8 rounded-lg border border-dashed border-[rgba(24,24,27,0.16)] bg-[#F4F2EE]/60 shrink-0"></div>`;
       }
       return `
-        <div class="w-10 h-9 rounded-xl border flex items-center justify-center gap-1 px-1 shrink-0 shadow-xs" style="background:${card.bg}; border-color:${card.border}; color:${card.ink}">
+        <div class="w-14 h-8 rounded-lg border flex items-center justify-center gap-1.5 px-1.5 shrink-0 shadow-xs" style="background:${card.bg}; border-color:${card.border}; color:${card.ink}">
           ${renderMoleculeSvg(card.id, 'w-4 h-4 shrink-0')}
           <span class="font-mono-ed font-bold text-xs">${card.id}</span>
         </div>`;
@@ -1377,12 +1395,15 @@
         for (let j = 0; j < 6; j++) {
           const l = tb.left[j];
           const r = tb.right[j];
-          const opacity = (l || r) ? 'opacity-100' : 'opacity-40';
+          const isNextPairSlot = (l && !r && j === tb.right.length);
+          const expectedHint = isNextPairSlot ? (l.pair === '?' ? '★' : l.pair) : null;
+          const rowOpacity = (l || r) ? 'opacity-100' : 'opacity-45';
           cardsHtml += `
-            <div class="flex w-full max-w-[230px] mx-auto items-center justify-between ${opacity}">
+            <div class="flex w-full max-w-[260px] mx-auto items-center justify-between ${rowOpacity}">
+              <span class="w-3 text-[9px] font-mono-ed text-[#858076] text-right mr-1 shrink-0">${j + 1}</span>
               ${renderTubeBaseChip(l)}
               ${renderBondHtml(l, r)}
-              ${renderTubeBaseChip(r)}
+              ${renderTubeBaseChip(r, expectedHint)}
             </div>`;
         }
         document.getElementById(`bh-p-s${i}-cards`).innerHTML = cardsHtml;
@@ -1422,18 +1443,18 @@
           </div>` : '';
 
         handHtml += `
-          <div class="flex-shrink-0 w-24 h-32 sm:w-28 sm:h-36 rounded-2xl border flex flex-col items-center justify-between p-2.5 relative overflow-hidden transition-all duration-200 ${isFront ? 'hand-card-front -translate-y-1 z-20' : 'opacity-90 z-10'}" style="background:${card.bg}; border-color:${isFront ? '#7A6342' : card.border}">
+          <div class="flex-shrink-0 w-20 h-24 sm:w-24 sm:h-28 rounded-2xl border flex flex-col items-center justify-between p-2 relative overflow-hidden transition-all duration-200 ${isFront ? 'hand-card-front -translate-y-0.5 z-20' : 'opacity-90 z-10'}" style="background:${card.bg}; border-color:${isFront ? '#7A6342' : card.border}">
             ${lockOverlay}
             <div class="w-full flex items-center justify-between relative z-10">
-              <span class="font-mono-ed text-sm font-bold" style="color:${card.ink}">${card.id}</span>
+              <span class="font-mono-ed text-xs sm:text-sm font-bold" style="color:${card.ink}">${card.id}</span>
               ${bondDots}
             </div>
             <div class="relative z-10 flex items-center justify-center my-auto">
-              ${renderMoleculeSvg(card.id, 'w-12 h-12 sm:w-14 sm:h-14')}
+              ${renderMoleculeSvg(card.id, 'w-10 h-10 sm:w-11 sm:h-11')}
             </div>
             <div class="w-full text-center relative z-10">
-              <div class="text-[11px] font-bold truncate" style="color:${card.ink}">${cardName}</div>
-              <div class="text-[9px] font-medium opacity-75 truncate" style="color:${card.ink}">${cardTag}</div>
+              <div class="text-[10px] font-bold truncate" style="color:${card.ink}">${cardName}</div>
+              <div class="text-[8px] font-medium opacity-75 truncate" style="color:${card.ink}">${cardTag}</div>
             </div>
           </div>`;
       });
