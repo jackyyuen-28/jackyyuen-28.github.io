@@ -1,0 +1,1240 @@
+// Bio-Type: Tactical Lab — Japanese Manga Edition Game Engine
+
+(function () {
+  const G = {
+    lang: 'zh',
+    screen: 'setup',
+    player: {
+      id: 'player', label: 'Player', mbti: null, roster: [], activeIdx: 0,
+      res: { atp: 3, mat: 3 }, hand: [], slots: [[], [], []], mbtiCd: 0
+    },
+    ai: {
+      id: 'ai', label: 'AI', persona: null, mbti: null, roster: [], activeIdx: 0,
+      res: { atp: 3, mat: 3 }, hand: [], slots: [[], [], []], mbtiCd: 0
+    },
+    deck: [],
+    turn: 'player',
+    turnData: { recycled: false },
+    selHandIdx: null,
+    manualTab: 0,
+    previewOrgId: 'ecoli'
+  };
+
+  window.G = G;
+
+  function t(key) {
+    return (window.I18N[G.lang] && window.I18N[G.lang][key]) || key;
+  }
+
+  function resolveInitialLang() {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get('lang');
+    if (q === 'en' || q === 'zh') return q;
+    try {
+      const saved = localStorage.getItem('jy_portal_lang');
+      if (saved === 'en' || saved === 'zh') return saved;
+    } catch (_) {}
+    return 'zh';
+  }
+
+  window.setLanguage = function (lang) {
+    G.lang = lang === 'en' ? 'en' : 'zh';
+    try { localStorage.setItem('jy_portal_lang', G.lang); } catch (_) {}
+    document.documentElement.lang = G.lang === 'zh' ? 'zh-Hant' : 'en';
+
+    const btnZh = document.getElementById('lang-btn-zh');
+    const btnEn = document.getElementById('lang-btn-en');
+    if (btnZh && btnEn) {
+      btnZh.className = `px-3 py-1 rounded-md text-xs font-black transition ${G.lang === 'zh' ? 'bg-slate-900 text-amber-300' : 'text-slate-700 hover:bg-slate-200'}`;
+      btnEn.className = `px-3 py-1 rounded-md text-xs font-black transition ${G.lang === 'en' ? 'bg-slate-900 text-amber-300' : 'text-slate-700 hover:bg-slate-200'}`;
+    }
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const k = el.getAttribute('data-i18n');
+      if (window.I18N[G.lang][k] !== undefined) {
+        el.textContent = window.I18N[G.lang][k];
+      }
+    });
+
+    updateSoundButton();
+    if (G.screen === 'setup') {
+      renderSetup();
+    } else if (G.screen === 'battle') {
+      updateBattleUI();
+    } else if (G.screen === 'end') {
+      updateBattleUI();
+      renderEndModal(G.ai.roster.every((o) => o.hp <= 0));
+    }
+    if (!document.getElementById('modal-manual').classList.contains('hidden')) {
+      renderManual();
+    }
+  };
+
+  window.toggleSound = function () {
+    if (window.SFX) window.SFX.toggleMute();
+    updateSoundButton();
+  };
+
+  function updateSoundButton() {
+    const btn = document.getElementById('btn-sound');
+    if (!btn) return;
+    const muted = window.SFX ? window.SFX.isMuted() : false;
+    btn.innerHTML = `${muted ? '🔇' : '🔊'} <span>${muted ? t('soundOff') : t('soundOn')}</span>`;
+  }
+
+  // ---------------- SETUP SCREEN ----------------
+  function renderSetup() {
+    renderSetupMbti();
+    renderSetupOrganisms();
+    renderSetupRoster();
+    renderOrgPreview();
+    updateSynergyBanner();
+    checkSetupReady();
+  }
+
+  function renderSetupMbti() {
+    const grid = document.getElementById('setup-mbti-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    window.MBTI_ROSTER.forEach((m) => {
+      const school = window.MBTI_TYPES[m.type];
+      const skill = window.MBTI_SKILLS[m.skill];
+      const isSel = G.player.mbti && G.player.mbti.id === m.id;
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `mbti-card school-${m.type} p-2.5 text-left flex flex-col gap-1.5 ${isSel ? 'is-selected' : ''}`;
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[10px] font-black px-1.5 py-0.5 rounded border-2 border-slate-900" style="background: var(--school-bg); color: var(--school-color);">${m.type}</span>
+          <span class="font-mono-lab text-xs font-extrabold text-slate-900">${m.id}</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <img src="${school.img}" alt="${m.id}" class="w-10 h-10 rounded-lg border-2 border-slate-900 object-cover shrink-0 bg-white"/>
+          <div class="min-w-0">
+            <div class="text-xs font-black text-slate-900 truncate">${G.lang === 'zh' ? m.zh : m.en}</div>
+            <div class="text-[10px] text-slate-600 leading-tight line-clamp-2">${G.lang === 'zh' ? m.descZh : m.descEn}</div>
+          </div>
+        </div>
+        <div class="mt-auto text-[10px] font-bold px-2 py-1 rounded border border-slate-900/30 bg-slate-100 text-slate-800 truncate">
+          ⚡ ${G.lang === 'zh' ? skill.zh : skill.en}
+        </div>
+      `;
+      card.onclick = () => {
+        if (window.SFX) window.SFX.play('click');
+        G.player.mbti = m;
+        renderSetupMbti();
+        updateSynergyBanner();
+        checkSetupReady();
+      };
+      grid.appendChild(card);
+    });
+  }
+
+  function renderSetupOrganisms() {
+    const grid = document.getElementById('setup-org-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    window.ORGANISMS.forEach((o) => {
+      const k = window.KINGDOMS[o.kingdom];
+      const selIdx = G.player.roster.findIndex((x) => x.id === o.id);
+      const isSel = selIdx > -1;
+      const card = document.createElement('div');
+      card.className = `org-card ${k.badgeClass} p-2.5 flex items-center gap-3 ${isSel ? 'is-selected' : ''}`;
+      card.innerHTML = `
+        <div class="relative w-14 h-14 shrink-0 rounded-xl border-2 border-slate-900 overflow-hidden bg-white">
+          <img src="${o.img}" alt="${o.en}" class="w-full h-full object-cover"/>
+          ${isSel ? `<span class="absolute top-0.5 right-0.5 bg-emerald-500 text-white border border-slate-900 text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center">${selIdx + 1}</span>` : ''}
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-1 mb-0.5">
+            <span class="text-xs font-black text-slate-900 truncate">${G.lang === 'zh' ? o.zh : o.en}</span>
+            <span class="text-[9px] font-black px-1.5 py-0.5 rounded border border-slate-900 shrink-0" style="background: var(--kgd-bg); color: var(--kgd-color);">${G.lang === 'zh' ? k.shortZh : k.shortEn}</span>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] font-mono-lab font-bold text-slate-800 mb-0.5">
+            <span class="text-rose-600">♥ ${o.hp}</span>
+            <span class="text-amber-600">⚔ ${o.atk}</span>
+          </div>
+          <div class="text-[10px] text-slate-600 leading-tight line-clamp-1">${G.lang === 'zh' ? o.descZh : o.descEn}</div>
+        </div>
+      `;
+      card.onmouseenter = () => {
+        if (G.previewOrgId !== o.id) {
+          G.previewOrgId = o.id;
+          renderOrgPreview();
+        }
+      };
+      card.onclick = () => {
+        if (window.SFX) window.SFX.play('click');
+        G.previewOrgId = o.id;
+        const idx = G.player.roster.findIndex((x) => x.id === o.id);
+        if (idx > -1) {
+          G.player.roster.splice(idx, 1);
+        } else if (G.player.roster.length < 3) {
+          G.player.roster.push(cloneOrg(o));
+        }
+        renderSetupOrganisms();
+        renderSetupRoster();
+        renderOrgPreview();
+        updateSynergyBanner();
+        checkSetupReady();
+      };
+      grid.appendChild(card);
+    });
+  }
+
+  function renderOrgPreview() {
+    const box = document.getElementById('setup-org-preview');
+    if (!box) return;
+    const o = window.ORGANISMS.find((x) => x.id === G.previewOrgId) || window.ORGANISMS[0];
+    const k = window.KINGDOMS[o.kingdom];
+    box.innerHTML = `
+      <div class="flex items-center gap-3 mb-2">
+        <img src="${o.img}" alt="${o.en}" class="w-12 h-12 rounded-xl border-2 border-slate-900 object-cover bg-white shrink-0"/>
+        <div class="min-w-0">
+          <div class="text-xs font-black text-slate-900">${G.lang === 'zh' ? o.zh : o.en} · <span class="text-slate-600">${G.lang === 'zh' ? k.zh : k.en}</span></div>
+          <div class="text-[10px] text-slate-600">${G.lang === 'zh' ? o.descZh : o.descEn}</div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+        ${o.skills.map((s) => `
+          <div class="p-1.5 rounded-lg border border-slate-900/25 bg-white text-[10px]">
+            <div class="flex items-center justify-between font-black text-slate-900">
+              <span class="truncate">${G.lang === 'zh' ? s.zh : s.en}</span>
+              <span class="font-mono-lab text-[9px] text-amber-700">⚡${s.cost.atp} 🧪${s.cost.mat}</span>
+            </div>
+            <div class="text-[9px] text-slate-600 leading-snug mt-0.5">${G.lang === 'zh' ? s.descZh : s.descEn}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderSetupRoster() {
+    const el = document.getElementById('setup-roster');
+    if (!el) return;
+    const slots = [0, 1, 2].map((i) => {
+      const o = G.player.roster[i];
+      if (!o) {
+        return `<div class="flex items-center gap-2 px-3 py-1.5 rounded-xl border-2 border-dashed border-slate-400 bg-white/60 text-slate-500 text-xs font-bold">${i + 1}. ${t('emptySlot')}</div>`;
+      }
+      return `
+        <div class="flex items-center gap-2 px-2.5 py-1 rounded-xl border-2 border-slate-900 bg-emerald-100 shadow-[2px_2px_0_#111827]">
+          <img src="${o.img}" alt="${o.en}" class="w-8 h-8 rounded-lg border border-slate-900 object-cover bg-white"/>
+          <span class="text-xs font-black text-slate-900">${G.lang === 'zh' ? o.zh.split(' ')[0] : o.en}</span>
+        </div>
+      `;
+    }).join('');
+    el.innerHTML = `<span class="text-xs font-black text-slate-700 uppercase tracking-wider">${t('yourSquad')}:</span> ${slots}`;
+  }
+
+  function updateSynergyBanner() {
+    const el = document.getElementById('setup-synergy-banner');
+    if (!el) return;
+    if (!G.player.mbti) {
+      el.innerHTML = `<span class="text-slate-600">${t('synergyNone')}</span>`;
+      return;
+    }
+    const type = G.player.mbti.type;
+    const school = window.MBTI_TYPES[type];
+    const matchMap = { NT: 'Virus', NF: 'Plant', SJ: 'Bacteria', SP: 'Fungi' };
+    const matched = G.player.roster.some((o) => o.kingdom === matchMap[type]);
+    el.innerHTML = matched
+      ? `<span class="inline-flex items-center gap-1.5 font-black text-emerald-800">✨ [${t('synergyActive')}] ${G.lang === 'zh' ? school.synergyZh : school.synergyEn}</span>`
+      : `<span class="text-slate-700">${G.lang === 'zh' ? school.synergyZh : school.synergyEn}</span>`;
+  }
+
+  function checkSetupReady() {
+    const btn = document.getElementById('btn-start');
+    if (btn) btn.disabled = !(G.player.mbti && G.player.roster.length === 3);
+  }
+
+  window.randomDraft = function () {
+    if (window.SFX) window.SFX.play('click');
+    G.player.mbti = window.MBTI_ROSTER[Math.floor(Math.random() * window.MBTI_ROSTER.length)];
+    const picked = [...window.ORGANISMS].sort(() => Math.random() - 0.5).slice(0, 3);
+    G.player.roster = picked.map(cloneOrg);
+    G.previewOrgId = picked[0].id;
+    renderSetup();
+  };
+
+  function cloneOrg(o) {
+    return {
+      ...o,
+      maxHp: o.hp,
+      status: { bleed: 0, weaken: 0, weakenImmune: 0 },
+      plasmids: []
+    };
+  }
+
+  // ---------------- DECK & START ----------------
+  function buildDeck() {
+    G.deck = [];
+    Object.values(window.CARDS).forEach((card) => {
+      for (let i = 0; i < card.qty; i++) {
+        G.deck.push({ ...card, uid: `${card.id}_${i}_${Math.random()}` });
+      }
+    });
+    for (let i = G.deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [G.deck[i], G.deck[j]] = [G.deck[j], G.deck[i]];
+    }
+  }
+
+  function drawCard(side) {
+    if (side.hand.length >= 7) return;
+    if (G.deck.length === 0) buildDeck();
+    side.hand.push(G.deck.pop());
+    if (side === G.player && window.SFX) window.SFX.play('cardDraw');
+  }
+
+  window.startGame = function () {
+    if (!(G.player.mbti && G.player.roster.length === 3)) return;
+    if (window.SFX) window.SFX.play('mbtiSkill');
+
+    G.player.activeIdx = 0;
+    G.player.res = { atp: 3, mat: 3 };
+    G.player.hand = [];
+    G.player.slots = [[], [], []];
+    G.player.mbtiCd = 0;
+
+    const aiDraft = [...window.ORGANISMS].sort(() => Math.random() - 0.5).slice(0, 3);
+    G.ai.roster = aiDraft.map(cloneOrg);
+    G.ai.activeIdx = 0;
+    G.ai.res = { atp: 3, mat: 3 };
+    G.ai.hand = [];
+    G.ai.slots = [[], [], []];
+    G.ai.mbtiCd = 0;
+    G.ai.mbti = window.MBTI_ROSTER[Math.floor(Math.random() * window.MBTI_ROSTER.length)];
+    G.ai.persona = window.AI_PERSONAS[Math.floor(Math.random() * window.AI_PERSONAS.length)];
+
+    // Passive Synergy SJ + Bacteria (+15 MaxHP & HP)
+    [G.player, G.ai].forEach((side) => {
+      if (side.mbti.type === 'SJ') {
+        side.roster.forEach((o) => {
+          if (o.kingdom === 'Bacteria') {
+            o.maxHp += 15;
+            o.hp += 15;
+          }
+        });
+      }
+    });
+
+    buildDeck();
+    for (let i = 0; i < 5; i++) {
+      drawCard(G.player);
+      drawCard(G.ai);
+    }
+
+    G.screen = 'battle';
+    G.turn = 'player';
+    G.turnData = { recycled: false };
+    G.selHandIdx = null;
+
+    document.getElementById('screen-setup').classList.add('hidden');
+    document.getElementById('screen-battle').classList.remove('hidden');
+
+    logSys(t('battleInitLog'));
+    aiTalk(G.lang === 'zh' ? G.ai.persona.introZh : G.ai.persona.introEn);
+    updateBattleUI();
+  };
+
+  // ---------------- DAMAGE & COUNTERS ----------------
+  function getActAtk(org) {
+    return org.status.weaken > 0 ? Math.floor(org.atk * 0.7) : org.atk;
+  }
+
+  function calcSkillPreview(atkSide, defSide, skill) {
+    const aOrg = atkSide.roster[atkSide.activeIdx];
+    const dOrg = defSide.roster[defSide.activeIdx];
+    const actAtk = getActAtk(aOrg);
+    const synergyBonus = (atkSide.mbti.type === 'NT' && aOrg.kingdom === 'Virus') ? 5 : 0;
+    const fKingdom = window.KINGDOMS[aOrg.kingdom].beats === dOrg.kingdom ? 1.5 : 1.0;
+    const fMbti = window.MBTI_TYPES[atkSide.mbti.type].beats === defSide.mbti.type ? 1.2 : 1.0;
+    const finalDmg = skill.dmgBase ? Math.floor((skill.dmgBase + actAtk + synergyBonus) * fKingdom * fMbti) : 0;
+    return { actAtk, synergyBonus, fKingdom, fMbti, finalDmg };
+  }
+
+  // ---------------- VFX & MANGA CUT-INS ----------------
+  function showMangaCutIn(imgSrc, title, subtitle, sfxText, isAi = false) {
+    const host = document.getElementById('cutin-host');
+    if (!host) return;
+    host.innerHTML = `
+      <div class="cutin-overlay">
+        <div class="cutin-strip ${isAi ? 'is-ai' : ''}">
+          <div class="cutin-speedlines"></div>
+          <img src="${imgSrc}" alt="" class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl border-4 border-white object-cover bg-white relative z-10 shadow-lg shrink-0"/>
+          <div class="relative z-10 min-w-0 flex-1">
+            <div class="font-manga-display text-xl sm:text-3xl text-amber-300 tracking-wider drop-shadow-[2px_2px_0_#000]">${sfxText}</div>
+            <div class="text-lg sm:text-2xl font-black text-white truncate">${title}</div>
+            <div class="text-xs sm:text-sm font-bold text-cyan-300 truncate">${subtitle}</div>
+          </div>
+        </div>
+      </div>
+    `;
+    setTimeout(() => { host.innerHTML = ''; }, 950);
+  }
+
+  function getFxSvg(fxType) {
+    const svgs = {
+      slash: '<svg class="w-28 h-28 fx-anim" viewBox="0 0 120 120"><path d="M16,104 L104,16" stroke="#facc15" stroke-width="12" stroke-linecap="round"/><path d="M16,104 L104,16" stroke="#111827" stroke-width="4" stroke-linecap="round"/><path d="M28,28 L92,92" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/></svg>',
+      toxin: '<svg class="w-28 h-28 fx-anim" viewBox="0 0 120 120"><circle cx="42" cy="48" r="18" fill="#a855f7" stroke="#111827" stroke-width="4"/><circle cx="76" cy="40" r="14" fill="#22c55e" stroke="#111827" stroke-width="4"/><circle cx="62" cy="78" r="22" fill="#9333ea" stroke="#111827" stroke-width="4"/></svg>',
+      heal: '<svg class="w-28 h-28 fx-anim" viewBox="0 0 120 120"><rect x="48" y="20" width="24" height="80" rx="5" fill="#34d399" stroke="#111827" stroke-width="4"/><rect x="20" y="48" width="80" height="24" rx="5" fill="#34d399" stroke="#111827" stroke-width="4"/></svg>',
+      energy: '<svg class="w-28 h-28 fx-anim" viewBox="0 0 120 120"><polygon points="68,12 28,64 58,64 46,108 92,52 62,52" fill="#facc15" stroke="#111827" stroke-width="4"/></svg>',
+      beam: '<svg class="w-28 h-28 fx-anim" viewBox="0 0 120 120"><circle cx="60" cy="60" r="44" fill="#38bdf8" opacity="0.85" stroke="#111827" stroke-width="4"/><circle cx="60" cy="60" r="22" fill="#ffffff"/></svg>',
+      debuff: '<svg class="w-28 h-28 fx-anim" viewBox="0 0 120 120"><polygon points="60,96 22,38 46,38 46,18 74,18 74,38 98,38" fill="#7c3aed" stroke="#111827" stroke-width="4"/></svg>',
+      drain: '<svg class="w-28 h-28 fx-anim" viewBox="0 0 120 120"><circle cx="60" cy="60" r="38" fill="none" stroke="#e11d48" stroke-width="10" stroke-dasharray="16 8"/><circle cx="60" cy="60" r="18" fill="#fb7185" stroke="#111827" stroke-width="4"/></svg>',
+      nuke: '<svg class="w-32 h-32 fx-anim" viewBox="0 0 120 120"><polygon points="60,4 74,36 108,18 90,52 118,68 88,82 104,112 70,96 60,118 48,94 14,110 30,80 4,66 32,50 14,18 46,36" fill="#ef4444" stroke="#111827" stroke-width="4"/><circle cx="60" cy="60" r="20" fill="#fef08a"/></svg>'
+    };
+    return svgs[fxType] || svgs.slash;
+  }
+
+  function showFxOnSide(side, fxType) {
+    const id = side === G.ai ? 'ai-fx-layer' : 'p-fx-layer';
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = getFxSvg(fxType);
+    setTimeout(() => { el.innerHTML = ''; }, 600);
+  }
+
+  function showDmgPopup(side, text, colorClass = 'bg-amber-300 text-slate-900') {
+    const hostId = side === G.ai ? 'ai-ava-wrap' : 'p-ava-wrap';
+    const host = document.getElementById(hostId);
+    if (!host) return;
+    const pop = document.createElement('div');
+    pop.className = `dmg-burst ${colorClass}`;
+    pop.style.top = '8px';
+    pop.style.right = '-8px';
+    pop.textContent = text;
+    host.appendChild(pop);
+    setTimeout(() => pop.remove(), 920);
+  }
+
+  function triggerAnim(side, animClass) {
+    const el = document.getElementById(side === G.ai ? 'ai-ava-wrap' : 'p-ava-wrap');
+    if (!el) return;
+    el.classList.remove(animClass);
+    void el.offsetWidth;
+    el.classList.add(animClass);
+    setTimeout(() => el.classList.remove(animClass), 600);
+  }
+
+  function dealDmg(targetSide, amt, isTrue = false) {
+    const org = targetSide.roster[targetSide.activeIdx];
+    if (!org || org.hp <= 0) return 0;
+    org.hp = Math.max(0, org.hp - amt);
+    triggerAnim(targetSide, 'anim-dmg');
+    showFxOnSide(targetSide, isTrue ? 'nuke' : 'slash');
+    showDmgPopup(targetSide, `-${amt}`, isTrue ? 'bg-rose-500 text-white' : 'bg-amber-300 text-slate-900');
+    return amt;
+  }
+
+  function healOrg(side, amt) {
+    const org = side.roster[side.activeIdx];
+    if (!org || org.hp <= 0) return;
+    const before = org.hp;
+    org.hp = Math.min(org.maxHp, org.hp + amt);
+    const gained = org.hp - before;
+    triggerAnim(side, 'anim-heal');
+    showFxOnSide(side, 'heal');
+    if (gained > 0) showDmgPopup(side, `+${gained}`, 'bg-emerald-400 text-slate-900');
+  }
+
+  function makeEffectContext() {
+    return {
+      lang: G.lang,
+      drawCard,
+      dealDmg,
+      healOrg,
+      resolvePlasmid,
+      fxOnSide: showFxOnSide,
+      log: logSys
+    };
+  }
+
+  // ---------------- UI UPDATE ----------------
+  function updateBattleUI() {
+    if (G.screen === 'setup') return;
+    const pOrg = G.player.roster[G.player.activeIdx];
+    const aiOrg = G.ai.roster[G.ai.activeIdx];
+
+    // Top Turn Badge
+    const turnEl = document.getElementById('ui-turn');
+    if (turnEl) {
+      turnEl.textContent = G.turn === 'player' ? t('playerTurn') : t('aiTurn');
+      turnEl.className = `px-3 py-1 rounded-lg border-2 border-slate-900 text-xs font-black tracking-wide ${G.turn === 'player' ? 'bg-cyan-300 text-slate-900' : 'bg-rose-400 text-white'}`;
+    }
+    document.getElementById('btn-endturn').disabled = G.turn !== 'player' || G.screen === 'end';
+    document.getElementById('btn-recycle').disabled = G.turn !== 'player' || G.turnData.recycled || G.screen === 'end';
+
+    // AI Info
+    if (aiOrg) {
+      const kAi = window.KINGDOMS[aiOrg.kingdom];
+      document.getElementById('ai-ava-img').src = aiOrg.img;
+      document.getElementById('ai-name').textContent = G.lang === 'zh' ? aiOrg.zh : aiOrg.en;
+      const aiKgd = document.getElementById('ai-kgd');
+      aiKgd.textContent = G.lang === 'zh' ? kAi.shortZh : kAi.shortEn;
+      aiKgd.className = `text-[10px] font-black px-1.5 py-0.5 rounded border-2 border-slate-900 shrink-0 whitespace-nowrap ${kAi.badgeClass}`;
+      aiKgd.style.background = 'var(--kgd-bg)';
+      aiKgd.style.color = 'var(--kgd-color)';
+      document.getElementById('ai-hp').textContent = aiOrg.hp;
+      document.getElementById('ai-maxhp').textContent = aiOrg.maxHp;
+      document.getElementById('ai-hp-bar').style.width = `${Math.max(0, (aiOrg.hp / aiOrg.maxHp) * 100)}%`;
+      document.getElementById('ai-atk').textContent = getActAtk(aiOrg);
+      document.getElementById('ai-status').innerHTML = renderStatusHtml(aiOrg);
+      document.getElementById('ai-plasmids').innerHTML = renderPlasmidsHtml(aiOrg);
+    }
+
+    if (G.ai.persona && G.ai.mbti) {
+      const aiSchool = window.MBTI_TYPES[G.ai.mbti.type];
+      document.getElementById('ai-rival-img').src = G.ai.persona.img;
+      document.getElementById('ai-persona-name').textContent = G.lang === 'zh' ? G.ai.persona.zh : G.ai.persona.en;
+      document.getElementById('ai-persona-role').textContent = G.lang === 'zh' ? G.ai.persona.roleZh : G.ai.persona.roleEn;
+      document.getElementById('ai-mbti-name').textContent = G.ai.mbti.id;
+      const aiBadge = document.getElementById('ai-mbti-badge');
+      aiBadge.textContent = G.ai.mbti.type;
+      aiBadge.className = `school-${G.ai.mbti.type} text-[10px] font-black px-1.5 py-0.5 rounded border border-slate-900`;
+      aiBadge.style.background = 'var(--school-bg)';
+      aiBadge.style.color = 'var(--school-color)';
+      document.getElementById('ai-bench-dots').innerHTML = G.ai.roster.map((o, i) => `
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full border-2 border-slate-900 text-[10px] font-black ${i === G.ai.activeIdx ? 'bg-amber-300 ring-2 ring-rose-500' : (o.hp > 0 ? 'bg-emerald-300' : 'bg-slate-400 opacity-50 line-through')}">${o.hp > 0 ? i + 1 : '×'}</span>
+      `).join('');
+    }
+
+    // Player Info
+    if (pOrg) {
+      const kP = window.KINGDOMS[pOrg.kingdom];
+      document.getElementById('p-ava-img').src = pOrg.img;
+      document.getElementById('p-name').textContent = G.lang === 'zh' ? pOrg.zh : pOrg.en;
+      const pKgd = document.getElementById('p-kgd');
+      pKgd.textContent = G.lang === 'zh' ? kP.shortZh : kP.shortEn;
+      pKgd.className = `text-[10px] font-black px-1.5 py-0.5 rounded border-2 border-slate-900 shrink-0 whitespace-nowrap ${kP.badgeClass}`;
+      pKgd.style.background = 'var(--kgd-bg)';
+      pKgd.style.color = 'var(--kgd-color)';
+      document.getElementById('p-hp').textContent = pOrg.hp;
+      document.getElementById('p-maxhp').textContent = pOrg.maxHp;
+      document.getElementById('p-hp-bar').style.width = `${Math.max(0, (pOrg.hp / pOrg.maxHp) * 100)}%`;
+      document.getElementById('p-atk').textContent = getActAtk(pOrg);
+      document.getElementById('p-status').innerHTML = renderStatusHtml(pOrg);
+      document.getElementById('p-plasmids').innerHTML = renderPlasmidsHtml(pOrg);
+    }
+
+    document.getElementById('p-atp').textContent = G.player.res.atp;
+    document.getElementById('p-mat').textContent = G.player.res.mat;
+
+    // Counter Banner in VS Center
+    renderCounterBanner();
+
+    // Player Bench
+    const benchEl = document.getElementById('p-bench');
+    benchEl.innerHTML = '';
+    G.player.roster.forEach((o, i) => {
+      if (i === G.player.activeIdx) return;
+      const dead = o.hp <= 0;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.disabled = dead || G.turn !== 'player';
+      btn.className = `manga-btn flex items-center gap-2 px-2 py-1 rounded-xl bg-white text-left ${dead ? 'opacity-45 grayscale' : ''}`;
+      btn.innerHTML = `
+        <img src="${o.img}" alt="${o.en}" class="w-8 h-8 rounded-lg border border-slate-900 object-cover"/>
+        <div class="text-[10px] leading-tight">
+          <div class="font-black text-slate-900">${G.lang === 'zh' ? o.zh.split(' ')[0] : o.en}</div>
+          <div class="font-mono-lab font-bold ${dead ? 'text-rose-600' : 'text-emerald-700'}">${dead ? 'KO' : `${o.hp}/${o.maxHp}`}</div>
+        </div>
+      `;
+      if (!dead) btn.onclick = () => switchOrganism(G.player, i);
+      benchEl.appendChild(btn);
+    });
+
+    // Player MBTI Commander Panel
+    const pSchool = window.MBTI_TYPES[G.player.mbti.type];
+    const pSkill = window.MBTI_SKILLS[G.player.mbti.skill];
+    document.getElementById('p-cmd-img').src = pSchool.img;
+    document.getElementById('p-mbti-id').textContent = `${G.player.mbti.id} · ${G.lang === 'zh' ? G.player.mbti.zh : G.player.mbti.en}`;
+    document.getElementById('p-mbti-skill-name').textContent = G.lang === 'zh' ? pSkill.zh : pSkill.en;
+    document.getElementById('p-mbti-skill-desc').textContent = G.lang === 'zh' ? pSkill.descZh : pSkill.descEn;
+    const mBtn = document.getElementById('btn-mbti');
+    const cdBadge = document.getElementById('p-mbti-cd');
+    if (G.player.mbtiCd > 0) {
+      cdBadge.textContent = `${t('cdLabel')}: ${G.player.mbtiCd}`;
+      cdBadge.className = 'text-[10px] font-mono-lab font-black px-2 py-0.5 rounded bg-slate-800 text-slate-200';
+      mBtn.disabled = true;
+    } else {
+      cdBadge.textContent = t('ready');
+      cdBadge.className = 'text-[10px] font-mono-lab font-black px-2 py-0.5 rounded bg-amber-300 text-slate-900 border border-slate-900';
+      mBtn.disabled = G.turn !== 'player' || G.screen === 'end';
+    }
+
+    renderSkills(pOrg);
+    renderSlots();
+    renderHand();
+  }
+
+  function renderCounterBanner() {
+    const el = document.getElementById('vs-counter-badge');
+    if (!el) return;
+    const pOrg = G.player.roster[G.player.activeIdx];
+    const aiOrg = G.ai.roster[G.ai.activeIdx];
+    if (!pOrg || !aiOrg) return;
+    const kBeats = window.KINGDOMS[pOrg.kingdom].beats === aiOrg.kingdom;
+    const mBeats = window.MBTI_TYPES[G.player.mbti.type].beats === G.ai.mbti.type;
+    if (kBeats && mBeats) {
+      el.textContent = t('counterBoth');
+      el.className = 'px-3 py-1 rounded-full border-2 border-slate-900 bg-amber-300 text-slate-900 text-[11px] font-black shadow-[2px_2px_0_#111827]';
+    } else if (kBeats) {
+      el.textContent = t('counterUp15');
+      el.className = 'px-3 py-1 rounded-full border-2 border-slate-900 bg-emerald-300 text-slate-900 text-[11px] font-black shadow-[2px_2px_0_#111827]';
+    } else if (mBeats) {
+      el.textContent = t('counterUp12');
+      el.className = 'px-3 py-1 rounded-full border-2 border-slate-900 bg-violet-300 text-slate-900 text-[11px] font-black shadow-[2px_2px_0_#111827]';
+    } else {
+      el.textContent = 'VS';
+      el.className = 'font-manga-display px-4 py-1 rounded-full border-2 border-slate-900 bg-white text-slate-900 text-base shadow-[2px_2px_0_#111827]';
+    }
+  }
+
+  function renderStatusHtml(o) {
+    let html = '';
+    if (o.status.bleed > 0) {
+      html += `<span class="px-1.5 py-0.5 rounded border border-slate-900 bg-rose-200 text-rose-900 text-[10px] font-black">🩸 ${t('bleedTag')} ${o.status.bleed}</span>`;
+    }
+    if (o.status.weaken > 0) {
+      html += `<span class="px-1.5 py-0.5 rounded border border-slate-900 bg-purple-200 text-purple-900 text-[10px] font-black">📉 ${t('weakenTag')} ${o.status.weaken}</span>`;
+    }
+    if (o.status.weakenImmune > 0) {
+      html += `<span class="px-1.5 py-0.5 rounded border border-slate-900 bg-emerald-200 text-emerald-900 text-[10px] font-black">🛡 ${t('immuneTag')}</span>`;
+    }
+    return html;
+  }
+
+  function renderPlasmidsHtml(o) {
+    return o.plasmids.map((p) => `<span class="px-1.5 py-0.5 rounded border border-slate-900 bg-cyan-100 text-slate-900 text-[9px] font-mono-lab font-bold">${p}</span>`).join('');
+  }
+
+  function renderSkills(org) {
+    const cont = document.getElementById('p-skills');
+    cont.innerHTML = '';
+    if (!org) return;
+    org.skills.forEach((s) => {
+      let costMat = s.cost.mat;
+      if (G.player.mbti.type === 'SP' && org.kingdom === 'Fungi') {
+        costMat = Math.max(0, costMat - 1);
+      }
+      const canAfford = G.player.res.atp >= s.cost.atp && G.player.res.mat >= costMat;
+      const disabled = G.turn !== 'player' || !canAfford || G.screen === 'end';
+      const preview = calcSkillPreview(G.player, G.ai, s);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.disabled = disabled;
+      btn.className = `manga-btn w-full text-left px-3 py-2 rounded-xl flex items-center justify-between gap-2 ${disabled ? 'bg-slate-200' : 'bg-white hover:bg-amber-50'}`;
+      btn.innerHTML = `
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-xs font-black text-slate-900">${G.lang === 'zh' ? s.zh : s.en}</span>
+            ${s.dmgBase ? `<span class="text-[10px] font-mono-lab font-black px-1.5 py-0.5 rounded bg-rose-100 border border-slate-900/40 text-rose-800">${t('estDmg')}: ${preview.finalDmg}</span>` : ''}
+          </div>
+          <div class="text-[10px] text-slate-600 leading-tight mt-0.5">${G.lang === 'zh' ? s.descZh : s.descEn}</div>
+        </div>
+        <div class="shrink-0 font-mono-lab text-[11px] font-black flex items-center gap-1.5">
+          ${s.cost.atp > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-200 border border-slate-900 text-slate-900">⚡${s.cost.atp}</span>` : ''}
+          ${costMat > 0 ? `<span class="px-1.5 py-0.5 rounded bg-emerald-200 border border-slate-900 text-slate-900">🧪${costMat}</span>` : ''}
+          ${s.cost.atp === 0 && costMat === 0 ? `<span class="px-1.5 py-0.5 rounded bg-cyan-200 border border-slate-900 text-slate-900">${t('freeLbl')}</span>` : ''}
+        </div>
+      `;
+      if (!disabled) {
+        btn.onclick = () => {
+          useAttack(G.player, G.ai, s, costMat);
+          endTurn();
+        };
+      }
+      cont.appendChild(btn);
+    });
+  }
+
+  function renderSlots() {
+    const cont = document.getElementById('p-slots');
+    cont.innerHTML = '';
+    G.player.slots.forEach((slot, idx) => {
+      const selCard = G.selHandIdx !== null ? G.player.hand[G.selHandIdx] : null;
+      const isActive = G.turn === 'player' && selCard && canEquip(slot, selCard);
+      const el = document.createElement('div');
+      el.className = `plasmid-slot flex-1 ${slot.length > 0 ? 'is-filled' : ''} ${isActive ? 'can-equip' : ''}`;
+
+      if (slot.length === 0) {
+        el.innerHTML = `
+          <div class="text-[10px] font-mono-lab font-bold text-slate-500">SLOT ${idx + 1}</div>
+          <div class="text-[11px] font-black text-center ${isActive ? 'text-sky-700' : 'text-slate-400'}">${isActive ? t('clickToEquip') : t('emptyPlasmidSlot')}</div>
+          <div class="text-[9px] text-center font-mono-lab text-slate-400">[B]→[P]→[G×3]→[T]</div>
+        `;
+      } else {
+        const cap = slot[0].cap || 3;
+        const gCount = slot.filter((c) => c.type === 'G').length;
+        el.innerHTML = `
+          <div class="flex items-center justify-between text-[9px] font-mono-lab font-bold text-slate-600 mb-1">
+            <span>SLOT ${idx + 1}</span>
+            <span>G: ${gCount}/${cap}</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            ${slot.map((c) => `
+              <div class="text-[9px] font-black px-1.5 py-0.5 rounded border border-slate-900 truncate card-type-${c.type}" style="background: var(--card-tint);">
+                [${c.type}] ${G.lang === 'zh' ? c.zh : c.en}
+              </div>
+            `).join('')}
+          </div>
+          ${isActive ? `<div class="text-[9px] font-black text-center text-sky-700 mt-1">${t('clickToEquip')}</div>` : ''}
+        `;
+      }
+      if (isActive) el.onclick = () => tryEquip(idx);
+      cont.appendChild(el);
+    });
+  }
+
+  function renderHand() {
+    const cont = document.getElementById('p-hand');
+    cont.innerHTML = '';
+    G.player.hand.forEach((c, idx) => {
+      const isSel = G.selHandIdx === idx;
+      const isAct = c.type === 'R' || c.type === 'E';
+      const cardEl = document.createElement('div');
+      cardEl.className = `manga-card card-type-${c.type} ${isSel ? 'is-selected' : ''}`;
+      cardEl.innerHTML = `
+        <div class="card-art-window">
+          <img src="${c.img}" alt="${c.en}"/>
+          <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded border border-slate-900 text-[9px] font-mono-lab font-black text-white" style="background: var(--card-accent);">[${c.type}]</span>
+        </div>
+        <div class="p-1.5 flex-1 flex flex-col justify-between bg-[#fffdf8]">
+          <div>
+            <div class="text-[10px] font-black text-slate-900 leading-tight truncate">${G.lang === 'zh' ? c.zh : c.en}</div>
+            <div class="text-[8.5px] text-slate-600 leading-snug mt-0.5 line-clamp-3">${G.lang === 'zh' ? c.descZh : c.descEn}</div>
+          </div>
+          <div class="text-[8.5px] font-black text-center py-0.5 rounded border border-slate-900/30" style="background: var(--card-tint); color: var(--card-accent);">
+            ${isAct ? `⚡ ${t('clickToCast')}` : `[${c.type}]`}
+          </div>
+        </div>
+      `;
+      cardEl.onclick = () => {
+        if (G.turn !== 'player' || G.screen === 'end') return;
+        if (isAct) {
+          if (window.SFX) window.SFX.play(c.type === 'E' ? 'superEffective' : 'heal');
+          const ctx = makeEffectContext();
+          c.effect(G.player, G.ai, ctx);
+          G.player.hand.splice(idx, 1);
+          G.selHandIdx = null;
+          showMangaCutIn(c.img, G.lang === 'zh' ? c.zh : c.en, G.lang === 'zh' ? c.descZh : c.descEn, c.sfx || 'ACTION!!', false);
+          logSys(G.lang === 'zh' ? `發動卡牌：${c.zh}` : `Played card: ${c.en}`);
+          checkDeath(G.ai);
+          checkDeath(G.player);
+          updateBattleUI();
+        } else {
+          if (window.SFX) window.SFX.play('click');
+          G.selHandIdx = G.selHandIdx === idx ? null : idx;
+          updateBattleUI();
+        }
+      };
+      cont.appendChild(cardEl);
+    });
+  }
+
+  // ---------------- PLASMID WORKBENCH ----------------
+  function canEquip(slot, card) {
+    if (!card) return false;
+    const len = slot.length;
+    if (len === 0) return card.type === 'B';
+    if (len === 1) return card.type === 'P';
+    if (len >= 2) {
+      const cap = slot[0].cap || 3;
+      const gCount = slot.filter((c) => c.type === 'G').length;
+      if (card.type === 'G') return gCount < cap;
+      if (card.type === 'T') return gCount > 0;
+    }
+    return false;
+  }
+
+  function tryEquip(slotIdx) {
+    const c = G.player.hand[G.selHandIdx];
+    if (!c) return;
+    if (window.SFX) window.SFX.play('equip');
+    G.player.slots[slotIdx].push(c);
+    G.player.hand.splice(G.selHandIdx, 1);
+    G.selHandIdx = null;
+    logSys(G.lang === 'zh' ? `裝入質粒組件：${c.zh}` : `Equipped part: ${c.en}`);
+    if (c.type === 'T') {
+      resolvePlasmid(G.player, slotIdx, false);
+    } else {
+      updateBattleUI();
+    }
+  }
+
+  function resolvePlasmid(side, slotIdx, isBurst) {
+    const slot = side.slots[slotIdx];
+    if (isBurst) {
+      if (!slot.find((c) => c.type === 'P')) slot.push({ ...window.CARDS.P_LAC });
+      if (!slot.find((c) => c.type === 'T')) slot.push({ ...window.CARDS.T_STD });
+    }
+    const org = side.roster[side.activeIdx];
+    const logs = [];
+    const tags = [];
+
+    slot.forEach((c) => {
+      if (c.onComplete) c.onComplete(org, side);
+      if (c.stat) {
+        org.atk += c.stat.atk || 0;
+        if (c.stat.hp) {
+          org.maxHp += c.stat.hp;
+          org.hp += c.stat.hp;
+        }
+      }
+      if (c.type === 'G' || c.id === 'B_EXP' || c.type === 'P') {
+        logs.push(`▸ [${G.lang === 'zh' ? c.zh : c.en}] ${G.lang === 'zh' ? c.descZh : c.descEn}`);
+      }
+      if (c.type === 'G') tags.push(G.lang === 'zh' ? c.zh : c.en);
+    });
+
+    org.plasmids.push(tags.length ? `[${tags.join('+')}]` : '[Plasmid]');
+    side.slots[slotIdx] = [];
+
+    if (window.SFX) window.SFX.play('plasmidComplete');
+    triggerAnim(side, 'anim-heal');
+    showFxOnSide(side, 'energy');
+
+    if (side === G.player) {
+      document.getElementById('report-logs').innerHTML = logs.join('<br>') || '▸ Plasmid expressed!';
+      document.getElementById('modal-report').classList.remove('hidden');
+    }
+    updateBattleUI();
+  }
+
+  window.closeReport = function () {
+    document.getElementById('modal-report').classList.add('hidden');
+  };
+
+  // ---------------- COMBAT ACTIONS ----------------
+  function useAttack(atkSide, defSide, skill, overrideMat) {
+    atkSide.res.atp -= skill.cost.atp;
+    atkSide.res.mat -= (overrideMat !== undefined ? overrideMat : skill.cost.mat);
+
+    const aOrg = atkSide.roster[atkSide.activeIdx];
+    const dOrg = defSide.roster[defSide.activeIdx];
+    const isAi = atkSide === G.ai;
+
+    triggerAnim(atkSide, isAi ? 'anim-atk-ai' : 'anim-atk');
+    showMangaCutIn(
+      aOrg.img,
+      G.lang === 'zh' ? aOrg.zh : aOrg.en,
+      G.lang === 'zh' ? skill.zh : skill.en,
+      skill.sfx || 'ATTACK!!',
+      isAi
+    );
+    logSys(G.lang === 'zh' ? `${aOrg.zh} 發動【${skill.zh}】！` : `${aOrg.en} used ${skill.en}!`);
+
+    setTimeout(() => {
+      if (G.screen === 'end') return;
+      if (skill.dmgBase) {
+        const preview = calcSkillPreview(atkSide, defSide, skill);
+        const isSuper = preview.fKingdom > 1 || preview.fMbti > 1;
+        if (window.SFX) window.SFX.play(isSuper ? 'superEffective' : 'attack');
+        dealDmg(defSide, preview.finalDmg, false);
+        showFxOnSide(defSide, skill.fx || 'slash');
+
+        if (isSuper) {
+          logSys(G.lang === 'zh' ? `💥 屬性克制！造成 ${preview.finalDmg} 點傷害！` : `💥 Counter Hit! Dealt ${preview.finalDmg} damage!`);
+        }
+        if (skill.lifesteal) {
+          const healed = Math.floor(preview.finalDmg * skill.lifesteal);
+          healOrg(atkSide, healed);
+        }
+      } else {
+        if (window.SFX) window.SFX.play(skill.heal ? 'heal' : 'equip');
+        showFxOnSide(atkSide, skill.fx || 'energy');
+      }
+
+      if (skill.heal) healOrg(atkSide, skill.heal);
+      if (skill.clearSelfWeaken) aOrg.status.weaken = 0;
+      if (skill.giveAtp) atkSide.res.atp = Math.min(10, atkSide.res.atp + skill.giveAtp);
+      if (skill.giveMat) atkSide.res.mat = Math.min(10, atkSide.res.mat + skill.giveMat);
+      if (skill.effect) {
+        if (skill.effect.type === 'weaken' && dOrg.status.weakenImmune > 0) {
+          logSys(G.lang === 'zh' ? `${dOrg.zh} 免疫了虛弱效果！` : `${dOrg.en} resisted Weaken!`);
+        } else {
+          dOrg.status[skill.effect.type] = skill.effect.val;
+          if (window.SFX) window.SFX.play('debuff');
+        }
+      }
+
+      checkDeath(defSide);
+      updateBattleUI();
+    }, 260);
+  }
+
+  function checkDeath(side) {
+    const o = side.roster[side.activeIdx];
+    if (!o || o.hp > 0) return;
+
+    logSys(G.lang === 'zh' ? `💀 ${o.zh} 倒下了！` : `💀 ${o.en} was neutralized!`, true);
+    if (side === G.ai && G.ai.persona) {
+      aiTalk(G.lang === 'zh' ? G.ai.persona.koZh : G.ai.persona.koEn);
+    }
+    const nextIdx = side.roster.findIndex((x) => x.hp > 0);
+    if (nextIdx === -1) {
+      endGame(side === G.ai);
+    } else {
+      side.activeIdx = nextIdx;
+      const nextOrg = side.roster[nextIdx];
+      logSys(G.lang === 'zh' ? `🔄 ${nextOrg.zh} 緊急上場！` : `🔄 ${nextOrg.en} switched in!`);
+    }
+  }
+
+  function switchOrganism(side, idx) {
+    if (side === G.player && G.turn !== 'player') return;
+    if (!side.roster[idx] || side.roster[idx].hp <= 0) return;
+    if (window.SFX) window.SFX.play('click');
+    side.activeIdx = idx;
+    if (side === G.player) G.selHandIdx = null;
+    logSys(G.lang === 'zh' ? `陣線切換：${side.roster[idx].zh}` : `Switched to ${side.roster[idx].en}`);
+    updateBattleUI();
+  }
+
+  window.useMbtiSkill = function () {
+    if (G.turn !== 'player' || G.player.mbtiCd > 0 || G.screen === 'end') return;
+    const skill = window.MBTI_SKILLS[G.player.mbti.skill];
+    const school = window.MBTI_TYPES[G.player.mbti.type];
+    const ok = skill.effect(G.player, G.ai, makeEffectContext());
+    if (ok === false) return;
+    if (window.SFX) window.SFX.play('mbtiSkill');
+    showMangaCutIn(school.img, `${G.player.mbti.id} · ${G.lang === 'zh' ? skill.zh : skill.en}`, G.lang === 'zh' ? skill.descZh : skill.descEn, skill.sfx, false);
+    G.player.mbtiCd = 3;
+    checkDeath(G.ai);
+    updateBattleUI();
+  };
+
+  window.recycleHand = function () {
+    if (G.turn !== 'player' || G.turnData.recycled || G.screen === 'end') return;
+    if (G.selHandIdx !== null && G.player.hand[G.selHandIdx]) {
+      G.player.hand.splice(G.selHandIdx, 1);
+      drawCard(G.player);
+    } else {
+      G.player.hand = [];
+      drawCard(G.player);
+      drawCard(G.player);
+      drawCard(G.player);
+    }
+    G.turnData.recycled = true;
+    G.selHandIdx = null;
+    updateBattleUI();
+  };
+
+  function processUpkeep(side) {
+    if (side.mbtiCd > 0) side.mbtiCd--;
+    side.res.atp = Math.min(10, side.res.atp + 2);
+    side.res.mat = Math.min(10, side.res.mat + 2);
+    drawCard(side);
+    drawCard(side);
+
+    const o = side.roster[side.activeIdx];
+    if (!o || o.hp <= 0) return;
+
+    if (side.mbti.type === 'NF' && o.kingdom === 'Plant') {
+      healOrg(side, 10);
+    }
+    if (o.status.bleed > 0) {
+      dealDmg(side, 5, true);
+      logSys(G.lang === 'zh' ? `🩸 ${o.zh} 受到 5 點流血傷害` : `🩸 ${o.en} took 5 Bleed damage`, true);
+      o.status.bleed--;
+      checkDeath(side);
+    }
+    if (o.status.weaken > 0) o.status.weaken--;
+    if (o.status.weakenImmune > 0) o.status.weakenImmune--;
+  }
+
+  window.endTurn = function () {
+    if (G.turn !== 'player' || G.screen === 'end') return;
+    G.selHandIdx = null;
+    G.turn = 'ai';
+    updateBattleUI();
+    setTimeout(runAI, 850);
+  };
+
+  function passTurnToPlayer() {
+    if (G.screen === 'end') return;
+    G.turn = 'player';
+    G.turnData = { recycled: false };
+    processUpkeep(G.player);
+    updateBattleUI();
+  }
+
+  function runAI() {
+    try {
+      if (G.screen === 'end') return;
+      processUpkeep(G.ai);
+      if (G.screen === 'end') return;
+
+      let acts = 0;
+      const aiOrg = G.ai.roster[G.ai.activeIdx];
+      if (aiOrg && aiOrg.hp < 32) {
+        let bestIdx = -1;
+        let bestHp = aiOrg.hp;
+        G.ai.roster.forEach((o, i) => {
+          if (i !== G.ai.activeIdx && o.hp > bestHp) {
+            bestHp = o.hp;
+            bestIdx = i;
+          }
+        });
+        if (bestIdx !== -1) {
+          switchOrganism(G.ai, bestIdx);
+          acts++;
+        }
+      }
+
+      if (G.ai.mbtiCd === 0 && G.ai.mbti) {
+        const skill = window.MBTI_SKILLS[G.ai.mbti.skill];
+        const ok = skill.effect(G.ai, G.player, makeEffectContext());
+        if (ok !== false) {
+          G.ai.mbtiCd = 3;
+          acts++;
+          checkDeath(G.player);
+          if (G.screen === 'end') return;
+        }
+      }
+
+      let loops = 0;
+      let played = true;
+      while (played && loops < 5) {
+        played = false;
+        loops++;
+        const spIdx = G.ai.hand.findIndex((c) => c.type === 'R' || c.type === 'E');
+        if (spIdx !== -1) {
+          const c = G.ai.hand.splice(spIdx, 1)[0];
+          c.effect(G.ai, G.player, makeEffectContext());
+          logSys(G.lang === 'zh' ? `敵方發動：${c.zh}` : `AI played: ${c.en}`);
+          played = true;
+          checkDeath(G.player);
+          checkDeath(G.ai);
+          if (G.screen === 'end') return;
+          continue;
+        }
+        for (let s = 0; s < 3; s++) {
+          const hIdx = G.ai.hand.findIndex((c) => canEquip(G.ai.slots[s], c));
+          if (hIdx !== -1) {
+            const c = G.ai.hand.splice(hIdx, 1)[0];
+            G.ai.slots[s].push(c);
+            if (c.type === 'T') {
+              resolvePlasmid(G.ai, s, false);
+              aiTalk(G.lang === 'zh' ? '質粒轉錄完成，戰力大幅強化！' : 'Plasmid completed—power surging!');
+            }
+            played = true;
+            break;
+          }
+        }
+      }
+      updateBattleUI();
+
+      setTimeout(() => {
+        try {
+          if (G.screen === 'end') return;
+          const org = G.ai.roster[G.ai.activeIdx];
+          if (!org) {
+            passTurnToPlayer();
+            return;
+          }
+          let bestS = null;
+          let bestMat = 0;
+          let maxScore = -1;
+          org.skills.forEach((s) => {
+            let costMat = s.cost.mat;
+            if (G.ai.mbti.type === 'SP' && org.kingdom === 'Fungi') costMat = Math.max(0, costMat - 1);
+            if (G.ai.res.atp >= s.cost.atp && G.ai.res.mat >= costMat) {
+              let sc = (s.dmgBase || 0) + (s.heal || 0) * 1.4 + (s.giveAtp || 0) * 4 + (s.giveMat || 0) * 3;
+              if (s.heal && org.hp > org.maxHp * 0.8) sc = 0;
+              if (sc > maxScore) {
+                maxScore = sc;
+                bestS = s;
+                bestMat = costMat;
+              }
+            }
+          });
+          if (bestS) {
+            useAttack(G.ai, G.player, bestS, bestMat);
+          } else {
+            logSys(G.lang === 'zh' ? '敵方資源不足，結束回合。' : 'AI lacks resources and ends turn.');
+          }
+          setTimeout(passTurnToPlayer, 1000);
+        } catch (err) {
+          console.error(err);
+          passTurnToPlayer();
+        }
+      }, acts > 0 ? 1150 : 750);
+    } catch (err) {
+      console.error(err);
+      passTurnToPlayer();
+    }
+  }
+
+  function aiTalk(msg) {
+    const b = document.getElementById('ai-speech');
+    if (!b) return;
+    b.textContent = msg;
+    b.classList.add('show');
+    clearTimeout(b._timer);
+    b._timer = setTimeout(() => b.classList.remove('show'), 4200);
+  }
+
+  function endGame(playerWins) {
+    G.screen = 'end';
+    if (window.SFX) window.SFX.play(playerWins ? 'victory' : 'defeat');
+    renderEndModal(playerWins);
+    document.getElementById('modal-end').classList.remove('hidden');
+  }
+
+  function renderEndModal(playerWins) {
+    document.getElementById('end-icon').textContent = playerWins ? '🏆' : '💥';
+    document.getElementById('end-title').textContent = playerWins ? t('victoryTitle') : t('defeatTitle');
+    document.getElementById('end-title').className = `font-manga-display text-4xl sm:text-5xl mb-2 ${playerWins ? 'text-amber-300' : 'text-rose-400'}`;
+    document.getElementById('end-desc').textContent = playerWins ? t('victoryDesc') : t('defeatDesc');
+  }
+
+  function logSys(msg, isErr = false) {
+    const el = document.getElementById('ui-log');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = `flex-1 mx-2 px-3 py-1 rounded-lg border-2 border-slate-900 text-[11px] font-mono-lab font-bold truncate text-center ${isErr ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-slate-900'}`;
+  }
+
+  // ---------------- OFFICIAL BILINGUAL MANUAL ----------------
+  window.openManual = function (tabIdx = 0) {
+    if (window.SFX) window.SFX.play('click');
+    G.manualTab = tabIdx;
+    document.getElementById('modal-manual').classList.remove('hidden');
+    renderManual();
+  };
+
+  window.closeManual = function () {
+    document.getElementById('modal-manual').classList.add('hidden');
+  };
+
+  window.switchManualTab = function (idx) {
+    if (window.SFX) window.SFX.play('click');
+    G.manualTab = idx;
+    renderManual();
+  };
+
+  function renderManual() {
+    const tabsEl = document.getElementById('manual-tabs');
+    const bodyEl = document.getElementById('manual-body');
+    const tabs = t('manualTabs');
+    tabsEl.innerHTML = tabs.map((label, idx) => `
+      <button type="button" onclick="switchManualTab(${idx})" class="manga-btn px-3 py-1.5 rounded-lg text-xs font-black ${G.manualTab === idx ? 'bg-amber-300 text-slate-900' : 'bg-white text-slate-700'}">
+        ${label}
+      </button>
+    `).join('');
+
+    const zh = G.lang === 'zh';
+    if (G.manualTab === 0) {
+      bodyEl.innerHTML = `
+        <div class="space-y-4 text-sm text-slate-800">
+          <div class="manga-panel-sm p-4 bg-amber-50">
+            <h3 class="font-black text-base mb-2">${zh ? '1. 遊戲流程與資源系統 (Resources & Turn SOP)' : '1. Resources & Turn SOP'}</h3>
+            <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
+              <li>${zh ? '開局雙方擁有 3 ATP 與 3 MAT（上限各 10 點），並從 96 張牌庫抽取 5 張初始手牌（手牌上限 7 張）。' : 'Both sides start with 3 ATP & 3 MAT (cap 10 each) and 5 starting cards (hand limit 7).'}</li>
+              <li>${zh ? '回合開始自動補給：科研官技能 CD -1、+2 ATP & +2 MAT、抽 2 張牌、觸發 NF+植物(+10 HP)、結算流血（每回合 5 點真實傷害，層數 -1）與虛弱（層數 -1）。' : 'Start-of-turn upkeep: MBTI CD -1, +2 ATP & +2 MAT, draw 2 cards, NF+Plant (+10 HP), Bleed (5 True DMG, -1), Weaken (-1).'}</li>
+              <li>${zh ? '自由行動階段（不結束回合）：打出手牌資源/事件卡、裝入質粒組件、切換備戰區生物、發動 MBTI 主動技（CD 3 回合）、或每回合 1 次「回收重抽」（選牌棄 1 抽 1；不選則棄全手牌抽 3）。' : 'Free actions (do not end turn): play R/E cards, equip plasmid parts, switch Bench organisms, trigger MBTI skill (CD 3), or Recycle & Redraw once per turn.'}</li>
+              <li>${zh ? '生物主動技能：施放生物三大招式後將自動結束你的回合；率先擊倒敵方全部 3 隻生物者獲勝！' : 'Organism Skills: Using an organism skill ends your turn. Knock out all 3 enemy organisms to win!'}</li>
+            </ul>
+          </div>
+          <div class="manga-panel-sm p-4 bg-cyan-50">
+            <h3 class="font-black text-base mb-2">${zh ? '2. 精準傷害公式與雙重克制鏈 (Exact Damage Math)' : '2. Exact Damage Formula & Counter Chains'}</h3>
+            <div class="font-mono-lab text-xs bg-slate-900 text-amber-300 p-3 rounded-lg mb-3">
+              ActATK = Weaken ? floor(ATK × 0.7) : ATK<br/>
+              FinalDmg = floor((DmgBase + ActATK + SynergyBonus) × F_kingdom × F_mbti)
+            </div>
+            <p class="text-xs font-bold mb-1">🧬 ${zh ? '五界門克制循環 (×1.5)：細菌 → 植物 → 真菌 → 動物 → 病毒 → 細菌' : 'Kingdom Counter (×1.5): Bacteria → Plant → Fungi → Animal → Virus → Bacteria'}</p>
+            <p class="text-xs font-bold mb-1">🧠 ${zh ? '四大學派克制循環 (×1.2)：理性派 NT → 理想派 NF → 護衛派 SJ → 藝術派 SP → 理性派 NT（雙重克制共 ×1.8！）' : 'School Counter (×1.2): NT → NF → SJ → SP → NT (Both stacked = ×1.8!)'}</p>
+            <p class="text-xs text-slate-600 mt-2">${zh ? '註：事件卡與科研官主動技造成的真實傷害無視防禦與克制倍率。' : 'Note: True Damage from Event cards & MBTI skills ignores multipliers.'}</p>
+          </div>
+          <div class="manga-panel-sm p-4 bg-emerald-50">
+            <h3 class="font-black text-base mb-2">${zh ? '3. 質粒三槽組裝法則' : '3. 3-Slot Plasmid Assembly Rules'}</h3>
+            <p class="text-xs sm:text-sm">${zh ? '每個槽位須嚴格遵守線性轉錄順序：[B] 載體骨架 → [P] 啟動子 → [G] 目的基因（可串聯 1~3 個）→ [T] 標準終止子。放入 [T] 時立即表達並將所有永久屬性融合至當前出戰生物，同時清空槽位！' : 'Each slot enforces strict linear order: [B] Vector → [P] Promoter → [G] Target Genes (1–3 stacked) → [T] Terminator. Playing [T] immediately fuses all permanent buffs onto your active organism and clears the slot.'}</p>
+          </div>
+        </div>
+      `;
+    } else if (G.manualTab === 1) {
+      bodyEl.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          ${window.ORGANISMS.map((o) => {
+            const k = window.KINGDOMS[o.kingdom];
+            return `
+              <div class="manga-panel-sm p-3 bg-white flex flex-col gap-2">
+                <div class="flex items-center gap-3">
+                  <img src="${o.img}" alt="${o.en}" class="w-14 h-14 rounded-xl border-2 border-slate-900 object-cover shrink-0"/>
+                  <div class="min-w-0">
+                    <div class="font-black text-sm text-slate-900">${zh ? o.zh : o.en}</div>
+                    <div class="text-xs font-mono-lab font-bold text-slate-700">${zh ? k.zh : k.en} | ♥ ${o.hp} | ⚔ ${o.atk}</div>
+                    <div class="text-[11px] text-slate-600">${zh ? o.descZh : o.descEn}</div>
+                  </div>
+                </div>
+                <div class="space-y-1 text-[11px]">
+                  ${o.skills.map((s, idx) => `
+                    <div class="p-1.5 rounded bg-slate-100 border border-slate-900/20">
+                      <span class="font-black">${idx + 1}. ${zh ? s.zh : s.en}</span>
+                      <span class="font-mono-lab text-[10px] text-amber-700 ml-1">(⚡${s.cost.atp} 🧪${s.cost.mat})</span>:
+                      <span class="text-slate-700">${zh ? s.descZh : s.descEn}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    } else if (G.manualTab === 2) {
+      bodyEl.innerHTML = `
+        <div class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${Object.values(window.MBTI_TYPES).map((s) => `
+              <div class="manga-panel-sm school-${s.id} p-3 flex items-center gap-3 bg-white">
+                <img src="${s.img}" alt="${s.id}" class="w-14 h-14 rounded-xl border-2 border-slate-900 object-cover shrink-0"/>
+                <div>
+                  <div class="font-black text-sm" style="color: var(--school-color);">${zh ? s.zh : s.en}</div>
+                  <div class="text-xs text-slate-700">${zh ? s.synergyZh : s.synergyEn}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${window.MBTI_ROSTER.map((m) => {
+              const sk = window.MBTI_SKILLS[m.skill];
+              return `
+                <div class="p-2.5 rounded-lg border-2 border-slate-900 bg-white text-xs">
+                  <div class="font-black text-slate-900">${m.id} · ${zh ? m.zh : m.en} <span class="text-slate-500">(${m.type})</span></div>
+                  <div class="text-[11px] text-slate-600 mb-1">${zh ? m.descZh : m.descEn}</div>
+                  <div class="text-[11px] font-bold text-indigo-800">⚡ ${zh ? sk.zh : sk.en} (CD 3): ${zh ? sk.descZh : sk.descEn}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    } else {
+      bodyEl.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${Object.values(window.CARDS).map((c) => `
+            <div class="manga-panel-sm p-2.5 bg-white flex items-center gap-3">
+              <img src="${c.img}" alt="${c.en}" class="w-14 h-14 rounded-lg border-2 border-slate-900 object-cover shrink-0"/>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 text-[10px] font-mono-lab font-black">[${c.type}]</span>
+                  <span class="font-black text-xs text-slate-900">${zh ? c.zh : c.en}</span>
+                  <span class="text-[10px] font-mono-lab text-slate-500">×${c.qty}</span>
+                </div>
+                <div class="text-[11px] text-slate-700 mt-1">${zh ? c.descZh : c.descEn}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    setLanguage(resolveInitialLang());
+  });
+})();
