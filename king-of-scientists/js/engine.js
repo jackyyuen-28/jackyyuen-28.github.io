@@ -51,6 +51,54 @@
     return Math.max(lo, Math.min(hi, v));
   }
 
+  function fitText(ctx, text, maxWidth) {
+    const str = String(text || "");
+    if (!str || ctx.measureText(str).width <= maxWidth) return str;
+    let lo = 0;
+    let hi = str.length;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (ctx.measureText(str.slice(0, mid) + "…").width <= maxWidth) {
+        lo = mid;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    return str.slice(0, Math.max(1, lo)).trimEnd() + "…";
+  }
+
+  function wrapText(ctx, text, maxWidth, maxLines = 2) {
+    const str = String(text || "").trim();
+    if (!str) return [];
+    const hasSpaces = /\s/.test(str);
+    const tokens = hasSpaces ? str.split(/\s+/) : Array.from(str);
+    const sep = hasSpaces ? " " : "";
+    const lines = [];
+    let cur = "";
+
+    for (let i = 0; i < tokens.length; i++) {
+      const tok = tokens[i];
+      const cand = cur ? cur + sep + tok : tok;
+      if (ctx.measureText(cand).width <= maxWidth) {
+        cur = cand;
+      } else {
+        if (!cur) {
+          lines.push(fitText(ctx, tok, maxWidth));
+        } else {
+          lines.push(cur);
+          cur = tok;
+        }
+        if (lines.length === maxLines - 1) {
+          const rest = cur ? [cur, ...tokens.slice(i + 1)].join(sep) : tokens.slice(i + 1).join(sep);
+          if (rest) lines.push(fitText(ctx, rest, maxWidth));
+          return lines;
+        }
+      }
+    }
+    if (cur) lines.push(fitText(ctx, cur, maxWidth));
+    return lines.slice(0, maxLines);
+  }
+
   function formatKeyLabel(code) {
     if (!code) return "?";
     if (code.startsWith("Key")) return code.slice(3);
@@ -128,10 +176,10 @@
         this.refreshAudioLabels();
         this.renderControlsModal();
         this.updateLegend();
+        this.updateModeBadge();
       });
 
       for (const f of this.reg.fighters) {
-        global.BioVfx.preload(f.moves.special.vfx);
         global.BioSprites.getPortrait(f);
       }
 
@@ -185,15 +233,16 @@
       if (!el) return;
       const k1 = this.keybinds.p1;
       const k2 = this.keybinds.p2;
+      const t = (k) => this.i18n.t(k);
       el.innerHTML = `
-        <span><strong>1P:</strong> ${formatKeyLabel(k1.jump)}/${formatKeyLabel(k1.left)}/${formatKeyLabel(k1.down)}/${formatKeyLabel(k1.right)} ·
-          <strong>${formatKeyLabel(k1.light)}</strong> L · <strong>${formatKeyLabel(k1.heavy)}</strong> H ·
-          <strong>${formatKeyLabel(k1.special)}</strong> SP1 · <strong>${formatKeyLabel(k1.special2)}</strong> SP2 ·
-          <strong>${formatKeyLabel(k1.throw)}</strong> Throw · <strong>${formatKeyLabel(k1.roll)}</strong> Roll ·
-          <strong>${formatKeyLabel(k1.striker)}</strong> Assist · <strong>${formatKeyLabel(k1.super)}</strong> MAX</span>
+        <span><strong>1P:</strong> ${formatKeyLabel(k1.jump)}/${formatKeyLabel(k1.left)}/${formatKeyLabel(k1.down)}/${formatKeyLabel(k1.right)} ${t("legMove")} ·
+          <strong>${formatKeyLabel(k1.light)}</strong> ${t("legLight")} · <strong>${formatKeyLabel(k1.heavy)}</strong> ${t("legHeavy")} ·
+          <strong>${formatKeyLabel(k1.special)}</strong> ${t("legSp1")} · <strong>${formatKeyLabel(k1.special2)}</strong> ${t("legSp2")} ·
+          <strong>${formatKeyLabel(k1.throw)}</strong> ${t("legThrow")} · <strong>${formatKeyLabel(k1.roll)}</strong> ${t("legRoll")} ·
+          <strong>${formatKeyLabel(k1.striker)}</strong> ${t("legAssist")} · <strong>${formatKeyLabel(k1.super)}</strong> ${t("legSuper")}</span>
         <span><strong>2P:</strong> ${formatKeyLabel(k2.jump)}/${formatKeyLabel(k2.left)}/${formatKeyLabel(k2.down)}/${formatKeyLabel(k2.right)} ·
           <strong>${formatKeyLabel(k2.light)}</strong>/<strong>${formatKeyLabel(k2.heavy)}</strong>/<strong>${formatKeyLabel(k2.special)}</strong>/<strong>${formatKeyLabel(k2.special2)}</strong> ·
-          <strong>${formatKeyLabel(k2.super)}</strong> MAX</span>
+          <strong>${formatKeyLabel(k2.super)}</strong> ${t("legSuper")}</span>
       `;
     }
 
@@ -208,7 +257,7 @@
         ["light", this.i18n.pick("輕攻擊", "Light Attack")],
         ["heavy", this.i18n.pick("重攻擊", "Heavy Attack")],
         ["special", this.i18n.pick("生技特招 1", "Special 1")],
-        ["special2", this.i18n.pick("專屬 Gimmick (SP2)", "Special 2 (Gimmick)")],
+        ["special2", this.i18n.pick("專屬特技 (SP2)", "Special 2 (Gimmick)")],
         ["throw", this.i18n.pick("近身破防投擲", "Unblockable Throw")],
         ["roll", this.i18n.pick("無敵閃避翻滾", "Invincible Roll")],
         ["striker", this.i18n.pick("實驗室支援 (35% ATP)", "Lab Assist (35% ATP)")],
@@ -225,8 +274,8 @@
       `;
 
       grid.innerHTML =
-        buildCard("Player 1", this.keybinds.p1) +
-        buildCard("Player 2", this.keybinds.p2);
+        buildCard(this.i18n.t("player1Label"), this.keybinds.p1) +
+        buildCard(this.i18n.t("player2Label"), this.keybinds.p2);
     }
 
     bindEvents() {
@@ -406,7 +455,7 @@
 
     updateModeBadge() {
       const badge = document.getElementById("mode-badge");
-      if (badge) badge.textContent = this.mode ? this.mode.label : "BIO-LAB";
+      if (badge) badge.textContent = this.mode ? this.i18n.t("mode_" + this.mode.id) : "BIO-LAB";
     }
 
     addHotspot(x, y, w, h, action) {
@@ -881,12 +930,12 @@
         this.triggerShake(8, 0.18);
         global.BioAudio.play("heavy");
         global.BioVfx.spawn("hitspark", foe.x, foe.y - 150, { dir: me.facing, color: "#d97706" });
-        this.showMechanismToast(me.fighter, {
-          name: this.i18n.t("guardBreak"),
-          enName: this.i18n.t("guardBreak"),
-          mechanism: this.i18n.pick("破防投擲打破護盾", "Unblockable throw shatters guard"),
-          enMechanism: "Unblockable throw shatters guard"
-        });
+        this.mechToast = {
+          customKey: "guardBreak",
+          customSubKey: "guardBreakSub",
+          color: "#d97706",
+          timer: 2.0
+        };
       }
     }
 
@@ -1060,12 +1109,9 @@
     }
 
     showMechanismToast(fighter, spec) {
-      const fName = this.i18n.pick(fighter.name, fighter.enName);
-      const mName = this.i18n.pick(spec.name, spec.enName);
-      const mech = this.i18n.pick(spec.mechanism, spec.enMechanism);
       this.mechToast = {
-        title: `${fName} · ${mName}`,
-        desc: mech,
+        fighter,
+        spec,
         color: fighter.colors.primary,
         timer: 2.4
       };
@@ -1148,8 +1194,8 @@
         global.BioAudio.play("clash");
         global.BioVfx.spawn("clash_ring", (this.p1.x + this.p2.x) / 2, GROUND_Y - 160, { duration: 0.44 });
         this.mechToast = {
-          title: this.i18n.t("paradigmClash"),
-          desc: this.i18n.t("paradigmClashSub"),
+          customKey: "paradigmClash",
+          customSubKey: "paradigmClashSub",
           color: "#d97706",
           timer: 1.8
         };
@@ -1419,17 +1465,18 @@
       ctx.lineTo(CANVAS_W / 2 + 180, 206);
       ctx.stroke();
 
-      // Clean frosted white mode buttons
-      const cardW = 360;
+      // Clean frosted white mode buttons (bilingual, exact hitboxes)
+      const cardW = 380;
       const cardH = 54;
       const startY = 238;
       MODES.forEach((m, idx) => {
         const x = CANVAS_W / 2 - cardW / 2;
         const y = startY + idx * 66;
         const hovered = this.isHover(x, y, cardW, cardH);
-        const active = idx === this.modeIndex || hovered;
+        if (hovered) this.modeIndex = idx;
+        const active = idx === this.modeIndex;
 
-        ctx.fillStyle = active ? "#ffffff" : "rgba(255, 255, 255, 0.84)";
+        ctx.fillStyle = active ? "#ffffff" : "rgba(255, 255, 255, 0.86)";
         ctx.strokeStyle = active ? "#0284c7" : "#cbd5e1";
         ctx.lineWidth = active ? 2.5 : 1;
         ctx.beginPath();
@@ -1439,12 +1486,12 @@
 
         ctx.textAlign = "left";
         ctx.fillStyle = active ? "#0284c7" : "#0f172a";
-        ctx.font = "800 17px 'Orbitron', sans-serif";
-        ctx.fillText(m.label, x + 22, y + 26);
+        ctx.font = "800 17px 'Noto Sans TC', 'Orbitron', sans-serif";
+        ctx.fillText(this.i18n.t("mode_" + m.id), x + 22, y + 25);
 
         ctx.fillStyle = "#64748b";
-        ctx.font = "500 12px 'JetBrains Mono', monospace";
-        ctx.fillText(m.sub, x + 22, y + 43);
+        ctx.font = "500 12px 'Noto Sans TC', 'JetBrains Mono', monospace";
+        ctx.fillText(this.i18n.t("modeSub_" + m.id), x + 22, y + 43);
 
         ctx.textAlign = "right";
         ctx.fillStyle = "#0d9488";
@@ -1454,20 +1501,20 @@
         this.addHotspot(x, y, cardW, cardH, () => this.selectMode(idx));
       });
 
-      // Minimal Bio-Codex CTA
-      const bx = CANVAS_W / 2 - 150;
+      // Bio-Codex CTA
+      const bx = CANVAS_W / 2 - 160;
       const by = 588;
-      const bHover = this.isHover(bx, by, 300, 44);
+      const bHover = this.isHover(bx, by, 320, 44);
       ctx.fillStyle = bHover ? "#0f766e" : "#0d9488";
       ctx.beginPath();
-      ctx.roundRect(bx, by, 300, 44, 22);
+      ctx.roundRect(bx, by, 320, 44, 22);
       ctx.fill();
 
       ctx.textAlign = "center";
       ctx.fillStyle = "#ffffff";
-      ctx.font = "700 14px 'Orbitron', sans-serif";
-      ctx.fillText("BIO-CODEX & QUIZ", CANVAS_W / 2, by + 27);
-      this.addHotspot(bx, by, 300, 44, () => {
+      ctx.font = "700 14.5px 'Noto Sans TC', 'Orbitron', sans-serif";
+      ctx.fillText(this.i18n.t("titleCodexBtn"), CANVAS_W / 2, by + 27);
+      this.addHotspot(bx, by, 320, 44, () => {
         global.BioAudio.play("confirm");
         global.BioEduHub.openCodex(null, "dossier");
       });
@@ -1478,20 +1525,21 @@
 
       ctx.textAlign = "left";
       ctx.fillStyle = "#0f172a";
-      ctx.font = "800 24px 'Noto Sans TC', 'Orbitron', sans-serif";
+      ctx.font = "800 23px 'Noto Sans TC', 'Orbitron', sans-serif";
       const targetWho = this.pickTurn === "p1" ? this.i18n.t("selectP1") : this.i18n.t("selectP2");
-      ctx.fillText(`${this.mode.label} · ${targetWho}`, 36, 46);
+      ctx.fillText(`${this.i18n.t("mode_" + this.mode.id)} · ${targetWho}`, 36, 46);
 
       const filters = [
         { id: "all", label: `${this.i18n.t("allDisciplines")} (${this.reg.fighters.length})` },
         ...Object.values(this.reg.disciplines).map((d) => ({
           id: d.id,
-          label: `${d.icon} ${this.i18n.pick(d.name, d.enName)}`
+          label: `${d.icon} ${this.i18n.t("discShort_" + d.id)}`
         }))
       ];
       let fx = 36;
+      ctx.font = "700 12.5px 'Noto Sans TC', sans-serif";
       filters.forEach((flt) => {
-        const fw = flt.id === "all" ? 112 : 194;
+        const fw = Math.max(88, Math.ceil(ctx.measureText(flt.label).width) + 28);
         const active = this.discFilter === flt.id;
         ctx.fillStyle = active ? "#0284c7" : "#ffffff";
         ctx.strokeStyle = active ? "#0284c7" : "#cbd5e1";
@@ -1502,8 +1550,7 @@
         ctx.stroke();
 
         ctx.textAlign = "center";
-        ctx.fillStyle = active ? "#ffffff" : "#475569";
-        ctx.font = "700 12.5px 'Noto Sans TC', sans-serif";
+        ctx.fillStyle = active ? "#ffffff" : "#334155";
         ctx.fillText(flt.label, fx + fw / 2, 87);
         this.addHotspot(fx, 66, fw, 32, () => {
           global.BioAudio.play("ui");
@@ -1551,16 +1598,16 @@
         ctx.fillText(`${disc.icon} ${f.year}`, x + 102, y + 24);
 
         ctx.fillStyle = "#0f172a";
-        ctx.font = "800 14.5px 'Noto Sans TC', sans-serif";
-        ctx.fillText(this.i18n.pick(f.name, f.enName).slice(0, 10), x + 102, y + 48);
+        ctx.font = "800 13.5px 'Noto Sans TC', sans-serif";
+        ctx.fillText(fitText(ctx, this.i18n.pick(f.name, f.enName), 82), x + 100, y + 48);
 
         ctx.fillStyle = "#64748b";
-        ctx.font = "500 11.5px 'Noto Sans TC', sans-serif";
-        ctx.fillText(this.i18n.pick(f.title, f.enTitle).slice(0, 12), x + 102, y + 70);
+        ctx.font = "500 11px 'Noto Sans TC', sans-serif";
+        ctx.fillText(fitText(ctx, this.i18n.pick(f.title, f.enTitle), 82), x + 100, y + 70);
 
         ctx.fillStyle = "#334155";
         ctx.font = "600 11.5px 'Noto Sans TC', sans-serif";
-        ctx.fillText(this.i18n.pick(f.discovery, f.enDiscovery).slice(0, 16), x + 10, y + 118);
+        ctx.fillText(fitText(ctx, this.i18n.pick(f.discovery, f.enDiscovery), 170), x + 10, y + 118);
 
         if (inP1 || inP2) {
           ctx.fillStyle = inP1 ? "#0d9488" : "#e11d48";
@@ -1590,21 +1637,21 @@
 
         ctx.textAlign = "left";
         ctx.fillStyle = "#0f172a";
-        ctx.font = "800 20px 'Noto Sans TC', sans-serif";
-        ctx.fillText(this.i18n.pick(hoveredFighter.name, hoveredFighter.enName), px + 144, py + 42);
+        ctx.font = "800 19px 'Noto Sans TC', sans-serif";
+        ctx.fillText(fitText(ctx, this.i18n.pick(hoveredFighter.name, hoveredFighter.enName), 226), px + 144, py + 42);
 
         ctx.fillStyle = d.color;
-        ctx.font = "700 12.5px 'Noto Sans TC', sans-serif";
-        ctx.fillText(`${d.icon} ${this.i18n.pick(d.name, d.enName)} · ${hoveredFighter.year}`, px + 144, py + 66);
+        ctx.font = "700 12px 'Noto Sans TC', sans-serif";
+        ctx.fillText(fitText(ctx, `${d.icon} ${this.i18n.t("discShort_" + d.id)} · ${hoveredFighter.year}`, 226), px + 144, py + 66);
 
         ctx.fillStyle = "#334155";
-        ctx.font = "700 13px 'Noto Sans TC', sans-serif";
-        ctx.fillText(this.i18n.pick(hoveredFighter.discovery, hoveredFighter.enDiscovery).slice(0, 20), px + 144, py + 92);
+        ctx.font = "700 12.5px 'Noto Sans TC', sans-serif";
+        ctx.fillText(fitText(ctx, this.i18n.pick(hoveredFighter.discovery, hoveredFighter.enDiscovery), 226), px + 144, py + 92);
 
         const sp2 = hoveredFighter.moves.special2;
         ctx.fillStyle = "#7c3aed";
         ctx.font = "600 12px 'Noto Sans TC', sans-serif";
-        if (sp2) ctx.fillText(`SP2: ${this.i18n.pick(sp2.name, sp2.enName).slice(0, 18)}`, px + 144, py + 118);
+        if (sp2) ctx.fillText(fitText(ctx, `SP2: ${this.i18n.pick(sp2.name, sp2.enName)}`, 226), px + 144, py + 118);
 
         const cxBtn = px + 18;
         const cyBtn = py + 144;
@@ -1626,24 +1673,26 @@
 
       ctx.textAlign = "left";
       ctx.fillStyle = "#0d9488";
-      ctx.font = "800 13.5px 'Orbitron', sans-serif";
-      ctx.fillText(`1P TEAM (${this.p1Team.length}/${this.mode.teamSize})`, px + 18, py + 216);
+      ctx.font = "800 13.5px 'Noto Sans TC', 'Orbitron', sans-serif";
+      ctx.fillText(`${this.i18n.t("team1Label")} (${this.p1Team.length}/${this.mode.teamSize})`, px + 18, py + 216);
       this.drawTeamSlots(ctx, this.p1Team, this.mode.teamSize, px + 18, py + 226, "#0d9488");
 
       const p1Syns = this.reg.detectTeamSynergies(this.p1Team.map((f) => f.id));
       if (p1Syns.length > 0) {
+        ctx.textAlign = "left";
         ctx.fillStyle = "#d97706";
         ctx.font = "700 12px 'Noto Sans TC', sans-serif";
         ctx.fillText(
-          `${this.i18n.t("synergyActive")}: ${this.i18n.pick(p1Syns[0].name, p1Syns[0].enName)} (${this.i18n.pick(p1Syns[0].bonusLabel, p1Syns[0].enBonusLabel)})`,
+          fitText(ctx, `${this.i18n.t("synergyActive")}: ${this.i18n.pick(p1Syns[0].name, p1Syns[0].enName)}`, pw - 36),
           px + 18,
           py + 298
         );
       }
 
+      ctx.textAlign = "left";
       ctx.fillStyle = "#e11d48";
-      ctx.font = "800 13.5px 'Orbitron', sans-serif";
-      ctx.fillText(`2P / CPU TEAM (${this.p2Team.length}/${this.mode.teamSize})`, px + 18, py + 336);
+      ctx.font = "800 13.5px 'Noto Sans TC', 'Orbitron', sans-serif";
+      ctx.fillText(`${this.i18n.t("team2Label")} (${this.p2Team.length}/${this.mode.teamSize})`, px + 18, py + 336);
       this.drawTeamSlots(ctx, this.p2Team, this.mode.teamSize, px + 18, py + 346, "#e11d48");
 
       const bx1 = px + 18;
@@ -1705,13 +1754,14 @@
     }
 
     drawTeamSlots(ctx, team, size, x, y, color) {
+      ctx.save();
       for (let i = 0; i < size; i++) {
-        const sx = x + i * 116;
+        const sx = x + i * 118;
         ctx.fillStyle = "#f8fafc";
         ctx.strokeStyle = team[i] ? color : "#cbd5e1";
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.roundRect(sx, y, 108, 52, 8);
+        ctx.roundRect(sx, y, 112, 52, 8);
         ctx.fill();
         ctx.stroke();
 
@@ -1720,17 +1770,18 @@
           ctx.textAlign = "left";
           ctx.fillStyle = "#0f172a";
           ctx.font = "700 11.5px 'Noto Sans TC', sans-serif";
-          ctx.fillText(this.i18n.pick(team[i].name, team[i].enName).slice(0, 6), sx + 53, y + 24);
+          ctx.fillText(fitText(ctx, this.i18n.pick(team[i].name, team[i].enName), 56), sx + 52, y + 24);
           ctx.fillStyle = "#64748b";
           ctx.font = "500 10.5px 'JetBrains Mono', monospace";
-          ctx.fillText(String(team[i].year), sx + 53, y + 41);
+          ctx.fillText(String(team[i].year), sx + 52, y + 41);
         } else {
           ctx.textAlign = "center";
           ctx.fillStyle = "#94a3b8";
           ctx.font = "600 12px 'Noto Sans TC', sans-serif";
-          ctx.fillText(this.i18n.t("pendingTag"), sx + 54, y + 31);
+          ctx.fillText(this.i18n.t("pendingTag"), sx + 56, y + 31);
         }
       }
+      ctx.restore();
     }
 
     renderStageSelect(ctx) {
@@ -1756,7 +1807,11 @@
         const hover = this.isHover(x, y, cardW, cardH);
         const sel = this.selectedStageId === st.id;
 
-        ctx.fillStyle = "#ffffff";
+        // Dark clinical slate backing so white text is 100% legible even while stage JPG loads
+        const cardGrad = ctx.createLinearGradient(x, y, x, y + cardH);
+        cardGrad.addColorStop(0, "#0f172a");
+        cardGrad.addColorStop(1, "#1e293b");
+        ctx.fillStyle = cardGrad;
         ctx.strokeStyle = sel ? "#0d9488" : hover ? "#0284c7" : "#cbd5e1";
         ctx.lineWidth = sel || hover ? 2.5 : 1.5;
         ctx.beginPath();
@@ -1770,27 +1825,28 @@
           ctx.roundRect(x, y, cardW, cardH, 10);
           ctx.clip();
           ctx.drawImage(imgEntry.img, x, y, cardW, cardH);
-          ctx.fillStyle = "rgba(15, 23, 42, 0.56)";
+          ctx.fillStyle = "rgba(15, 23, 42, 0.62)";
           ctx.fillRect(x, y, cardW, cardH);
           ctx.restore();
         }
         ctx.stroke();
 
-        const disc = this.reg.getDiscipline(st.discipline);
         ctx.textAlign = "left";
-        ctx.fillStyle = "#e0f2fe";
-        ctx.font = "700 11.5px 'JetBrains Mono', monospace";
-        ctx.fillText(`${st.year} · ${this.i18n.pick(disc.name, disc.enName)}`, x + 14, y + 28);
+        ctx.fillStyle = "#7dd3fc";
+        ctx.font = "700 11.5px 'JetBrains Mono', 'Noto Sans TC', monospace";
+        ctx.fillText(fitText(ctx, `${st.year} · ${this.i18n.t("discShort_" + st.discipline)}`, cardW - 28), x + 14, y + 26);
 
         ctx.fillStyle = "#ffffff";
-        ctx.font = "800 16px 'Noto Sans TC', sans-serif";
-        ctx.fillText(this.i18n.pick(st.name, st.enName), x + 14, y + 56);
+        ctx.font = "800 15.5px 'Noto Sans TC', sans-serif";
+        ctx.fillText(fitText(ctx, this.i18n.pick(st.name, st.enName), cardW - 28), x + 14, y + 52);
 
         const dTxt = this.i18n.pick(st.desc, st.enDesc);
-        ctx.fillStyle = "#f1f5f9";
+        ctx.fillStyle = "#e2e8f0";
         ctx.font = "500 12px 'Noto Sans TC', sans-serif";
-        ctx.fillText(dTxt.slice(0, 22), x + 14, y + 88);
-        ctx.fillText(dTxt.slice(22, 44), x + 14, y + 108);
+        const lines = wrapText(ctx, dTxt, cardW - 28, 3);
+        lines.forEach((ln, li) => {
+          ctx.fillText(ln, x + 14, y + 80 + li * 19);
+        });
 
         this.addHotspot(x, y, cardW, cardH, () => {
           this.selectedStageId = st.id;
@@ -1969,12 +2025,12 @@
       ctx.fillText(this.i18n.t("eurekaSuper"), bx + 158, by + 44);
 
       ctx.fillStyle = "#0f172a";
-      ctx.font = "900 28px 'Noto Sans TC', 'Orbitron', sans-serif";
-      ctx.fillText(this.i18n.pick(sf.move.name, sf.move.enName), bx + 158, by + 84);
+      ctx.font = "900 26px 'Noto Sans TC', 'Orbitron', sans-serif";
+      ctx.fillText(fitText(ctx, this.i18n.pick(sf.move.name, sf.move.enName), 580), bx + 158, by + 84);
 
       ctx.fillStyle = "#475569";
       ctx.font = "600 14px 'Noto Sans TC', sans-serif";
-      ctx.fillText(this.i18n.pick(sf.move.mechanism, sf.move.enMechanism).slice(0, 44), bx + 158, by + 116);
+      ctx.fillText(fitText(ctx, this.i18n.pick(sf.move.mechanism, sf.move.enMechanism), 580), bx + 158, by + 116);
       ctx.restore();
     }
 
@@ -1997,40 +2053,50 @@
       ctx.fillText(String(Math.ceil(this.roundTimer)).padStart(2, "0"), CANVAS_W / 2, 55);
 
       ctx.fillStyle = "#64748b";
-      ctx.font = "700 10px 'JetBrains Mono', monospace";
-      ctx.fillText(`ROUND ${this.roundNum}`, CANVAS_W / 2, 72);
+      ctx.font = "700 10px 'Noto Sans TC', 'JetBrains Mono', monospace";
+      const roundLabel = this.i18n.lang === "zh"
+        ? `${this.i18n.t("roundPrefix")} ${this.roundNum} ${this.i18n.t("roundSuffix")}`
+        : `${this.i18n.t("roundPrefix")} ${this.roundNum}`;
+      ctx.fillText(roundLabel, CANVAS_W / 2, 72);
 
       if (this.p1.comboCount >= 2) {
         ctx.textAlign = "left";
         ctx.fillStyle = "#0d9488";
-        ctx.font = "900 26px 'Orbitron', sans-serif";
-        ctx.fillText(`${this.p1.comboCount} HIT COMBO!`, 30, 166);
+        ctx.font = "900 25px 'Noto Sans TC', 'Orbitron', sans-serif";
+        ctx.fillText(`${this.p1.comboCount} ${this.i18n.t("comboSuffix")}`, 30, 166);
       }
       if (this.p2.comboCount >= 2) {
         ctx.textAlign = "right";
         ctx.fillStyle = "#0284c7";
-        ctx.font = "900 26px 'Orbitron', sans-serif";
-        ctx.fillText(`${this.p2.comboCount} HIT COMBO!`, CANVAS_W - 30, 166);
+        ctx.font = "900 25px 'Noto Sans TC', 'Orbitron', sans-serif";
+        ctx.fillText(`${this.p2.comboCount} ${this.i18n.t("comboSuffix")}`, CANVAS_W - 30, 166);
       }
 
       if (this.mechToast) {
-        const tw = 660;
+        const tw = 680;
         const tx = clamp(CANVAS_W / 2 - tw / 2, 24, CANVAS_W - tw - 24);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+        const toastTitle = this.mechToast.customKey
+          ? this.i18n.t(this.mechToast.customKey)
+          : `${this.i18n.pick(this.mechToast.fighter.name, this.mechToast.fighter.enName)} · ${this.i18n.pick(this.mechToast.spec.name, this.mechToast.spec.enName)}`;
+        const toastDesc = this.mechToast.customSubKey
+          ? this.i18n.t(this.mechToast.customSubKey)
+          : this.i18n.pick(this.mechToast.spec.mechanism, this.mechToast.spec.enMechanism);
+
+        ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
         ctx.strokeStyle = this.mechToast.color;
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.roundRect(tx, 648, tw, 54, 10);
+        ctx.roundRect(tx, 646, tw, 58, 10);
         ctx.fill();
         ctx.stroke();
 
         ctx.textAlign = "center";
         ctx.fillStyle = this.mechToast.color;
-        ctx.font = "800 14px 'Noto Sans TC', sans-serif";
-        ctx.fillText(this.mechToast.title, CANVAS_W / 2, 670);
+        ctx.font = "800 13.5px 'Noto Sans TC', sans-serif";
+        ctx.fillText(fitText(ctx, toastTitle, tw - 28), CANVAS_W / 2, 667);
         ctx.fillStyle = "#334155";
-        ctx.font = "500 13px 'Noto Sans TC', sans-serif";
-        ctx.fillText(this.mechToast.desc.slice(0, 50), CANVAS_W / 2, 691);
+        ctx.font = "500 12.5px 'Noto Sans TC', sans-serif";
+        ctx.fillText(fitText(ctx, toastDesc, tw - 28), CANVAS_W / 2, 689);
       }
     }
 
@@ -2073,8 +2139,9 @@
       ctx.textAlign = isLeft ? "left" : "right";
       const nameX = isLeft ? barX : barX + barW;
       ctx.fillStyle = "#0f172a";
-      ctx.font = "800 15px 'Noto Sans TC', sans-serif";
-      ctx.fillText(`${this.i18n.pick(f.name, f.enName)} · ${this.i18n.pick(f.discovery, f.enDiscovery).slice(0, 16)}`, nameX, 68);
+      ctx.font = "800 14.5px 'Noto Sans TC', sans-serif";
+      const hudLine = `${this.i18n.pick(f.name, f.enName)} · ${this.i18n.pick(f.discovery, f.enDiscovery)}`;
+      ctx.fillText(fitText(ctx, hudLine, 410), nameX, 68);
 
       // ATP / EUREKA Meter
       const mW = 310;
@@ -2168,13 +2235,15 @@
 
       ctx.fillStyle = "#0d9488";
       ctx.font = "700 14px 'Noto Sans TC', sans-serif";
-      ctx.fillText(this.i18n.t("postNote"), CANVAS_W / 2, 434);
+      ctx.fillText(this.i18n.t("postNote"), CANVAS_W / 2, 432);
       ctx.fillStyle = "#1e293b";
       ctx.font = "500 13.5px 'Noto Sans TC', sans-serif";
       const edu = this.i18n.lang === "en" && winFighter.eduEn ? winFighter.eduEn : winFighter.edu;
       const appText = edu.clinicalApp || edu.summary;
-      ctx.fillText(appText.slice(0, 52), CANVAS_W / 2, 466);
-      ctx.fillText(appText.slice(52, 104) + (appText.length > 104 ? "..." : ""), CANVAS_W / 2, 494);
+      const insightLines = wrapText(ctx, appText, CANVAS_W - 380, 3);
+      insightLines.forEach((ln, li) => {
+        ctx.fillText(ln, CANVAS_W / 2, 460 + li * 22);
+      });
 
       const buttons = [];
       if (this.matchWinner === "p1" && this.mode.id === "arcade" && this.arcadeLevel + 1 < this.arcadeQueue.length) {

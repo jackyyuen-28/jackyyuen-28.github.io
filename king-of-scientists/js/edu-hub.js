@@ -215,7 +215,7 @@
                 <h3>${i18n.pick(active.name, active.enName)} <small style="color:var(--text-muted);font-size:14px;">${i18n.pick(active.enName, active.name)}</small></h3>
                 <p class="sub">${i18n.pick(active.title, active.enTitle)} · ${i18n.pick(active.discovery, active.enDiscovery)} (${active.year})</p>
               </div>
-              <span class="disc-tag" style="color:${disc.color}">${disc.icon} ${i18n.pick(disc.name, disc.enName)}</span>
+              <span class="disc-tag" style="color:${disc.color}">${disc.icon} ${i18n.t("discShort_" + disc.id)}</span>
             </div>
 
             <div class="edu-section">
@@ -319,7 +319,7 @@
         }
         this.codexBody.innerHTML = `
           <div class="quiz-card" style="text-align:center;">
-            <p style="color:var(--teal);font-family:var(--font-mono);margin:0;">EVALUATION COMPLETE</p>
+            <p style="color:var(--teal);font-family:var(--font-mono);margin:0;">${i18n.pick("測驗評估完成", "EVALUATION COMPLETE")}</p>
             <h3 style="font-size:28px;margin:10px 0;">${i18n.t("quizDoneTitle")} ${this.quizScore} / ${this.quizItems.length}</h3>
             <p style="color:var(--text-muted);">${i18n.t("quizBestLine")}：${this.bestScore} / ${this.quizItems.length}</p>
             <div class="quiz-actions" style="justify-content:center;margin-top:18px;">

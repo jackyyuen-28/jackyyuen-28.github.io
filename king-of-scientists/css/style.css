@@ -1,7 +1,7 @@
 :root {
   --bg-lab: #f4f7fb;
   --bg-lab-2: #e9eff7;
-  --surface: rgba(255, 255, 255, 0.94);
+  --surface: rgba(255, 255, 255, 0.95);
   --surface-soft: #f8fafc;
   --border-hair: #cbd5e1;
   --border-strong: #94a3b8;
@@ -23,11 +23,11 @@
 html, body {
   margin: 0;
   padding: 0;
-  min-height: 100%;
+  height: 100%;
   background-color: var(--bg-lab);
   background-image:
-    linear-gradient(rgba(15, 23, 42, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+    linear-gradient(rgba(15, 23, 42, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.032) 1px, transparent 1px),
     radial-gradient(circle at 50% 0%, #ffffff 0%, var(--bg-lab-2) 100%);
   background-size: 32px 32px, 32px 32px, 100% 100%;
   color: var(--text-main);
@@ -44,61 +44,57 @@ html, body {
   flex-direction: column;
   align-items: center;
   min-height: 100vh;
-  padding: 8px 14px 12px;
-  gap: 8px;
+  padding: 6px 10px 8px;
+  gap: 6px;
 }
 
-/* Toolbar - Clean Luminous Clinical White */
+/* Compact Single-Row Toolbar (fits 1280px cleanly without wrapping) */
 #top-toolbar {
   width: 100%;
-  max-width: 1280px;
+  max-width: 1260px;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 7px 12px;
+  padding: 5px 10px;
   background: var(--surface);
   border: 1px solid var(--border-hair);
-  border-radius: 10px;
-  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  border-radius: 9px;
+  box-shadow: 0 3px 14px rgba(15, 23, 42, 0.05);
+  overflow-x: auto;
 }
 
 .toolbar-group {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  flex-shrink: 0;
 }
 
 .tb-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  height: 32px;
-  padding: 0 11px;
+  gap: 4px;
+  height: 29px;
+  padding: 0 9px;
   background: #ffffff;
   color: var(--text-main);
   border: 1px solid var(--border-hair);
-  border-radius: 7px;
+  border-radius: 6px;
   font-family: var(--font-ui);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  transition: border-color 0.15s, background 0.15s;
 }
 
 .tb-btn:hover {
   border-color: var(--cobalt);
   background: #f0f9ff;
-}
-
-.tb-btn:active {
-  transform: translateY(1px);
 }
 
 .tb-btn.active {
@@ -110,8 +106,8 @@ html, body {
 .tb-brand {
   border-color: var(--border-strong);
   font-family: var(--font-display);
-  letter-spacing: 0.05em;
-  font-size: 12px;
+  letter-spacing: 0.04em;
+  font-size: 11px;
   font-weight: 800;
 }
 
@@ -125,7 +121,6 @@ html, body {
   background: linear-gradient(135deg, #0d9488, #0284c7);
   border-color: transparent;
   color: #ffffff;
-  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.22);
 }
 
 .tb-highlight:hover {
@@ -134,10 +129,10 @@ html, body {
 }
 
 .mode-pill {
-  padding: 4px 10px;
+  padding: 3px 8px;
   border-radius: 999px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   background: #eff6ff;
   border: 1px solid #bfdbfe;
@@ -148,13 +143,13 @@ html, body {
 .tb-select-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 32px;
-  padding: 0 9px;
+  gap: 4px;
+  height: 29px;
+  padding: 0 7px;
   background: #ffffff;
   border: 1px solid var(--border-hair);
-  border-radius: 7px;
-  font-size: 12px;
+  border-radius: 6px;
+  font-size: 11.5px;
 }
 
 .tb-label {
@@ -168,33 +163,36 @@ html, body {
   border: none;
   color: var(--text-main);
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   cursor: pointer;
   outline: none;
-  max-width: 185px;
+}
+
+#select-bgm {
+  max-width: 138px;
 }
 
 /* Main Stage */
 #arcade-stage {
+  position: relative;
   width: 100%;
-  max-width: 1280px;
+  max-width: 1260px;
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
 }
 
 #canvas-frame {
   width: 100%;
+  max-height: calc(100vh - 90px);
   aspect-ratio: 16 / 9;
-  max-height: calc(100vh - 115px);
   background: #ffffff;
   border: 1px solid var(--border-hair);
-  border-radius: 12px;
-  box-shadow:
-    0 12px 36px rgba(15, 23, 42, 0.1),
-    0 1px 3px rgba(15, 23, 42, 0.06);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -209,19 +207,24 @@ html, body {
   user-select: none;
 }
 
-/* Touch Pad */
+/* Floating Touch Pad (immediately visible on desktop/mobile when toggled ON) */
 #touch-pad {
-  width: 100%;
-  max-width: 1020px;
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(860px, 94%);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 14px;
-  background: var(--surface);
-  border: 1px solid var(--border-hair);
-  border-radius: 10px;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+  z-index: 20;
 }
 
 .pad-dpad {
@@ -233,20 +236,20 @@ html, body {
 .pad-vert {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .pad-actions {
   display: grid;
-  grid-template-columns: repeat(3, minmax(96px, 136px));
-  gap: 7px;
+  grid-template-columns: repeat(3, minmax(72px, 108px));
+  gap: 6px;
 }
 
 .pad-btn {
-  min-width: 54px;
-  height: 42px;
+  min-width: 48px;
+  height: 38px;
   padding: 0 8px;
-  border-radius: 8px;
+  border-radius: 7px;
   border: 1px solid var(--border-hair);
   background: #ffffff;
   color: var(--text-main);
@@ -254,8 +257,6 @@ html, body {
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
@@ -263,7 +264,7 @@ html, body {
 
 .pad-btn:active,
 .pad-btn.pressed {
-  transform: scale(0.96);
+  transform: scale(0.95);
   background: #e0f2fe;
 }
 
@@ -278,28 +279,28 @@ html, body {
   color: #ffffff;
 }
 
-/* Footer Legend */
+/* Compact Footer Legend */
 #controls-legend {
   width: 100%;
-  max-width: 1280px;
+  max-width: 1260px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 6px 14px;
-  padding: 6px 14px;
-  font-size: 12px;
+  gap: 4px 12px;
+  padding: 4px 12px;
+  font-size: 11.5px;
   color: var(--text-muted);
   background: var(--surface);
   border: 1px solid var(--border-hair);
-  border-radius: 8px;
+  border-radius: 7px;
 }
 
 #controls-legend strong {
   color: var(--cobalt);
 }
 
-/* Modals - Crisp White Lab Glass */
+/* Modals */
 #modal-backdrop {
   position: fixed;
   inset: 0;
@@ -309,11 +310,11 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 18px;
+  padding: 16px;
 }
 
 .modal-panel {
-  width: min(1080px, 100%);
+  width: min(1060px, 100%);
   max-height: 90vh;
   background: #ffffff;
   border: 1px solid var(--border-hair);
@@ -332,7 +333,7 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 20px;
+  padding: 13px 20px;
   background: linear-gradient(90deg, #f8fafc, #eff6ff);
   border-bottom: 1px solid var(--border-hair);
 }
@@ -341,7 +342,7 @@ html, body {
   display: block;
   font-family: var(--font-mono);
   font-size: 11px;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   color: var(--teal);
   font-weight: 700;
 }
@@ -354,13 +355,13 @@ html, body {
 }
 
 .modal-close {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 8px;
   border: 1px solid var(--border-hair);
   background: #ffffff;
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: 15px;
   cursor: pointer;
 }
 
@@ -397,12 +398,11 @@ html, body {
 }
 
 .modal-body {
-  padding: 18px 20px;
+  padding: 16px 20px;
   overflow-y: auto;
   flex: 1;
 }
 
-/* Codex Dossier */
 .codex-filters {
   display: flex;
   flex-wrap: wrap;
@@ -423,13 +423,13 @@ html, body {
 
 .filter-pill.active {
   border-color: var(--cobalt);
-  color: var(--cobalt);
-  background: #f0f9ff;
+  color: #ffffff;
+  background: var(--cobalt);
 }
 
 .dossier-layout {
   display: grid;
-  grid-template-columns: 280px 1fr;
+  grid-template-columns: 270px 1fr;
   gap: 16px;
 }
 
@@ -453,7 +453,6 @@ html, body {
   color: var(--text-main);
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
 }
 
 .dossier-item:hover,
@@ -492,7 +491,7 @@ html, body {
 
 .dossier-hero {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
@@ -503,7 +502,7 @@ html, body {
 
 .dossier-hero h3 {
   margin: 0;
-  font-size: 22px;
+  font-size: 21px;
   color: var(--text-main);
 }
 
@@ -511,7 +510,7 @@ html, body {
   margin: 4px 0 0;
   color: var(--teal);
   font-weight: 700;
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
 .disc-tag {
@@ -521,6 +520,8 @@ html, body {
   font-weight: 700;
   border: 1px solid currentColor;
   background: #ffffff;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .edu-section {
@@ -531,7 +532,6 @@ html, body {
   margin: 0 0 6px;
   font-size: 13.5px;
   color: var(--cobalt);
-  letter-spacing: 0.02em;
 }
 
 .edu-section p {
@@ -619,7 +619,6 @@ html, body {
   line-height: 1.45;
 }
 
-/* Quiz */
 .quiz-card {
   background: var(--surface-soft);
   border: 1px solid var(--border-hair);
@@ -639,7 +638,7 @@ html, body {
 }
 
 .quiz-question {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
   line-height: 1.5;
   margin-bottom: 14px;
@@ -671,7 +670,6 @@ html, body {
 .quiz-opt.correct {
   border-color: var(--teal);
   background: #ccfbf1;
-  color: #0f172a;
 }
 
 .quiz-opt.wrong {
@@ -695,7 +693,6 @@ html, body {
   gap: 10px;
 }
 
-/* Timeline */
 .timeline-list {
   display: flex;
   flex-direction: column;
@@ -726,7 +723,6 @@ html, body {
   color: var(--cobalt);
 }
 
-/* Controls Modal */
 .preset-bar {
   display: flex;
   flex-wrap: wrap;
@@ -800,10 +796,7 @@ kbd {
   .dossier-list {
     max-height: 220px;
   }
-  #touch-pad {
-    flex-direction: column;
-  }
-  .pad-actions {
-    grid-template-columns: repeat(2, minmax(105px, 145px));
+  .dossier-hero {
+    flex-wrap: wrap;
   }
 }

@@ -18,14 +18,23 @@
       const key = stage.id;
       if (!this.cache[key]) {
         const img = new Image();
-        const entry = { img, loaded: false, failed: false };
+        const entry = { img, loaded: false, failed: false, retried: false };
+        const baseSrc = `./${stage.bg || `assets/stages/${key}.jpg`}`;
         img.onload = () => {
           entry.loaded = true;
+          entry.failed = false;
         };
         img.onerror = () => {
-          entry.failed = true;
+          if (!entry.retried) {
+            entry.retried = true;
+            setTimeout(() => {
+              img.src = `${baseSrc}?retry=${Date.now()}`;
+            }, 800);
+          } else {
+            entry.failed = true;
+          }
         };
-        img.src = `./${stage.bg || `assets/stages/${key}.jpg`}`;
+        img.src = baseSrc;
         this.cache[key] = entry;
       }
       return this.cache[key];

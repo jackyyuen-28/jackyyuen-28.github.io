@@ -28,14 +28,23 @@
       const key = fighter.id;
       if (!this.portraits[key]) {
         const img = new Image();
-        const entry = { img, loaded: false, failed: false };
+        const entry = { img, loaded: false, failed: false, retried: false };
+        const baseSrc = `./${fighter.portrait || `assets/portraits/${key}.jpg`}`;
         img.onload = () => {
           entry.loaded = true;
+          entry.failed = false;
         };
         img.onerror = () => {
-          entry.failed = true;
+          if (!entry.retried) {
+            entry.retried = true;
+            setTimeout(() => {
+              img.src = `${baseSrc}?retry=${Date.now()}`;
+            }, 800);
+          } else {
+            entry.failed = true;
+          }
         };
-        img.src = `./${fighter.portrait || `assets/portraits/${key}.jpg`}`;
+        img.src = baseSrc;
         this.portraits[key] = entry;
       }
       return this.portraits[key];
@@ -46,14 +55,23 @@
       const key = fighter.id;
       if (!this.sheets[key]) {
         const img = new Image();
-        const entry = { img, loaded: false, failed: false };
+        const entry = { img, loaded: false, failed: false, retried: false };
+        const baseSrc = `./${fighter.sprite || `assets/sprites/${key}.png`}`;
         img.onload = () => {
           entry.loaded = true;
+          entry.failed = false;
         };
         img.onerror = () => {
-          entry.failed = true;
+          if (!entry.retried) {
+            entry.retried = true;
+            setTimeout(() => {
+              img.src = `${baseSrc}?retry=${Date.now()}`;
+            }, 800);
+          } else {
+            entry.failed = true;
+          }
         };
-        img.src = `./${fighter.sprite || `assets/sprites/${key}.png`}`;
+        img.src = baseSrc;
         this.sheets[key] = entry;
       }
       return this.sheets[key];
@@ -188,10 +206,8 @@
         ctx.beginPath();
         ctx.arc(x, y - 150, 82 + Math.sin(timeSec * 8) * 5, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.fillStyle = "#059669";
-        ctx.font = "800 12px 'JetBrains Mono', monospace";
-        ctx.textAlign = "center";
-        ctx.fillText("GFP+22%", x, y - 245);
+        ctx.setLineDash([]);
+        this.drawStatusPill(ctx, x, y - 314, "GFP +22%", "#059669");
         ctx.restore();
       }
 
@@ -203,28 +219,39 @@
         ctx.beginPath();
         ctx.ellipse(x, y - 8, 66, 16, 0, 0, Math.PI * 2);
         ctx.stroke();
+        this.drawStatusPill(ctx, x, y - 314, "EVO +18%", "#d97706");
         ctx.restore();
       }
 
       // Mullis PCR cycle indicator
       if (state.pcrStacks > 0) {
         ctx.save();
-        ctx.fillStyle = "#ea580c";
-        ctx.font = "800 13px 'JetBrains Mono', monospace";
-        ctx.textAlign = "center";
-        ctx.fillText(`PCR ×${state.pcrStacks + 1}`, x, y - 298);
+        this.drawStatusPill(ctx, x, y - 314, `PCR ×${state.pcrStacks + 1}`, "#ea580c");
         ctx.restore();
       }
 
       // Sanger Chain-Termination lock indicator
       if (state.ddntpSlow > 0) {
         ctx.save();
-        ctx.fillStyle = "#0284c7";
-        ctx.font = "800 12px 'JetBrains Mono', monospace";
-        ctx.textAlign = "center";
-        ctx.fillText("ddNTP LOCK", x, y - 262);
+        this.drawStatusPill(ctx, x, y - 314, "ddNTP LOCK", "#0284c7");
         ctx.restore();
       }
+    }
+
+    drawStatusPill(ctx, cx, cy, label, color) {
+      ctx.font = "800 11px 'JetBrains Mono', monospace";
+      const tw = ctx.measureText(label).width + 14;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(cx - tw / 2, cy - 11, tw, 20, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, cx, cy - 1);
     }
   }
 

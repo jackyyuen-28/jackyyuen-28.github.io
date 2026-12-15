@@ -11,18 +11,8 @@
       this.spriteCache = Object.create(null);
     }
 
-    preload(id) {
-      if (!id || this.spriteCache[id]) return;
-      const img = new Image();
-      const entry = { img, loaded: false, failed: false };
-      img.onload = () => {
-        entry.loaded = true;
-      };
-      img.onerror = () => {
-        entry.failed = true;
-      };
-      img.src = `./assets/vfx/${id}.png`;
-      this.spriteCache[id] = entry;
+    preload() {
+      // Procedural Canvas2D VFX renders directly with zero external PNG 404 requests.
     }
 
     spawn(type, x, y, opts = {}) {
