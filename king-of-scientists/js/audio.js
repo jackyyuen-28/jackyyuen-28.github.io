@@ -1,31 +1,73 @@
 (function (global) {
   "use strict";
 
+  const BGM_TRACKS = {
+    dvorak_new_world_4: "./assets/bgm/dvorak_new_world_4.ogg",
+    smetana_vltava: "./assets/bgm/smetana_vltava.ogg",
+    bach_brandenburg_3: "./assets/bgm/bach_brandenburg_3.ogg",
+    bach_toccata_fugue: "./assets/bgm/bach_toccata_fugue.ogg"
+  };
+
+  const SFX_FILES = {
+    hit1: "./assets/sfx/hit1.flac",
+    hit2: "./assets/sfx/hit2.flac",
+    hit3: "./assets/sfx/hit3.flac",
+    hit4: "./assets/sfx/hit4.flac",
+    whiff1: "./assets/sfx/whiff1.wav",
+    whiff2: "./assets/sfx/whiff2.wav",
+    whiff3: "./assets/sfx/whiff3.wav",
+    fight: "./assets/sfx/fight.ogg",
+    ready: "./assets/sfx/ready.ogg",
+    round_1: "./assets/sfx/round_1.ogg",
+    round_2: "./assets/sfx/round_2.ogg",
+    round_3: "./assets/sfx/round_3.ogg",
+    combo: "./assets/sfx/combo.ogg",
+    you_win: "./assets/sfx/you_win.ogg",
+    you_lose: "./assets/sfx/you_lose.ogg",
+    choose: "./assets/sfx/choose_your_character.ogg",
+    flawless: "./assets/sfx/flawless_victory.ogg"
+  };
+
   class BioAudio {
     constructor() {
       this.ctx = null;
       this.sfxEnabled = true;
       this.bgmEnabled = true;
-      this.bgmTimer = null;
-      this.bgmStep = 0;
+      this.currentTrack = "dvorak_new_world_4";
+      this.bgmAudio = null;
+      this.unlocked = false;
+      this.sfxCache = Object.create(null);
     }
 
     ensureCtx() {
       if (!this.ctx) {
         const AudioCtx = global.AudioContext || global.webkitAudioContext;
-        if (!AudioCtx) return null;
-        this.ctx = new AudioCtx();
+        if (AudioCtx) this.ctx = new AudioCtx();
       }
-      if (this.ctx.state === "suspended") {
+      if (this.ctx && this.ctx.state === "suspended") {
         this.ctx.resume().catch(() => {});
       }
       return this.ctx;
     }
 
+    ensureBgmAudio() {
+      if (!this.bgmAudio) {
+        const a = new Audio(BGM_TRACKS[this.currentTrack] || BGM_TRACKS.dvorak_new_world_4);
+        a.loop = true;
+        a.volume = 0.42;
+        a.preload = "auto";
+        this.bgmAudio = a;
+      }
+      return this.bgmAudio;
+    }
+
     unlock() {
-      const ctx = this.ensureCtx();
-      if (ctx && this.bgmEnabled && !this.bgmTimer) {
-        this.startBgm();
+      this.ensureCtx();
+      if (!this.unlocked) {
+        this.unlocked = true;
+        if (this.bgmEnabled) {
+          this.startBgm();
+        }
       }
     }
 
@@ -37,12 +79,42 @@
       this.bgmEnabled = !!enabled;
       if (this.bgmEnabled) {
         this.startBgm();
-      } else {
-        this.stopBgm();
+      } else if (this.bgmAudio) {
+        this.bgmAudio.pause();
       }
     }
 
-    tone(freq, dur, type = "triangle", vol = 0.14, slideTo = null, delay = 0) {
+    setTrack(trackId) {
+      if (!BGM_TRACKS[trackId]) return;
+      this.currentTrack = trackId;
+      const a = this.ensureBgmAudio();
+      const wasPlaying = this.bgmEnabled && this.unlocked;
+      a.pause();
+      a.src = BGM_TRACKS[trackId];
+      a.currentTime = 0;
+      if (wasPlaying) {
+        a.play().catch(() => {});
+      }
+    }
+
+    startBgm() {
+      if (!this.bgmEnabled) return;
+      const a = this.ensureBgmAudio();
+      a.play().catch(() => {});
+    }
+
+    playClip(key, vol = 0.65) {
+      if (!this.sfxEnabled) return;
+      const src = SFX_FILES[key];
+      if (!src) return;
+      try {
+        const clip = new Audio(src);
+        clip.volume = vol;
+        clip.play().catch(() => {});
+      } catch (_) {}
+    }
+
+    tone(freq, dur, type = "sine", vol = 0.08, slideTo = null, delay = 0) {
       if (!this.sfxEnabled) return;
       const ctx = this.ensureCtx();
       if (!ctx) return;
@@ -67,100 +139,83 @@
       if (!this.sfxEnabled) return;
       switch (name) {
         case "ui":
-          this.tone(680, 0.06, "sine", 0.08, 920);
+          this.tone(720, 0.045, "sine", 0.06, 980);
           break;
         case "confirm":
-          this.tone(520, 0.07, "triangle", 0.11, 780);
-          this.tone(780, 0.11, "triangle", 0.11, 1040, 0.05);
+          this.tone(523.25, 0.06, "triangle", 0.08, 784);
+          this.tone(784, 0.1, "sine", 0.08, 1046.5, 0.045);
           break;
-        case "light":
-          this.tone(310, 0.08, "square", 0.12, 120);
+        case "whiff": {
+          const k = "whiff" + (1 + Math.floor(Math.random() * 3));
+          this.playClip(k, 0.42);
           break;
-        case "heavy":
-          this.tone(190, 0.15, "sawtooth", 0.17, 62);
-          this.tone(95, 0.18, "triangle", 0.16, 42);
+        }
+        case "light": {
+          const k = Math.random() < 0.5 ? "hit1" : "hit2";
+          this.playClip(k, 0.58);
           break;
+        }
+        case "heavy": {
+          const k = Math.random() < 0.5 ? "hit3" : "hit4";
+          this.playClip(k, 0.72);
+          break;
+        }
         case "special":
-          this.tone(420, 0.16, "sawtooth", 0.14, 880);
-          this.tone(640, 0.22, "sine", 0.12, 320, 0.05);
+          this.playClip("hit3", 0.65);
+          this.tone(360, 0.18, "triangle", 0.09, 720);
           break;
         case "super":
-          this.tone(330, 0.14, "sawtooth", 0.16, 660);
-          this.tone(523, 0.18, "square", 0.14, 1046, 0.08);
-          this.tone(784, 0.32, "triangle", 0.16, 1568, 0.16);
+          this.playClip("hit4", 0.85);
+          this.tone(220, 0.25, "sawtooth", 0.1, 880);
+          this.tone(523.25, 0.35, "triangle", 0.1, 1046.5, 0.08);
           break;
         case "block":
-          this.tone(240, 0.09, "square", 0.1, 180);
+          this.playClip("hit1", 0.32);
+          this.tone(280, 0.08, "triangle", 0.06, 160);
           break;
         case "clash":
-          this.tone(880, 0.12, "triangle", 0.16, 440);
-          this.tone(1180, 0.16, "sine", 0.14, 1560, 0.03);
+          this.playClip("combo", 0.72);
+          this.tone(880, 0.14, "sine", 0.1, 1320);
           break;
         case "ko":
-          this.tone(260, 0.35, "sawtooth", 0.2, 48);
-          this.tone(180, 0.45, "triangle", 0.18, 36, 0.1);
+          this.playClip("hit4", 0.9);
+          break;
+        case "ready":
+          this.playClip("ready", 0.72);
+          break;
+        case "fight":
+          this.playClip("fight", 0.78);
+          break;
+        case "round_1":
+          this.playClip("round_1", 0.74);
+          break;
+        case "round_2":
+          this.playClip("round_2", 0.74);
+          break;
+        case "round_3":
+          this.playClip("round_3", 0.74);
+          break;
+        case "choose":
+          this.playClip("choose", 0.68);
+          break;
+        case "you_win":
+          this.playClip("you_win", 0.78);
+          break;
+        case "you_lose":
+          this.playClip("you_lose", 0.78);
+          break;
+        case "flawless":
+          this.playClip("flawless", 0.8);
           break;
         case "correct":
-          this.tone(523, 0.09, "sine", 0.12);
-          this.tone(659, 0.09, "sine", 0.12, null, 0.08);
-          this.tone(784, 0.16, "sine", 0.13, null, 0.16);
+          this.tone(523.25, 0.08, "sine", 0.09);
+          this.tone(659.25, 0.08, "sine", 0.09, null, 0.07);
+          this.tone(783.99, 0.15, "sine", 0.1, null, 0.14);
           break;
         case "wrong":
-          this.tone(220, 0.15, "sawtooth", 0.11, 165);
-          this.tone(165, 0.2, "sawtooth", 0.11, 120, 0.12);
+          this.tone(240, 0.14, "triangle", 0.08, 175);
+          this.tone(175, 0.18, "triangle", 0.08, 130, 0.11);
           break;
-      }
-    }
-
-    startBgm() {
-      if (this.bgmTimer || !this.bgmEnabled) return;
-      const ctx = this.ensureCtx();
-      if (!ctx) return;
-
-      // Subtle cyberpunk bio-lab arpeggio (D minor pentatonic)
-      const bassNotes = [146.83, 146.83, 174.61, 196.0, 146.83, 130.81, 174.61, 220.0];
-      const leadNotes = [587.33, 698.46, 523.25, 659.25, 587.33, 440.0, 523.25, 698.46];
-
-      this.bgmTimer = global.setInterval(() => {
-        if (!this.bgmEnabled || !this.ctx || this.ctx.state !== "running") return;
-        const step = this.bgmStep % bassNotes.length;
-        this.bgmStep++;
-
-        const now = this.ctx.currentTime;
-        // Soft bass pulse
-        const bOsc = this.ctx.createOscillator();
-        const bGain = this.ctx.createGain();
-        bOsc.type = "triangle";
-        bOsc.frequency.setValueAtTime(bassNotes[step], now);
-        bGain.gain.setValueAtTime(0.0001, now);
-        bGain.gain.linearRampToValueAtTime(0.032, now + 0.02);
-        bGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
-        bOsc.connect(bGain);
-        bGain.connect(this.ctx.destination);
-        bOsc.start(now);
-        bOsc.stop(now + 0.26);
-
-        // Occasional crystalline arpeggio blip
-        if (step % 2 === 0) {
-          const lOsc = this.ctx.createOscillator();
-          const lGain = this.ctx.createGain();
-          lOsc.type = "sine";
-          lOsc.frequency.setValueAtTime(leadNotes[step], now + 0.04);
-          lGain.gain.setValueAtTime(0.0001, now + 0.04);
-          lGain.gain.linearRampToValueAtTime(0.018, now + 0.06);
-          lGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
-          lOsc.connect(lGain);
-          lGain.connect(this.ctx.destination);
-          lOsc.start(now + 0.04);
-          lOsc.stop(now + 0.24);
-        }
-      }, 260);
-    }
-
-    stopBgm() {
-      if (this.bgmTimer) {
-        global.clearInterval(this.bgmTimer);
-        this.bgmTimer = null;
       }
     }
   }

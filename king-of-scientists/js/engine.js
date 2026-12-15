@@ -9,15 +9,57 @@
   const GRAVITY = 2100;
 
   const MODES = [
-    { id: "1v1", label: "1v1 VERSUS", sub: "單挑對決 · 1P vs CPU", teamSize: 1, twoPlayer: false },
-    { id: "3v3", label: "3v3 KOF TEAM", sub: "三人實驗室接力 · 觸發科學聯動加成", teamSize: 3, twoPlayer: false },
-    { id: "arcade", label: "1P ARCADE", sub: "四大領域連戰 4 關通關賽", teamSize: 1, twoPlayer: false },
-    { id: "endless", label: "ENDLESS LAB", sub: "無盡挑戰模式 · 每勝回血 35%", teamSize: 1, twoPlayer: false },
-    { id: "2p", label: "2P LOCAL VS", sub: "雙人同機對戰 (鍵盤 1P vs 2P)", teamSize: 1, twoPlayer: true }
+    { id: "1v1", label: "1V1 VERSUS", sub: "1P vs CPU", teamSize: 1, twoPlayer: false },
+    { id: "3v3", label: "3V3 TEAM", sub: "Lab Relay · Synergy", teamSize: 3, twoPlayer: false },
+    { id: "arcade", label: "ARCADE", sub: "4-Stage Gauntlet", teamSize: 1, twoPlayer: false },
+    { id: "endless", label: "ENDLESS", sub: "Survival Lab", teamSize: 1, twoPlayer: false },
+    { id: "2p", label: "2P VERSUS", sub: "Local Split Keyboard", teamSize: 1, twoPlayer: true }
   ];
+
+  // Exact King of Poets keyboard mapping & presets
+  const KEYBIND_KEY = "kos_keybinds_v1";
+  const DEFAULT_KEYBINDS = {
+    p1: {
+      left: "KeyA", right: "KeyD", jump: "KeyW", down: "KeyS",
+      light: "KeyE", heavy: "KeyR", special: "KeyF", special2: "KeyC",
+      throw: "KeyQ", roll: "KeyX", striker: "KeyZ", super: "KeyV"
+    },
+    p2: {
+      left: "ArrowLeft", right: "ArrowRight", jump: "ArrowUp", down: "ArrowDown",
+      light: "KeyJ", heavy: "KeyK", special: "KeyL", special2: "Semicolon",
+      throw: "KeyU", roll: "KeyI", striker: "KeyO", super: "Enter"
+    }
+  };
+  const SOLO_CLASSIC_PRESET = {
+    p1: {
+      left: "KeyA", right: "KeyD", jump: "KeyW", down: "KeyS",
+      light: "KeyJ", heavy: "KeyK", special: "KeyL", special2: "Semicolon",
+      throw: "KeyU", roll: "KeyI", striker: "KeyO", super: "Space"
+    },
+    p2: {
+      left: "ArrowLeft", right: "ArrowRight", jump: "ArrowUp", down: "ArrowDown",
+      light: "Numpad1", heavy: "Numpad2", special: "Numpad3", special2: "Numpad4",
+      throw: "Numpad5", roll: "Numpad6", striker: "NumpadDecimal", super: "Numpad0"
+    }
+  };
+  const NUMPAD_P2_PRESET = {
+    p1: Object.assign({}, DEFAULT_KEYBINDS.p1),
+    p2: Object.assign({}, SOLO_CLASSIC_PRESET.p2)
+  };
 
   function clamp(v, lo, hi) {
     return Math.max(lo, Math.min(hi, v));
+  }
+
+  function formatKeyLabel(code) {
+    if (!code) return "?";
+    if (code.startsWith("Key")) return code.slice(3);
+    if (code.startsWith("Numpad")) return "Num" + code.slice(6);
+    const map = {
+      ArrowLeft: "←", ArrowRight: "→", ArrowUp: "↑", ArrowDown: "↓",
+      Semicolon: ";", Space: "SPACE", Enter: "ENTER", NumpadDecimal: "Num."
+    };
+    return map[code] || code;
   }
 
   class BioFightingEngine {
@@ -25,6 +67,8 @@
       this.canvas = document.getElementById("game");
       this.ctx = this.canvas.getContext("2d");
       this.reg = global.BioRegistry;
+      this.i18n = global.BioI18n;
+      this.keybinds = this.loadKeybinds();
 
       this.screen = "TITLE"; // TITLE, CHAR_SELECT, STAGE_SELECT, VS_INTRO, FIGHT, ROUND_OVER, MATCH_OVER
       this.paused = false;
@@ -35,19 +79,17 @@
       this.mode = MODES[0];
       this.aiDifficulty = "NORMAL";
 
-      // Selection state
       this.discFilter = "all";
       this.p1Team = [];
       this.p2Team = [];
       this.p1Idx = 0;
       this.p2Idx = 0;
-      this.pickTurn = "p1"; // "p1" or "p2"
+      this.pickTurn = "p1";
       this.selectedStageId = this.reg.stages[0] ? this.reg.stages[0].id : null;
       this.arcadeQueue = [];
       this.arcadeLevel = 0;
       this.endlessStreak = 0;
 
-      // Combat state
       this.roundNum = 1;
       this.p1Wins = 0;
       this.p2Wins = 0;
@@ -58,11 +100,13 @@
       this.introTimer = 0;
       this.roundEndTimer = 0;
       this.matchWinner = null;
+      this.superFreeze = null; // { fighter, move, timer }
       this.projectiles = [];
-      this.mechToast = null; // { title, desc, color, timer }
-      this.superBanner = null; // { text, sub, color, timer }
+      this.zones = []; // Mendel Punnett zones
+      this.drones = []; // Venter Synthia drones
+      this.xrayBeams = []; // Franklin instant beams
+      this.mechToast = null;
 
-      // Input state
       this.keys = Object.create(null);
       this.justPressed = Object.create(null);
       this.lastTap = Object.create(null);
@@ -70,20 +114,119 @@
       this.mouse = { x: 0, y: 0 };
       this.hotspots = [];
 
+      this.i18n.applyDom();
       this.bindEvents();
       this.initTouchPad();
+      this.renderControlsModal();
+      this.updateLegend();
       this.updateModeBadge();
       global.BioEduHub.init((open) => {
         this.paused = open;
       });
 
-      // Preload VFX assets if any
+      this.i18n.onChange(() => {
+        this.refreshAudioLabels();
+        this.renderControlsModal();
+        this.updateLegend();
+      });
+
       for (const f of this.reg.fighters) {
         global.BioVfx.preload(f.moves.special.vfx);
         global.BioSprites.getPortrait(f);
       }
 
       requestAnimationFrame((ts) => this.loop(ts));
+    }
+
+    loadKeybinds() {
+      try {
+        const raw = localStorage.getItem(KEYBIND_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          return {
+            p1: Object.assign({}, DEFAULT_KEYBINDS.p1, p.p1 || {}),
+            p2: Object.assign({}, DEFAULT_KEYBINDS.p2, p.p2 || {})
+          };
+        }
+      } catch (_) {}
+      return {
+        p1: Object.assign({}, DEFAULT_KEYBINDS.p1),
+        p2: Object.assign({}, DEFAULT_KEYBINDS.p2)
+      };
+    }
+
+    saveKeybinds(preset) {
+      this.keybinds = {
+        p1: Object.assign({}, preset.p1),
+        p2: Object.assign({}, preset.p2)
+      };
+      try {
+        localStorage.setItem(KEYBIND_KEY, JSON.stringify(this.keybinds));
+      } catch (_) {}
+      this.renderControlsModal();
+      this.updateLegend();
+    }
+
+    refreshAudioLabels() {
+      const btnBgm = document.getElementById("btn-bgm");
+      const btnSfx = document.getElementById("btn-sfx");
+      const btnPad = document.getElementById("btn-touchpad");
+      const touchPad = document.getElementById("touch-pad");
+      if (btnBgm) btnBgm.textContent = global.BioAudio.bgmEnabled ? this.i18n.t("bgmOn") : this.i18n.t("bgmOff");
+      if (btnSfx) btnSfx.textContent = global.BioAudio.sfxEnabled ? this.i18n.t("sfxOn") : this.i18n.t("sfxOff");
+      if (btnPad && touchPad) {
+        const hidden = touchPad.classList.contains("hidden");
+        btnPad.textContent = hidden ? this.i18n.t("padOff") : this.i18n.t("padOn");
+      }
+    }
+
+    updateLegend() {
+      const el = document.getElementById("controls-legend");
+      if (!el) return;
+      const k1 = this.keybinds.p1;
+      const k2 = this.keybinds.p2;
+      el.innerHTML = `
+        <span><strong>1P:</strong> ${formatKeyLabel(k1.jump)}/${formatKeyLabel(k1.left)}/${formatKeyLabel(k1.down)}/${formatKeyLabel(k1.right)} ·
+          <strong>${formatKeyLabel(k1.light)}</strong> L · <strong>${formatKeyLabel(k1.heavy)}</strong> H ·
+          <strong>${formatKeyLabel(k1.special)}</strong> SP1 · <strong>${formatKeyLabel(k1.special2)}</strong> SP2 ·
+          <strong>${formatKeyLabel(k1.throw)}</strong> Throw · <strong>${formatKeyLabel(k1.roll)}</strong> Roll ·
+          <strong>${formatKeyLabel(k1.striker)}</strong> Assist · <strong>${formatKeyLabel(k1.super)}</strong> MAX</span>
+        <span><strong>2P:</strong> ${formatKeyLabel(k2.jump)}/${formatKeyLabel(k2.left)}/${formatKeyLabel(k2.down)}/${formatKeyLabel(k2.right)} ·
+          <strong>${formatKeyLabel(k2.light)}</strong>/<strong>${formatKeyLabel(k2.heavy)}</strong>/<strong>${formatKeyLabel(k2.special)}</strong>/<strong>${formatKeyLabel(k2.special2)}</strong> ·
+          <strong>${formatKeyLabel(k2.super)}</strong> MAX</span>
+      `;
+    }
+
+    renderControlsModal() {
+      const grid = document.getElementById("controls-grid");
+      if (!grid) return;
+      const rows = [
+        ["left", this.i18n.pick("向左移動", "Move Left")],
+        ["right", this.i18n.pick("向右移動", "Move Right")],
+        ["jump", this.i18n.pick("跳躍", "Jump")],
+        ["down", this.i18n.pick("下蹲 / 防禦", "Crouch / Block")],
+        ["light", this.i18n.pick("輕攻擊", "Light Attack")],
+        ["heavy", this.i18n.pick("重攻擊", "Heavy Attack")],
+        ["special", this.i18n.pick("生技特招 1", "Special 1")],
+        ["special2", this.i18n.pick("專屬 Gimmick (SP2)", "Special 2 (Gimmick)")],
+        ["throw", this.i18n.pick("近身破防投擲", "Unblockable Throw")],
+        ["roll", this.i18n.pick("無敵閃避翻滾", "Invincible Roll")],
+        ["striker", this.i18n.pick("實驗室支援 (35% ATP)", "Lab Assist (35% ATP)")],
+        ["super", this.i18n.pick("EUREKA 奧義 (100% ATP)", "MAX Super (100% ATP)")]
+      ];
+
+      const buildCard = (title, map) => `
+        <div class="ctrl-card">
+          <h3>${title}</h3>
+          <ul>
+            ${rows.map(([k, lbl]) => `<li><span>${lbl}</span><kbd>${formatKeyLabel(map[k])}</kbd></li>`).join("")}
+          </ul>
+        </div>
+      `;
+
+      grid.innerHTML =
+        buildCard("Player 1", this.keybinds.p1) +
+        buildCard("Player 2", this.keybinds.p2);
     }
 
     bindEvents() {
@@ -143,7 +286,6 @@
         this.handleClick(pt.x, pt.y);
       });
 
-      // Top toolbar wiring
       document.getElementById("btn-home").addEventListener("click", () => {
         global.BioAudio.play("ui");
         this.paused = false;
@@ -156,12 +298,24 @@
         global.BioAudio.play("ui");
       });
 
+      document.getElementById("select-bgm").addEventListener("change", (e) => {
+        global.BioAudio.unlock();
+        global.BioAudio.setTrack(e.target.value);
+        global.BioAudio.play("ui");
+      });
+
+      document.getElementById("btn-lang").addEventListener("click", () => {
+        global.BioAudio.play("ui");
+        this.i18n.toggle();
+      });
+
       const btnBgm = document.getElementById("btn-bgm");
       btnBgm.addEventListener("click", () => {
+        global.BioAudio.unlock();
         const next = !global.BioAudio.bgmEnabled;
         global.BioAudio.setBgm(next);
         btnBgm.classList.toggle("active", next);
-        btnBgm.textContent = `🎵 BGM: ${next ? "ON" : "OFF"}`;
+        this.refreshAudioLabels();
       });
 
       const btnSfx = document.getElementById("btn-sfx");
@@ -169,13 +323,26 @@
         const next = !global.BioAudio.sfxEnabled;
         global.BioAudio.setSfx(next);
         btnSfx.classList.toggle("active", next);
-        btnSfx.textContent = `🔊 SFX: ${next ? "ON" : "OFF"}`;
+        this.refreshAudioLabels();
         if (next) global.BioAudio.play("ui");
       });
 
       document.getElementById("btn-controls").addEventListener("click", () => {
         global.BioAudio.play("ui");
         global.BioEduHub.openControls();
+      });
+
+      document.getElementById("preset-split")?.addEventListener("click", () => {
+        global.BioAudio.play("confirm");
+        this.saveKeybinds(DEFAULT_KEYBINDS);
+      });
+      document.getElementById("preset-solo")?.addEventListener("click", () => {
+        global.BioAudio.play("confirm");
+        this.saveKeybinds(SOLO_CLASSIC_PRESET);
+      });
+      document.getElementById("preset-numpad")?.addEventListener("click", () => {
+        global.BioAudio.play("confirm");
+        this.saveKeybinds(NUMPAD_P2_PRESET);
       });
 
       document.getElementById("btn-movelist").addEventListener("click", () => {
@@ -194,9 +361,10 @@
       const touchPad = document.getElementById("touch-pad");
       const btnPad = document.getElementById("btn-touchpad");
       btnPad.addEventListener("click", () => {
-        const hidden = touchPad.classList.toggle("hidden");
+        touchPad.classList.toggle("hidden");
+        const hidden = touchPad.classList.contains("hidden");
         btnPad.classList.toggle("active", !hidden);
-        btnPad.textContent = `🎮 Pad: ${hidden ? "OFF" : "ON"}`;
+        this.refreshAudioLabels();
       });
 
       document.getElementById("btn-fullscreen").addEventListener("click", () => {
@@ -207,21 +375,26 @@
           document.exitFullscreen?.().catch(() => {});
         }
       });
+
+      this.refreshAudioLabels();
     }
 
     initTouchPad() {
-      document.querySelectorAll(".pad-btn[data-key]").forEach((btn) => {
-        const code = btn.dataset.key;
+      document.querySelectorAll(".pad-btn[data-act]").forEach((btn) => {
+        const act = btn.dataset.act;
         const press = (e) => {
           e.preventDefault();
           global.BioAudio.unlock();
+          const code = this.keybinds.p1[act];
+          if (!code) return;
           if (!this.keys[code]) this.justPressed[code] = true;
           this.keys[code] = true;
           btn.classList.add("pressed");
         };
         const release = (e) => {
           e.preventDefault();
-          this.keys[code] = false;
+          const code = this.keybinds.p1[act];
+          if (code) this.keys[code] = false;
           btn.classList.remove("pressed");
         };
         btn.addEventListener("pointerdown", press);
@@ -233,9 +406,7 @@
 
     updateModeBadge() {
       const badge = document.getElementById("mode-badge");
-      if (badge) {
-        badge.textContent = this.mode ? this.mode.label : "BIO-GENESIS";
-      }
+      if (badge) badge.textContent = this.mode ? this.mode.label : "BIO-LAB";
     }
 
     addHotspot(x, y, w, h, action) {
@@ -269,7 +440,7 @@
       this.arcadeLevel = 0;
       this.endlessStreak = 0;
       this.updateModeBadge();
-      global.BioAudio.play("confirm");
+      global.BioAudio.play("choose");
       this.screen = "CHAR_SELECT";
     }
 
@@ -336,11 +507,11 @@
       this.p2Synergies = this.reg.detectTeamSynergies(this.p2Team.map((f) => f.id));
       this.screen = "VS_INTRO";
       this.introTimer = 2.4;
-      global.BioAudio.play("confirm");
+      global.BioAudio.play("ready");
     }
 
     createFighterState(id, fighter, x, facing, isCpu, synergies = []) {
-      let maxHp = fighter.stats.hp;
+      const maxHp = fighter.stats.hp;
       let atkMult = 1;
       let meterMult = 1;
       let defMult = 1;
@@ -362,21 +533,28 @@
         isCpu,
         hp: maxHp,
         maxHp,
-        meter: 25,
+        meter: 35,
         atkMult,
         defMult,
         meterMult,
-        action: "idle", // idle, walk, jump, crouch, light, heavy, special, super, hit
+        action: "idle",
         actionTimer: 0,
         moveSpec: null,
         moveHitDone: false,
         hitstun: 0,
         hitFlash: 0,
+        invulnTimer: 0,
         crouching: false,
         blocking: false,
         comboCount: 0,
         comboTimer: 0,
-        aiCooldown: 0.25
+        aiCooldown: 0.25,
+        // Unique scientist gimmick states
+        gfpTagged: 0,
+        lnpShield: 0,
+        ddntpSlow: 0,
+        evoBuff: 0,
+        pcrStacks: 0
       };
     }
 
@@ -384,9 +562,12 @@
       this.roundNum = roundNum;
       this.roundTimer = 99;
       this.projectiles = [];
+      this.zones = [];
+      this.drones = [];
+      this.xrayBeams = [];
+      this.superFreeze = null;
       global.BioVfx.clear();
       this.mechToast = null;
-      this.superBanner = null;
       this.hitstop = 0;
 
       const f1 = this.p1Team[this.p1Idx] || this.reg.fighters[0];
@@ -401,6 +582,11 @@
       if (keepHpP2 !== null) this.p2.hp = keepHpP2;
 
       this.screen = "FIGHT";
+      const rk = roundNum <= 3 ? `round_${roundNum}` : "fight";
+      global.BioAudio.play(rk);
+      setTimeout(() => {
+        if (this.screen === "FIGHT") global.BioAudio.play("fight");
+      }, 650);
     }
 
     loop(now) {
@@ -450,9 +636,15 @@
           this.mechToast.timer -= dt;
           if (this.mechToast.timer <= 0) this.mechToast = null;
         }
-        if (this.superBanner) {
-          this.superBanner.timer -= dt;
-          if (this.superBanner.timer <= 0) this.superBanner = null;
+
+        // Dramatic 0.55s Super Freeze Cut-In
+        if (this.superFreeze) {
+          this.superFreeze.timer -= dt;
+          global.BioVfx.update(dt * 0.65);
+          if (this.superFreeze.timer <= 0) {
+            this.superFreeze = null;
+          }
+          return;
         }
 
         if (this.hitstop > 0) {
@@ -462,18 +654,19 @@
         }
 
         this.roundTimer = Math.max(0, this.roundTimer - dt);
-        this.updateFighterInput(this.p1, this.p2, false, dt);
+        this.updateFighterInput(this.p1, this.p2, false);
         if (this.p2.isCpu) {
           this.updateCpuAi(this.p2, this.p1, dt);
         } else {
-          this.updateFighterInput(this.p2, this.p1, true, dt);
+          this.updateFighterInput(this.p2, this.p1, true);
         }
 
-        this.updateFighterPhysics(this.p1, this.p2, dt);
-        this.updateFighterPhysics(this.p2, this.p1, dt);
+        this.updateFighterPhysics(this.p1, dt);
+        this.updateFighterPhysics(this.p2, dt);
         this.resolveBodyPush();
         this.resolveCombatHits();
         this.updateProjectiles(dt);
+        this.updateZonesAndDrones(dt);
         global.BioVfx.update(dt);
 
         if (this.p1.hp <= 0 || this.p2.hp <= 0 || this.roundTimer <= 0) {
@@ -483,7 +676,7 @@
       }
 
       if (this.screen === "ROUND_OVER") {
-        global.BioVfx.update(dt);
+        global.BioVfx.update(dt * 0.45);
         this.roundEndTimer -= dt;
         if (this.roundEndTimer <= 0) {
           if (this.mode.id === "3v3") {
@@ -491,13 +684,13 @@
             if (this.p2.hp <= 0) this.p2Idx++;
             if (this.p1Idx >= this.p1Team.length || this.p2Idx >= this.p2Team.length) {
               this.matchWinner = this.p1Idx < this.p1Team.length ? "p1" : "p2";
-              this.screen = "MATCH_OVER";
+              this.enterMatchOver();
             } else {
               this.startRound(this.roundNum + 1);
             }
           } else if (this.p1Wins >= 2 || this.p2Wins >= 2) {
             this.matchWinner = this.p1Wins >= 2 ? "p1" : "p2";
-            this.screen = "MATCH_OVER";
+            this.enterMatchOver();
           } else {
             this.startRound(this.roundNum + 1);
           }
@@ -505,36 +698,41 @@
       }
     }
 
-    getControlsFor(isP2) {
-      if (!isP2) {
-        return {
-          left: !!this.keys.KeyA,
-          right: !!this.keys.KeyD,
-          up: !!this.keys.KeyW,
-          down: !!this.keys.KeyS,
-          dashLeft: !!this.dashPulse.KeyA,
-          dashRight: !!this.dashPulse.KeyD,
-          light: !!this.justPressed.KeyJ,
-          heavy: !!this.justPressed.KeyK,
-          special: !!this.justPressed.KeyL,
-          super: !!(this.justPressed.KeyU || this.justPressed.Space)
-        };
+    enterMatchOver() {
+      this.screen = "MATCH_OVER";
+      if (this.matchWinner === "p1") {
+        if (this.p1 && this.p1.hp >= this.p1.maxHp * 0.98) {
+          global.BioAudio.play("flawless");
+        } else {
+          global.BioAudio.play("you_win");
+        }
+      } else {
+        global.BioAudio.play("you_lose");
       }
+    }
+
+    getControlsFor(isP2) {
+      const m = isP2 ? this.keybinds.p2 : this.keybinds.p1;
+      const altSuper = !isP2 && m.super !== "Space" ? !!this.justPressed.Space : false;
       return {
-        left: !!this.keys.ArrowLeft,
-        right: !!this.keys.ArrowRight,
-        up: !!this.keys.ArrowUp,
-        down: !!this.keys.ArrowDown,
-        dashLeft: !!this.dashPulse.ArrowLeft,
-        dashRight: !!this.dashPulse.ArrowRight,
-        light: !!(this.justPressed.Numpad1 || this.justPressed.Comma),
-        heavy: !!(this.justPressed.Numpad2 || this.justPressed.Period),
-        special: !!(this.justPressed.Numpad3 || this.justPressed.Slash),
-        super: !!(this.justPressed.Numpad0 || this.justPressed.Enter)
+        left: !!this.keys[m.left],
+        right: !!this.keys[m.right],
+        up: !!this.keys[m.jump],
+        down: !!this.keys[m.down],
+        dashLeft: !!this.dashPulse[m.left],
+        dashRight: !!this.dashPulse[m.right],
+        light: !!this.justPressed[m.light],
+        heavy: !!this.justPressed[m.heavy],
+        special: !!this.justPressed[m.special],
+        special2: !!this.justPressed[m.special2],
+        throw: !!this.justPressed[m.throw],
+        roll: !!this.justPressed[m.roll],
+        striker: !!this.justPressed[m.striker],
+        super: !!(this.justPressed[m.super] || altSuper)
       };
     }
 
-    updateFighterInput(me, foe, isP2, dt) {
+    updateFighterInput(me, foe, isP2) {
       const c = this.getControlsFor(isP2);
       this.applyControlActions(me, foe, c);
     }
@@ -542,44 +740,36 @@
     updateCpuAi(me, foe, dt) {
       me.aiCooldown -= dt;
       const dist = Math.abs(me.x - foe.x);
-      const foeAttacking = ["light", "heavy", "special", "super"].includes(foe.action);
+      const foeAttacking = ["light", "heavy", "special", "special2", "super"].includes(foe.action);
 
       const c = {
-        left: false,
-        right: false,
-        up: false,
-        down: false,
-        dashLeft: false,
-        dashRight: false,
-        light: false,
-        heavy: false,
-        special: false,
-        super: false
+        left: false, right: false, up: false, down: false,
+        dashLeft: false, dashRight: false,
+        light: false, heavy: false, special: false, special2: false,
+        throw: false, roll: false, striker: false, super: false
       };
 
-      const aggro = this.aiDifficulty === "EXPERT" ? 0.85 : this.aiDifficulty === "NORMAL" ? 0.56 : 0.3;
+      const aggro = this.aiDifficulty === "EXPERT" ? 0.88 : this.aiDifficulty === "NORMAL" ? 0.58 : 0.32;
       const blockChance = this.aiDifficulty === "EXPERT" ? 0.65 : this.aiDifficulty === "NORMAL" ? 0.35 : 0.14;
 
       if (foeAttacking && dist < 190 && Math.random() < blockChance) {
         c.down = true;
-      } else if (dist > 140) {
+      } else if (dist > 155) {
         if (foe.x < me.x) c.left = true;
         else c.right = true;
-        if (dist > 250 && me.aiCooldown <= 0 && Math.random() < aggro * 0.4) {
-          c.special = true;
-          me.aiCooldown = this.aiDifficulty === "EXPERT" ? 0.5 : 0.9;
+        if (me.aiCooldown <= 0 && Math.random() < aggro * 0.45) {
+          if (Math.random() < 0.45) c.special2 = true;
+          else c.special = true;
+          me.aiCooldown = this.aiDifficulty === "EXPERT" ? 0.52 : 0.95;
         }
       } else if (me.aiCooldown <= 0) {
         const r = Math.random();
-        if (me.meter >= 100 && r < aggro * 0.6) {
-          c.super = true;
-        } else if (r < aggro * 0.45) {
-          c.light = true;
-        } else if (r < aggro * 0.78) {
-          c.heavy = true;
-        } else if (r < aggro) {
-          c.special = true;
-        }
+        if (me.meter >= 100 && r < aggro * 0.62) c.super = true;
+        else if (dist < 105 && foe.blocking && r < 0.5) c.throw = true;
+        else if (r < 0.32) c.light = true;
+        else if (r < 0.58) c.heavy = true;
+        else if (r < 0.8) c.special2 = true;
+        else c.special = true;
         me.aiCooldown = this.aiDifficulty === "EXPERT" ? 0.28 : this.aiDifficulty === "NORMAL" ? 0.48 : 0.78;
       }
 
@@ -589,31 +779,46 @@
     applyControlActions(me, foe, c) {
       if (me.hitstun > 0) return;
 
-      const busy = ["light", "heavy", "special", "super"].includes(me.action);
+      const busy = ["light", "heavy", "special", "special2", "throw", "roll", "striker", "super"].includes(me.action);
       if (busy) return;
 
-      // Auto face opponent when neutral
       me.facing = foe.x >= me.x ? 1 : -1;
 
       if (c.super && me.meter >= 100) {
-        this.triggerMove(me, "super");
+        this.triggerMove(me, foe, "super");
+        return;
+      }
+      if (c.striker && me.meter >= 35) {
+        this.triggerStriker(me, foe);
+        return;
+      }
+      if (c.roll) {
+        this.triggerRoll(me, c);
+        return;
+      }
+      if (c.throw) {
+        this.triggerThrow(me, foe);
+        return;
+      }
+      if (c.special2 && me.fighter.moves.special2) {
+        this.triggerSpecial2(me, foe);
         return;
       }
       if (c.special) {
-        this.triggerMove(me, "special");
+        this.triggerMove(me, foe, "special");
         return;
       }
       if (c.heavy) {
-        this.triggerMove(me, "heavy");
+        this.triggerMove(me, foe, "heavy");
         return;
       }
       if (c.light) {
-        this.triggerMove(me, "light");
+        this.triggerMove(me, foe, "light");
         return;
       }
 
       const backHeld = (me.facing === 1 && c.left) || (me.facing === -1 && c.right);
-      const foeAtk = ["light", "heavy", "special", "super"].includes(foe.action);
+      const foeAtk = ["light", "heavy", "special", "special2", "super"].includes(foe.action);
       me.crouching = c.down && me.y >= GROUND_Y;
       me.blocking = me.y >= GROUND_Y && (c.down || (backHeld && foeAtk));
 
@@ -623,7 +828,10 @@
         return;
       }
 
-      const spd = 290 * (me.fighter.stats.spd / 100);
+      const slowMult = me.ddntpSlow > 0 ? 0.65 : 1;
+      const buffMult = me.evoBuff > 0 ? 1.18 : 1;
+      const spd = 295 * (me.fighter.stats.spd / 100) * slowMult * buffMult;
+
       if (c.dashLeft) {
         me.vx = -spd * 2.05;
         me.action = "walk";
@@ -642,12 +850,163 @@
       }
 
       if (c.up && me.y >= GROUND_Y) {
-        me.vy = -780;
+        me.vy = -790;
         me.action = "jump";
       }
     }
 
-    triggerMove(me, moveKey) {
+    triggerRoll(me, c) {
+      me.action = "roll";
+      me.actionTimer = 0.34;
+      me.invulnTimer = 0.34;
+      me.blocking = false;
+      const dir = c.left ? -1 : c.right ? 1 : me.facing;
+      me.vx = dir * 680;
+      global.BioAudio.play("whiff");
+    }
+
+    triggerThrow(me, foe) {
+      me.action = "throw";
+      me.actionTimer = 0.36;
+      me.blocking = false;
+      global.BioAudio.play("whiff");
+      if (Math.abs(me.x - foe.x) <= 115 && Math.abs(me.y - foe.y) < 100) {
+        foe.blocking = false;
+        foe.hitstun = 0.45;
+        foe.action = "hit";
+        foe.hp = Math.max(0, foe.hp - 95);
+        foe.vx = me.facing * 520;
+        foe.vy = -340;
+        me.meter = Math.min(100, me.meter + 14);
+        this.triggerShake(8, 0.18);
+        global.BioAudio.play("heavy");
+        global.BioVfx.spawn("hitspark", foe.x, foe.y - 150, { dir: me.facing, color: "#d97706" });
+        this.showMechanismToast(me.fighter, {
+          name: this.i18n.t("guardBreak"),
+          enName: this.i18n.t("guardBreak"),
+          mechanism: this.i18n.pick("破防投擲打破護盾", "Unblockable throw shatters guard"),
+          enMechanism: "Unblockable throw shatters guard"
+        });
+      }
+    }
+
+    triggerStriker(me, foe) {
+      me.meter = Math.max(0, me.meter - 35);
+      me.action = "striker";
+      me.actionTimer = 0.38;
+      global.BioAudio.play("special");
+      const targetX = clamp(me.x + me.facing * 180, MIN_X, MAX_X);
+      global.BioVfx.spawn(me.fighter.moves.special.vfx, targetX, GROUND_Y - 155, {
+        dir: me.facing,
+        color: me.fighter.colors.glow,
+        isSuper: true
+      });
+      this.projectiles.push({
+        ownerId: me.id,
+        x: clamp(me.x + me.facing * 60, MIN_X, MAX_X),
+        y: me.y - 160,
+        vx: me.facing * 720,
+        dir: me.facing,
+        move: {
+          name: "LAB ASSIST",
+          enName: "LAB ASSIST",
+          mechanism: me.fighter.discovery,
+          enMechanism: me.fighter.enDiscovery,
+          vfx: me.fighter.moves.special.vfx,
+          damage: 132,
+          meterGain: 0
+        },
+        fighter: me.fighter,
+        life: 1.2
+      });
+    }
+
+    triggerSpecial2(me, foe) {
+      const spec = me.fighter.moves.special2;
+      if (!spec) return;
+      me.action = "special2";
+      me.moveSpec = spec;
+      me.moveHitDone = false;
+      me.blocking = false;
+      me.crouching = false;
+      me.actionTimer = (spec.startup + spec.active + spec.recovery) / 60;
+      global.BioAudio.play("special");
+
+      const g = spec.gimmick;
+      if (g === "punnett_zone") {
+        this.zones.push({
+          ownerId: me.id,
+          x: me.x,
+          radius: 155,
+          timer: 5.0,
+          color: "#10b981"
+        });
+        this.showMechanismToast(me.fighter, spec);
+      } else if (g === "xray_laser") {
+        me.moveHitDone = true;
+        this.xrayBeams.push({ x1: me.x, x2: me.facing > 0 ? CANVAS_W : 0, y: me.y - 165, timer: 0.28 });
+        if ((foe.x - me.x) * me.facing >= -20 && Math.abs(foe.y - me.y) < 160) {
+          this.applyDamage(me, foe, spec, false);
+        }
+        this.showMechanismToast(me.fighter, spec);
+      } else if (g === "transposon_blink") {
+        global.BioVfx.spawn("transposon_jump", me.x, me.y - 150, { color: "#f59e0b" });
+        me.x = clamp(foe.x + foe.facing * 95, MIN_X, MAX_X);
+        me.facing = foe.x >= me.x ? 1 : -1;
+        this.showMechanismToast(me.fighter, spec);
+      } else if (g === "lnp_shield") {
+        me.lnpShield = 5.0;
+        this.showMechanismToast(me.fighter, spec);
+      } else if (g === "pcr_cycle") {
+        me.pcrStacks = Math.min(2, me.pcrStacks + 1);
+        global.BioVfx.spawn("pcr_thermal", me.x, me.y - 150, { color: "#f97316" });
+        this.showMechanismToast(me.fighter, spec);
+      } else if (g === "oskm_heal") {
+        me.hp = Math.min(me.maxHp, me.hp + 95);
+        global.BioVfx.spawn("ipsc_reprogram", me.x, me.y - 150, { color: "#38bdf8" });
+        this.showMechanismToast(me.fighter, spec);
+      } else if (g === "plasmid_boomerang") {
+        me.moveHitDone = true;
+        this.projectiles.push({
+          ownerId: me.id,
+          x: clamp(me.x + me.facing * 60, MIN_X, MAX_X),
+          y: me.y - 165,
+          vx: me.facing * 640,
+          dir: me.facing,
+          boomerang: true,
+          returned: false,
+          move: spec,
+          fighter: me.fighter,
+          life: 1.5
+        });
+        this.showMechanismToast(me.fighter, spec);
+      } else if (g === "pam_cleave") {
+        global.BioVfx.spawn("crispr_slash", foe.x, foe.y - 160, { color: "#ec4899" });
+        me.x = clamp(foe.x - me.facing * 96, MIN_X, MAX_X);
+        me.moveHitDone = true;
+        foe.blocking = false; // Guard break!
+        this.applyDamage(me, foe, spec, false);
+        this.showMechanismToast(me.fighter, spec);
+      } else if (g === "directed_mutate") {
+        me.evoBuff = 6.0;
+        global.BioVfx.spawn("directed_evo", me.x, me.y - 150, { color: "#f59e0b" });
+        this.showMechanismToast(me.fighter, spec);
+      } else if (g === "synthia_drone") {
+        me.moveHitDone = true;
+        this.drones.push({
+          ownerId: me.id,
+          x: me.x + me.facing * 45,
+          y: me.y - 260,
+          shotsLeft: 3,
+          cooldown: 0.25,
+          fighter: me.fighter,
+          spec
+        });
+        this.showMechanismToast(me.fighter, spec);
+      }
+    }
+
+    triggerMove(me, foe, moveKey) {
       const spec = me.fighter.moves[moveKey];
       if (!spec) return;
       me.action = moveKey;
@@ -662,15 +1021,18 @@
       if (moveKey === "super") {
         me.meter = 0;
         global.BioAudio.play("super");
-        this.superBanner = {
-          text: `${me.fighter.name} · ${spec.name}`,
-          sub: spec.mechanism,
-          color: me.fighter.colors.glow,
-          timer: 1.5
+        this.superFreeze = {
+          fighter: me.fighter,
+          move: spec,
+          timer: 0.55
         };
-        this.hitstop = 0.14;
+        global.BioVfx.spawnSuperSpectacle(spec.vfx, foe.x, foe.y - 165, me.facing, me.fighter.colors.glow, me.fighter);
+        this.showMechanismToast(me.fighter, spec);
+        this.hitstop = 0.16;
       } else if (moveKey === "special") {
         global.BioAudio.play("special");
+      } else {
+        global.BioAudio.play("whiff");
       }
 
       if (spec.dashDistance) {
@@ -680,22 +1042,43 @@
       }
 
       if (spec.isProjectile) {
-        const spawnX = clamp(me.x + me.facing * 72, MIN_X, MAX_X);
-        this.projectiles.push({
-          ownerId: me.id,
-          x: spawnX,
-          y: me.y - 165,
-          vx: me.facing * 590,
-          dir: me.facing,
-          move: spec,
-          fighter: me.fighter,
-          life: 1.4
-        });
+        const count = me.fighter.id === "mullis" ? 1 + me.pcrStacks : 1;
+        if (me.fighter.id === "mullis") me.pcrStacks = 0;
+        for (let i = 0; i < count; i++) {
+          this.projectiles.push({
+            ownerId: me.id,
+            x: clamp(me.x + me.facing * (72 - i * 48), MIN_X, MAX_X),
+            y: me.y - 165 + (i - (count - 1) / 2) * 26,
+            vx: me.facing * 600,
+            dir: me.facing,
+            move: spec,
+            fighter: me.fighter,
+            life: 1.4
+          });
+        }
       }
     }
 
-    updateFighterPhysics(me, foe, dt) {
+    showMechanismToast(fighter, spec) {
+      const fName = this.i18n.pick(fighter.name, fighter.enName);
+      const mName = this.i18n.pick(spec.name, spec.enName);
+      const mech = this.i18n.pick(spec.mechanism, spec.enMechanism);
+      this.mechToast = {
+        title: `${fName} · ${mName}`,
+        desc: mech,
+        color: fighter.colors.primary,
+        timer: 2.4
+      };
+    }
+
+    updateFighterPhysics(me, dt) {
       if (me.hitFlash > 0) me.hitFlash = Math.max(0, me.hitFlash - dt);
+      if (me.invulnTimer > 0) me.invulnTimer = Math.max(0, me.invulnTimer - dt);
+      if (me.gfpTagged > 0) me.gfpTagged = Math.max(0, me.gfpTagged - dt);
+      if (me.lnpShield > 0) me.lnpShield = Math.max(0, me.lnpShield - dt);
+      if (me.ddntpSlow > 0) me.ddntpSlow = Math.max(0, me.ddntpSlow - dt);
+      if (me.evoBuff > 0) me.evoBuff = Math.max(0, me.evoBuff - dt);
+
       if (me.comboTimer > 0) {
         me.comboTimer -= dt;
         if (me.comboTimer <= 0) me.comboCount = 0;
@@ -705,7 +1088,7 @@
         me.hitstun -= dt;
         me.action = "hit";
         if (me.hitstun <= 0) me.action = "idle";
-      } else if (["light", "heavy", "special", "super"].includes(me.action)) {
+      } else if (["light", "heavy", "special", "special2", "throw", "roll", "striker", "super"].includes(me.action)) {
         me.actionTimer -= dt;
         if (me.actionTimer <= 0) {
           me.action = me.y < GROUND_Y ? "jump" : "idle";
@@ -723,7 +1106,7 @@
           if (me.action === "jump") me.action = "idle";
         }
       }
-      if (me.hitstun > 0 || ["light", "heavy", "special", "super"].includes(me.action)) {
+      if (me.hitstun > 0 || ["light", "heavy", "special", "special2", "throw", "striker", "super"].includes(me.action)) {
         me.vx *= Math.pow(0.06, dt);
       }
       me.x = clamp(me.x, MIN_X, MAX_X);
@@ -753,7 +1136,6 @@
       const p1Active = this.isActiveWindow(this.p1);
       const p2Active = this.isActiveWindow(this.p2);
 
-      // Paradigm Clash if both strike simultaneously within clash distance!
       if (p1Active && p2Active && Math.abs(this.p1.x - this.p2.x) <= 170) {
         this.p1.moveHitDone = true;
         this.p2.moveHitDone = true;
@@ -764,13 +1146,11 @@
         this.hitstop = 0.14;
         this.triggerShake(10, 0.2);
         global.BioAudio.play("clash");
-        global.BioVfx.spawn("clash_ring", (this.p1.x + this.p2.x) / 2, GROUND_Y - 160, {
-          duration: 0.42
-        });
+        global.BioVfx.spawn("clash_ring", (this.p1.x + this.p2.x) / 2, GROUND_Y - 160, { duration: 0.44 });
         this.mechToast = {
-          title: "⚡ PARADIGM CLASH · 範式對撞!",
-          desc: "雙方科學理論正面交鋒，各獲得 +15% EUREKA 能量",
-          color: "#ffb703",
+          title: this.i18n.t("paradigmClash"),
+          desc: this.i18n.t("paradigmClashSub"),
+          color: "#d97706",
           timer: 1.8
         };
         return;
@@ -781,10 +1161,11 @@
     }
 
     tryMeleeHit(atk, def) {
+      if (def.invulnTimer > 0) return;
       const spec = atk.moveSpec;
       const dx = (def.x - atk.x) * atk.facing;
       const dy = Math.abs(def.y - atk.y);
-      if (dx >= -25 && dx <= spec.range && dy < 150) {
+      if (dx >= -25 && dx <= spec.range && dy < 155) {
         atk.moveHitDone = true;
         this.applyDamage(atk, def, spec, atk.action === "super");
       }
@@ -793,10 +1174,14 @@
     updateProjectiles(dt) {
       for (let i = this.projectiles.length - 1; i >= 0; i--) {
         const p = this.projectiles[i];
+        if (p.boomerang && !p.returned && p.life < 0.78) {
+          p.returned = true;
+          p.vx = -p.vx;
+          p.hitOnce = false;
+        }
         p.x += p.vx * dt;
         p.life -= dt;
 
-        // Ambient trail VFX
         if (Math.random() < 0.35) {
           global.BioVfx.spawn(p.move.vfx, p.x, p.y, {
             dir: p.dir,
@@ -809,50 +1194,99 @@
         const atk = p.ownerId === "p1" ? this.p1 : this.p2;
         const def = p.ownerId === "p1" ? this.p2 : this.p1;
 
-        if (Math.abs(p.x - def.x) < 55 && Math.abs(p.y - (def.y - 150)) < 115) {
+        if (def.invulnTimer <= 0 && !p.hitOnce && Math.abs(p.x - def.x) < 58 && Math.abs(p.y - (def.y - 150)) < 115) {
           this.applyDamage(atk, def, p.move, false);
-          this.projectiles.splice(i, 1);
-          continue;
+          if (p.boomerang && !p.returned) {
+            p.hitOnce = true;
+          } else {
+            this.projectiles.splice(i, 1);
+            continue;
+          }
         }
-        if (p.life <= 0 || p.x < -40 || p.x > CANVAS_W + 40) {
+        if (p.life <= 0 || p.x < -50 || p.x > CANVAS_W + 50) {
           this.projectiles.splice(i, 1);
         }
       }
     }
 
-    applyDamage(atk, def, spec, isSuper) {
-      const paradigmMult = this.reg.getParadigmBonus(atk.fighter.discipline, def.fighter.discipline);
-      let synSuperMult = 1;
-      const atkSyns = atk.id === "p1" ? this.p1Synergies : this.p2Synergies;
-      if (isSuper && (atkSyns || []).some((s) => s.id === "syn_creation_lab")) {
-        synSuperMult = 1.12;
+    updateZonesAndDrones(dt) {
+      for (let i = this.zones.length - 1; i >= 0; i--) {
+        this.zones[i].timer -= dt;
+        if (this.zones[i].timer <= 0) this.zones.splice(i, 1);
       }
+      for (let i = this.xrayBeams.length - 1; i >= 0; i--) {
+        this.xrayBeams[i].timer -= dt;
+        if (this.xrayBeams[i].timer <= 0) this.xrayBeams.splice(i, 1);
+      }
+      for (let i = this.drones.length - 1; i >= 0; i--) {
+        const d = this.drones[i];
+        d.cooldown -= dt;
+        if (d.cooldown <= 0 && d.shotsLeft > 0) {
+          d.shotsLeft--;
+          d.cooldown = 0.55;
+          const owner = d.ownerId === "p1" ? this.p1 : this.p2;
+          const foe = d.ownerId === "p1" ? this.p2 : this.p1;
+          const dir = foe.x >= d.x ? 1 : -1;
+          this.projectiles.push({
+            ownerId: d.ownerId,
+            x: d.x,
+            y: d.y + 70,
+            vx: dir * 680,
+            dir,
+            move: d.spec,
+            fighter: owner.fighter,
+            life: 1.2
+          });
+        }
+        if (d.shotsLeft <= 0) this.drones.splice(i, 1);
+      }
+    }
 
-      const raw = spec.damage * (atk.fighter.stats.atk / 100) * atk.atkMult * paradigmMult * synSuperMult * def.defMult;
+    applyDamage(atk, def, spec, isSuper) {
+      if (def.invulnTimer > 0) return;
+
+      // Apply special2 gimmick debuffs on hit
+      if (spec.gimmick === "gfp_tag") def.gfpTagged = 6.0;
+      if (spec.gimmick === "ddntp_lock") def.ddntpSlow = 3.5;
+
+      const paradigmMult = this.reg.getParadigmBonus(atk.fighter.discipline, def.fighter.discipline);
+      const atkSyns = atk.id === "p1" ? this.p1Synergies : this.p2Synergies;
+      const synSuperMult = isSuper && (atkSyns || []).some((s) => s.id === "syn_creation_lab") ? 1.12 : 1;
+      const zoneMult = this.zones.some((z) => z.ownerId === atk.id && Math.abs(atk.x - z.x) <= z.radius) ? 1.2 : 1;
+      const evoMult = atk.evoBuff > 0 ? 1.18 : 1;
+      const gfpMult = def.gfpTagged > 0 ? 1.22 : 1;
+      const lnpDefMult = def.lnpShield > 0 ? 0.5 : 1;
+
+      const raw = spec.damage * (atk.fighter.stats.atk / 100) * atk.atkMult * paradigmMult * synSuperMult * zoneMult * evoMult * gfpMult * def.defMult * lnpDefMult;
       const blocked = def.blocking && !isSuper;
       const dmg = Math.max(8, Math.round(blocked ? raw * 0.22 : raw));
 
       def.hp = Math.max(0, def.hp - dmg);
       def.hitFlash = 0.12;
-      def.vx = atk.facing * (isSuper ? 380 : blocked ? 140 : 230);
+      def.vx = atk.facing * (isSuper ? 390 : blocked ? 140 : 230);
 
       if (!blocked) {
-        def.hitstun = isSuper ? 0.42 : 0.25;
-        def.action = "hit";
+        if (def.lnpShield <= 0 || isSuper) {
+          def.hitstun = isSuper ? 0.44 : 0.25;
+          def.action = "hit";
+        }
         atk.comboCount++;
         atk.comboTimer = 1.6;
         global.BioAudio.play(isSuper ? "super" : spec.damage >= 100 ? "heavy" : "light");
         this.hitstop = isSuper ? 0.12 : 0.055;
-        this.triggerShake(isSuper ? 14 : 6, isSuper ? 0.28 : 0.12);
+        this.triggerShake(isSuper ? 16 : 6, isSuper ? 0.3 : 0.12);
       } else {
         global.BioAudio.play("block");
         this.hitstop = 0.03;
       }
 
       if (!isSuper && spec.meterGain) {
-        atk.meter = Math.min(100, atk.meter + spec.meterGain * atk.meterMult);
+        const lockMult = atk.ddntpSlow > 0 ? 0 : 1;
+        atk.meter = Math.min(100, atk.meter + spec.meterGain * atk.meterMult * lockMult);
       }
-      def.meter = Math.min(100, def.meter + (blocked ? 5 : 9));
+      if (def.ddntpSlow <= 0) {
+        def.meter = Math.min(100, def.meter + (blocked ? 5 : 9));
+      }
 
       const hitX = (atk.x + def.x) / 2;
       const hitY = def.y - 165;
@@ -869,14 +1303,8 @@
         });
       }
 
-      // Mechanism educational toast on Special / Super
       if (!blocked && (spec.damage >= 135 || isSuper)) {
-        this.mechToast = {
-          title: `${atk.fighter.name} · ${spec.name}`,
-          desc: spec.mechanism,
-          color: atk.fighter.colors.glow,
-          timer: 2.3
-        };
+        this.showMechanismToast(atk.fighter, spec);
       }
     }
 
@@ -898,7 +1326,7 @@
       this.roundEndTimer = 2.0;
     }
 
-    // ===================== RENDERING =====================
+    // ===================== RENDERING (Luminous Clinical Lab) =====================
 
     render() {
       const ctx = this.ctx;
@@ -916,6 +1344,7 @@
         this.renderVsIntro(ctx);
       } else if (this.screen === "FIGHT" || this.screen === "ROUND_OVER" || this.screen === "MATCH_OVER") {
         this.renderBattleScene(ctx);
+        if (this.superFreeze) this.renderSuperCutIn(ctx);
         if (this.screen === "ROUND_OVER") this.renderRoundOverOverlay(ctx);
         if (this.screen === "MATCH_OVER") this.renderMatchOverOverlay(ctx);
         if (this.paused) this.renderPausedOverlay(ctx);
@@ -924,105 +1353,148 @@
       ctx.restore();
     }
 
-    renderTitle(ctx) {
-      const stage = this.reg.getStage(this.selectedStageId);
-      global.BioStages.draw(ctx, stage, CANVAS_W, CANVAS_H, GROUND_Y, this.timeSec, 0);
-      ctx.fillStyle = "rgba(4, 10, 20, 0.78)";
+    drawCleanroomBackdrop(ctx) {
+      const grad = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
+      grad.addColorStop(0, "#ffffff");
+      grad.addColorStop(1, "#eaf1f8");
+      ctx.fillStyle = grad;
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
-      // Header
+      // Subtle sterile laboratory grid
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.04)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < CANVAS_W; x += 40) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, CANVAS_H);
+        ctx.stroke();
+      }
+      for (let y = 0; y < CANVAS_H; y += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(CANVAS_W, y);
+        ctx.stroke();
+      }
+
+      // Minimalist rotating DNA double-helix silhouette & geometric cell rings
+      ctx.save();
+      ctx.globalAlpha = 0.14;
+      ctx.strokeStyle = "#0d9488";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(CANVAS_W / 2, 310, 235, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#0284c7";
+      ctx.lineWidth = 2;
+      for (let x = 140; x <= CANVAS_W - 140; x += 28) {
+        const y1 = 310 + Math.sin(x * 0.015 + this.timeSec * 0.7) * 58;
+        const y2 = 310 - Math.sin(x * 0.015 + this.timeSec * 0.7) * 58;
+        ctx.beginPath();
+        ctx.moveTo(x, y1);
+        ctx.lineTo(x, y2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    renderTitle(ctx) {
+      this.drawCleanroomBackdrop(ctx);
+
+      // Minimalist English-Only Title Screen
       ctx.textAlign = "center";
-      ctx.fillStyle = "#00f5a0";
-      ctx.font = "700 15px 'JetBrains Mono', monospace";
-      ctx.fillText("RETRO BIO-BLUEPRINT × NEO-ARCADE FIGHTER", CANVAS_W / 2, 74);
+      ctx.fillStyle = "#0d9488";
+      ctx.font = "700 13px 'JetBrains Mono', monospace";
+      ctx.fillText("SYNTHETIC BIOLOGY & BIOMEDICAL ARENA", CANVAS_W / 2, 118);
 
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "900 54px 'Orbitron', 'Noto Sans TC', sans-serif";
-      ctx.fillText("THE KING OF SCIENTISTS", CANVAS_W / 2, 130);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "900 58px 'Orbitron', sans-serif";
+      ctx.fillText("KING OF SCIENTISTS", CANVAS_W / 2, 180);
 
-      ctx.fillStyle = "#00d4ff";
-      ctx.font = "800 28px 'Noto Sans TC', sans-serif";
-      ctx.fillText("生命密碼爭霸戰 · 遺傳學 × 生物化學 × 生科技術 × 合成生物學", CANVAS_W / 2, 174);
+      // Subtle hairline divider
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(CANVAS_W / 2 - 180, 206);
+      ctx.lineTo(CANVAS_W / 2 + 180, 206);
+      ctx.stroke();
 
-      // Mode cards
-      const cardW = 540;
-      const cardH = 62;
-      const startY = 224;
+      // Clean frosted white mode buttons
+      const cardW = 360;
+      const cardH = 54;
+      const startY = 238;
       MODES.forEach((m, idx) => {
         const x = CANVAS_W / 2 - cardW / 2;
-        const y = startY + idx * 74;
+        const y = startY + idx * 66;
         const hovered = this.isHover(x, y, cardW, cardH);
         const active = idx === this.modeIndex || hovered;
 
-        ctx.fillStyle = active ? "rgba(0, 245, 160, 0.16)" : "rgba(10, 25, 41, 0.88)";
-        ctx.strokeStyle = active ? "#00f5a0" : "rgba(0, 212, 255, 0.3)";
-        ctx.lineWidth = active ? 2.5 : 1.5;
+        ctx.fillStyle = active ? "#ffffff" : "rgba(255, 255, 255, 0.84)";
+        ctx.strokeStyle = active ? "#0284c7" : "#cbd5e1";
+        ctx.lineWidth = active ? 2.5 : 1;
         ctx.beginPath();
         ctx.roundRect(x, y, cardW, cardH, 10);
         ctx.fill();
         ctx.stroke();
 
         ctx.textAlign = "left";
-        ctx.fillStyle = active ? "#00f5a0" : "#eaf6ff";
-        ctx.font = "800 20px 'Orbitron', 'Noto Sans TC', sans-serif";
-        ctx.fillText(m.label, x + 22, y + 27);
+        ctx.fillStyle = active ? "#0284c7" : "#0f172a";
+        ctx.font = "800 17px 'Orbitron', sans-serif";
+        ctx.fillText(m.label, x + 22, y + 26);
 
-        ctx.fillStyle = "#8fb3ce";
-        ctx.font = "500 14px 'Noto Sans TC', sans-serif";
-        ctx.fillText(m.sub, x + 22, y + 49);
+        ctx.fillStyle = "#64748b";
+        ctx.font = "500 12px 'JetBrains Mono', monospace";
+        ctx.fillText(m.sub, x + 22, y + 43);
 
         ctx.textAlign = "right";
-        ctx.fillStyle = "#ffb703";
-        ctx.font = "700 15px 'JetBrains Mono', monospace";
-        ctx.fillText(active ? "ENTER ➔" : "", x + cardW - 20, y + 37);
+        ctx.fillStyle = "#0d9488";
+        ctx.font = "700 14px 'JetBrains Mono', monospace";
+        if (active) ctx.fillText("➔", x + cardW - 20, y + 32);
 
         this.addHotspot(x, y, cardW, cardH, () => this.selectMode(idx));
       });
 
-      // Bio-Codex CTA
-      const bx = CANVAS_W / 2 - 190;
-      const by = 608;
-      const bHover = this.isHover(bx, by, 380, 48);
-      ctx.fillStyle = bHover ? "rgba(0, 212, 255, 0.25)" : "rgba(15, 35, 56, 0.9)";
-      ctx.strokeStyle = "#00d4ff";
-      ctx.lineWidth = 2;
+      // Minimal Bio-Codex CTA
+      const bx = CANVAS_W / 2 - 150;
+      const by = 588;
+      const bHover = this.isHover(bx, by, 300, 44);
+      ctx.fillStyle = bHover ? "#0f766e" : "#0d9488";
       ctx.beginPath();
-      ctx.roundRect(bx, by, 380, 48, 24);
+      ctx.roundRect(bx, by, 300, 44, 22);
       ctx.fill();
-      ctx.stroke();
 
       ctx.textAlign = "center";
       ctx.fillStyle = "#ffffff";
-      ctx.font = "700 17px 'Noto Sans TC', sans-serif";
-      ctx.fillText("🧬 進入生命科學殿堂 (原理檔案 + 測驗 + 時間軸)", CANVAS_W / 2, by + 30);
-      this.addHotspot(bx, by, 380, 48, () => {
+      ctx.font = "700 14px 'Orbitron', sans-serif";
+      ctx.fillText("BIO-CODEX & QUIZ", CANVAS_W / 2, by + 27);
+      this.addHotspot(bx, by, 300, 44, () => {
         global.BioAudio.play("confirm");
         global.BioEduHub.openCodex(null, "dossier");
       });
     }
 
     renderCharSelect(ctx) {
-      ctx.fillStyle = "#050c14";
-      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      this.drawCleanroomBackdrop(ctx);
 
-      // Title bar
       ctx.textAlign = "left";
-      ctx.fillStyle = "#00f5a0";
-      ctx.font = "800 26px 'Noto Sans TC', sans-serif";
-      const targetWho = this.pickTurn === "p1" ? "選擇 1P 研究團隊" : "選擇 2P / CPU 對手";
-      ctx.fillText(`${this.mode.label} · ${targetWho}`, 36, 48);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "800 24px 'Noto Sans TC', 'Orbitron', sans-serif";
+      const targetWho = this.pickTurn === "p1" ? this.i18n.t("selectP1") : this.i18n.t("selectP2");
+      ctx.fillText(`${this.mode.label} · ${targetWho}`, 36, 46);
 
-      // Discipline filter pills
       const filters = [
-        { id: "all", label: "全部 (12)" },
-        ...Object.values(this.reg.disciplines).map((d) => ({ id: d.id, label: `${d.icon} ${d.name}` }))
+        { id: "all", label: `${this.i18n.t("allDisciplines")} (${this.reg.fighters.length})` },
+        ...Object.values(this.reg.disciplines).map((d) => ({
+          id: d.id,
+          label: `${d.icon} ${this.i18n.pick(d.name, d.enName)}`
+        }))
       ];
       let fx = 36;
       filters.forEach((flt) => {
-        const fw = flt.id === "all" ? 105 : 196;
+        const fw = flt.id === "all" ? 112 : 194;
         const active = this.discFilter === flt.id;
-        ctx.fillStyle = active ? "rgba(0, 212, 255, 0.24)" : "rgba(15, 35, 56, 0.85)";
-        ctx.strokeStyle = active ? "#00d4ff" : "rgba(0, 212, 255, 0.25)";
+        ctx.fillStyle = active ? "#0284c7" : "#ffffff";
+        ctx.strokeStyle = active ? "#0284c7" : "#cbd5e1";
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.roundRect(fx, 66, fw, 32, 16);
@@ -1030,8 +1502,8 @@
         ctx.stroke();
 
         ctx.textAlign = "center";
-        ctx.fillStyle = active ? "#ffffff" : "#8fb3ce";
-        ctx.font = "700 13px 'Noto Sans TC', sans-serif";
+        ctx.fillStyle = active ? "#ffffff" : "#475569";
+        ctx.font = "700 12.5px 'Noto Sans TC', sans-serif";
         ctx.fillText(flt.label, fx + fw / 2, 87);
         this.addHotspot(fx, 66, fw, 32, () => {
           global.BioAudio.play("ui");
@@ -1040,7 +1512,6 @@
         fx += fw + 8;
       });
 
-      // Fighter Grid (center-left)
       const list = this.reg.fighters.filter(
         (f) => this.discFilter === "all" || f.discipline === this.discFilter
       );
@@ -1064,11 +1535,11 @@
         const inP2 = this.p2Team.some((p) => p.id === f.id);
         const disc = this.reg.getDiscipline(f.discipline);
 
-        ctx.fillStyle = hover ? "rgba(0, 245, 160, 0.16)" : "rgba(10, 25, 41, 0.9)";
-        ctx.strokeStyle = inP1 ? "#00f5a0" : inP2 ? "#ff3b9a" : hover ? "#00d4ff" : "rgba(0, 212, 255, 0.25)";
-        ctx.lineWidth = inP1 || inP2 || hover ? 2.5 : 1.5;
+        ctx.fillStyle = hover ? "#f0fdfa" : "#ffffff";
+        ctx.strokeStyle = inP1 ? "#0d9488" : inP2 ? "#e11d48" : hover ? "#0284c7" : "#cbd5e1";
+        ctx.lineWidth = inP1 || inP2 || hover ? 2.5 : 1;
         ctx.beginPath();
-        ctx.roundRect(x, y, cellW, cellH, 9);
+        ctx.roundRect(x, y, cellW, cellH, 10);
         ctx.fill();
         ctx.stroke();
 
@@ -1076,25 +1547,25 @@
 
         ctx.textAlign = "left";
         ctx.fillStyle = disc.color;
-        ctx.font = "700 11px 'Noto Sans TC', sans-serif";
+        ctx.font = "700 11px 'JetBrains Mono', monospace";
         ctx.fillText(`${disc.icon} ${f.year}`, x + 102, y + 24);
 
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "800 15px 'Noto Sans TC', sans-serif";
-        ctx.fillText(f.name.slice(0, 7), x + 102, y + 48);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "800 14.5px 'Noto Sans TC', sans-serif";
+        ctx.fillText(this.i18n.pick(f.name, f.enName).slice(0, 10), x + 102, y + 48);
 
-        ctx.fillStyle = "#8fb3ce";
+        ctx.fillStyle = "#64748b";
         ctx.font = "500 11.5px 'Noto Sans TC', sans-serif";
-        ctx.fillText(f.title.slice(0, 8), x + 102, y + 70);
+        ctx.fillText(this.i18n.pick(f.title, f.enTitle).slice(0, 12), x + 102, y + 70);
 
-        ctx.fillStyle = "#cfe7f7";
-        ctx.font = "600 12px 'Noto Sans TC', sans-serif";
-        ctx.fillText(f.discovery.slice(0, 14), x + 10, y + 118);
+        ctx.fillStyle = "#334155";
+        ctx.font = "600 11.5px 'Noto Sans TC', sans-serif";
+        ctx.fillText(this.i18n.pick(f.discovery, f.enDiscovery).slice(0, 16), x + 10, y + 118);
 
         if (inP1 || inP2) {
-          ctx.fillStyle = inP1 ? "#00f5a0" : "#ff3b9a";
+          ctx.fillStyle = inP1 ? "#0d9488" : "#e11d48";
           ctx.font = "800 11px 'JetBrains Mono', monospace";
-          ctx.fillText(inP1 ? "1P READY" : "2P READY", x + 10, y + 138);
+          ctx.fillText(inP1 ? `1P ${this.i18n.t("readyTag")}` : `2P ${this.i18n.t("readyTag")}`, x + 10, y + 138);
         }
 
         this.addHotspot(x, y, cellW, cellH, () => this.pickFighter(f));
@@ -1105,9 +1576,9 @@
       const py = 116;
       const pw = 388;
       const ph = 468;
-      ctx.fillStyle = "rgba(10, 25, 41, 0.94)";
-      ctx.strokeStyle = "rgba(0, 212, 255, 0.35)";
-      ctx.lineWidth = 2;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.roundRect(px, py, pw, ph, 12);
       ctx.fill();
@@ -1118,73 +1589,73 @@
         global.BioSprites.drawPortrait(ctx, hoveredFighter, px + 18, py + 18, 112, 112);
 
         ctx.textAlign = "left";
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "800 22px 'Noto Sans TC', sans-serif";
-        ctx.fillText(hoveredFighter.name, px + 144, py + 44);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "800 20px 'Noto Sans TC', sans-serif";
+        ctx.fillText(this.i18n.pick(hoveredFighter.name, hoveredFighter.enName), px + 144, py + 42);
 
         ctx.fillStyle = d.color;
+        ctx.font = "700 12.5px 'Noto Sans TC', sans-serif";
+        ctx.fillText(`${d.icon} ${this.i18n.pick(d.name, d.enName)} · ${hoveredFighter.year}`, px + 144, py + 66);
+
+        ctx.fillStyle = "#334155";
         ctx.font = "700 13px 'Noto Sans TC', sans-serif";
-        ctx.fillText(`${d.icon} ${d.name} · ${hoveredFighter.year}`, px + 144, py + 68);
+        ctx.fillText(this.i18n.pick(hoveredFighter.discovery, hoveredFighter.enDiscovery).slice(0, 20), px + 144, py + 92);
 
-        ctx.fillStyle = "#ffb703";
-        ctx.font = "700 13.5px 'Noto Sans TC', sans-serif";
-        ctx.fillText(hoveredFighter.discovery.slice(0, 18), px + 144, py + 94);
+        const sp2 = hoveredFighter.moves.special2;
+        ctx.fillStyle = "#7c3aed";
+        ctx.font = "600 12px 'Noto Sans TC', sans-serif";
+        if (sp2) ctx.fillText(`SP2: ${this.i18n.pick(sp2.name, sp2.enName).slice(0, 18)}`, px + 144, py + 118);
 
-        ctx.fillStyle = "#cfe7f7";
-        ctx.font = "500 12.5px 'Noto Sans TC', sans-serif";
-        ctx.fillText(`奧義：${hoveredFighter.moves.super.name.slice(0, 17)}`, px + 144, py + 120);
-
-        // Quick Bio-Codex button for this scientist
         const cxBtn = px + 18;
         const cyBtn = py + 144;
-        ctx.fillStyle = "rgba(0, 245, 160, 0.14)";
-        ctx.strokeStyle = "#00f5a0";
+        ctx.fillStyle = "#f0fdfa";
+        ctx.strokeStyle = "#0d9488";
         ctx.beginPath();
         ctx.roundRect(cxBtn, cyBtn, pw - 36, 34, 8);
         ctx.fill();
         ctx.stroke();
         ctx.textAlign = "center";
-        ctx.fillStyle = "#00f5a0";
-        ctx.font = "700 13.5px 'Noto Sans TC', sans-serif";
-        ctx.fillText(`🔬 查看「${hoveredFighter.name}」研究原理檔案`, px + pw / 2, cyBtn + 22);
+        ctx.fillStyle = "#0d9488";
+        ctx.font = "700 13px 'Noto Sans TC', sans-serif";
+        ctx.fillText(this.i18n.t("viewDossier"), px + pw / 2, cyBtn + 22);
         this.addHotspot(cxBtn, cyBtn, pw - 36, 34, () => {
           global.BioAudio.play("ui");
           global.BioEduHub.openCodex(hoveredFighter.id, "dossier");
         });
       }
 
-      // Team Slots & Synergy Preview
       ctx.textAlign = "left";
-      ctx.fillStyle = "#00f5a0";
-      ctx.font = "800 14px 'Orbitron', 'Noto Sans TC', sans-serif";
+      ctx.fillStyle = "#0d9488";
+      ctx.font = "800 13.5px 'Orbitron', sans-serif";
       ctx.fillText(`1P TEAM (${this.p1Team.length}/${this.mode.teamSize})`, px + 18, py + 216);
-      this.drawTeamSlots(ctx, this.p1Team, this.mode.teamSize, px + 18, py + 226, "#00f5a0");
+      this.drawTeamSlots(ctx, this.p1Team, this.mode.teamSize, px + 18, py + 226, "#0d9488");
 
       const p1Syns = this.reg.detectTeamSynergies(this.p1Team.map((f) => f.id));
       if (p1Syns.length > 0) {
-        ctx.fillStyle = "#ffb703";
-        ctx.font = "700 12.5px 'Noto Sans TC', sans-serif";
-        ctx.fillText(`✨ 聯動啟動：${p1Syns[0].name} (${p1Syns[0].bonusLabel})`, px + 18, py + 298);
+        ctx.fillStyle = "#d97706";
+        ctx.font = "700 12px 'Noto Sans TC', sans-serif";
+        ctx.fillText(
+          `${this.i18n.t("synergyActive")}: ${this.i18n.pick(p1Syns[0].name, p1Syns[0].enName)} (${this.i18n.pick(p1Syns[0].bonusLabel, p1Syns[0].enBonusLabel)})`,
+          px + 18,
+          py + 298
+        );
       }
 
-      ctx.fillStyle = "#ff3b9a";
-      ctx.font = "800 14px 'Orbitron', 'Noto Sans TC', sans-serif";
+      ctx.fillStyle = "#e11d48";
+      ctx.font = "800 13.5px 'Orbitron', sans-serif";
       ctx.fillText(`2P / CPU TEAM (${this.p2Team.length}/${this.mode.teamSize})`, px + 18, py + 336);
-      this.drawTeamSlots(ctx, this.p2Team, this.mode.teamSize, px + 18, py + 346, "#ff3b9a");
+      this.drawTeamSlots(ctx, this.p2Team, this.mode.teamSize, px + 18, py + 346, "#e11d48");
 
-      // Bottom action buttons: Random Fill & Reset
       const bx1 = px + 18;
       const by1 = py + 414;
-      ctx.fillStyle = "rgba(0, 212, 255, 0.22)";
-      ctx.strokeStyle = "#00d4ff";
+      ctx.fillStyle = "#0284c7";
       ctx.beginPath();
       ctx.roundRect(bx1, by1, 170, 38, 8);
       ctx.fill();
-      ctx.stroke();
       ctx.textAlign = "center";
       ctx.fillStyle = "#ffffff";
-      ctx.font = "700 14px 'Noto Sans TC', sans-serif";
-      ctx.fillText("🎲 隨機補滿開戰", bx1 + 85, by1 + 24);
+      ctx.font = "700 13.5px 'Noto Sans TC', sans-serif";
+      ctx.fillText(this.i18n.t("randomFight"), bx1 + 85, by1 + 24);
       this.addHotspot(bx1, by1, 170, 38, () => {
         const pool = [...this.reg.fighters].sort(() => Math.random() - 0.5);
         while (this.p1Team.length < this.mode.teamSize) {
@@ -1203,14 +1674,14 @@
       });
 
       const bx2 = px + 200;
-      ctx.fillStyle = "rgba(255, 59, 154, 0.16)";
-      ctx.strokeStyle = "#ff3b9a";
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#e11d48";
       ctx.beginPath();
       ctx.roundRect(bx2, by1, 170, 38, 8);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = "#ffc2e2";
-      ctx.fillText("↺ 重選隊伍", bx2 + 85, by1 + 24);
+      ctx.fillStyle = "#e11d48";
+      ctx.fillText(this.i18n.t("resetTeam"), bx2 + 85, by1 + 24);
       this.addHotspot(bx2, by1, 170, 38, () => {
         global.BioAudio.play("ui");
         this.p1Team = [];
@@ -1218,16 +1689,15 @@
         this.pickTurn = "p1";
       });
 
-      // Back to Title
-      ctx.fillStyle = "rgba(15, 35, 56, 0.9)";
-      ctx.strokeStyle = "rgba(0, 212, 255, 0.35)";
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#cbd5e1";
       ctx.beginPath();
       ctx.roundRect(36, 650, 150, 38, 8);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = "#8fb3ce";
-      ctx.font = "700 14px 'Noto Sans TC', sans-serif";
-      ctx.fillText("◀ 返回模式選擇", 111, 674);
+      ctx.fillStyle = "#475569";
+      ctx.font = "700 13.5px 'Noto Sans TC', sans-serif";
+      ctx.fillText(this.i18n.t("backTitle"), 111, 674);
       this.addHotspot(36, 650, 150, 38, () => {
         global.BioAudio.play("ui");
         this.screen = "TITLE";
@@ -1237,8 +1707,8 @@
     drawTeamSlots(ctx, team, size, x, y, color) {
       for (let i = 0; i < size; i++) {
         const sx = x + i * 116;
-        ctx.fillStyle = "rgba(5, 12, 20, 0.85)";
-        ctx.strokeStyle = team[i] ? color : "rgba(255,255,255,0.18)";
+        ctx.fillStyle = "#f8fafc";
+        ctx.strokeStyle = team[i] ? color : "#cbd5e1";
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.roundRect(sx, y, 108, 52, 8);
@@ -1248,29 +1718,28 @@
         if (team[i]) {
           global.BioSprites.drawPortrait(ctx, team[i], sx + 4, y + 4, 44, 44);
           ctx.textAlign = "left";
-          ctx.fillStyle = "#ffffff";
-          ctx.font = "700 12px 'Noto Sans TC', sans-serif";
-          ctx.fillText(team[i].name.slice(0, 5), sx + 53, y + 24);
-          ctx.fillStyle = "#8fb3ce";
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "700 11.5px 'Noto Sans TC', sans-serif";
+          ctx.fillText(this.i18n.pick(team[i].name, team[i].enName).slice(0, 6), sx + 53, y + 24);
+          ctx.fillStyle = "#64748b";
           ctx.font = "500 10.5px 'JetBrains Mono', monospace";
           ctx.fillText(String(team[i].year), sx + 53, y + 41);
         } else {
           ctx.textAlign = "center";
-          ctx.fillStyle = "rgba(255,255,255,0.28)";
+          ctx.fillStyle = "#94a3b8";
           ctx.font = "600 12px 'Noto Sans TC', sans-serif";
-          ctx.fillText("待選擇", sx + 54, y + 31);
+          ctx.fillText(this.i18n.t("pendingTag"), sx + 54, y + 31);
         }
       }
     }
 
     renderStageSelect(ctx) {
-      ctx.fillStyle = "#050c14";
-      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      this.drawCleanroomBackdrop(ctx);
 
       ctx.textAlign = "left";
-      ctx.fillStyle = "#00d4ff";
-      ctx.font = "800 26px 'Noto Sans TC', sans-serif";
-      ctx.fillText("選擇對戰實驗舞台 · STAGE SELECT", 40, 52);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "800 24px 'Noto Sans TC', 'Orbitron', sans-serif";
+      ctx.fillText(this.i18n.t("stageSelect"), 40, 52);
 
       const cols = 4;
       const cardW = 285;
@@ -1287,8 +1756,8 @@
         const hover = this.isHover(x, y, cardW, cardH);
         const sel = this.selectedStageId === st.id;
 
-        ctx.fillStyle = st.palette.skyBot;
-        ctx.strokeStyle = sel ? "#00f5a0" : hover ? "#00d4ff" : "rgba(0, 212, 255, 0.25)";
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = sel ? "#0d9488" : hover ? "#0284c7" : "#cbd5e1";
         ctx.lineWidth = sel || hover ? 2.5 : 1.5;
         ctx.beginPath();
         ctx.roundRect(x, y, cardW, cardH, 10);
@@ -1301,25 +1770,27 @@
           ctx.roundRect(x, y, cardW, cardH, 10);
           ctx.clip();
           ctx.drawImage(imgEntry.img, x, y, cardW, cardH);
-          ctx.fillStyle = "rgba(5, 12, 20, 0.52)";
+          ctx.fillStyle = "rgba(15, 23, 42, 0.56)";
           ctx.fillRect(x, y, cardW, cardH);
           ctx.restore();
         }
         ctx.stroke();
 
+        const disc = this.reg.getDiscipline(st.discipline);
         ctx.textAlign = "left";
-        ctx.fillStyle = st.palette.accent;
-        ctx.font = "700 12px 'JetBrains Mono', monospace";
-        ctx.fillText(`${st.year} · ${this.reg.getDiscipline(st.discipline).name}`, x + 14, y + 28);
+        ctx.fillStyle = "#e0f2fe";
+        ctx.font = "700 11.5px 'JetBrains Mono', monospace";
+        ctx.fillText(`${st.year} · ${this.i18n.pick(disc.name, disc.enName)}`, x + 14, y + 28);
 
         ctx.fillStyle = "#ffffff";
-        ctx.font = "800 17px 'Noto Sans TC', sans-serif";
-        ctx.fillText(st.name, x + 14, y + 58);
+        ctx.font = "800 16px 'Noto Sans TC', sans-serif";
+        ctx.fillText(this.i18n.pick(st.name, st.enName), x + 14, y + 56);
 
-        ctx.fillStyle = "#cfe7f7";
+        const dTxt = this.i18n.pick(st.desc, st.enDesc);
+        ctx.fillStyle = "#f1f5f9";
         ctx.font = "500 12px 'Noto Sans TC', sans-serif";
-        ctx.fillText(st.desc.slice(0, 22), x + 14, y + 88);
-        ctx.fillText(st.desc.slice(22, 44), x + 14, y + 108);
+        ctx.fillText(dTxt.slice(0, 22), x + 14, y + 88);
+        ctx.fillText(dTxt.slice(22, 44), x + 14, y + 108);
 
         this.addHotspot(x, y, cardW, cardH, () => {
           this.selectedStageId = st.id;
@@ -1327,20 +1798,16 @@
         });
       });
 
-      // Random Stage Button
       const rx = CANVAS_W - 260;
       const ry = 636;
-      ctx.fillStyle = "rgba(0, 245, 160, 0.18)";
-      ctx.strokeStyle = "#00f5a0";
-      ctx.lineWidth = 2;
+      ctx.fillStyle = "#0d9488";
       ctx.beginPath();
       ctx.roundRect(rx, ry, 220, 44, 10);
       ctx.fill();
-      ctx.stroke();
       ctx.textAlign = "center";
       ctx.fillStyle = "#ffffff";
-      ctx.font = "800 15px 'Noto Sans TC', sans-serif";
-      ctx.fillText("🎲 隨機實驗室直接開戰", rx + 110, ry + 28);
+      ctx.font = "800 14.5px 'Noto Sans TC', sans-serif";
+      ctx.fillText(this.i18n.t("randomStage"), rx + 110, ry + 28);
       this.addHotspot(rx, ry, 220, 44, () => {
         const list = this.reg.stages;
         this.selectedStageId = list[Math.floor(Math.random() * list.length)].id;
@@ -1349,55 +1816,51 @@
     }
 
     renderVsIntro(ctx) {
-      const stage = this.reg.getStage(this.selectedStageId);
-      global.BioStages.draw(ctx, stage, CANVAS_W, CANVAS_H, GROUND_Y, this.timeSec, 0);
-      ctx.fillStyle = "rgba(5, 12, 20, 0.72)";
-      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      this.drawCleanroomBackdrop(ctx);
 
+      const stage = this.reg.getStage(this.selectedStageId);
       const f1 = this.p1Team[this.p1Idx] || this.reg.fighters[0];
       const f2 = this.p2Team[this.p2Idx] || this.reg.fighters[1];
 
-      // Portraits
-      global.BioSprites.drawPortrait(ctx, f1, 130, 140, 260, 260);
-      global.BioSprites.drawPortrait(ctx, f2, CANVAS_W - 390, 140, 260, 260, { flip: true });
+      global.BioSprites.drawPortrait(ctx, f1, 130, 128, 256, 256);
+      global.BioSprites.drawPortrait(ctx, f2, CANVAS_W - 386, 128, 256, 256, { flip: true });
 
-      ctx.strokeStyle = "#00f5a0";
+      ctx.strokeStyle = "#0d9488";
       ctx.lineWidth = 4;
-      ctx.strokeRect(130, 140, 260, 260);
-      ctx.strokeStyle = "#ff3b9a";
-      ctx.strokeRect(CANVAS_W - 390, 140, 260, 260);
+      ctx.strokeRect(130, 128, 256, 256);
+      ctx.strokeStyle = "#0284c7";
+      ctx.strokeRect(CANVAS_W - 386, 128, 256, 256);
 
       ctx.textAlign = "center";
-      ctx.fillStyle = "#ffb703";
-      ctx.font = "900 66px 'Orbitron', sans-serif";
-      ctx.fillText("VS", CANVAS_W / 2, 285);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "900 62px 'Orbitron', sans-serif";
+      ctx.fillText("VS", CANVAS_W / 2, 272);
+
+      ctx.font = "800 26px 'Noto Sans TC', sans-serif";
+      ctx.fillText(this.i18n.pick(f1.name, f1.enName), 258, 426);
+      ctx.fillText(this.i18n.pick(f2.name, f2.enName), CANVAS_W - 258, 426);
+
+      ctx.fillStyle = "#0d9488";
+      ctx.font = "600 14.5px 'Noto Sans TC', sans-serif";
+      ctx.fillText(this.i18n.pick(f1.discovery, f1.enDiscovery), 258, 456);
+      ctx.fillStyle = "#0284c7";
+      ctx.fillText(this.i18n.pick(f2.discovery, f2.enDiscovery), CANVAS_W - 258, 456);
 
       ctx.fillStyle = "#ffffff";
-      ctx.font = "800 28px 'Noto Sans TC', sans-serif";
-      ctx.fillText(f1.name, 260, 445);
-      ctx.fillText(f2.name, CANVAS_W - 260, 445);
-
-      ctx.fillStyle = "#00f5a0";
-      ctx.font = "600 15px 'Noto Sans TC', sans-serif";
-      ctx.fillText(f1.discovery, 260, 476);
-      ctx.fillStyle = "#ff3b9a";
-      ctx.fillText(f2.discovery, CANVAS_W - 260, 476);
-
-      // Rival intro quote
-      ctx.fillStyle = "rgba(10, 25, 41, 0.9)";
-      ctx.strokeStyle = "rgba(0, 212, 255, 0.4)";
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(130, 520, CANVAS_W - 260, 92, 12);
+      ctx.roundRect(130, 502, CANVAS_W - 260, 102, 12);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = "#eaf6ff";
-      ctx.font = "700 18px 'Noto Sans TC', sans-serif";
-      ctx.fillText(`「${f1.rivals.intro}」`, CANVAS_W / 2, 560);
-      ctx.fillStyle = "#8fb3ce";
-      ctx.font = "500 14px 'Noto Sans TC', sans-serif";
-      ctx.fillText(`舞台：${stage.name} (${stage.year}) · 點擊或按 SPACE 立即開始`, CANVAS_W / 2, 594);
+      const quote = this.i18n.lang === "en" && f1.enRivals ? f1.enRivals.intro : f1.rivals.intro;
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "700 17px 'Noto Sans TC', sans-serif";
+      ctx.fillText(`“${quote}”`, CANVAS_W / 2, 545);
+      ctx.fillStyle = "#64748b";
+      ctx.font = "500 13.5px 'Noto Sans TC', sans-serif";
+      ctx.fillText(`${this.i18n.pick(stage.name, stage.enName)} (${stage.year}) · ${this.i18n.t("vsClickHint")}`, CANVAS_W / 2, 582);
     }
 
     renderBattleScene(ctx) {
@@ -1411,16 +1874,63 @@
 
       global.BioStages.draw(ctx, stage, CANVAS_W, CANVAS_H, GROUND_Y, this.timeSec, camX);
 
-      // Fighters
+      // Full-screen cinematic Super backdrop spectacle behind fighters
+      global.BioVfx.drawBackdropSpectacles(ctx);
+
+      // Mendel Punnett floor zones
+      for (const z of this.zones) {
+        ctx.save();
+        ctx.fillStyle = "rgba(16, 185, 129, 0.16)";
+        ctx.strokeStyle = "#10b981";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(z.x, GROUND_Y + 4, z.radius, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#047857";
+        ctx.font = "800 12px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("PUNNETT +20% ATK", z.x, GROUND_Y + 34);
+        ctx.restore();
+      }
+
+      // Franklin instant X-ray beam
+      for (const b of this.xrayBeams) {
+        ctx.save();
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 14 * (b.timer / 0.28);
+        ctx.beginPath();
+        ctx.moveTo(b.x1, b.y);
+        ctx.lineTo(b.x2, b.y);
+        ctx.stroke();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.restore();
+      }
+
       global.BioSprites.drawFighter(ctx, this.p1, GROUND_Y, this.timeSec);
       global.BioSprites.drawFighter(ctx, this.p2, GROUND_Y, this.timeSec);
+
+      // Venter Synthia hovering Bio-Drones
+      for (const d of this.drones) {
+        ctx.save();
+        ctx.fillStyle = "#0d9488";
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y + Math.sin(this.timeSec * 6) * 8, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
 
       // Projectiles
       for (const p of this.projectiles) {
         ctx.save();
-        ctx.fillStyle = p.fighter.colors.glow;
+        ctx.fillStyle = p.fighter.colors.primary;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 16, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, 15, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = 3;
@@ -1428,79 +1938,85 @@
         ctx.restore();
       }
 
-      // Separate Transparent VFX Layer
       global.BioVfx.draw(ctx);
-
       ctx.restore();
 
-      // Clamped HUD inside [20, 1260]
       this.renderBattleHud(ctx);
     }
 
+    renderSuperCutIn(ctx) {
+      const sf = this.superFreeze;
+      const bw = 760;
+      const bx = CANVAS_W / 2 - bw / 2;
+      const by = 220;
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
+      ctx.strokeStyle = sf.fighter.colors.primary;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, 150, 14);
+      ctx.fill();
+      ctx.stroke();
+
+      global.BioSprites.drawPortrait(ctx, sf.fighter, bx + 18, by + 15, 120, 120);
+      ctx.strokeStyle = sf.fighter.colors.primary;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bx + 18, by + 15, 120, 120);
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = sf.fighter.colors.primary;
+      ctx.font = "800 13px 'JetBrains Mono', monospace";
+      ctx.fillText(this.i18n.t("eurekaSuper"), bx + 158, by + 44);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "900 28px 'Noto Sans TC', 'Orbitron', sans-serif";
+      ctx.fillText(this.i18n.pick(sf.move.name, sf.move.enName), bx + 158, by + 84);
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "600 14px 'Noto Sans TC', sans-serif";
+      ctx.fillText(this.i18n.pick(sf.move.mechanism, sf.move.enMechanism).slice(0, 44), bx + 158, by + 116);
+      ctx.restore();
+    }
+
     renderBattleHud(ctx) {
-      // Top-left P1 Bar
       this.drawFighterHudSide(ctx, this.p1, true, this.p1Wins, this.p1Team, this.p1Idx);
-      // Top-right P2 Bar
       this.drawFighterHudSide(ctx, this.p2, false, this.p2Wins, this.p2Team, this.p2Idx);
 
-      // Center Timer
-      ctx.fillStyle = "rgba(5, 12, 20, 0.9)";
-      ctx.strokeStyle = "#00d4ff";
+      // Center Clinical Timer Pill
+      ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+      ctx.strokeStyle = "#cbd5e1";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(CANVAS_W / 2 - 44, 16, 88, 62, 10);
+      ctx.roundRect(CANVAS_W / 2 - 46, 16, 92, 64, 10);
       ctx.fill();
       ctx.stroke();
 
       ctx.textAlign = "center";
-      ctx.fillStyle = this.roundTimer <= 15 ? "#ff3b9a" : "#ffffff";
+      ctx.fillStyle = this.roundTimer <= 15 ? "#e11d48" : "#0f172a";
       ctx.font = "900 32px 'Orbitron', monospace";
-      ctx.fillText(String(Math.ceil(this.roundTimer)).padStart(2, "0"), CANVAS_W / 2, 56);
+      ctx.fillText(String(Math.ceil(this.roundTimer)).padStart(2, "0"), CANVAS_W / 2, 55);
 
-      ctx.fillStyle = "#8fb3ce";
-      ctx.font = "700 10.5px 'JetBrains Mono', monospace";
+      ctx.fillStyle = "#64748b";
+      ctx.font = "700 10px 'JetBrains Mono', monospace";
       ctx.fillText(`ROUND ${this.roundNum}`, CANVAS_W / 2, 72);
 
-      // Combo counters (strictly clamped within [30, 1250])
       if (this.p1.comboCount >= 2) {
         ctx.textAlign = "left";
-        ctx.fillStyle = "#00f5a0";
-        ctx.font = "900 28px 'Orbitron', sans-serif";
-        ctx.fillText(`${this.p1.comboCount} HIT COMBO!`, 34, 170);
+        ctx.fillStyle = "#0d9488";
+        ctx.font = "900 26px 'Orbitron', sans-serif";
+        ctx.fillText(`${this.p1.comboCount} HIT COMBO!`, 30, 166);
       }
       if (this.p2.comboCount >= 2) {
         ctx.textAlign = "right";
-        ctx.fillStyle = "#ff3b9a";
-        ctx.font = "900 28px 'Orbitron', sans-serif";
-        ctx.fillText(`${this.p2.comboCount} HIT COMBO!`, CANVAS_W - 34, 170);
+        ctx.fillStyle = "#0284c7";
+        ctx.font = "900 26px 'Orbitron', sans-serif";
+        ctx.fillText(`${this.p2.comboCount} HIT COMBO!`, CANVAS_W - 30, 166);
       }
 
-      // Super Banner (clamped strictly inside [40, 1240])
-      if (this.superBanner) {
-        const bw = 680;
-        const bx = clamp(CANVAS_W / 2 - bw / 2, 24, CANVAS_W - bw - 24);
-        ctx.fillStyle = "rgba(5, 12, 20, 0.92)";
-        ctx.strokeStyle = this.superBanner.color;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.roundRect(bx, 114, bw, 66, 10);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.textAlign = "center";
-        ctx.fillStyle = this.superBanner.color;
-        ctx.font = "900 21px 'Noto Sans TC', sans-serif";
-        ctx.fillText(`⚡ EUREKA 奧義：${this.superBanner.text}`, CANVAS_W / 2, 143);
-        ctx.fillStyle = "#eaf6ff";
-        ctx.font = "600 13.5px 'Noto Sans TC', sans-serif";
-        ctx.fillText(this.superBanner.sub.slice(0, 44), CANVAS_W / 2, 168);
-      }
-
-      // Live Scientific Mechanism Toast (bottom-top HUD clamped safely)
       if (this.mechToast) {
-        const tw = 640;
+        const tw = 660;
         const tx = clamp(CANVAS_W / 2 - tw / 2, 24, CANVAS_W - tw - 24);
-        ctx.fillStyle = "rgba(6, 16, 28, 0.88)";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
         ctx.strokeStyle = this.mechToast.color;
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -1512,153 +2028,159 @@
         ctx.fillStyle = this.mechToast.color;
         ctx.font = "800 14px 'Noto Sans TC', sans-serif";
         ctx.fillText(this.mechToast.title, CANVAS_W / 2, 670);
-        ctx.fillStyle = "#cfe7f7";
+        ctx.fillStyle = "#334155";
         ctx.font = "500 13px 'Noto Sans TC', sans-serif";
-        ctx.fillText(this.mechToast.desc.slice(0, 46), CANVAS_W / 2, 691);
+        ctx.fillText(this.mechToast.desc.slice(0, 50), CANVAS_W / 2, 691);
       }
     }
 
     drawFighterHudSide(ctx, st, isLeft, wins, team, activeIdx) {
       const f = st.fighter;
       const disc = this.reg.getDiscipline(f.discipline);
-      const barW = 480;
+      const barW = 478;
       const barH = 26;
       const portSize = 68;
       const portX = isLeft ? 24 : CANVAS_W - 24 - portSize;
       const barX = isLeft ? 102 : CANVAS_W - 102 - barW;
 
-      // Portrait frame
+      // Frosted white clinical backing behind HUD block
+      ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(isLeft ? 16 : CANVAS_W - 16 - 574, 12, 574, 96, 10);
+      ctx.fill();
+      ctx.stroke();
+
       global.BioSprites.drawPortrait(ctx, f, portX, 18, portSize, portSize, { flip: !isLeft });
       ctx.strokeStyle = disc.color;
       ctx.lineWidth = 2.5;
       ctx.strokeRect(portX, 18, portSize, portSize);
 
-      // HP Bar background
-      ctx.fillStyle = "rgba(5, 12, 20, 0.88)";
-      ctx.strokeStyle = "rgba(0, 212, 255, 0.4)";
-      ctx.lineWidth = 2;
+      // Cell Viability HP Bar
+      ctx.fillStyle = "#e2e8f0";
       ctx.fillRect(barX, 24, barW, barH);
-      ctx.strokeRect(barX, 24, barW, barH);
-
       const hpRatio = clamp(st.hp / st.maxHp, 0, 1);
       const fillW = barW * hpRatio;
-      const hpColor = hpRatio > 0.45 ? "#00f5a0" : hpRatio > 0.22 ? "#ffb703" : "#ff3b9a";
+      const hpColor = hpRatio > 0.45 ? "#0d9488" : hpRatio > 0.22 ? "#d97706" : "#e11d48";
       ctx.fillStyle = hpColor;
-      if (isLeft) {
-        ctx.fillRect(barX + 2, 26, Math.max(0, fillW - 4), barH - 4);
-      } else {
-        ctx.fillRect(barX + barW - fillW + 2, 26, Math.max(0, fillW - 4), barH - 4);
-      }
+      if (isLeft) ctx.fillRect(barX, 24, fillW, barH);
+      else ctx.fillRect(barX + barW - fillW, 24, fillW, barH);
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(barX, 24, barW, barH);
 
-      // Name & discovery
       ctx.textAlign = isLeft ? "left" : "right";
       const nameX = isLeft ? barX : barX + barW;
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "800 16px 'Noto Sans TC', sans-serif";
-      ctx.fillText(`${f.name} · ${f.discovery.slice(0, 14)}`, nameX, 70);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "800 15px 'Noto Sans TC', sans-serif";
+      ctx.fillText(`${this.i18n.pick(f.name, f.enName)} · ${this.i18n.pick(f.discovery, f.enDiscovery).slice(0, 16)}`, nameX, 68);
 
-      // EUREKA Meter (clamped inside HUD)
-      const mW = 320;
+      // ATP / EUREKA Meter
+      const mW = 310;
       const mH = 12;
       const mX = isLeft ? barX : barX + barW - mW;
-      ctx.fillStyle = "rgba(5, 12, 20, 0.88)";
+      ctx.fillStyle = "#e2e8f0";
       ctx.fillRect(mX, 78, mW, mH);
       const mRatio = clamp(st.meter / 100, 0, 1);
-      ctx.fillStyle = mRatio >= 1 ? "#ffb703" : "#00d4ff";
+      ctx.fillStyle = mRatio >= 1 ? "#d97706" : "#0284c7";
       if (isLeft) ctx.fillRect(mX, 78, mW * mRatio, mH);
       else ctx.fillRect(mX + mW * (1 - mRatio), 78, mW * mRatio, mH);
-      ctx.strokeStyle = mRatio >= 1 ? "#ffb703" : "rgba(0, 212, 255, 0.45)";
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1;
       ctx.strokeRect(mX, 78, mW, mH);
 
-      ctx.fillStyle = mRatio >= 1 ? "#ffb703" : "#8fb3ce";
+      ctx.fillStyle = mRatio >= 1 ? "#d97706" : "#475569";
       ctx.font = "700 11px 'JetBrains Mono', monospace";
       const mLabelX = isLeft ? mX + mW + 8 : mX - 8;
       ctx.textAlign = isLeft ? "left" : "right";
-      ctx.fillText(mRatio >= 1 ? "EUREKA MAX!" : `EUREKA ${Math.floor(st.meter)}%`, mLabelX, 88);
+      ctx.fillText(mRatio >= 1 ? this.i18n.t("atpMax") : `ATP ${Math.floor(st.meter)}%`, mLabelX, 88);
 
-      // Win pips / 3v3 remaining roster dots
       if (this.mode.id === "3v3") {
         for (let i = 0; i < team.length; i++) {
           const rx = isLeft ? 24 + i * 24 : CANVAS_W - 24 - (i + 1) * 24 + 6;
-          ctx.fillStyle = i < activeIdx ? "#334155" : i === activeIdx ? "#00f5a0" : "#00d4ff";
+          ctx.fillStyle = i < activeIdx ? "#cbd5e1" : i === activeIdx ? "#0d9488" : "#0284c7";
           ctx.beginPath();
-          ctx.arc(rx + 8, 100, 6, 0, Math.PI * 2);
+          ctx.arc(rx + 8, 98, 6, 0, Math.PI * 2);
           ctx.fill();
         }
       } else {
         for (let i = 0; i < 2; i++) {
           const wx = isLeft ? barX + barW - 14 - i * 20 : barX + 14 + i * 20;
-          ctx.fillStyle = i < wins ? "#ffb703" : "rgba(255,255,255,0.18)";
+          ctx.fillStyle = i < wins ? "#d97706" : "#cbd5e1";
           ctx.beginPath();
-          ctx.arc(wx, 64, 6, 0, Math.PI * 2);
+          ctx.arc(wx, 63, 6, 0, Math.PI * 2);
           ctx.fill();
         }
       }
     }
 
     renderRoundOverOverlay(ctx) {
-      ctx.fillStyle = "rgba(5, 12, 20, 0.52)";
-      ctx.fillRect(0, 250, CANVAS_W, 170);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+      ctx.fillRect(0, 260, CANVAS_W, 150);
       ctx.textAlign = "center";
-      ctx.fillStyle = "#ffb703";
-      ctx.font = "900 54px 'Orbitron', sans-serif";
-      ctx.fillText("K.O. / VERIFIED!", CANVAS_W / 2, 330);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "900 48px 'Orbitron', sans-serif";
+      ctx.fillText(this.i18n.t("koTitle"), CANVAS_W / 2, 330);
 
       const winner = this.lastRoundWinner === "p1" ? this.p1.fighter : this.p2.fighter;
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "700 22px 'Noto Sans TC', sans-serif";
-      ctx.fillText(`${winner.name} 勝出本回合！`, CANVAS_W / 2, 378);
+      ctx.fillStyle = "#0d9488";
+      ctx.font = "700 20px 'Noto Sans TC', sans-serif";
+      ctx.fillText(`${this.i18n.pick(winner.name, winner.enName)} ${this.i18n.t("roundWinSuffix")}`, CANVAS_W / 2, 376);
     }
 
     renderMatchOverOverlay(ctx) {
-      ctx.fillStyle = "rgba(4, 10, 18, 0.84)";
+      ctx.fillStyle = "rgba(248, 250, 252, 0.94)";
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
       const winFighter = this.matchWinner === "p1" ? this.p1.fighter : this.p2.fighter;
-      const winLabel = this.matchWinner === "p1" ? "PLAYER 1 VICTORY" : (this.p2.isCpu ? "CPU VICTORY" : "PLAYER 2 VICTORY");
+      const winLabel = this.matchWinner === "p1"
+        ? this.i18n.t("p1Victory")
+        : (this.p2.isCpu ? this.i18n.t("cpuVictory") : this.i18n.t("p2Victory"));
 
       ctx.textAlign = "center";
-      ctx.fillStyle = this.matchWinner === "p1" ? "#00f5a0" : "#ff3b9a";
-      ctx.font = "900 44px 'Orbitron', sans-serif";
-      ctx.fillText(winLabel, CANVAS_W / 2, 118);
+      ctx.fillStyle = this.matchWinner === "p1" ? "#0d9488" : "#e11d48";
+      ctx.font = "900 42px 'Orbitron', sans-serif";
+      ctx.fillText(winLabel, CANVAS_W / 2, 108);
 
-      global.BioSprites.drawPortrait(ctx, winFighter, CANVAS_W / 2 - 90, 144, 180, 180);
-      ctx.strokeStyle = "#00f5a0";
+      global.BioSprites.drawPortrait(ctx, winFighter, CANVAS_W / 2 - 86, 132, 172, 172);
+      ctx.strokeStyle = "#0d9488";
       ctx.lineWidth = 3;
-      ctx.strokeRect(CANVAS_W / 2 - 90, 144, 180, 180);
+      ctx.strokeRect(CANVAS_W / 2 - 86, 132, 172, 172);
 
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "800 23px 'Noto Sans TC', sans-serif";
+      ctx.fillText(`${this.i18n.pick(winFighter.name, winFighter.enName)} · ${this.i18n.pick(winFighter.discovery, winFighter.enDiscovery)}`, CANVAS_W / 2, 342);
+
+      const winQuote = this.i18n.lang === "en" && winFighter.enRivals ? winFighter.enRivals.win : winFighter.rivals.win;
+      ctx.fillStyle = "#0284c7";
+      ctx.font = "600 16px 'Noto Sans TC', sans-serif";
+      ctx.fillText(`“${winQuote}”`, CANVAS_W / 2, 378);
+
+      // Clinical / Synthetic Biology insight card
       ctx.fillStyle = "#ffffff";
-      ctx.font = "800 24px 'Noto Sans TC', sans-serif";
-      ctx.fillText(`${winFighter.name} · ${winFighter.discovery}`, CANVAS_W / 2, 360);
-
-      ctx.fillStyle = "#ffb703";
-      ctx.font = "600 17px 'Noto Sans TC', sans-serif";
-      ctx.fillText(`「${winFighter.rivals.win}」`, CANVAS_W / 2, 396);
-
-      // Science insight card
-      ctx.fillStyle = "rgba(15, 35, 56, 0.9)";
-      ctx.strokeStyle = "rgba(0, 212, 255, 0.35)";
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(180, 422, CANVAS_W - 360, 108, 12);
+      ctx.roundRect(160, 404, CANVAS_W - 320, 122, 12);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = "#00d4ff";
+      ctx.fillStyle = "#0d9488";
       ctx.font = "700 14px 'Noto Sans TC', sans-serif";
-      ctx.fillText("🔬 賽後科學小筆記", CANVAS_W / 2, 448);
-      ctx.fillStyle = "#dcecf8";
-      ctx.font = "500 14px 'Noto Sans TC', sans-serif";
-      const sum = winFighter.edu.summary;
-      ctx.fillText(sum.slice(0, 46), CANVAS_W / 2, 478);
-      ctx.fillText(sum.slice(46, 92) + (sum.length > 92 ? "..." : ""), CANVAS_W / 2, 504);
+      ctx.fillText(this.i18n.t("postNote"), CANVAS_W / 2, 434);
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "500 13.5px 'Noto Sans TC', sans-serif";
+      const edu = this.i18n.lang === "en" && winFighter.eduEn ? winFighter.eduEn : winFighter.edu;
+      const appText = edu.clinicalApp || edu.summary;
+      ctx.fillText(appText.slice(0, 52), CANVAS_W / 2, 466);
+      ctx.fillText(appText.slice(52, 104) + (appText.length > 104 ? "..." : ""), CANVAS_W / 2, 494);
 
-      // Action buttons
       const buttons = [];
       if (this.matchWinner === "p1" && this.mode.id === "arcade" && this.arcadeLevel + 1 < this.arcadeQueue.length) {
         buttons.push({
-          label: `➔ 下一關 (${this.arcadeLevel + 2}/${this.arcadeQueue.length})`,
-          col: "#00f5a0",
+          label: `${this.i18n.t("nextStage")} (${this.arcadeLevel + 2}/${this.arcadeQueue.length})`,
+          col: "#0d9488",
           fn: () => {
             this.arcadeLevel++;
             this.p2Team = [this.arcadeQueue[this.arcadeLevel]];
@@ -1668,8 +2190,8 @@
         });
       } else if (this.matchWinner === "p1" && this.mode.id === "endless") {
         buttons.push({
-          label: `➔ 繼續無盡挑戰 (連勝 ${this.endlessStreak + 1})`,
-          col: "#00f5a0",
+          label: `${this.i18n.t("continueEndless")} (${this.i18n.t("streak")} ${this.endlessStreak + 1})`,
+          col: "#0d9488",
           fn: () => {
             this.endlessStreak++;
             const pool = this.reg.fighters.filter((f) => f.id !== this.p1Team[0].id);
@@ -1680,19 +2202,15 @@
         });
       }
 
+      buttons.push({ label: this.i18n.t("rematch"), col: "#0284c7", fn: () => this.beginMatch() });
       buttons.push({
-        label: "🔄 再戰一場",
-        col: "#00d4ff",
-        fn: () => this.beginMatch()
-      });
-      buttons.push({
-        label: "🧬 查閱此科學家檔案",
-        col: "#ffb703",
+        label: this.i18n.t("openProfile"),
+        col: "#0d9488",
         fn: () => global.BioEduHub.openCodex(winFighter.id, "dossier")
       });
       buttons.push({
-        label: "🏠 返回主畫面",
-        col: "#8fb3ce",
+        label: this.i18n.t("homeBtn"),
+        col: "#64748b",
         fn: () => {
           this.screen = "TITLE";
         }
@@ -1703,7 +2221,7 @@
       const totalW = buttons.length * bw + (buttons.length - 1) * gap;
       let bx = CANVAS_W / 2 - totalW / 2;
       buttons.forEach((b) => {
-        ctx.fillStyle = "rgba(10, 25, 41, 0.95)";
+        ctx.fillStyle = "#ffffff";
         ctx.strokeStyle = b.col;
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -1711,8 +2229,8 @@
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "700 14.5px 'Noto Sans TC', sans-serif";
+        ctx.fillStyle = b.col;
+        ctx.font = "700 14px 'Noto Sans TC', sans-serif";
         ctx.fillText(b.label, bx + bw / 2, 595);
         this.addHotspot(bx, 566, bw, 48, () => {
           global.BioAudio.play("confirm");
@@ -1723,15 +2241,15 @@
     }
 
     renderPausedOverlay(ctx) {
-      ctx.fillStyle = "rgba(5, 12, 20, 0.72)";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.84)";
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
       ctx.textAlign = "center";
-      ctx.fillStyle = "#00f5a0";
-      ctx.font = "900 42px 'Orbitron', sans-serif";
-      ctx.fillText("PAUSED", CANVAS_W / 2, 340);
-      ctx.fillStyle = "#cfe7f7";
-      ctx.font = "600 18px 'Noto Sans TC', sans-serif";
-      ctx.fillText("按 Esc / P 恢復對戰，或關閉彈出視窗繼續", CANVAS_W / 2, 386);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "900 40px 'Orbitron', sans-serif";
+      ctx.fillText(this.i18n.t("paused"), CANVAS_W / 2, 340);
+      ctx.fillStyle = "#475569";
+      ctx.font = "600 17px 'Noto Sans TC', sans-serif";
+      ctx.fillText(this.i18n.t("pausedSub"), CANVAS_W / 2, 386);
     }
   }
 

@@ -46,6 +46,15 @@
           this.renderCodex();
         });
       });
+
+      global.BioI18n.onChange(() => {
+        if (!this.modalCodex.classList.contains("hidden")) {
+          this.renderCodex();
+        }
+        if (!this.modalMovelist.classList.contains("hidden")) {
+          this.openMoveList(this._lastF1, this._lastF2);
+        }
+      });
     }
 
     isOpen() {
@@ -81,6 +90,9 @@
     }
 
     openMoveList(p1Fighter, p2Fighter) {
+      this._lastF1 = p1Fighter;
+      this._lastF2 = p2Fighter;
+      const i18n = global.BioI18n;
       this.closeAll();
       this.backdrop.classList.remove("hidden");
       this.modalMovelist.classList.remove("hidden");
@@ -100,25 +112,26 @@
       }
 
       this.movelistBody.innerHTML = unique
-        .map((f, idx) => {
+        .map((f) => {
           const disc = global.BioRegistry.getDiscipline(f.discipline);
-          const keys = idx === 0
-            ? { light: "J", heavy: "K", special: "L", super: "U / SPACE" }
-            : { light: "1 / ,", heavy: "2 / .", special: "3 / /", super: "0 / ENTER" };
+          const fName = i18n.pick(f.name, f.enName);
+          const discName = i18n.pick(disc.name, disc.enName);
+          const discov = i18n.pick(f.discovery, f.enDiscovery);
           return `
             <div class="dossier-detail" style="margin-bottom: 14px;">
               <div class="dossier-hero">
                 <div>
-                  <h3>${f.name} <small style="color:var(--text-muted);font-size:13px;">${f.enName}</small></h3>
-                  <p class="sub">${disc.icon} ${f.discovery} (${f.year})</p>
+                  <h3>${fName} <small style="color:var(--text-muted);font-size:13px;">(${f.year})</small></h3>
+                  <p class="sub">${disc.icon} ${discov}</p>
                 </div>
-                <span class="disc-tag" style="color:${disc.color}">${disc.name}</span>
+                <span class="disc-tag" style="color:${disc.color}">${discName}</span>
               </div>
               <div class="move-grid">
-                ${this.renderMoveCard("輕擊 " + keys.light, f.moves.light)}
-                ${this.renderMoveCard("重擊 " + keys.heavy, f.moves.heavy)}
-                ${this.renderMoveCard("生技特招 " + keys.special, f.moves.special)}
-                ${this.renderMoveCard("EUREKA 奧義 (100% 能量) " + keys.super, f.moves.super)}
+                ${this.renderMoveCard(i18n.t("lightLabel"), f.moves.light)}
+                ${this.renderMoveCard(i18n.t("heavyLabel"), f.moves.heavy)}
+                ${this.renderMoveCard(i18n.t("sp1Label"), f.moves.special)}
+                ${f.moves.special2 ? this.renderMoveCard(i18n.t("sp2Label"), f.moves.special2) : ""}
+                ${this.renderMoveCard(i18n.t("superLabel"), f.moves.super)}
               </div>
             </div>
           `;
@@ -127,11 +140,14 @@
     }
 
     renderMoveCard(keyLabel, move) {
+      const i18n = global.BioI18n;
+      const mName = i18n.pick(move.name, move.enName);
+      const mech = i18n.pick(move.mechanism, move.enMechanism);
       return `
         <div class="move-card">
           <div class="move-key">${keyLabel} · DMG ${move.damage}</div>
-          <strong>${move.name} (${move.enName})</strong>
-          <p>${move.mechanism}</p>
+          <strong>${mName}</strong>
+          <p>${mech}</p>
         </div>
       `;
     }
@@ -148,6 +164,7 @@
 
     renderDossier() {
       const reg = global.BioRegistry;
+      const i18n = global.BioI18n;
       const fighters = reg.fighters.filter(
         (f) => this.filterDisc === "all" || f.discipline === this.filterDisc
       );
@@ -156,12 +173,13 @@
       }
       const active = reg.getFighter(this.selectedFighterId);
       const disc = reg.getDiscipline(active.discipline);
+      const edu = i18n.lang === "en" && active.eduEn ? active.eduEn : active.edu;
 
       const filterHtml = [
-        { id: "all", label: "全部領域 (" + reg.fighters.length + ")" },
+        { id: "all", label: `${i18n.t("allDisciplines")} (${reg.fighters.length})` },
         ...Object.values(reg.disciplines).map((d) => ({
           id: d.id,
-          label: `${d.icon} ${d.name}`
+          label: `${d.icon} ${i18n.pick(d.name, d.enName)}`
         }))
       ]
         .map(
@@ -177,10 +195,10 @@
           const d = reg.getDiscipline(f.discipline);
           return `
             <button class="dossier-item ${f.id === active.id ? "active" : ""}" data-fid="${f.id}" type="button">
-              <div class="dossier-badge" style="background:${d.color}22;color:${d.color}">${d.icon}</div>
+              <div class="dossier-badge" style="background:${d.color}18;color:${d.color}">${d.icon}</div>
               <div class="dossier-item-meta">
-                <strong>${f.name} · ${f.year}</strong>
-                <span>${f.discovery}</span>
+                <strong>${i18n.pick(f.name, f.enName)} · ${f.year}</strong>
+                <span>${i18n.pick(f.discovery, f.enDiscovery)}</span>
               </div>
             </button>
           `;
@@ -194,33 +212,44 @@
           <div class="dossier-detail">
             <div class="dossier-hero">
               <div>
-                <h3>${active.name} <small style="color:var(--text-muted);font-size:14px;">${active.enName}</small></h3>
-                <p class="sub">${active.title} · ${active.discovery} (${active.year})</p>
+                <h3>${i18n.pick(active.name, active.enName)} <small style="color:var(--text-muted);font-size:14px;">${i18n.pick(active.enName, active.name)}</small></h3>
+                <p class="sub">${i18n.pick(active.title, active.enTitle)} · ${i18n.pick(active.discovery, active.enDiscovery)} (${active.year})</p>
               </div>
-              <span class="disc-tag" style="color:${disc.color}">${disc.icon} ${disc.name}</span>
+              <span class="disc-tag" style="color:${disc.color}">${disc.icon} ${i18n.pick(disc.name, disc.enName)}</span>
             </div>
 
             <div class="edu-section">
-              <h4>🔬 核心成就與突破</h4>
-              <p>${active.edu.summary}</p>
+              <h4>${i18n.t("coreBreakthrough")}</h4>
+              <p>${edu.summary}</p>
             </div>
 
             <div class="edu-section">
-              <h4>⚙️ 科學機制：如何運作？</h4>
+              <h4>${i18n.t("howItWorks")}</h4>
               <ol class="steps-list">
-                ${active.edu.howItWorks.map((s) => `<li>${s}</li>`).join("")}
+                ${edu.howItWorks.map((s) => `<li>${s}</li>`).join("")}
               </ol>
             </div>
 
+            ${
+              edu.clinicalApp
+                ? `
+                  <div class="edu-section clinical-box">
+                    <h4>${i18n.t("clinicalApp")}</h4>
+                    <p>${edu.clinicalApp}</p>
+                  </div>
+                `
+                : ""
+            }
+
             <div class="edu-section">
-              <h4>🌍 現代醫學與生技影響</h4>
-              <p>${active.edu.impact}</p>
+              <h4>${i18n.t("impact")}</h4>
+              <p>${edu.impact}</p>
             </div>
 
             <div class="edu-section">
-              <h4>📖 關鍵專有名詞</h4>
+              <h4>${i18n.t("keyTerms")}</h4>
               <div class="terms-grid">
-                ${active.edu.keyTerms
+                ${edu.keyTerms
                   .map(
                     (t) => `
                     <div class="term-card">
@@ -233,12 +262,13 @@
             </div>
 
             <div class="edu-section">
-              <h4>⚔️ 招式對應的科學原理</h4>
+              <h4>${i18n.t("moveScience")}</h4>
               <div class="move-grid">
-                ${this.renderMoveCard("輕擊 J", active.moves.light)}
-                ${this.renderMoveCard("重擊 K", active.moves.heavy)}
-                ${this.renderMoveCard("特招 L", active.moves.special)}
-                ${this.renderMoveCard("EUREKA 奧義 SPACE", active.moves.super)}
+                ${this.renderMoveCard(i18n.t("lightLabel"), active.moves.light)}
+                ${this.renderMoveCard(i18n.t("heavyLabel"), active.moves.heavy)}
+                ${this.renderMoveCard(i18n.t("sp1Label"), active.moves.special)}
+                ${active.moves.special2 ? this.renderMoveCard(i18n.t("sp2Label"), active.moves.special2) : ""}
+                ${this.renderMoveCard(i18n.t("superLabel"), active.moves.super)}
               </div>
             </div>
           </div>
@@ -277,6 +307,7 @@
     }
 
     renderQuiz() {
+      const i18n = global.BioI18n;
       if (this.quizItems.length === 0) {
         this.startQuiz();
       }
@@ -288,11 +319,11 @@
         }
         this.codexBody.innerHTML = `
           <div class="quiz-card" style="text-align:center;">
-            <p style="color:var(--gfp-green);font-family:var(--font-mono);margin:0;">EVALUATION COMPLETE</p>
-            <h3 style="font-size:28px;margin:10px 0;">測驗完成！得分 ${this.quizScore} / ${this.quizItems.length}</h3>
-            <p style="color:var(--text-muted);">個人最佳紀錄：${this.bestScore} / ${this.quizItems.length}</p>
+            <p style="color:var(--teal);font-family:var(--font-mono);margin:0;">EVALUATION COMPLETE</p>
+            <h3 style="font-size:28px;margin:10px 0;">${i18n.t("quizDoneTitle")} ${this.quizScore} / ${this.quizItems.length}</h3>
+            <p style="color:var(--text-muted);">${i18n.t("quizBestLine")}：${this.bestScore} / ${this.quizItems.length}</p>
             <div class="quiz-actions" style="justify-content:center;margin-top:18px;">
-              <button id="btn-quiz-restart" class="tb-btn tb-highlight" type="button">🔄 再挑戰一輪 (隨機抽題)</button>
+              <button id="btn-quiz-restart" class="tb-btn tb-highlight" type="button">${i18n.t("quizRetry")}</button>
             </div>
           </div>
         `;
@@ -307,16 +338,19 @@
       const item = this.quizItems[this.quizIndex];
       const disc = global.BioRegistry.getDiscipline(item.discipline);
       const fighter = global.BioRegistry.getFighter(item.fighterId);
+      const question = i18n.pick(item.question, item.enQuestion);
+      const options = i18n.lang === "en" && item.enOptions ? item.enOptions : item.options;
+      const explain = i18n.pick(item.explanation, item.enExplanation);
 
       this.codexBody.innerHTML = `
         <div class="quiz-card">
           <div class="quiz-top">
-            <span>題目 ${this.quizIndex + 1} / ${this.quizItems.length} · <strong style="color:${disc.color}">${disc.icon} ${disc.name}</strong> (${fighter ? fighter.name : ""})</span>
-            <span>目前得分：<strong>${this.quizScore}</strong> · 最高紀錄：${this.bestScore}</span>
+            <span>${i18n.t("quizQuestionPrefix")} ${this.quizIndex + 1} / ${this.quizItems.length} · <strong style="color:${disc.color}">${disc.icon} ${i18n.pick(disc.name, disc.enName)}</strong> (${fighter ? i18n.pick(fighter.name, fighter.enName) : ""})</span>
+            <span>${i18n.t("quizScore")}: <strong>${this.quizScore}</strong> · ${i18n.t("quizBest")}: ${this.bestScore}</span>
           </div>
-          <div class="quiz-question">${item.question}</div>
+          <div class="quiz-question">${question}</div>
           <div class="quiz-options">
-            ${item.options
+            ${options
               .map((opt, idx) => {
                 let cls = "quiz-opt";
                 if (this.quizAnswered) {
@@ -331,12 +365,12 @@
             this.quizAnswered
               ? `
                 <div class="quiz-explain">
-                  <strong>${this.quizSelected === item.answerIndex ? "✅ 回答正確！" : "❌ 再接再厲！"}</strong>
-                  ${item.explanation}
+                  <strong>${this.quizSelected === item.answerIndex ? i18n.t("quizCorrect") : i18n.t("quizWrong")}</strong>
+                  ${explain}
                 </div>
                 <div class="quiz-actions">
                   <button id="btn-quiz-next" class="tb-btn tb-highlight" type="button">
-                    ${this.quizIndex + 1 < this.quizItems.length ? "下一題 ➔" : "查看總成績"}
+                    ${this.quizIndex + 1 < this.quizItems.length ? i18n.t("quizNext") : i18n.t("quizResult")}
                   </button>
                 </div>
               `
@@ -378,9 +412,10 @@
 
     renderTimeline() {
       const reg = global.BioRegistry;
+      const i18n = global.BioI18n;
       const sorted = [...reg.fighters].sort((a, b) => a.year - b.year);
       this.codexBody.innerHTML = `
-        <p style="margin:0 0 12px;color:var(--text-muted);font-size:13px;">點擊任一里程碑即可開啟該科學家的詳細研究檔案與實驗原理：</p>
+        <p style="margin:0 0 12px;color:var(--text-muted);font-size:13px;">${i18n.t("timelineHint")}</p>
         <div class="timeline-list">
           ${sorted
             .map((f) => {
@@ -390,10 +425,10 @@
                   <div class="timeline-year">${f.year}</div>
                   <div>
                     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                      <strong style="font-size:15px;">${f.name} (${f.enName})</strong>
-                      <span style="font-size:12px;color:${d.color};">${d.icon} ${d.name}</span>
+                      <strong style="font-size:15px;">${i18n.pick(f.name, f.enName)}</strong>
+                      <span style="font-size:12px;color:${d.color};">${d.icon} ${i18n.pick(d.name, d.enName)}</span>
                     </div>
-                    <div style="font-size:13px;color:#cfe7f7;margin-top:2px;">${f.discovery}</div>
+                    <div style="font-size:13px;color:var(--text-muted);margin-top:2px;">${i18n.pick(f.discovery, f.enDiscovery)}</div>
                   </div>
                 </div>
               `;

@@ -5,38 +5,46 @@
     genetics: {
       id: "genetics",
       name: "遺傳與基因組學",
+      enName: "Genetics & Genomics",
       short: "GENETICS",
       icon: "🧬",
-      color: "#00d4ff",
+      color: "#0284c7",
       beats: "synbio",
-      desc: "揭示遺傳法則、染色體結構與基因調控密碼。"
+      desc: "揭示遺傳法則、染色體結構與基因調控密碼。",
+      enDesc: "Uncovers inheritance laws, DNA structure, and dynamic genome regulation."
     },
     biochem: {
       id: "biochem",
       name: "生物化學與結構生物",
+      enName: "Biochemistry & Structural Bio",
       short: "BIOCHEM",
       icon: "⚗️",
-      color: "#00f5a0",
+      color: "#0d9488",
       beats: "genetics",
-      desc: "解析蛋白質摺疊、分子標記與核酸化學修飾。"
+      desc: "解析蛋白質摺疊、螢光標記與核酸化學修飾。",
+      enDesc: "Decodes protein folding, fluorescent probes, sequencing, and RNA chemistry."
     },
     biotech: {
       id: "biotech",
       name: "生科技術與分子工具",
+      enName: "Biotechnology & Bio-Tools",
       short: "BIOTECH",
       icon: "🔬",
-      color: "#ffb703",
+      color: "#d97706",
       beats: "biochem",
-      desc: "將分子機制轉化為擴增、重組與細胞重編程工具。"
+      desc: "將分子機制轉化為擴增、重組與細胞重編程工具。",
+      enDesc: "Transforms molecular mechanisms into PCR, recombinant DNA, and stem-cell tools."
     },
     synbio: {
       id: "synbio",
       name: "合成生物與基因編輯",
+      enName: "Synthetic Biology & Editing",
       short: "SYNBIO",
       icon: "✂️",
-      color: "#ff3b9a",
+      color: "#7c3aed",
       beats: "biotech",
-      desc: "精準改寫基因序列、定向演化酵素與設計人造生命。"
+      desc: "精準改寫基因序列、定向演化酵素與設計人造生命。",
+      enDesc: "Rewrites genetic code with CRISPR, directed evolution, and synthetic genomes."
     }
   };
 

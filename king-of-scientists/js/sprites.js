@@ -7,9 +7,13 @@
     jump: 0,
     crouch: 0,
     hit: 0,
+    roll: 0,
     light: 1,
+    throw: 1,
     heavy: 2,
     special: 2,
+    special2: 2,
+    striker: 3,
     super: 3
   };
 
@@ -72,54 +76,13 @@
           ctx.drawImage(entry.img, x, y, w, h);
         }
       } else {
-        // High-contrast comic-ink blueprint fallback portrait
-        const grad = ctx.createLinearGradient(x, y, x, y + h);
-        grad.addColorStop(0, "#0b1e33");
-        grad.addColorStop(1, "#06101c");
-        ctx.fillStyle = grad;
+        ctx.fillStyle = "#f1f5f9";
         ctx.fillRect(x, y, w, h);
-
-        // Subtle lab grid
-        ctx.strokeStyle = "rgba(0, 212, 255, 0.14)";
-        ctx.lineWidth = 1;
-        for (let gx = x; gx < x + w; gx += 16) {
-          ctx.beginPath();
-          ctx.moveTo(gx, y);
-          ctx.lineTo(gx, y + h);
-          ctx.stroke();
-        }
-
-        // Stylized comic bust silhouette
-        const cx = x + w / 2;
-        const cy = y + h * 0.52;
-        ctx.fillStyle = fighter.colors.primary;
-        ctx.strokeStyle = "#03070e";
-        ctx.lineWidth = 3;
-
-        // Shoulders (lab coat)
-        ctx.beginPath();
-        ctx.moveTo(cx - w * 0.34, y + h);
-        ctx.quadraticCurveTo(cx - w * 0.28, cy + h * 0.08, cx, cy + h * 0.08);
-        ctx.quadraticCurveTo(cx + w * 0.28, cy + h * 0.08, cx + w * 0.34, y + h);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Head
-        ctx.fillStyle = fighter.colors.secondary;
-        ctx.beginPath();
-        ctx.arc(cx, cy - h * 0.1, Math.min(w, h) * 0.17, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // Discipline emblem badge
-        ctx.fillStyle = "rgba(5, 12, 20, 0.85)";
-        ctx.fillRect(x + 4, y + 4, 24, 22);
-        ctx.font = "14px sans-serif";
+        ctx.fillStyle = disc.color;
+        ctx.font = "24px sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillStyle = disc.color;
-        ctx.fillText(disc.icon, x + 16, y + 15);
+        ctx.fillText(disc.icon, x + w / 2, y + h / 2);
       }
 
       ctx.restore();
@@ -129,44 +92,49 @@
       const f = state.fighter;
       const entry = this.getSpriteSheet(f);
       const x = state.x;
-      const y = state.y; // groundY when grounded
-      const facing = state.facing; // 1 = facing right, -1 = facing left
+      const y = state.y;
+      const facing = state.facing;
 
-      // 1. Strictly centered floor shadow directly beneath feet on groundY
+      // Ground shadow centered strictly under feet
       const airborneRatio = Math.max(0.35, 1 - Math.max(0, groundY - y) / 260);
       ctx.save();
-      ctx.fillStyle = "rgba(0, 0, 0, 0.52)";
+      ctx.fillStyle = "rgba(15, 23, 42, 0.34)";
       ctx.beginPath();
       ctx.ellipse(x, groundY + 4, 58 * airborneRatio, 13 * airborneRatio, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = f.colors.glow;
-      ctx.globalAlpha = 0.28 * airborneRatio;
-      ctx.lineWidth = 2;
-      ctx.stroke();
       ctx.restore();
 
-      // Procedural arcade squash/stretch & lunge
-      const breathe = state.action === "idle" ? Math.sin(timeSec * 5 + (state.id === "p1" ? 0 : 2)) * 0.018 : 0;
+      // Active Buff / Gimmick Auras (separate crisp vector layer)
+      this.drawGimmickIndicators(ctx, state, timeSec);
+
+      const breathe = state.action === "idle" ? Math.sin(timeSec * 5 + (state.id === "p1" ? 0 : 2)) * 0.016 : 0;
       const crouchScaleY = state.crouching ? 0.78 : 1;
       const scaleX = (1 - breathe * 0.6) * (state.crouching ? 1.08 : 1);
       const scaleY = (1 + breathe) * crouchScaleY;
       const tilt = state.action === "walk"
-        ? Math.sin(timeSec * 14) * 0.05
+        ? Math.sin(timeSec * 14) * 0.045
         : state.action === "hit"
         ? -0.14
         : state.action === "heavy" || state.action === "super"
         ? 0.08
+        : state.action === "roll"
+        ? 0.24
         : 0;
 
       const drawHeight = 295;
 
       ctx.save();
+      if (state.invulnTimer > 0) {
+        ctx.globalAlpha = 0.55;
+      }
       ctx.translate(x, y);
       ctx.scale(facing * scaleX, scaleY);
       ctx.rotate(tilt);
 
       if (state.hitFlash > 0) {
         ctx.filter = "brightness(1.85) contrast(1.2)";
+      } else if (state.ddntpSlow > 0) {
+        ctx.filter = "hue-rotate(165deg) saturate(1.2)";
       }
 
       if (entry && entry.loaded) {
@@ -176,109 +144,86 @@
         const sx = (cellIdx % 2) * cw;
         const sy = Math.floor(cellIdx / 2) * ch;
         const drawW = (cw / ch) * drawHeight;
-        // Anchor bottom edge cleanly at local (0, 0) = fighter feet
         ctx.drawImage(entry.img, sx, sy, cw, ch, -drawW / 2, -drawHeight, drawW, drawHeight);
       } else {
-        this.drawComicFallbackFighter(ctx, state, drawHeight, timeSec);
+        ctx.fillStyle = f.colors.primary;
+        ctx.fillRect(-35, -drawHeight, 70, drawHeight);
+      }
+
+      // Guard shield arc
+      if (state.blocking) {
+        ctx.strokeStyle = "#0284c7";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(32, -165, 68, -Math.PI * 0.42, Math.PI * 0.42);
+        ctx.stroke();
       }
 
       ctx.restore();
     }
 
-    drawComicFallbackFighter(ctx, state, h, timeSec) {
-      const f = state.fighter;
-      const disc = global.BioRegistry.getDiscipline(f.discipline);
-      const act = state.action;
-      const isAtk = act === "light" || act === "heavy" || act === "special" || act === "super";
-      const punchReach = act === "light" ? 56 : act === "heavy" ? 72 : act === "special" ? 78 : act === "super" ? 86 : 26;
-      const bob = act === "walk" ? Math.sin(timeSec * 15) * 6 : 0;
+    drawGimmickIndicators(ctx, state, timeSec) {
+      const x = state.x;
+      const y = state.y;
 
-      // Crisp dark comic ink outline + high-contrast flat cel shading
-      ctx.lineJoin = "round";
-      ctx.lineCap = "round";
-
-      // Back leg
-      ctx.fillStyle = "#162536";
-      ctx.strokeStyle = "#03070e";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.roundRect(-34, -108 + bob * 0.4, 24, 108, 8);
-      ctx.fill();
-      ctx.stroke();
-
-      // Front leg
-      ctx.fillStyle = "#1e324a";
-      ctx.beginPath();
-      ctx.roundRect(8, -110 - bob * 0.4, 25, 110, 8);
-      ctx.fill();
-      ctx.stroke();
-
-      // Lab coat torso
-      ctx.fillStyle = "#e8f3fa";
-      ctx.beginPath();
-      ctx.moveTo(-40, -102);
-      ctx.lineTo(-30, -214);
-      ctx.lineTo(30, -214);
-      ctx.lineTo(40, -102);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Discipline tie / accent stripe
-      ctx.fillStyle = f.colors.primary;
-      ctx.beginPath();
-      ctx.moveTo(-12, -210);
-      ctx.lineTo(12, -210);
-      ctx.lineTo(6, -128);
-      ctx.lineTo(-6, -128);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Head
-      ctx.fillStyle = f.colors.secondary;
-      ctx.beginPath();
-      ctx.arc(0, -244, 29, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Glasses / visor accent (stylized scientist look)
-      ctx.fillStyle = "#05101c";
-      ctx.fillRect(2, -252, 22, 10);
-      ctx.fillStyle = disc.color;
-      ctx.fillRect(6, -249, 14, 4);
-
-      // Forward arm + lab prop
-      ctx.fillStyle = f.colors.primary;
-      ctx.beginPath();
-      ctx.roundRect(14, -198, punchReach, 20, 9);
-      ctx.fill();
-      ctx.stroke();
-
-      if (isAtk || act === "idle") {
-        // Signature icon prop held in hand
-        ctx.fillStyle = "#06111e";
+      // Karikó LNP Stealth Shield bubble
+      if (state.lnpShield > 0) {
+        ctx.save();
+        ctx.strokeStyle = "#8b5cf6";
+        ctx.fillStyle = "rgba(139, 92, 246, 0.14)";
+        ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(14 + punchReach, -188, 16, 0, Math.PI * 2);
+        ctx.arc(x, y - 148, 108, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = f.colors.glow;
-        ctx.lineWidth = 2.5;
         ctx.stroke();
-
-        ctx.font = "16px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = "#ffffff";
-        ctx.fillText(disc.icon, 14 + punchReach, -187);
+        ctx.restore();
       }
 
-      // Guard shield when blocking
-      if (state.blocking) {
-        ctx.strokeStyle = "#00d4ff";
-        ctx.lineWidth = 4;
+      // Tsien GFP Fluorescent Tag debuff halo on tagged target
+      if (state.gfpTagged > 0) {
+        ctx.save();
+        ctx.strokeStyle = "#10b981";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([7, 5]);
         ctx.beginPath();
-        ctx.arc(28, -165, 64, -Math.PI * 0.42, Math.PI * 0.42);
+        ctx.arc(x, y - 150, 82 + Math.sin(timeSec * 8) * 5, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.fillStyle = "#059669";
+        ctx.font = "800 12px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("GFP+22%", x, y - 245);
+        ctx.restore();
+      }
+
+      // Arnold Directed Evolution boost aura
+      if (state.evoBuff > 0) {
+        ctx.save();
+        ctx.strokeStyle = "#d97706";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(x, y - 8, 66, 16, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Mullis PCR cycle indicator
+      if (state.pcrStacks > 0) {
+        ctx.save();
+        ctx.fillStyle = "#ea580c";
+        ctx.font = "800 13px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(`PCR ×${state.pcrStacks + 1}`, x, y - 298);
+        ctx.restore();
+      }
+
+      // Sanger Chain-Termination lock indicator
+      if (state.ddntpSlow > 0) {
+        ctx.save();
+        ctx.fillStyle = "#0284c7";
+        ctx.font = "800 12px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("ddNTP LOCK", x, y - 262);
+        ctx.restore();
       }
     }
   }
