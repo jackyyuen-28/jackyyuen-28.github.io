@@ -132,25 +132,25 @@ window.KINGDOMS = {
 window.MBTI_TYPES = {
   NT: {
     id: 'NT', zh: '理性派 NT', en: 'NT Rationalist', beats: 'NF',
-    img: 'assets/commanders/nt.svg',
+    img: 'assets/commanders/nt.jpg',
     synergyZh: 'NT + 病毒：病毒生物發動攻擊技能時，基礎傷害 +5。',
     synergyEn: 'NT + Virus: Virus organisms gain +5 base damage on attack skills.'
   },
   NF: {
     id: 'NF', zh: '理想派 NF', en: 'NF Idealist', beats: 'SJ',
-    img: 'assets/commanders/nf.svg',
+    img: 'assets/commanders/nf.jpg',
     synergyZh: 'NF + 植物：每回合初若出戰生物為植物，自動回復 +10 HP。',
     synergyEn: 'NF + Plant: At start of turn, active Plant organism heals +10 HP.'
   },
   SJ: {
     id: 'SJ', zh: '護衛派 SJ', en: 'SJ Guardian', beats: 'SP',
-    img: 'assets/commanders/sj.svg',
+    img: 'assets/commanders/sj.jpg',
     synergyZh: 'SJ + 細菌：隊伍中所有細菌類生物初始 MaxHP 與 HP +15。',
     synergyEn: 'SJ + Bacteria: All Bacteria in squad start with +15 MaxHP & HP.'
   },
   SP: {
     id: 'SP', zh: '藝術派 SP', en: 'SP Artisan', beats: 'NT',
-    img: 'assets/commanders/sp.svg',
+    img: 'assets/commanders/sp.jpg',
     synergyZh: 'SP + 真菌：真菌生物發動技能時，材料消耗永久 -1 MAT。',
     synergyEn: 'SP + Fungi: All Fungi organism skills cost -1 MAT (min 0).'
   }
@@ -286,7 +286,7 @@ window.MBTI_ROSTER = [
 
 window.ORGANISMS = [
   {
-    id: 'ecoli', kingdom: 'Bacteria', hp: 120, atk: 10, img: 'assets/organisms/ecoli.svg',
+    id: 'ecoli', kingdom: 'Bacteria', hp: 120, atk: 10, img: 'assets/organisms/ecoli.jpg',
     zh: '大腸桿菌 (E.coli)', en: 'E. coli',
     descZh: '最經典的合成生物底盤，生長迅速、適應力強。',
     descEn: 'Classic workhorse chassis with rapid growth and high adaptability.',
@@ -319,7 +319,7 @@ window.ORGANISMS = [
     ]
   },
   {
-    id: 'myco', kingdom: 'Fungi', hp: 110, atk: 12, img: 'assets/organisms/myco.svg',
+    id: 'myco', kingdom: 'Fungi', hp: 110, atk: 12, img: 'assets/organisms/myco.jpg',
     zh: '菌根真菌 (Myco)', en: 'Mycorrhiza (Myco)',
     descZh: '與植物互利共生的地下汲取網路，擅長吸血榨取。',
     descEn: 'Symbiotic mycelial network specialized in nutrient draining.',
@@ -330,7 +330,7 @@ window.ORGANISMS = [
     ]
   },
   {
-    id: 'arabi', kingdom: 'Plant', hp: 160, atk: 7, img: 'assets/organisms/arabi.svg',
+    id: 'arabi', kingdom: 'Plant', hp: 160, atk: 7, img: 'assets/organisms/arabi.jpg',
     zh: '阿拉伯芥 (Arabi)', en: 'Arabidopsis (Arabi)',
     descZh: '植物學的果蠅，免費光合作用讓生命力頑強無比。',
     descEn: 'Model plant with free Photosynthesis and relentless vitality.',
@@ -352,7 +352,7 @@ window.ORGANISMS = [
     ]
   },
   {
-    id: 'phage', kingdom: 'Virus', hp: 80, atk: 18, img: 'assets/organisms/phage.svg',
+    id: 'phage', kingdom: 'Virus', hp: 80, atk: 18, img: 'assets/organisms/phage.jpg',
     zh: 'T4 噬菌體 (Phage)', en: 'T4 Phage',
     descZh: '全遊戲最高基礎攻擊力（ATK 18）的奈米級細菌殺手！',
     descEn: 'Nano-scale glass cannon with the highest base ATK (18) in the lab!',
@@ -374,7 +374,7 @@ window.ORGANISMS = [
     ]
   },
   {
-    id: 'celegans', kingdom: 'Animal', hp: 170, atk: 7, img: 'assets/organisms/celegans.svg',
+    id: 'celegans', kingdom: 'Animal', hp: 170, atk: 7, img: 'assets/organisms/celegans.jpg',
     zh: '秀麗隱桿線蟲 (C.elegans)', en: 'C. elegans',
     descZh: '全遊戲最高生命值（HP 170）的頑強多細胞先驅。',
     descEn: 'Highest base HP (170) multicellular tank with RNAi silencing.',
@@ -385,7 +385,7 @@ window.ORGANISMS = [
     ]
   },
   {
-    id: 'hek293', kingdom: 'Animal', hp: 140, atk: 11, img: 'assets/organisms/hek293.svg',
+    id: 'hek293', kingdom: 'Animal', hp: 140, atk: 11, img: 'assets/organisms/hek293.jpg',
     zh: '人類細胞 (HEK293)', en: 'HEK293 Human Cell',
     descZh: '源自人類胚胎腎細胞，具備攻守兼備的免疫風暴。',
     descEn: 'Human embryonic kidney powerhouse with Cytokine Storm.',
@@ -396,7 +396,7 @@ window.ORGANISMS = [
     ]
   },
   {
-    id: 'agro', kingdom: 'Bacteria', hp: 135, atk: 9, img: 'assets/organisms/agro.svg',
+    id: 'agro', kingdom: 'Bacteria', hp: 135, atk: 9, img: 'assets/organisms/agro.jpg',
     zh: '根癌農桿菌 (Agro)', en: 'Agrobacterium (Agro)',
     descZh: '天生的跨界基因工程師，擅長強行注入質粒並奪取材料。',
     descEn: 'Natural genetic engineer delivering T-DNA and stealing MAT.',
@@ -409,25 +409,25 @@ window.ORGANISMS = [
 ];
 
 window.CARDS = {
-  B_STD: { id: 'B_STD', type: 'B', qty: 12, cap: 3, img: 'assets/cards/B_STD.svg', zh: '標準載體', en: 'Standard Vector', descZh: '基礎質粒骨架，開啟槽位（容量 3 基因）。', descEn: 'Base plasmid backbone (Cap: 3 Genes).' },
-  B_EXP: { id: 'B_EXP', type: 'B', qty: 6, cap: 3, img: 'assets/cards/B_EXP.svg', zh: '高表現載體', en: 'High-Exp Vector', descZh: '容量 3 基因；質粒完成時 ATK +3！', descEn: 'Cap 3; on completion: active ATK +3!', onComplete: (o) => { o.atk += 3; } },
-  P_LAC: { id: 'P_LAC', type: 'P', qty: 10, img: 'assets/cards/P_LAC.svg', zh: 'Lac 啟動子', en: 'Lac Promoter', descZh: '接於骨架後；完成時獲得 +2 ATP！', descEn: 'On completion: gain +2 ATP!', onComplete: (_o, p) => { p.res.atp = Math.min(10, p.res.atp + 2); } },
-  P_T7:  { id: 'P_T7',  type: 'P', qty: 8,  img: 'assets/cards/P_T7.svg',  zh: 'T7 強啟動子', en: 'T7 Promoter', descZh: '接於骨架後；完成時 MaxHP+15, HP+15！', descEn: 'On completion: MaxHP +15 & HP +15!', onComplete: (o) => { o.maxHp += 15; o.hp += 15; } },
-  G_GFP: { id: 'G_GFP', type: 'G', qty: 6,  img: 'assets/cards/G_GFP.svg', zh: 'GFP 螢光基因', en: 'GFP Gene', descZh: '完成時永久 ATK +2, MaxHP +10, HP +10。', descEn: 'On completion: ATK +2, MaxHP +10, HP +10.', stat: { atk: 2, hp: 10 } },
-  G_TOX: { id: 'G_TOX', type: 'G', qty: 8,  img: 'assets/cards/G_TOX.svg', zh: 'Cry 毒素基因', en: 'Cry Toxin Gene', descZh: '完成時永久 ATK +6！', descEn: 'On completion: ATK +6!', stat: { atk: 6, hp: 0 } },
-  G_HEAL:{ id: 'G_HEAL',type: 'G', qty: 6,  img: 'assets/cards/G_HEAL.svg',zh: '修復酶基因', en: 'Repair Enzyme', descZh: '完成時永久 MaxHP +30, HP +30！', descEn: 'On completion: MaxHP +30, HP +30!', stat: { atk: 0, hp: 30 } },
-  G_AMP: { id: 'G_AMP', type: 'G', qty: 4,  img: 'assets/cards/G_AMP.svg', zh: 'AmpR 抗性基因', en: 'AmpR Gene', descZh: '完成時永久 ATK +1, MaxHP +20, HP +20。', descEn: 'On completion: ATK +1, MaxHP +20, HP +20.', stat: { atk: 1, hp: 20 } },
-  T_STD: { id: 'T_STD', type: 'T', qty: 12, img: 'assets/cards/T_STD.svg', zh: '標準終止子', en: 'Std Terminator', descZh: '需≥1基因，放入立即完成轉錄與融合！', descEn: 'Requires ≥1 Gene; expresses plasmid!' },
-  R_ATP: { id: 'R_ATP', type: 'R', qty: 6,  img: 'assets/cards/R_ATP.svg', zh: '高能磷酸鍵', en: 'High-Energy Bond', descZh: '立即獲得 +4 ATP（上限 10）。', descEn: 'Instantly gain +4 ATP (max 10).', sfx: 'チャージ!! +4 ATP', effect: (p, _e, ctx) => { p.res.atp = Math.min(10, p.res.atp + 4); ctx.fxOnSide(p, 'energy'); } },
-  R_MAT: { id: 'R_MAT', type: 'R', qty: 6,  img: 'assets/cards/R_MAT.svg', zh: '核苷酸池', en: 'Nucleotide Pool', descZh: '立即獲得 +4 MAT（上限 10）。', descEn: 'Instantly gain +4 MAT (max 10).', sfx: 'ストック!! +4 MAT', effect: (p, _e, ctx) => { p.res.mat = Math.min(10, p.res.mat + 4); ctx.fxOnSide(p, 'energy'); } },
-  R_OVERDRIVE: { id: 'R_OVERDRIVE', type: 'R', qty: 4, img: 'assets/cards/R_OVERDRIVE.svg', zh: '腎上腺素', en: 'Adrenaline', descZh: '熱血特技：+4 ATP & +2 MAT，己方虛弱 2 回合。', descEn: 'Gain +4 ATP & +2 MAT, self Weaken 2 turns.', sfx: 'オーバードライブ!!', effect: (p, _e, ctx) => { p.res.atp = Math.min(10, p.res.atp + 4); p.res.mat = Math.min(10, p.res.mat + 2); const o = p.roster[p.activeIdx]; if (!o.status.weakenImmune) o.status.weaken += 2; ctx.fxOnSide(p, 'energy'); } },
-  E_CRISPR: { id: 'E_CRISPR', type: 'E', qty: 5, img: 'assets/cards/E_CRISPR.svg', zh: 'CRISPR 切割', en: 'CRISPR Cleave', descZh: '立即對敵方當前生物造成 12 點真實傷害！', descEn: 'Deal 12 True Damage to enemy active organism!', sfx: 'スラッシュ!! CRISPR!', effect: (_p, e, ctx) => { ctx.dealDmg(e, 12, true); } },
-  E_NUKE: { id: 'E_NUKE', type: 'E', qty: 3, img: 'assets/cards/E_NUKE.svg', zh: '自噬指令', en: 'Autophagy Nuke', descZh: '熱血特技：敵我當前生物各受 20 點真實傷害！', descEn: 'Deals 20 True Damage to BOTH active organisms!', sfx: 'ドカーン!! AUTOPHAGY!', effect: (p, e, ctx) => { ctx.dealDmg(e, 20, true); ctx.dealDmg(p, 20, true); } }
+  B_STD: { id: 'B_STD', type: 'B', qty: 12, cap: 3, img: 'assets/cards/B_STD.jpg', zh: '標準載體', en: 'Standard Vector', descZh: '基礎質粒骨架，開啟槽位（容量 3 基因）。', descEn: 'Base plasmid backbone (Cap: 3 Genes).' },
+  B_EXP: { id: 'B_EXP', type: 'B', qty: 6, cap: 3, img: 'assets/cards/B_EXP.jpg', zh: '高表現載體', en: 'High-Exp Vector', descZh: '容量 3 基因；質粒完成時 ATK +3！', descEn: 'Cap 3; on completion: active ATK +3!', onComplete: (o) => { o.atk += 3; } },
+  P_LAC: { id: 'P_LAC', type: 'P', qty: 10, img: 'assets/cards/P_LAC.jpg', zh: 'Lac 啟動子', en: 'Lac Promoter', descZh: '接於骨架後；完成時獲得 +2 ATP！', descEn: 'On completion: gain +2 ATP!', onComplete: (_o, p) => { p.res.atp = Math.min(10, p.res.atp + 2); } },
+  P_T7:  { id: 'P_T7',  type: 'P', qty: 8,  img: 'assets/cards/P_T7.jpg',  zh: 'T7 強啟動子', en: 'T7 Promoter', descZh: '接於骨架後；完成時 MaxHP+15, HP+15！', descEn: 'On completion: MaxHP +15 & HP +15!', onComplete: (o) => { o.maxHp += 15; o.hp += 15; } },
+  G_GFP: { id: 'G_GFP', type: 'G', qty: 6,  img: 'assets/cards/G_GFP.jpg', zh: 'GFP 螢光基因', en: 'GFP Gene', descZh: '完成時永久 ATK +2, MaxHP +10, HP +10。', descEn: 'On completion: ATK +2, MaxHP +10, HP +10.', stat: { atk: 2, hp: 10 } },
+  G_TOX: { id: 'G_TOX', type: 'G', qty: 8,  img: 'assets/cards/G_TOX.jpg', zh: 'Cry 毒素基因', en: 'Cry Toxin Gene', descZh: '完成時永久 ATK +6！', descEn: 'On completion: ATK +6!', stat: { atk: 6, hp: 0 } },
+  G_HEAL:{ id: 'G_HEAL',type: 'G', qty: 6,  img: 'assets/cards/G_HEAL.jpg',zh: '修復酶基因', en: 'Repair Enzyme', descZh: '完成時永久 MaxHP +30, HP +30！', descEn: 'On completion: MaxHP +30, HP +30!', stat: { atk: 0, hp: 30 } },
+  G_AMP: { id: 'G_AMP', type: 'G', qty: 4,  img: 'assets/cards/G_AMP.jpg', zh: 'AmpR 抗性基因', en: 'AmpR Gene', descZh: '完成時永久 ATK +1, MaxHP +20, HP +20。', descEn: 'On completion: ATK +1, MaxHP +20, HP +20.', stat: { atk: 1, hp: 20 } },
+  T_STD: { id: 'T_STD', type: 'T', qty: 12, img: 'assets/cards/T_STD.jpg', zh: '標準終止子', en: 'Std Terminator', descZh: '需≥1基因，放入立即完成轉錄與融合！', descEn: 'Requires ≥1 Gene; expresses plasmid!' },
+  R_ATP: { id: 'R_ATP', type: 'R', qty: 6,  img: 'assets/cards/R_ATP.jpg', zh: '高能磷酸鍵', en: 'High-Energy Bond', descZh: '立即獲得 +4 ATP（上限 10）。', descEn: 'Instantly gain +4 ATP (max 10).', sfx: 'チャージ!! +4 ATP', effect: (p, _e, ctx) => { p.res.atp = Math.min(10, p.res.atp + 4); ctx.fxOnSide(p, 'energy'); } },
+  R_MAT: { id: 'R_MAT', type: 'R', qty: 6,  img: 'assets/cards/R_MAT.jpg', zh: '核苷酸池', en: 'Nucleotide Pool', descZh: '立即獲得 +4 MAT（上限 10）。', descEn: 'Instantly gain +4 MAT (max 10).', sfx: 'ストック!! +4 MAT', effect: (p, _e, ctx) => { p.res.mat = Math.min(10, p.res.mat + 4); ctx.fxOnSide(p, 'energy'); } },
+  R_OVERDRIVE: { id: 'R_OVERDRIVE', type: 'R', qty: 4, img: 'assets/cards/R_OVERDRIVE.jpg', zh: '腎上腺素', en: 'Adrenaline', descZh: '熱血特技：+4 ATP & +2 MAT，己方虛弱 2 回合。', descEn: 'Gain +4 ATP & +2 MAT, self Weaken 2 turns.', sfx: 'オーバードライブ!!', effect: (p, _e, ctx) => { p.res.atp = Math.min(10, p.res.atp + 4); p.res.mat = Math.min(10, p.res.mat + 2); const o = p.roster[p.activeIdx]; if (!o.status.weakenImmune) o.status.weaken += 2; ctx.fxOnSide(p, 'energy'); } },
+  E_CRISPR: { id: 'E_CRISPR', type: 'E', qty: 5, img: 'assets/cards/E_CRISPR.jpg', zh: 'CRISPR 切割', en: 'CRISPR Cleave', descZh: '立即對敵方當前生物造成 12 點真實傷害！', descEn: 'Deal 12 True Damage to enemy active organism!', sfx: 'スラッシュ!! CRISPR!', effect: (_p, e, ctx) => { ctx.dealDmg(e, 12, true); } },
+  E_NUKE: { id: 'E_NUKE', type: 'E', qty: 3, img: 'assets/cards/E_NUKE.jpg', zh: '自噬指令', en: 'Autophagy Nuke', descZh: '熱血特技：敵我當前生物各受 20 點真實傷害！', descEn: 'Deals 20 True Damage to BOTH active organisms!', sfx: 'ドカーン!! AUTOPHAGY!', effect: (p, e, ctx) => { ctx.dealDmg(e, 20, true); ctx.dealDmg(p, 20, true); } }
 };
 
 window.AI_PERSONAS = [
   {
-    id: 'dr_k', img: 'assets/rivals/dr_k.svg',
+    id: 'dr_k', img: 'assets/rivals/dr_k.jpg',
     zh: '🇩🇪 柏林生科所 · Dr. K', en: '🇩🇪 Berlin BioLab · Dr. K',
     roleZh: '冷酷實驗狂人', roleEn: 'Ruthless Perfectionist',
     introZh: '完美的基因序列，不容許任何計算誤差。', introEn: 'A flawless gene sequence tolerates zero error.',
@@ -435,7 +435,7 @@ window.AI_PERSONAS = [
     koZh: '不可能！這個突變體竟然失控了！？', koEn: 'Impossible! The specimen collapsed?!'
   },
   {
-    id: 'miyuki', img: 'assets/rivals/miyuki.svg',
+    id: 'miyuki', img: 'assets/rivals/miyuki.jpg',
     zh: '🇯🇵 京都先端研 · Miyuki', en: '🇯🇵 Kyoto BioTech · Miyuki',
     roleZh: '天才生物黑客', roleEn: 'Prodigy Bio-Hacker',
     introZh: '我的模式生物今天也超有精神喔！來場熱血對決吧！', introEn: 'My organisms are fired up today! Let’s duel!',
@@ -443,7 +443,7 @@ window.AI_PERSONAS = [
     koZh: '哇啊～實驗體倒下了啦！', koEn: 'Nooo! My specimen went down!'
   },
   {
-    id: 'prof_zhao', img: 'assets/rivals/prof_zhao.svg',
+    id: 'prof_zhao', img: 'assets/rivals/prof_zhao.jpg',
     zh: '🇨🇳 國家重點實驗室 · Prof. Zhao', en: '🇨🇳 Key Lab · Prof. Zhao',
     roleZh: '穩健派院士', roleEn: 'Senior Academician',
     introZh: '年輕人，合成生物學講究的是結構與沉澱。', introEn: 'Synthetic biology rewards discipline and patience.',
@@ -451,7 +451,7 @@ window.AI_PERSONAS = [
     koZh: '後生可畏，這組質粒設計確實精妙。', koEn: 'Impressive plasmid architecture indeed.'
   },
   {
-    id: 'alex', img: 'assets/rivals/alex.svg',
+    id: 'alex', img: 'assets/rivals/alex.jpg',
     zh: '🇺🇸 矽谷生技新創 · Alex', en: '🇺🇸 Silicon Valley · Alex',
     roleZh: '基因編程師', roleEn: 'Bio-Stack Engineer',
     introZh: '讓我們把這段 DNA 直接 Push 到線上環境吧！', introEn: 'Time to ship this DNA construct straight to prod!',
