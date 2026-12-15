@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PCR Primer Crisis: Amplification Lab | PCR 引物危機：基因擴增作戰室</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #05070d;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes popIn { 0% { opacity: 0; transform: scale(0.95); } 100% { opacity: 1; transform: scale(1); } }
+    .animate-pop-in { animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+    @keyframes pulseBand {
+      0%, 100% { filter: drop-shadow(0 0 6px currentColor); opacity: 0.95; }
+      50% { filter: drop-shadow(0 0 12px currentColor); opacity: 1; }
+    }
+    .gel-band-glow { animation: pulseBand 2.2s infinite ease-in-out; }
+
+    .dna-base-cell {
+      width: 17px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      border-radius: 3px;
+      transition: background-color 0.12s ease, transform 0.12s ease;
+    }
+    .dna-base-cell:hover {
+      background-color: rgba(255, 255, 255, 0.14);
+      transform: translateY(-1px);
+    }
+    .dna-cell-fwd {
+      background-color: rgba(16, 185, 129, 0.25);
+      box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.7);
+    }
+    .dna-cell-rev {
+      background-color: rgba(244, 63, 94, 0.25);
+      box-shadow: inset 0 0 0 1px rgba(251, 113, 133, 0.7);
+    }
+    .dna-cell-both {
+      background-color: rgba(168, 85, 247, 0.35);
+      box-shadow: inset 0 0 0 1px rgba(192, 132, 252, 0.85);
+    }
+    .dna-cell-target {
+      background-color: rgba(245, 158, 11, 0.10);
+      border-bottom: 2px solid rgba(251, 191, 36, 0.55);
+    }
+
+    input[type="range"] {
+      accent-color: #22d3ee;
+    }
+  </style>
+</head>
+<body class="relative flex flex-col min-h-screen overflow-x-hidden bg-[#05070d]">
+
+  <!-- Ambient Lab Glow -->
+  <div class="fixed inset-0 pointer-events-none z-[-1] overflow-hidden">
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(14,165,233,0.12),transparent_55%),radial-gradient(ellipse_at_bottom_right,_rgba(168,85,247,0.10),transparent_55%)]"></div>
+  </div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="w-full px-3 sm:px-5 pt-3 shrink-0 z-30">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5 bg-slate-950/80 backdrop-blur-xl border border-white/10 rounded-2xl px-4 py-2.5 shadow-xl">
+      <div class="flex items-center gap-3">
+        <a href="https://jackyyuen-28.github.io/" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-300 hover:text-white transition-colors">
+          <span>←</span>
+          <span data-i18n="backArchive">返回作品館</span>
+        </a>
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-purple-400 shadow-[0_0_10px_#c084fc]"></span>
+          <h1 class="text-sm sm:text-base font-black tracking-tight text-white" data-i18n="appTitle">PCR 引物危機：基因擴增作戰室</h1>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openFieldGuide()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/35 text-xs font-bold text-purple-300 transition-all cursor-pointer">
+          <span>🧬</span>
+          <span data-i18n="fieldGuideBtn">引物設計科學手冊</span>
+        </button>
+
+        <div class="inline-flex rounded-xl border border-white/15 bg-black/50 p-0.5" role="group" aria-label="Language toggle">
+          <button id="lang-btn-zh" onclick="setLanguage('zh')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer">繁體中文</button>
+          <button id="lang-btn-en" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-5 py-3 flex flex-col gap-3">
+
+    <!-- MISSION SELECTOR STRIP -->
+    <section class="bg-slate-950/75 border border-white/10 rounded-2xl p-3 shadow-lg">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] font-black uppercase tracking-widest text-cyan-400" data-i18n="missionSelectLbl">任務選擇 · MISSIONS</span>
+          <span id="streak-badge" class="hidden text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"></span>
+        </div>
+        <div class="flex items-center gap-3 text-xs font-mono">
+          <div id="timer-box" class="hidden px-2.5 py-1 rounded-lg bg-rose-950/60 border border-rose-500/50 text-rose-300 font-black animate-pulse">
+            ⏱ <span id="timer-val">90</span>s
+          </div>
+          <div class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">
+            <span data-i18n="reagentsLeftLbl">試劑剩餘</span>: <strong id="runs-left-val" class="text-cyan-300">4 / 4</strong>
+          </div>
+        </div>
+      </div>
+
+      <div id="mission-tabs" class="flex flex-wrap gap-1.5"></div>
+
+      <!-- Current Mission Briefing -->
+      <div class="mt-2.5 p-3 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="mission-badge" class="text-[10px] font-black px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">M1</span>
+            <h2 id="mission-title" class="text-sm sm:text-base font-black text-white"></h2>
+          </div>
+          <p id="mission-brief" class="text-xs text-slate-300 mt-1 leading-relaxed"></p>
+        </div>
+        <button onclick="resetCurrentMission()" class="shrink-0 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-bold text-slate-200 cursor-pointer transition-colors" data-i18n="btnResetMission">
+          重置本關試劑
+        </button>
+      </div>
+    </section>
+
+    <!-- DNA SCAFFOLD WORKBENCH -->
+    <section class="bg-slate-950/80 border border-white/10 rounded-2xl p-4 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-black text-amber-300 uppercase tracking-wider" data-i18n="dnaWorkbenchTitle">雙鏈 DNA 模板工作台 (260 bp)</span>
+          <span class="text-[11px] text-slate-400 hidden md:inline" data-i18n="dnaClickHint">點擊任意鹼基位置即可將當前引物錨定於該處</span>
+        </div>
+
+        <!-- Placement Mode Toggle -->
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] text-slate-400 font-bold uppercase" data-i18n="activeToolLbl">點擊放置模式:</span>
+          <button id="mode-fwd-btn" onclick="setPlacementMode('FWD')" class="px-3 py-1 rounded-xl text-xs font-black border transition-all cursor-pointer"></button>
+          <button id="mode-rev-btn" onclick="setPlacementMode('REV')" class="px-3 py-1 rounded-xl text-xs font-black border transition-all cursor-pointer"></button>
+        </div>
+      </div>
+
+      <!-- Legend -->
+      <div class="flex flex-wrap gap-3 text-[10px] font-bold text-slate-400 mb-2">
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400/30 border border-amber-400"></span><span data-i18n="legTarget">目標擴增外顯子 (80–179 bp)</span></span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500/40 border border-emerald-400"></span><span data-i18n="legFwd">前向引物 FWD (結合反義鏈)</span></span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500/40 border border-rose-400"></span><span data-i18n="legRev">反向引物 REV (結合正義鏈)</span></span>
+      </div>
+
+      <!-- Double-Stranded DNA Track -->
+      <div id="dna-track" class="bg-[#070910] border border-white/10 rounded-xl p-3 max-h-[255px] overflow-y-auto space-y-2.5 font-mono text-[11px]"></div>
+    </section>
+
+    <!-- MIDDLE GRID: PRIMER CONTROLLERS + TELEMETRY -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+
+      <!-- FWD Primer Panel -->
+      <div class="lg:col-span-4 bg-slate-950/80 border border-emerald-500/30 rounded-2xl p-4 flex flex-col justify-between gap-3 shadow-lg">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-black uppercase tracking-wider text-emerald-400" data-i18n="fwdTitle">前向引物 Forward Primer (5' → 3')</h3>
+            <span id="fwd-pos-badge" class="text-[11px] font-mono font-bold text-emerald-300 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-500/30"></span>
+          </div>
+
+          <!-- Precision Controls -->
+          <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
+            <button onclick="nudgePrimer('FWD', -5, 0)" class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-xs font-mono font-bold cursor-pointer" title="-5 bp">◀◀</button>
+            <button onclick="nudgePrimer('FWD', -1, 0)" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-xs font-mono font-bold cursor-pointer" title="-1 bp">◀</button>
+            <button onclick="nudgePrimer('FWD', 1, 0)" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-xs font-mono font-bold cursor-pointer" title="+1 bp">▶</button>
+            <button onclick="nudgePrimer('FWD', 5, 0)" class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-xs font-mono font-bold cursor-pointer" title="+5 bp">▶▶</button>
+            <span class="mx-1 text-slate-600">|</span>
+            <button onclick="nudgePrimer('FWD', 0, -1)" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 text-xs font-mono font-bold cursor-pointer">-1 bp</button>
+            <button onclick="nudgePrimer('FWD', 0, 1)" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 text-xs font-mono font-bold cursor-pointer">+1 bp</button>
+          </div>
+
+          <div class="bg-black/60 border border-white/10 rounded-xl p-2.5 font-mono text-xs break-all">
+            <div class="text-[10px] text-slate-500 mb-0.5">5' → 3' <span data-i18n="fwdSameSense">(與正義鏈同向)</span></div>
+            <div id="fwd-seq-display" class="text-emerald-300 font-bold tracking-wider"></div>
+          </div>
+        </div>
+
+        <div id="fwd-telemetry" class="grid grid-cols-2 gap-2 text-[11px]"></div>
+      </div>
+
+      <!-- REV Primer Panel -->
+      <div class="lg:col-span-4 bg-slate-950/80 border border-rose-500/30 rounded-2xl p-4 flex flex-col justify-between gap-3 shadow-lg">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-black uppercase tracking-wider text-rose-400" data-i18n="revTitle">反向引物 Reverse Primer (5' → 3')</h3>
+            <span id="rev-pos-badge" class="text-[11px] font-mono font-bold text-rose-300 bg-rose-950/60 px-2 py-0.5 rounded border border-rose-500/30"></span>
+          </div>
+
+          <!-- Precision Controls -->
+          <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
+            <button onclick="nudgePrimer('REV', -5, 0)" class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-xs font-mono font-bold cursor-pointer">◀◀</button>
+            <button onclick="nudgePrimer('REV', -1, 0)" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-xs font-mono font-bold cursor-pointer">◀</button>
+            <button onclick="nudgePrimer('REV', 1, 0)" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-xs font-mono font-bold cursor-pointer">▶</button>
+            <button onclick="nudgePrimer('REV', 5, 0)" class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-xs font-mono font-bold cursor-pointer">▶▶</button>
+            <span class="mx-1 text-slate-600">|</span>
+            <button onclick="nudgePrimer('REV', 0, -1)" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-xs font-mono font-bold cursor-pointer">-1 bp</button>
+            <button onclick="nudgePrimer('REV', 0, 1)" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-xs font-mono font-bold cursor-pointer">+1 bp</button>
+          </div>
+
+          <!-- Educational Reverse Complement Breakdown -->
+          <div class="bg-black/60 border border-white/10 rounded-xl p-2.5 font-mono text-xs break-all space-y-1">
+            <div class="text-[10px] text-slate-500">Sense (5'→3'): <span id="rev-sense-display" class="text-slate-400"></span></div>
+            <div class="text-[10px] text-rose-400 font-bold">5' → 3' <span data-i18n="revRcLabel">反向互補合成引物:</span></div>
+            <div id="rev-seq-display" class="text-rose-300 font-bold tracking-wider"></div>
+          </div>
+        </div>
+
+        <div id="rev-telemetry" class="grid grid-cols-2 gap-2 text-[11px]"></div>
+      </div>
+
+      <!-- PAIR COMPATIBILITY & THERMAL CYCLER CONTROL -->
+      <div class="lg:col-span-4 bg-slate-950/80 border border-cyan-500/30 rounded-2xl p-4 flex flex-col justify-between gap-3 shadow-lg">
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-black uppercase tracking-wider text-cyan-400" data-i18n="pairCheckTitle">引物對相容性與熱循環設定</h3>
+
+          <div id="pair-telemetry" class="grid grid-cols-2 gap-2 text-[11px]"></div>
+
+          <!-- Annealing Temperature Ta Slider -->
+          <div class="bg-black/60 border border-white/10 rounded-xl p-3 space-y-1.5">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-bold text-slate-300" data-i18n="taSliderLbl">退火溫度設定 (Annealing Ta)</span>
+              <span id="ta-val-display" class="font-mono font-black text-cyan-300 text-sm">54.0°C</span>
+            </div>
+            <input id="ta-slider" type="range" min="44.0" max="68.0" step="0.5" value="54.0" oninput="onTaChange(this.value)" class="w-full cursor-pointer" />
+            <div class="flex justify-between text-[10px] text-slate-400">
+              <span data-i18n="taHintLow">44°C (易錯配)</span>
+              <span id="ta-advice" class="text-cyan-400 font-bold"></span>
+              <span data-i18n="taHintHigh">68°C (易脫落)</span>
+            </div>
+          </div>
+        </div>
+
+        <button id="run-pcr-btn" onclick="runPcrSimulation()" class="w-full py-3.5 px-4 bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white font-black text-sm tracking-widest uppercase rounded-xl shadow-[0_0_24px_rgba(34,211,238,0.3)] transition-all cursor-pointer" data-i18n="btnRunPcr">
+          啟動 PCR 熱循環擴增 (30 Cycles)
+        </button>
+      </div>
+
+    </section>
+
+    <!-- BOTTOM PANEL: THERMAL CYCLER ANIMATION + UV AGAROSE GEL + DIAGNOSTICS -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-3 pb-4">
+
+      <!-- UV Agarose Gel Electrophoresis + Thermal Cycler -->
+      <div class="lg:col-span-5 bg-slate-950/85 border border-white/10 rounded-2xl p-4 shadow-xl flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-black uppercase tracking-wider text-purple-300" data-i18n="gelTitle">UV 瓊脂糖凝膠電泳模擬 · Agarose Gel</h3>
+          <span id="cycler-status-pill" class="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400" data-i18n="cyclerIdle">待機中 Ready</span>
+        </div>
+
+        <!-- Live Thermal Cycler Telemetry Strip -->
+        <div class="grid grid-cols-3 gap-2 bg-black/60 border border-white/10 rounded-xl p-2.5 text-center font-mono">
+          <div>
+            <div class="text-[9px] text-slate-500 uppercase" data-i18n="lblCycle">循環數 Cycle</div>
+            <div id="sim-cycle" class="text-sm font-black text-white">0 / 30</div>
+          </div>
+          <div>
+            <div class="text-[9px] text-slate-500 uppercase" data-i18n="lblTemp">反應溫度 Temp</div>
+            <div id="sim-temp" class="text-sm font-black text-cyan-300">25.0°C</div>
+          </div>
+          <div>
+            <div class="text-[9px] text-slate-500 uppercase" data-i18n="lblCopies">目標拷貝數</div>
+            <div id="sim-copies" class="text-sm font-black text-emerald-400">1</div>
+          </div>
+        </div>
+
+        <!-- Realistic UV Gel SVG -->
+        <div class="bg-[#060913] border border-indigo-500/30 rounded-xl p-3 flex justify-center">
+          <svg id="gel-svg" viewBox="0 0 360 250" class="w-full max-w-[360px] h-auto"></svg>
+        </div>
+      </div>
+
+      <!-- Score & Diagnostic Report -->
+      <div class="lg:col-span-7 bg-slate-950/85 border border-white/10 rounded-2xl p-4 shadow-xl flex flex-col justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
+          <div>
+            <h3 class="text-xs font-black uppercase tracking-wider text-cyan-300" data-i18n="diagTitle">實驗室擴增診斷報告</h3>
+            <p id="diag-subtitle" class="text-xs text-slate-400 mt-0.5" data-i18n="diagWait">調整左右引物與退火溫度後，點擊「啟動 PCR 熱循環擴增」查看電泳條帶結果。</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="text-right">
+              <div class="text-[10px] text-slate-400 uppercase" data-i18n="lblScore">綜合評分</div>
+              <div id="diag-score" class="text-2xl font-mono font-black text-slate-400">-- / 100</div>
+            </div>
+            <div id="diag-grade" class="w-12 h-12 rounded-2xl border border-white/15 bg-black/50 flex items-center justify-center text-xl font-black text-slate-500">-</div>
+          </div>
+        </div>
+
+        <ul id="diag-list" class="space-y-2 text-xs flex-1 overflow-y-auto max-h-[210px] pr-1"></ul>
+
+        <div id="next-mission-row" class="hidden flex items-center justify-between gap-3 pt-2 border-t border-white/10">
+          <span id="next-mission-msg" class="text-xs font-bold text-emerald-300"></span>
+          <button onclick="goNextMission()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-black uppercase tracking-wider cursor-pointer transition-colors" data-i18n="btnNextMission">
+            前往下一關 →
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FIELD GUIDE MODAL -->
+  <div id="guide-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md items-center justify-center z-[110] p-4">
+    <div class="bg-[#090d18] border border-purple-500/40 rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-pop-in">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-black/50 shrink-0">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-white" data-i18n="guideTitle">PCR 引物設計科學手冊 · Field Guide</h2>
+          <p class="text-xs text-purple-300" data-i18n="guideSub">聚合酶連鎖反應的熱力學、二級結構與特異性原理</p>
+        </div>
+        <button onclick="closeFieldGuide()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white cursor-pointer" data-i18n="btnClose">關閉</button>
+      </div>
+      <div id="guide-body" class="p-6 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-300 leading-relaxed"></div>
+    </div>
+  </div>
+
+  <script>
+    // ========================================================
+    // CORE BIOINFORMATICS & THERMODYNAMIC ENGINE
+    // ========================================================
+    const COMP = { A: 'T', T: 'A', C: 'G', G: 'C' };
+
+    function complementSeq(seq) {
+      return seq.toUpperCase().split('').map(b => COMP[b] || b).join('');
+    }
+
+    function reverseComplement(seq) {
+      return seq.toUpperCase().split('').reverse().map(b => COMP[b] || b).join('');
+    }
+
+    function calcGC(seq) {
+      if (!seq || seq.length === 0) return 0;
+      let gc = 0;
+      for (const ch of seq) if (ch === 'G' || ch === 'C') gc++;
+      return (gc / seq.length) * 100;
+    }
+
+    function calcTm(seq) {
+      if (!seq || seq.length === 0) return 0;
+      let at = 0, gc = 0;
+      for (const ch of seq) {
+        if (ch === 'A' || ch === 'T') at++;
+        else if (ch === 'G' || ch === 'C') gc++;
+      }
+      if (seq.length < 14) return at * 2 + gc * 4;
+      return 64.9 + (41 * (gc - 16.4)) / seq.length;
+    }
+
+    function analyze3Clamp(seq) {
+      const tail5 = seq.slice(-5);
+      let gc5 = 0;
+      for (const ch of tail5) if (ch === 'G' || ch === 'C') gc5++;
+      const lastBase = seq[seq.length - 1] || '';
+      const endsGC = lastBase === 'G' || lastBase === 'C';
+      let status = 'OK';
+      if (gc5 === 0) status = 'WEAK';
+      else if (gc5 >= 4) status = 'EXCESS';
+      else if (!endsGC) status = 'SOFT';
+      return { gc5, endsGC, status, tail5 };
+    }
+
+    function detectHairpin(seq) {
+      const n = seq.length;
+      let best = null;
+      for (let i = 0; i <= n - 11; i++) {
+        for (let j = i + 7; j <= n - 4; j++) {
+          let k = 0;
+          while (i + k < j - 2 && j + k < n && COMP[seq[i + k]] === seq[j + 3 - k + (k > 0 ? 0 : 0)]) {
+            break;
+          }
+          // Check reverse complement match of stem length >= 4
+          const left4 = seq.slice(i, i + 4);
+          const right4 = seq.slice(j, j + 4);
+          if (reverseComplement(left4) === right4) {
+            let ext = 4;
+            while (i + ext <= j - 3 && j - 1 >= i + ext && false) {}
+            if (!best || ext > best.stemLen) {
+              best = { found: true, stem: left4, compStem: right4, pos1: i, pos2: j, stemLen: 4 };
+            }
+          }
+        }
+      }
+      return best || { found: false };
+    }
+
+    function detectDimerPair(seqA, seqB) {
+      // Checks extendable 3'-end complementarity (>= 4 contiguous Watson-Crick bases involving either 3' terminus)
+      const nA = seqA.length, nB = seqB.length;
+      const bRev = seqB.split('').reverse().join('');
+      let maxRun = 0;
+      let bestMotif = '';
+
+      // Align seqA[i] with bRev[i - shift]
+      for (let shift = -(nB - 4); shift <= nA - 4; shift++) {
+        let run = 0;
+        let touches3Prime = false;
+        for (let i = 0; i < nA; i++) {
+          const j = i - shift;
+          if (j >= 0 && j < nB && COMP[seqA[i]] === bRev[j]) {
+            run++;
+            // Check if this contiguous block reaches near 3' end of seqA (i >= nA - 2) or 3' end of seqB (j <= 1 in bRev)
+            if (i >= nA - 2 || j <= 1) touches3Prime = true;
+            if (run >= 4 && touches3Prime && run > maxRun) {
+              maxRun = run;
+              bestMotif = seqA.slice(i - run + 1, i + 1);
+            }
+          } else {
+            run = 0;
+            touches3Prime = false;
+          }
+        }
+      }
+      return maxRun >= 4 ? { found: true, len: maxRun, motif: bestMotif } : { found: false };
+    }
+
+    function detectAllDimers(fwd, rev) {
+      const cross = detectDimerPair(fwd, rev);
+      if (cross.found) return { found: true, kind: 'FWD-REV', ...cross };
+      const selfF = detectDimerPair(fwd, fwd);
+      if (selfF.found) return { found: true, kind: 'FWD-SELF', ...selfF };
+      const selfR = detectDimerPair(rev, rev);
+      if (selfR.found) return { found: true, kind: 'REV-SELF', ...selfR };
+      return { found: false };
+    }
+
+    function findOffTargetSites(template, fwdStart, fwdLen, revStart, revLen, fwdSeq, revSeq) {
+      const ghostSizes = [];
+      const fSeedLen = Math.min(10, fwdLen);
+      const rSeedLen = Math.min(10, revLen);
+      const fSeed = fwdSeq.slice(-fSeedLen);
+      const rSeedOnSense = reverseComplement(revSeq.slice(-rSeedLen));
+
+      const fSites = [];
+      const expectedFSeedIdx = fwdStart + fwdLen - fSeedLen;
+      for (let i = 0; i <= template.length - fSeedLen; i++) {
+        if (template.slice(i, i + fSeedLen) === fSeed) {
+          fSites.push({ idx: i, isExpected: i === expectedFSeedIdx, primerStart: i - (fwdLen - fSeedLen) });
+        }
+      }
+
+      const rSites = [];
+      const expectedRSeedIdx = revStart;
+      for (let i = 0; i <= template.length - rSeedLen; i++) {
+        if (template.slice(i, i + rSeedLen) === rSeedOnSense) {
+          rSites.push({ idx: i, isExpected: i === expectedRSeedIdx, primerEnd: i + revLen });
+        }
+      }
+
+      const extraFwd = fSites.filter(s => !s.isExpected);
+      const extraRev = rSites.filter(s => !s.isExpected);
+
+      // Pair any valid FWD + REV binding combination that creates an unintended amplicon (25..260 bp)
+      for (const fs of fSites) {
+        for (const rs of rSites) {
+          if (fs.isExpected && rs.isExpected) continue;
+          const size = rs.primerEnd - fs.primerStart;
+          if (size >= 25 && size <= 260) {
+            ghostSizes.push(size);
+          }
+        }
+      }
+
+      return {
+        hasOffTarget: extraFwd.length > 0 || extraRev.length > 0,
+        extraFwdCount: extraFwd.length,
+        extraRevCount: extraRev.length,
+        ghostSizes: [...new Set(ghostSizes)]
+      };
+    }
+
+    // ========================================================
+    // DETERMINISTIC CAMPAIGN MISSIONS (260 bp templates, Target 80..179)
+    // ========================================================
+    function seededRng(seed) {
+      let s = seed >>> 0;
+      return () => {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    }
+
+    function genCleanRandomSeq(len, rng, gcProb = 0.52) {
+      let out = '';
+      for (let i = 0; i < len; i++) {
+        const r = rng();
+        if (r < gcProb * 0.5) out += 'G';
+        else if (r < gcProb) out += 'C';
+        else if (r < gcProb + (1 - gcProb) * 0.5) out += 'A';
+        else out += 'T';
+      }
+      return out;
+    }
+
+    function replaceSlice(str, start, replacement) {
+      return str.slice(0, start) + replacement + str.slice(start + replacement.length);
+    }
+
+    // Crafted clean primer blocks (22 bp, 12 GC = 54.5% GC, Tm 56.7C, clean 3' clamp, hairpin-free & dimer-free)
+    const CLEAN_FWD_22 = 'GTCTAGAGGAAGTCGTGCTGTG';
+    const CLEAN_REV_SENSE_22 = 'CAAAGCCCCCCCGAAACATCTA';
+
+    function buildMissions() {
+      const m1Rng = seededRng(101);
+      let s1 = genCleanRandomSeq(260, m1Rng, 0.52);
+      s1 = replaceSlice(s1, 52, CLEAN_FWD_22);
+      s1 = replaceSlice(s1, 188, CLEAN_REV_SENSE_22);
+
+      // Mission 2: GC-Rich Promoter Trap (upstream 0-33 AT desert ~22% GC, 56-79 GC island, sweet spot 34..55; downstream 180-203 GC island, sweet spot 206..227)
+      const m2Rng = seededRng(202);
+      let s2 = genCleanRandomSeq(260, m2Rng, 0.50);
+      s2 = replaceSlice(s2, 0, genCleanRandomSeq(34, m2Rng, 0.22));
+      s2 = replaceSlice(s2, 34, 'TCCCCTCACAAAAGCGTCCATC');
+      s2 = replaceSlice(s2, 56, 'GCGCGGCGGCCGCGGCGCGCGCGC');
+      s2 = replaceSlice(s2, 180, 'GGCCGCGCGGCGGCCGGCGGCGCC');
+      s2 = replaceSlice(s2, 206, 'GGTCTAGAAACCACCGTTGACG');
+      s2 = replaceSlice(s2, 228, genCleanRandomSeq(32, m2Rng, 0.22));
+
+      // Mission 3: Hairpin Hazard (palindromic traps at 52..72 and 184..204; clean zones at 24..45 and 214..235)
+      const m3Rng = seededRng(303);
+      let s3 = genCleanRandomSeq(260, m3Rng, 0.52);
+      s3 = replaceSlice(s3, 24, 'GGCAAGGACGTAGAAGGTAAGC');
+      s3 = replaceSlice(s3, 52, 'GCATCGTTACCGATGCCATGC');
+      s3 = replaceSlice(s3, 184, 'CATGCCGTACGTTACCGGCATG');
+      s3 = replaceSlice(s3, 214, 'GTGTAACCGTCACTCTGCCTGA');
+
+      // Mission 4: Mirror-Image Off-Target Repeat (12bp repeat 'CGTAGCATCGTA' at 62 and 128; clean windows at 26..47 and 200..221)
+      const m4Rng = seededRng(404);
+      let s4 = genCleanRandomSeq(260, m4Rng, 0.52);
+      const repeatMotif = 'CGTAGCATCGTA';
+      s4 = replaceSlice(s4, 26, 'TCACTCGCTTGCTATGGAGACG');
+      s4 = replaceSlice(s4, 56, 'AAGCTACGTAGCATCGTA');
+      s4 = replaceSlice(s4, 128, repeatMotif);
+      s4 = replaceSlice(s4, 200, 'GATGTACTGAACAACGGGCTCG');
+
+      // Mission 5: Primer-Dimer Sabotage (downstream 184..205 revComp dimerizes with 56..77 3' end; clean pair at 28..49 and 212..233)
+      const m5Rng = seededRng(505);
+      let s5 = genCleanRandomSeq(260, m5Rng, 0.52);
+      s5 = replaceSlice(s5, 28, 'CACCAGGGAAGTGTCTCAATCC');
+      s5 = replaceSlice(s5, 56, 'TTAGACGTACCTGACGATGCTA');
+      s5 = replaceSlice(s5, 184, 'TAGCTGACTAGCGATGCTAGCT');
+      s5 = replaceSlice(s5, 212, 'GCTTATAGCCGCCGTGAAAGAC');
+
+      // Mission 6: Clinical Outbreak Sprint (Timed 90s, 3 runs; clean pair at 22..43 and 218..239)
+      const m6Rng = seededRng(606);
+      let s6 = genCleanRandomSeq(260, m6Rng, 0.50);
+      s6 = replaceSlice(s6, 22, 'ACGGGAAGAAGCCTACGATGAG');
+      s6 = replaceSlice(s6, 52, 'GCATGGCCGGTTAACGCCATGC');
+      s6 = replaceSlice(s6, 124, 'TAGCATCGATCG');
+      s6 = replaceSlice(s6, 186, 'CGATCGATGCTAGCATCGATCG');
+      s6 = replaceSlice(s6, 218, 'CAACTGGGCTTCCCGAAAAGTG');
+
+      return [
+        {
+          id: 'M1', targetStart: 80, targetEnd: 180, maxRuns: 4, timedSec: 0, strictClamp: false,
+          seq: s1, initFwd: [60, 20], initRev: [182, 20], initTa: 53.0,
+          zh: { title: '任務 1：病毒棘突基因檢測', brief: '基礎擴增任務。確保 FWD 與 REV 完整包夾黃色目標區（80–179 bp），長度 18–24 bp、GC 40–60%、Tm 55–65°C 且溫差 ΔTm ≤ 3°C，並設定合適的退火溫度 Ta。' },
+          en: { title: 'Mission 1: Viral Spike Detection', brief: 'Foundational PCR design. Flank the amber Target Zone (80–179 bp) with 18–24 bp primers, 40–60% GC, Tm 55–65°C, ΔTm ≤ 3°C, and tune the Annealing Temperature Ta.' }
+        },
+        {
+          id: 'M2', targetStart: 80, targetEnd: 180, maxRuns: 4, timedSec: 0, strictClamp: false,
+          seq: s2, initFwd: [56, 20], initRev: [182, 20], initTa: 62.0,
+          zh: { title: '任務 2：高 GC 啟動子陷阱', brief: '緊鄰目標區兩側為高 GC 島（>75%）與低 GC 沙漠（<25%）。向外尋找窄幅平衡窗口，避免模板無法解鏈或結合過弱。' },
+          en: { title: 'Mission 2: The GC-Rich Promoter', brief: 'Flanking regions contain >75% GC islands and <25% AT deserts. Slide outward to find the balanced 40–60% GC windows with matched Tm.' }
+        },
+        {
+          id: 'M3', targetStart: 80, targetEnd: 180, maxRuns: 4, timedSec: 0, strictClamp: false,
+          seq: s3, initFwd: [52, 21], initRev: [184, 21], initTa: 54.0,
+          zh: { title: '任務 3：髮夾結構危機', brief: '上游與下游序列隱藏了反向重複回文序列，會使引物自身摺疊成髮夾結構（Hairpin）導致無法結合模板。避開回文區！' },
+          en: { title: 'Mission 3: Hairpin Hazard', brief: 'Inverted repeat palindromes near the target cause primers to fold into self-complementary hairpins. Relocate to hairpin-free windows!' }
+        },
+        {
+          id: 'M4', targetStart: 80, targetEnd: 180, maxRuns: 4, timedSec: 0, strictClamp: false,
+          seq: s4, initFwd: [56, 18], initRev: [186, 20], initTa: 53.0,
+          zh: { title: '任務 4：非特異性重複序列', brief: '模板內出現重複基序！若引物 3\' 端結合在重複區上，電泳凝膠會出現多條雜訊條帶（Off-Target Ghost Bands）。' },
+          en: { title: 'Mission 4: Mirror-Image Repeats', brief: 'A duplicated motif sits inside the template. Anchoring a primer’s 3\' end on the repeat produces off-target ghost bands on your agarose gel!' }
+        },
+        {
+          id: 'M5', targetStart: 80, targetEnd: 180, maxRuns: 4, timedSec: 0, strictClamp: true,
+          seq: s5, initFwd: [56, 22], initRev: [184, 22], initTa: 53.0,
+          zh: { title: '任務 5：引物二聚體干擾', brief: '前後引物 3\' 端彼此互補，會在凝膠底部產生消耗試劑的引物二聚體（Primer-Dimer）。同時確保雙引物 3\' 末端具有 G/C 夾鉗。' },
+          en: { title: 'Mission 5: Primer-Dimer Sabotage', brief: '3\' terminal complementarity triggers primer-dimers (bright ~40 bp bottom band). Reposition to eliminate dimers while maintaining a 3\' G/C clamp.' }
+        },
+        {
+          id: 'M6', targetStart: 80, targetEnd: 180, maxRuns: 3, timedSec: 90, strictClamp: true,
+          seq: s6, initFwd: [52, 22], initRev: [186, 22], initTa: 58.0,
+          zh: { title: '任務 6：緊急臨床診斷衝刺', brief: '限時 90 秒、僅 3 次試劑預算！綜合應對高 GC 島、髮夾、重複序列與二聚體陷阱，完成完美 S 級臨床擴增！' },
+          en: { title: 'Mission 6: Emergency Clinical Sprint', brief: '90-second outbreak sprint with only 3 reagent runs! Navigate GC traps, hairpins, repeats, and dimers for an S-rank amplification!' }
+        }
+      ];
+    }
+
+    function generateEndlessMission(seedOffset = 0) {
+      for (let attempt = 0; attempt < 25; attempt++) {
+        const rng = seededRng(Date.now() + attempt * 7919 + seedOffset);
+        let seq = genCleanRandomSeq(260, rng, 0.50);
+        // Guarantee at least one clean solvable window while keeping flanking organic
+        const fPos = 24 + Math.floor(rng() * 32);
+        const rPos = 185 + Math.floor(rng() * 30);
+        seq = replaceSlice(seq, fPos, CLEAN_FWD_22);
+        seq = replaceSlice(seq, rPos, CLEAN_REV_SENSE_22);
+        const cand = {
+          id: 'ENDLESS', targetStart: 80, targetEnd: 180, maxRuns: 4, timedSec: 0, strictClamp: false,
+          seq, initFwd: [56, 20], initRev: [184, 20], initTa: 53.0,
+          zh: { title: '無盡隨機實驗室', brief: '系統隨機生成之全新 260 bp 基因序列！運用你的熱力學與結構診斷能力連續取得 A/S 級擴增以累積連勝紀錄。' },
+          en: { title: 'Endless Random Lab', brief: 'Procedurally generated 260 bp DNA template! Score Grade A or S to extend your laboratory amplification streak.' }
+        };
+        const fSeq = seq.slice(fPos, fPos + 22);
+        const rSeq = reverseComplement(seq.slice(rPos, rPos + 22));
+        const res = evaluateDesign(cand, fPos, 22, rPos, 22, 53.0, fSeq, rSeq);
+        if (res.score >= 95) return cand;
+      }
+      return buildMissions()[0];
+    }
+
+    // ========================================================
+    // COMPLETE SCIENTIFIC EVALUATOR (100-PT RUBRIC + GEL PHYSICS)
+    // ========================================================
+    function evaluateDesign(mission, fStart, fLen, rStart, rLen, ta, fSeq, rSeq) {
+      let score = 100;
+      const notes = [];
+      const fEnd = fStart + fLen;
+      const rEnd = rStart + rLen;
+
+      // 1. Target Zone Coverage
+      const coversLeft = fEnd <= mission.targetStart || (fStart < mission.targetStart && fEnd <= mission.targetStart + 4);
+      // Standard PCR flanking rule: FWD starts <= targetStart (Wait: amplicon includes primer, so FWD starting at <= targetStart and REV ending at >= targetEnd covers the whole target zone!)
+      // Check strict flanking or target inclusion:
+      const fwdCovers = fStart <= mission.targetStart;
+      const revCovers = rEnd >= mission.targetEnd;
+      if (!fwdCovers) {
+        score -= 20;
+        notes.push({ ok: false, key: 'errFwdTruncate', args: [fStart, mission.targetStart] });
+      } else {
+        notes.push({ ok: true, key: 'okFwdCover', args: [fStart, fEnd - 1] });
+      }
+      if (!revCovers) {
+        score -= 20;
+        notes.push({ ok: false, key: 'errRevTruncate', args: [rEnd, mission.targetEnd] });
+      } else {
+        notes.push({ ok: true, key: 'okRevCover', args: [rStart, rEnd - 1] });
+      }
+      if (fEnd > rStart) {
+        score -= 35;
+        notes.push({ ok: false, key: 'errOverlap', args: [] });
+      }
+
+      // 2. Primer Lengths
+      if (fLen < 18 || fLen > 24) {
+        score -= 10;
+        notes.push({ ok: false, key: 'errLen', args: ['FWD', fLen] });
+      }
+      if (rLen < 18 || rLen > 24) {
+        score -= 10;
+        notes.push({ ok: false, key: 'errLen', args: ['REV', rLen] });
+      }
+
+      // 3. GC%
+      const fGC = calcGC(fSeq);
+      const rGC = calcGC(rSeq);
+      if (fGC < 40 || fGC > 60) {
+        score -= 12;
+        notes.push({ ok: false, key: 'errGC', args: ['FWD', fGC.toFixed(1)] });
+      }
+      if (rGC < 40 || rGC > 60) {
+        score -= 12;
+        notes.push({ ok: false, key: 'errGC', args: ['REV', rGC.toFixed(1)] });
+      }
+
+      // 4. Tm & Delta Tm
+      const fTm = calcTm(fSeq);
+      const rTm = calcTm(rSeq);
+      const dTm = Math.abs(fTm - rTm);
+      if (fTm < 55 || fTm > 65) {
+        score -= 10;
+        notes.push({ ok: false, key: 'errTmRange', args: ['FWD', fTm.toFixed(1)] });
+      }
+      if (rTm < 55 || rTm > 65) {
+        score -= 10;
+        notes.push({ ok: false, key: 'errTmRange', args: ['REV', rTm.toFixed(1)] });
+      }
+      if (dTm > 5.0) {
+        score -= 15;
+        notes.push({ ok: false, key: 'errDeltaTmHigh', args: [dTm.toFixed(1)] });
+      } else if (dTm > 3.0) {
+        score -= 5;
+        notes.push({ ok: false, key: 'warnDeltaTm', args: [dTm.toFixed(1)] });
+      } else {
+        notes.push({ ok: true, key: 'okDeltaTm', args: [dTm.toFixed(1)] });
+      }
+
+      // 5. 3' GC Clamp
+      const fClamp = analyze3Clamp(fSeq);
+      const rClamp = analyze3Clamp(rSeq);
+      let clampOk = true;
+      if (fClamp.status === 'WEAK' || fClamp.status === 'EXCESS') {
+        score -= 8;
+        clampOk = false;
+        notes.push({ ok: false, key: fClamp.status === 'WEAK' ? 'errClampWeak' : 'errClampExcess', args: ['FWD', fClamp.gc5] });
+      } else if (mission.strictClamp && !fClamp.endsGC) {
+        score -= 6;
+        clampOk = false;
+        notes.push({ ok: false, key: 'errClampEnd', args: ['FWD'] });
+      }
+      if (rClamp.status === 'WEAK' || rClamp.status === 'EXCESS') {
+        score -= 8;
+        clampOk = false;
+        notes.push({ ok: false, key: rClamp.status === 'WEAK' ? 'errClampWeak' : 'errClampExcess', args: ['REV', rClamp.gc5] });
+      } else if (mission.strictClamp && !rClamp.endsGC) {
+        score -= 6;
+        clampOk = false;
+        notes.push({ ok: false, key: 'errClampEnd', args: ['REV'] });
+      }
+      if (clampOk) notes.push({ ok: true, key: 'okClamp', args: [] });
+
+      // 6. Hairpins
+      const fHair = detectHairpin(fSeq);
+      const rHair = detectHairpin(rSeq);
+      if (fHair.found) {
+        score -= 15;
+        notes.push({ ok: false, key: 'errHairpin', args: ['FWD', fHair.stem, fHair.compStem] });
+      }
+      if (rHair.found) {
+        score -= 15;
+        notes.push({ ok: false, key: 'errHairpin', args: ['REV', rHair.stem, rHair.compStem] });
+      }
+      if (!fHair.found && !rHair.found) {
+        notes.push({ ok: true, key: 'okNoHairpin', args: [] });
+      }
+
+      // 7. Primer-Dimers
+      const dimer = detectAllDimers(fSeq, rSeq);
+      if (dimer.found) {
+        score -= 18;
+        notes.push({ ok: false, key: 'errDimer', args: [dimer.kind, dimer.motif] });
+      } else {
+        notes.push({ ok: true, key: 'okNoDimer', args: [] });
+      }
+
+      // 8. Off-Target Specificity
+      const offTarget = findOffTargetSites(mission.seq, fStart, fLen, rStart, rLen, fSeq, rSeq);
+      if (offTarget.hasOffTarget) {
+        score -= 18;
+        notes.push({ ok: false, key: 'errOffTarget', args: [offTarget.extraFwdCount + offTarget.extraRevCount] });
+      } else {
+        notes.push({ ok: true, key: 'okSpecific', args: [] });
+      }
+
+      // 9. Thermal Cycler Ta Check
+      const minTm = Math.min(fTm, rTm);
+      let taState = 'OK';
+      if (ta > minTm + 1.0) {
+        taState = 'TOO_HIGH';
+        score -= 22;
+        notes.push({ ok: false, key: 'errTaHigh', args: [ta.toFixed(1), minTm.toFixed(1)] });
+      } else if (ta < minTm - 7.0) {
+        taState = 'TOO_LOW';
+        score -= 15;
+        notes.push({ ok: false, key: 'errTaLow', args: [ta.toFixed(1), minTm.toFixed(1)] });
+      } else {
+        notes.push({ ok: true, key: 'okTa', args: [ta.toFixed(1), (minTm - 5).toFixed(1), (minTm - 2).toFixed(1)] });
+      }
+
+      score = Math.max(0, Math.min(100, Math.round(score)));
+      let grade = 'F';
+      if (score >= 95) grade = 'S';
+      else if (score >= 82) grade = 'A';
+      else if (score >= 65) grade = 'B';
+      else if (score >= 50) grade = 'C';
+
+      const ampliconSize = Math.max(0, rEnd - fStart);
+
+      return {
+        score, grade, notes,
+        fGC, rGC, fTm, rTm, dTm,
+        fClamp, rClamp, fHair, rHair, dimer, offTarget,
+        taState, ampliconSize, fwdCovers, revCovers, overlapBad: fEnd > rStart
+      };
+    }
+
+    // ========================================================
+    // BILINGUAL DICTIONARY
+    // ========================================================
+    const I18N = {
+      zh: {
+        htmlLang: 'zh-Hant',
+        pageTitle: 'PCR 引物危機：基因擴增作戰室',
+        backArchive: '返回作品館',
+        appTitle: 'PCR 引物危機：基因擴增作戰室',
+        fieldGuideBtn: '引物設計科學手冊',
+        missionSelectLbl: '任務選擇 · MISSIONS',
+        reagentsLeftLbl: '試劑剩餘',
+        btnResetMission: '重置本關試劑',
+        dnaWorkbenchTitle: '雙鏈 DNA 模板工作台 (260 bp)',
+        dnaClickHint: '點擊任意鹼基位置即可將當前引物錨定於該處',
+        activeToolLbl: '點擊放置模式:',
+        modeFwd: '🟢 放置前向引物 FWD',
+        modeRev: '🔴 放置反向引物 REV',
+        legTarget: '目標擴增外顯子 (80–179 bp)',
+        legFwd: '前向引物 FWD (結合反義鏈)',
+        legRev: '反向引物 REV (結合正義鏈)',
+        fwdTitle: '前向引物 Forward Primer (5\' → 3\')',
+        revTitle: '反向引物 Reverse Primer (5\' → 3\')',
+        fwdSameSense: '(與正義鏈同向)',
+        revRcLabel: '反向互補合成引物:',
+        pairCheckTitle: '引物對相容性與熱循環設定',
+        taSliderLbl: '退火溫度設定 (Annealing Ta)',
+        taHintLow: '44°C (易錯配)',
+        taHintHigh: '68°C (易脫落)',
+        btnRunPcr: '啟動 PCR 熱循環擴增 (30 Cycles)',
+        btnRunning: '熱循環反應進行中...',
+        gelTitle: 'UV 瓊脂糖凝膠電泳模擬 · Agarose Gel',
+        cyclerIdle: '待機中 Ready',
+        cyclerDenature: '95°C 變性解鏈',
+        cyclerAnneal: '退火結合',
+        cyclerExtend: '72°C Taq 延伸',
+        cyclerDone: '電泳成像完成',
+        lblCycle: '循環數 Cycle',
+        lblTemp: '反應溫度 Temp',
+        lblCopies: '目標拷貝數',
+        diagTitle: '實驗室擴增診斷報告',
+        diagWait: '調整左右引物與退火溫度後，點擊「啟動 PCR 熱循環擴增」查看電泳條帶結果。',
+        lblScore: '綜合評分',
+        btnNextMission: '前往下一關 →',
+        btnClose: '關閉',
+        guideTitle: 'PCR 引物設計科學手冊 · Field Guide',
+        guideSub: '聚合酶連鎖反應的熱力學、二級結構與特異性原理',
+        mEndlessTab: '♾ 無盡實驗室',
+        streakTxt: (n) => `連勝紀錄 Streak: ${n}`,
+        taIdealAdvice: (lo, hi) => `建議 Ta: ${lo}–${hi}°C`,
+        outOfReagents: '試劑預算已用盡！請點擊「重置本關試劑」重新挑戰。',
+        timeUpMsg: '90 秒臨床急診時間到！請重置再試或優化後重新執行。',
+        passMsg: (s) => `擴增成功！獲得 ${s} 分（目標條帶清晰無雜訊）`,
+        gelLanes: { ladder: 'Ladder', expected: 'Expect', sample: 'Your PCR' },
+        tel: {
+          len: '長度 Length', gc: 'GC 含量', tm: '熔解溫度 Tm', clamp: '3\' GC 夾鉗',
+          hairpin: '髮夾結構', dTm: '溫差 ΔTm', dimer: '引物二聚體', offTarget: '脫靶特異性', ampSize: '預計產物大小',
+          ok: '正常', warn: '偏高/偏低', bad: '風險', none: '無偵測', found: '偵測到', specific: '專一結合', nonSpec: '脫靶風險',
+          weak: '太弱 (0 GC)', excess: '過強 (≥4 GC)', soft: '末端 A/T'
+        },
+        diagNotes: {
+          errFwdTruncate: (a, b) => `前向引物起點 (${a}) 落於目標區起點 (${b}) 之後，會截斷目標基因！`,
+          okFwdCover: (a, b) => `前向引物位置 [${a}..${b}] 完整覆蓋目標區上游邊界。`,
+          errRevTruncate: (a, b) => `反向引物終點 (${a}) 落於目標區終點 (${b}) 之前，會截斷目標基因！`,
+          okRevCover: (a, b) => `反向引物位置 [${a}..${b}] 完整覆蓋目標區下游邊界。`,
+          errOverlap: () => `前向與反向引物位置重疊，無法形成正向擴增產物！`,
+          errLen: (who, l) => `${who} 引物長度為 ${l} bp，超出最佳區間 (18–24 bp)。`,
+          errGC: (who, g) => `${who} GC 含量為 ${g}%，偏離最佳區間 (40.0%–60.0%)。`,
+          errTmRange: (who, tm) => `${who} Tm 為 ${tm}°C，建議落在 55.0–65.0°C 之間。`,
+          errDeltaTmHigh: (d) => `兩引物溫差 ΔTm 高達 ${d}°C (>5°C)，低溫引物將無法有效退火！`,
+          warnDeltaTm: (d) => `兩引物溫差 ΔTm 為 ${d}°C（理想為 ≤ 3.0°C）。`,
+          okDeltaTm: (d) => `前後引物熱力學高度匹配 (ΔTm = ${d}°C)。`,
+          errClampWeak: (who, c) => `${who} 3' 端最後 5 個鹼基僅含 ${c} 個 G/C，Taq 聚合酶結合不穩。`,
+          errClampExcess: (who, c) => `${who} 3' 端最後 5 個鹼基含 ${c} 個 G/C (≥4)，易引發非特異性錯配。`,
+          errClampEnd: (who) => `${who} 最末端 3' 鹼基為 A/T；高嚴謹度臨床檢測建議以 G 或 C 結尾形成穩定 3' 夾鉗。`,
+          okClamp: () => `雙引物 3' 端 GC 夾鉗結構理想，利於 Taq 聚合酶精準延伸。`,
+          errHairpin: (who, s1, s2) => `偵測到 ${who} 髮夾結構！回文片段 ${s1}...${s2} 會在退火前自我摺疊失效。`,
+          okNoHairpin: () => `未偵測到自我摺疊髮夾二級結構 (Hairpin-free)。`,
+          errDimer: (kind, motif) => `偵測到引物二聚體 (${kind})！3' 端互補基序 ${motif} 會產生 ~40 bp 假條帶並消耗引物。`,
+          okNoDimer: () => `無 3' 端引物二聚體 (Primer-Dimer) 互補風險。`,
+          errOffTarget: (n) => `偵測到 ${n} 處額外 3' 種子區脫靶位點，將產生多條非特異性雜訊條帶！`,
+          okSpecific: () => `3' 端序列於整條模板具備 100% 單一位點特異性。`,
+          errTaHigh: (ta, m) => `退火溫度 Ta (${ta}°C) 高於最低 Tm (${m}°C)，引物無法穩定結合，電泳條帶消失！`,
+          errTaLow: (ta, m) => `退火溫度 Ta (${ta}°C) 過低（低於 Tm ${m}°C 超過 7°C），引發低嚴謹度非特異性雜訊條帶！`,
+          okTa: (ta, lo, hi) => `退火溫度 Ta = ${ta}°C 位於最佳窗口 (${lo}–${hi}°C)，擴增專一且高產量！`
+        },
+        guideItems: [
+          {
+            title: '1. 為何反向引物必須是「反向互補」(Reverse Complement)？',
+            color: 'text-rose-400',
+            body: 'DNA 聚合酶（如 Taq Polymerase）只能沿 5\' → 3\' 方向合成新鏈。前向引物結合在 3\'→5\' 反義鏈上，因此與正義鏈相同；但反向引物必須結合在 5\'→3\' 正義鏈的下游，並往上游（目標區方向）合成，所以它的 5\'→3\' 序列必須先將下游正義鏈「反轉」，再依 A↔T、C↔G「互補」轉換。'
+          },
+          {
+            title: '2. 熔解溫度 (Tm) 與退火溫度 (Ta) 的黃金關係',
+            color: 'text-cyan-400',
+            body: '本工作站採用 Marmur-Doty 公式計算長度 ≥ 14 bp 引物的 Tm = 64.9 + 41×(G+C − 16.4)/Length。在 PCR 熱循環的退火步驟（Annealing），最佳 Ta 通常設在較低 Tm 引物下方 2°C 至 5°C。Ta 過高會導致引物脫落無條帶；Ta 過低則引發非特異性錯配條帶。'
+          },
+          {
+            title: '3. 3\' GC 夾鉗 (3\' GC Clamp)',
+            color: 'text-emerald-400',
+            body: '由于 G≡C 具備 3 條氫鍵，若引物 3\' 末端最後 5 個鹼基中含有 1–3 個 G/C（且最末位為 G 或 C），能牢牢固定於模板供 Taq 啟動延伸；但若最後 5 位含 ≥ 4 個 G/C，反而會因過黏導致 3\' 錯配。'
+          },
+          {
+            title: '4. 髮夾結構 (Hairpin) 與引物二聚體 (Primer-Dimer)',
+            color: 'text-amber-300',
+            body: '若單條引物內部含有反向互補的回文序列（如 GCAT...ATGC），會在降溫退火時自行折疊成髮夾；若前後引物的 3\' 末端彼此互補（≥ 4 bp），聚合酶就會直接把引物當作模板互相延伸，在電泳凝膠底部產生約 35–45 bp 的明亮假條帶，嚴重搶走目標擴增產量。'
+          },
+          {
+            title: '5. UV 瓊脂糖凝膠電泳判讀',
+            color: 'text-purple-400',
+            body: 'DNA 磷酸骨架帶負電，通電後會由負極向正極泳動。較短的 DNA 片段（如 40 bp 二聚體）阻力小、跑得最快（位於下方）；較長的擴增產物（如 140 bp 目標外顯子）移動較慢。理想成功的 PCR 應在預計大小處出現單一、明亮且銳利的螢光條帶！'
+          }
+        ]
+      },
+      en: {
+        htmlLang: 'en',
+        pageTitle: 'PCR Primer Crisis: Amplification Lab',
+        backArchive: 'Archive',
+        appTitle: 'PCR Primer Crisis: Amplification Lab',
+        fieldGuideBtn: 'Primer Field Guide',
+        missionSelectLbl: 'MISSIONS',
+        reagentsLeftLbl: 'Reagents Left',
+        btnResetMission: 'Reset Mission',
+        dnaWorkbenchTitle: 'Double-Stranded DNA Workbench (260 bp)',
+        dnaClickHint: 'Click any base coordinate to anchor the active primer',
+        activeToolLbl: 'Click Tool:',
+        modeFwd: '🟢 Place FWD Primer',
+        modeRev: '🔴 Place REV Primer',
+        legTarget: 'Target Exon (80–179 bp)',
+        legFwd: 'FWD Primer (binds antisense)',
+        legRev: 'REV Primer (binds sense)',
+        fwdTitle: 'Forward Primer (5\' → 3\')',
+        revTitle: 'Reverse Primer (5\' → 3\')',
+        fwdSameSense: '(matches Sense strand)',
+        revRcLabel: 'Reverse Complement (5\' → 3\'):',
+        pairCheckTitle: 'Pair Compatibility & Thermal Cycler',
+        taSliderLbl: 'Annealing Temperature (Ta)',
+        taHintLow: '44°C (Mispriming)',
+        taHintHigh: '68°C (No Binding)',
+        btnRunPcr: 'RUN PCR THERMAL CYCLER (30 Cycles)',
+        btnRunning: 'Thermal Cycling in Progress...',
+        gelTitle: 'UV Agarose Gel Electrophoresis Simulation',
+        cyclerIdle: 'Ready',
+        cyclerDenature: '95°C Denaturation',
+        cyclerAnneal: 'Annealing',
+        cyclerExtend: '72°C Extension',
+        cyclerDone: 'Gel Imaged',
+        lblCycle: 'Cycle',
+        lblTemp: 'Temp',
+        lblCopies: 'Amplicon Copies',
+        diagTitle: 'Amplification Diagnostic Debrief',
+        diagWait: 'Position both primers and set Annealing Ta, then run the thermal cycler to inspect the gel.',
+        lblScore: 'Score',
+        btnNextMission: 'Next Mission →',
+        btnClose: 'Close',
+        guideTitle: 'PCR Primer Design Field Guide',
+        guideSub: 'Thermodynamics, secondary structures, and specificity behind PCR',
+        mEndlessTab: '♾ Endless Lab',
+        streakTxt: (n) => `Streak: ${n}`,
+        taIdealAdvice: (lo, hi) => `Optimal Ta: ${lo}–${hi}°C`,
+        outOfReagents: 'Out of reagent runs! Click "Reset Mission" to try again.',
+        timeUpMsg: '90-second clinical sprint expired! Reset mission or optimize and re-run.',
+        passMsg: (s) => `Amplification clean! Scored ${s}/100 with a single crisp target band.`,
+        gelLanes: { ladder: 'Ladder', expected: 'Expect', sample: 'Sample' },
+        tel: {
+          len: 'Length', gc: 'GC%', tm: 'Tm', clamp: '3\' GC Clamp',
+          hairpin: 'Hairpin', dTm: 'ΔTm', dimer: 'Primer-Dimer', offTarget: 'Specificity', ampSize: 'Amplicon',
+          ok: 'Optimal', warn: 'Caution', bad: 'Risk', none: 'Clear', found: 'Detected', specific: 'Unique', nonSpec: 'Off-Target',
+          weak: 'Weak (0 GC)', excess: 'Excess (≥4 GC)', soft: 'A/T End'
+        },
+        diagNotes: {
+          errFwdTruncate: (a, b) => `FWD start (${a}) is downstream of target start (${b}), truncating the target exon!`,
+          okFwdCover: (a, b) => `FWD [${a}..${b}] cleanly flanks the upstream target boundary.`,
+          errRevTruncate: (a, b) => `REV end (${a}) is upstream of target end (${b}), truncating the target exon!`,
+          okRevCover: (a, b) => `REV [${a}..${b}] cleanly flanks the downstream target boundary.`,
+          errOverlap: () => `FWD and REV primers overlap—no productive amplicon can form!`,
+          errLen: (who, l) => `${who} length (${l} bp) is outside optimal 18–24 bp window.`,
+          errGC: (who, g) => `${who} GC content (${g}%) is outside optimal 40.0%–60.0% range.`,
+          errTmRange: (who, tm) => `${who} Tm (${tm}°C) is outside ideal 55.0–65.0°C window.`,
+          errDeltaTmHigh: (d) => `Tm mismatch ΔTm = ${d}°C (>5°C); asymmetric annealing reduces yield!`,
+          warnDeltaTm: (d) => `ΔTm = ${d}°C (ideal ≤ 3.0°C for balanced amplification).`,
+          okDeltaTm: (d) => `Primer Tm profiles tightly matched (ΔTm = ${d}°C).`,
+          errClampWeak: (who, c) => `${who} has only ${c} G/C in its 3' last 5 nt—weak Taq anchoring.`,
+          errClampExcess: (who, c) => `${who} has ${c} G/C (≥4) in its 3' last 5 nt—risks non-specific 3' binding.`,
+          errClampEnd: (who) => `${who} ends in A/T at 3'; strict clinical assay prefers a terminal G or C clamp.`,
+          okClamp: () => `Balanced 3' GC clamp supports reliable Taq polymerase initiation.`,
+          errHairpin: (who, s1, s2) => `${who} hairpin detected! Inverted stem ${s1}...${s2} folds onto itself.`,
+          okNoHairpin: () => `No self-complementary hairpin secondary structures detected.`,
+          errDimer: (kind, motif) => `Primer-dimer (${kind}) via 3' motif ${motif}! Creates a bright ~40 bp artifact band.`,
+          okNoDimer: () => `No 3' terminal primer-dimer complementarity detected.`,
+          errOffTarget: (n) => `${n} extra 3' seed match(es) found elsewhere on template—causes ghost bands!`,
+          okSpecific: () => `100% unique 3' seed specificity across the entire 260 bp template.`,
+          errTaHigh: (ta, m) => `Annealing Ta (${ta}°C) exceeds min Tm (${m}°C)—primers fail to hybridize (no band)!`,
+          errTaLow: (ta, m) => `Annealing Ta (${ta}°C) is >7°C below min Tm (${m}°C)—low stringency causes ghost bands!`,
+          okTa: (ta, lo, hi) => `Annealing Ta = ${ta}°C sits in optimal ${lo}–${hi}°C window for high-yield specificity!`
+        },
+        guideItems: [
+          {
+            title: '1. Why Must Reverse Primers Be Reverse-Complemented?',
+            color: 'text-rose-400',
+            body: 'DNA polymerase synthesizes exclusively 5\' → 3\'. Your Forward primer binds the 3\'→5\' antisense strand (so its sequence matches the sense strand). Your Reverse primer binds the 5\'→3\' sense strand downstream and extends upstream—therefore its 5\'→3\' sequence must be the Reverse Complement (reversed order + A↔T, C↔G).'
+          },
+          {
+            title: '2. Melting Temp (Tm) & Annealing Temp (Ta)',
+            color: 'text-cyan-400',
+            body: 'Using Marmur-Doty Tm = 64.9 + 41×(G+C − 16.4)/Length (for ≥ 14 bp), optimal Annealing Temperature (Ta) is typically 2–5°C below the lower primer’s Tm. Too high a Ta prevents binding (no gel band); too low causes non-specific mispriming bands.'
+          },
+          {
+            title: '3. The 3\' GC Clamp',
+            color: 'text-emerald-400',
+            body: 'Because G≡C pairs share 3 hydrogen bonds, having 1–3 G/C bases in the last 5 nt (ideally ending in G or C) anchors the 3\' terminus for Taq polymerase. However, ≥ 4 G/C in the last 5 nt creates an overly sticky 3\' end that promotes mispriming.'
+          },
+          {
+            title: '4. Hairpins & Primer-Dimers',
+            color: 'text-amber-300',
+            body: 'Internal inverted repeats let a single primer fold into a hairpin. Meanwhile, 3\' complementarity between primers lets Taq extend one primer off another, producing a bright ~40 bp Primer-Dimer band at the bottom of the gel that starves the target reaction.'
+          },
+          {
+            title: '5. Reading UV Agarose Gel Electrophoresis',
+            color: 'text-purple-400',
+            body: 'Negatively charged DNA migrates toward the positive anode through an agarose sieve. Shorter fragments (like 40 bp dimers) travel fastest toward the bottom, while longer amplicons stay higher. A flawless PCR yields one sharp, bright band at the expected amplicon size!'
+          }
+        ]
+      }
+    };
+
+    // ========================================================
+    // APPLICATION STATE
+    // ========================================================
+    function resolveInitialLang() {
+      const q = new URLSearchParams(window.location.search).get('lang');
+      if (q === 'en' || q === 'zh') return q;
+      try {
+        const saved = localStorage.getItem('jy_portal_lang');
+        if (saved === 'en' || saved === 'zh') return saved;
+      } catch (_) {}
+      return 'zh';
+    }
+
+    const MISSIONS = buildMissions();
+
+    let state = {
+      lang: resolveInitialLang(),
+      missionIdx: 0,
+      endlessMission: null,
+      isEndless: false,
+      streak: 0,
+      cleared: {},
+      placementMode: 'FWD',
+      fwdStart: 60,
+      fwdLen: 20,
+      revStart: 182,
+      revLen: 20,
+      ta: 53.0,
+      runsLeft: 4,
+      isRunning: false,
+      lastEval: null,
+      timerHandle: null,
+      timeLeft: 0
+    };
+
+    const t = () => I18N[state.lang];
+
+    function currentMission() {
+      return state.isEndless ? state.endlessMission : MISSIONS[state.missionIdx];
+    }
+
+    function setLanguage(lang) {
+      state.lang = lang === 'en' ? 'en' : 'zh';
+      try { localStorage.setItem('jy_portal_lang', state.lang); } catch (_) {}
+      applyLanguage();
+    }
+
+    function applyLanguage() {
+      const dict = t();
+      document.documentElement.lang = dict.htmlLang;
+      document.title = dict.pageTitle;
+
+      const zhBtn = document.getElementById('lang-btn-zh');
+      const enBtn = document.getElementById('lang-btn-en');
+      if (state.lang === 'zh') {
+        zhBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer bg-purple-500 text-white';
+        enBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer text-slate-400 hover:text-white';
+      } else {
+        enBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer bg-purple-500 text-white';
+        zhBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer text-slate-400 hover:text-white';
+      }
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (typeof dict[key] === 'string') el.textContent = dict[key];
+      });
+
+      renderAll();
+      if (state.lastEval) renderDiagnostic(state.lastEval);
+      else drawGelSvg(null);
+      renderFieldGuide();
+    }
+
+    function loadMission(idx, endless = false) {
+      clearInterval(state.timerHandle);
+      state.isRunning = false;
+      state.isEndless = endless;
+      if (endless) {
+        state.endlessMission = generateEndlessMission(state.streak);
+      } else {
+        state.missionIdx = idx;
+      }
+      const m = currentMission();
+      state.fwdStart = m.initFwd[0];
+      state.fwdLen = m.initFwd[1];
+      state.revStart = m.initRev[0];
+      state.revLen = m.initRev[1];
+      state.ta = m.initTa;
+      state.runsLeft = m.maxRuns;
+      state.lastEval = null;
+      state.timeLeft = m.timedSec;
+
+      document.getElementById('ta-slider').value = state.ta;
+      document.getElementById('next-mission-row').classList.add('hidden');
+      document.getElementById('diag-score').textContent = '-- / 100';
+      document.getElementById('diag-score').className = 'text-2xl font-mono font-black text-slate-400';
+      document.getElementById('diag-grade').textContent = '-';
+      document.getElementById('diag-grade').className = 'w-12 h-12 rounded-2xl border border-white/15 bg-black/50 flex items-center justify-center text-xl font-black text-slate-500';
+      document.getElementById('diag-list').innerHTML = '';
+      document.getElementById('sim-cycle').textContent = '0 / 30';
+      document.getElementById('sim-temp').textContent = '25.0°C';
+      document.getElementById('sim-copies').textContent = '1';
+
+      if (m.timedSec > 0) {
+        document.getElementById('timer-box').classList.remove('hidden');
+        document.getElementById('timer-val').textContent = state.timeLeft;
+        state.timerHandle = setInterval(() => {
+          if (state.timeLeft > 0) {
+            state.timeLeft--;
+            document.getElementById('timer-val').textContent = state.timeLeft;
+            if (state.timeLeft === 0) {
+              clearInterval(state.timerHandle);
+              document.getElementById('diag-subtitle').textContent = t().timeUpMsg;
+            }
+          }
+        }, 1000);
+      } else {
+        document.getElementById('timer-box').classList.add('hidden');
+      }
+
+      renderAll();
+      drawGelSvg(null);
+    }
+
+    function resetCurrentMission() {
+      loadMission(state.missionIdx, state.isEndless);
+    }
+
+    function goNextMission() {
+      if (state.isEndless) {
+        loadMission(0, true);
+      } else if (state.missionIdx < MISSIONS.length - 1) {
+        loadMission(state.missionIdx + 1, false);
+      } else {
+        loadMission(0, true);
+      }
+    }
+
+    function setPlacementMode(mode) {
+      state.placementMode = mode;
+      renderModeButtons();
+    }
+
+    function renderModeButtons() {
+      const fBtn = document.getElementById('mode-fwd-btn');
+      const rBtn = document.getElementById('mode-rev-btn');
+      fBtn.textContent = t().modeFwd;
+      rBtn.textContent = t().modeRev;
+
+      if (state.placementMode === 'FWD') {
+        fBtn.className = 'px-3 py-1 rounded-xl text-xs font-black border transition-all cursor-pointer bg-emerald-500/25 border-emerald-400 text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.25)]';
+        rBtn.className = 'px-3 py-1 rounded-xl text-xs font-black border transition-all cursor-pointer bg-white/5 border-white/10 text-slate-400 hover:text-white';
+      } else {
+        rBtn.className = 'px-3 py-1 rounded-xl text-xs font-black border transition-all cursor-pointer bg-rose-500/25 border-rose-400 text-rose-300 shadow-[0_0_12px_rgba(244,63,94,0.25)]';
+        fBtn.className = 'px-3 py-1 rounded-xl text-xs font-black border transition-all cursor-pointer bg-white/5 border-white/10 text-slate-400 hover:text-white';
+      }
+    }
+
+    function anchorPrimerAt(idx) {
+      if (state.isRunning) return;
+      const m = currentMission();
+      const maxLen = m.seq.length;
+      if (state.placementMode === 'FWD') {
+        state.fwdStart = Math.max(0, Math.min(maxLen - state.fwdLen, idx));
+      } else {
+        // Clicking near downstream anchors REV end or start intuitively: anchor start clamped
+        state.revStart = Math.max(0, Math.min(maxLen - state.revLen, idx));
+      }
+      renderWorkbench();
+    }
+
+    function nudgePrimer(who, dPos, dLen) {
+      if (state.isRunning) return;
+      const m = currentMission();
+      const maxLen = m.seq.length;
+      if (who === 'FWD') {
+        state.fwdLen = Math.max(12, Math.min(30, state.fwdLen + dLen));
+        state.fwdStart = Math.max(0, Math.min(maxLen - state.fwdLen, state.fwdStart + dPos));
+      } else {
+        state.revLen = Math.max(12, Math.min(30, state.revLen + dLen));
+        state.revStart = Math.max(0, Math.min(maxLen - state.revLen, state.revStart + dPos));
+      }
+      renderWorkbench();
+    }
+
+    function onTaChange(val) {
+      state.ta = parseFloat(val);
+      document.getElementById('ta-val-display').textContent = `${state.ta.toFixed(1)}°C`;
+    }
+
+    function renderMissionTabs() {
+      const tabsEl = document.getElementById('mission-tabs');
+      let html = MISSIONS.map((m, idx) => {
+        const active = !state.isEndless && state.missionIdx === idx;
+        const done = !!state.cleared[m.id];
+        return `
+          <button onclick="loadMission(${idx}, false)" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${active ? 'bg-cyan-500 text-black border-cyan-300 shadow' : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'}">
+            <span>${m.id}</span>
+            ${done ? '<span class="text-emerald-400">✓</span>' : ''}
+          </button>`;
+      }).join('');
+
+      html += `
+        <button onclick="loadMission(0, true)" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${state.isEndless ? 'bg-purple-500 text-white border-purple-300 shadow' : 'bg-purple-500/15 text-purple-300 border-purple-500/30 hover:bg-purple-500/25'}">
+          ${t().mEndlessTab}
+        </button>`;
+      tabsEl.innerHTML = html;
+
+      const streakBadge = document.getElementById('streak-badge');
+      if (state.isEndless) {
+        streakBadge.classList.remove('hidden');
+        streakBadge.textContent = t().streakTxt(state.streak);
+      } else {
+        streakBadge.classList.add('hidden');
+      }
+    }
+
+    function renderAll() {
+      const m = currentMission();
+      const copy = m[state.lang];
+      document.getElementById('mission-badge').textContent = m.id === 'ENDLESS' ? 'LAB' : m.id;
+      document.getElementById('mission-title').textContent = copy.title;
+      document.getElementById('mission-brief').textContent = copy.brief;
+      renderMissionTabs();
+      renderModeButtons();
+      renderWorkbench();
+    }
+
+    function badgeHtml(label, value, status) {
+      const cls = status === 'good'
+        ? 'border-emerald-500/35 bg-emerald-950/30 text-emerald-300'
+        : status === 'warn'
+        ? 'border-amber-500/35 bg-amber-950/30 text-amber-300'
+        : 'border-rose-500/40 bg-rose-950/35 text-rose-300';
+      return `
+        <div class="border rounded-xl px-2.5 py-1.5 flex justify-between items-center ${cls}">
+          <span class="text-slate-300 font-semibold">${label}</span>
+          <span class="font-mono font-black">${value}</span>
+        </div>`;
+    }
+
+    function renderWorkbench() {
+      const m = currentMission();
+      const seq = m.seq;
+      const comp = complementSeq(seq);
+      const dict = t();
+
+      document.getElementById('runs-left-val').textContent = `${state.runsLeft} / ${m.maxRuns}`;
+      document.getElementById('ta-val-display').textContent = `${state.ta.toFixed(1)}°C`;
+
+      // Render 260 bp in rows of 52 bp (5 rows x 52 bp = 260 bp)
+      const chunkSize = 52;
+      let trackHtml = '';
+      for (let rowStart = 0; rowStart < seq.length; rowStart += chunkSize) {
+        const rowEnd = Math.min(seq.length, rowStart + chunkSize);
+        let ruler = '', cells = '';
+        for (let i = rowStart; i < rowEnd; i++) {
+          const isFwd = i >= state.fwdStart && i < state.fwdStart + state.fwdLen;
+          const isRev = i >= state.revStart && i < state.revStart + state.revLen;
+          const isTarget = i >= m.targetStart && i < m.targetEnd;
+
+          let cls = 'dna-base-cell ';
+          if (isFwd && isRev) cls += 'dna-cell-both ';
+          else if (isFwd) cls += 'dna-cell-fwd ';
+          else if (isRev) cls += 'dna-cell-rev ';
+          if (isTarget) cls += 'dna-cell-target ';
+
+          const tick = i % 10 === 0 ? `<span class="text-[8px] text-slate-500 leading-none mb-0.5">${i}</span>` : `<span class="text-[8px] opacity-0 leading-none mb-0.5">.</span>`;
+          const topColor = isFwd ? 'text-emerald-300 font-black' : isTarget ? 'text-amber-300 font-bold' : 'text-slate-300';
+          const botColor = isRev ? 'text-rose-300 font-black' : 'text-slate-500';
+
+          cells += `
+            <span class="${cls}" onclick="anchorPrimerAt(${i})" title="bp ${i}">
+              ${tick}
+              <span class="${topColor} leading-tight">${seq[i]}</span>
+              <span class="${botColor} leading-tight">${comp[i]}</span>
+            </span>`;
+        }
+        trackHtml += `
+          <div class="flex items-start gap-2">
+            <div class="text-[9px] text-slate-600 pt-2.5 w-8 shrink-0 text-right">${rowStart}</div>
+            <div class="flex flex-wrap gap-y-1">${cells}</div>
+          </div>`;
+      }
+      document.getElementById('dna-track').innerHTML = trackHtml;
+
+      // Primer Sequences
+      const fwdSeq = seq.slice(state.fwdStart, state.fwdStart + state.fwdLen);
+      const revSense = seq.slice(state.revStart, state.revStart + state.revLen);
+      const revSeq = reverseComplement(revSense);
+
+      document.getElementById('fwd-pos-badge').textContent = `${state.fwdStart}..${state.fwdStart + state.fwdLen - 1}`;
+      document.getElementById('rev-pos-badge').textContent = `${state.revStart}..${state.revStart + state.revLen - 1}`;
+      document.getElementById('fwd-seq-display').textContent = fwdSeq;
+      document.getElementById('rev-sense-display').textContent = revSense;
+      document.getElementById('rev-seq-display').textContent = revSeq;
+
+      // Telemetry Calculations
+      const fGC = calcGC(fwdSeq), rGC = calcGC(revSeq);
+      const fTm = calcTm(fwdSeq), rTm = calcTm(revSeq);
+      const fClamp = analyze3Clamp(fwdSeq), rClamp = analyze3Clamp(revSeq);
+      const fHair = detectHairpin(fwdSeq), rHair = detectHairpin(revSeq);
+      const dTm = Math.abs(fTm - rTm);
+      const dimer = detectAllDimers(fwdSeq, revSeq);
+      const offTarget = findOffTargetSites(seq, state.fwdStart, state.fwdLen, state.revStart, state.revLen, fwdSeq, revSeq);
+      const ampSize = Math.max(0, (state.revStart + state.revLen) - state.fwdStart);
+
+      const clampText = (c) => c.status === 'OK' ? `${c.gc5}/5 GC` : c.status === 'WEAK' ? dict.tel.weak : c.status === 'EXCESS' ? dict.tel.excess : dict.tel.soft;
+      const clampTone = (c) => c.status === 'OK' ? 'good' : (c.status === 'SOFT' && !m.strictClamp) ? 'warn' : 'bad';
+
+      document.getElementById('fwd-telemetry').innerHTML = [
+        badgeHtml(dict.tel.len, `${state.fwdLen} bp`, (state.fwdLen >= 18 && state.fwdLen <= 24) ? 'good' : 'bad'),
+        badgeHtml(dict.tel.gc, `${fGC.toFixed(1)}%`, (fGC >= 40 && fGC <= 60) ? 'good' : 'bad'),
+        badgeHtml(dict.tel.tm, `${fTm.toFixed(1)}°C`, (fTm >= 55 && fTm <= 65) ? 'good' : 'warn'),
+        badgeHtml(dict.tel.clamp, clampText(fClamp), clampTone(fClamp)),
+        `<div class="col-span-2">${badgeHtml(dict.tel.hairpin, fHair.found ? `${dict.tel.found} (${fHair.stem})` : dict.tel.none, fHair.found ? 'bad' : 'good')}</div>`
+      ].join('');
+
+      document.getElementById('rev-telemetry').innerHTML = [
+        badgeHtml(dict.tel.len, `${state.revLen} bp`, (state.revLen >= 18 && state.revLen <= 24) ? 'good' : 'bad'),
+        badgeHtml(dict.tel.gc, `${rGC.toFixed(1)}%`, (rGC >= 40 && rGC <= 60) ? 'good' : 'bad'),
+        badgeHtml(dict.tel.tm, `${rTm.toFixed(1)}°C`, (rTm >= 55 && rTm <= 65) ? 'good' : 'warn'),
+        badgeHtml(dict.tel.clamp, clampText(rClamp), clampTone(rClamp)),
+        `<div class="col-span-2">${badgeHtml(dict.tel.hairpin, rHair.found ? `${dict.tel.found} (${rHair.stem})` : dict.tel.none, rHair.found ? 'bad' : 'good')}</div>`
+      ].join('');
+
+      document.getElementById('pair-telemetry').innerHTML = [
+        badgeHtml(dict.tel.dTm, `${dTm.toFixed(1)}°C`, dTm <= 3 ? 'good' : dTm <= 5 ? 'warn' : 'bad'),
+        badgeHtml(dict.tel.ampSize, `${ampSize} bp`, (state.fwdStart <= m.targetStart && state.revStart + state.revLen >= m.targetEnd) ? 'good' : 'bad'),
+        badgeHtml(dict.tel.dimer, dimer.found ? dict.tel.found : dict.tel.none, dimer.found ? 'bad' : 'good'),
+        badgeHtml(dict.tel.offTarget, offTarget.hasOffTarget ? dict.tel.nonSpec : dict.tel.specific, offTarget.hasOffTarget ? 'bad' : 'good')
+      ].join('');
+
+      const minTm = Math.min(fTm, rTm);
+      document.getElementById('ta-advice').textContent = dict.taIdealAdvice((minTm - 5).toFixed(1), (minTm - 2).toFixed(1));
+    }
+
+    // ========================================================
+    // ANIMATED THERMAL CYCLER & UV AGAROSE GEL SIMULATION
+    // ========================================================
+    const delay = ms => new Promise(res => setTimeout(res, ms));
+
+    async function runPcrSimulation() {
+      if (state.isRunning) return;
+      const m = currentMission();
+      if (state.runsLeft <= 0) {
+        document.getElementById('diag-subtitle').textContent = t().outOfReagents;
+        return;
+      }
+      if (m.timedSec > 0 && state.timeLeft <= 0) {
+        document.getElementById('diag-subtitle').textContent = t().timeUpMsg;
+        return;
+      }
+
+      state.isRunning = true;
+      state.runsLeft--;
+      renderWorkbench();
+
+      const btn = document.getElementById('run-pcr-btn');
+      const pill = document.getElementById('cycler-status-pill');
+      btn.disabled = true;
+      btn.style.opacity = '0.6';
+      btn.textContent = t().btnRunning;
+
+      const fSeq = m.seq.slice(state.fwdStart, state.fwdStart + state.fwdLen);
+      const rSeq = reverseComplement(m.seq.slice(state.revStart, state.revStart + state.revLen));
+      const evalRes = evaluateDesign(m, state.fwdStart, state.fwdLen, state.revStart, state.revLen, state.ta, fSeq, rSeq);
+
+      // Animate 6 visual thermal stages representing 30 PCR cycles
+      const checkpoints = [1, 5, 10, 18, 25, 30];
+      for (const cyc of checkpoints) {
+        document.getElementById('sim-cycle').textContent = `${cyc} / 30`;
+        pill.textContent = t().cyclerDenature;
+        pill.className = 'text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        document.getElementById('sim-temp').textContent = '95.0°C';
+        await delay(90);
+
+        pill.textContent = `${t().cyclerAnneal} (${state.ta.toFixed(1)}°C)`;
+        pill.className = 'text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
+        document.getElementById('sim-temp').textContent = `${state.ta.toFixed(1)}°C`;
+        await delay(90);
+
+        pill.textContent = t().cyclerExtend;
+        pill.className = 'text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        document.getElementById('sim-temp').textContent = '72.0°C';
+        const yieldFactor = evalRes.taState === 'TOO_HIGH' || evalRes.overlapBad ? 0.01 : Math.max(0.15, evalRes.score / 100);
+        const copies = Math.max(1, Math.round(Math.pow(2, cyc) * yieldFactor));
+        document.getElementById('sim-copies').textContent = copies.toLocaleString();
+        await delay(90);
+      }
+
+      pill.textContent = t().cyclerDone;
+      pill.className = 'text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-purple-500/25 text-purple-200 border border-purple-400/50';
+      state.isRunning = false;
+      btn.disabled = false;
+      btn.style.opacity = '1';
+      btn.textContent = t().btnRunPcr;
+
+      state.lastEval = evalRes;
+      drawGelSvg(evalRes);
+      renderDiagnostic(evalRes);
+
+      if (evalRes.grade === 'S' || evalRes.grade === 'A') {
+        if (m.timedSec > 0) clearInterval(state.timerHandle);
+        if (state.isEndless) {
+          state.streak++;
+          renderMissionTabs();
+        } else {
+          state.cleared[m.id] = true;
+          renderMissionTabs();
+        }
+        document.getElementById('next-mission-row').classList.remove('hidden');
+        document.getElementById('next-mission-msg').textContent = t().passMsg(evalRes.score);
+      }
+    }
+
+    function bpToGelY(bp) {
+      // Logarithmic migration mapping: 500 bp near top (y=48), 35 bp near bottom (y=222)
+      const clamped = Math.max(30, Math.min(550, bp));
+      const norm = (Math.log10(550) - Math.log10(clamped)) / (Math.log10(550) - Math.log10(30));
+      return 45 + norm * 180;
+    }
+
+    function drawGelSvg(evalRes) {
+      const svg = document.getElementById('gel-svg');
+      const lanes = t().gelLanes;
+      const ladderSizes = [500, 300, 200, 150, 100, 50];
+
+      let content = `
+        <defs>
+          <linearGradient id="uvGelBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0b1128"/>
+            <stop offset="100%" stop-color="#060814"/>
+          </linearGradient>
+        </defs>
+        <rect x="10" y="10" width="340" height="230" rx="12" fill="url(#uvGelBg)" stroke="rgba(99,102,241,0.35)" stroke-width="1.5"/>
+        <!-- Lane Headers -->
+        <text x="80" y="26" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="JetBrains Mono" font-weight="700">${lanes.ladder}</text>
+        <text x="180" y="26" text-anchor="middle" fill="#fbbf24" font-size="10" font-family="JetBrains Mono" font-weight="700">${lanes.expected}</text>
+        <text x="280" y="26" text-anchor="middle" fill="#22d3ee" font-size="10" font-family="JetBrains Mono" font-weight="700">${lanes.sample}</text>
+        <!-- Wells -->
+        <rect x="52" y="33" width="56" height="7" rx="2" fill="#1e293b" stroke="#475569"/>
+        <rect x="152" y="33" width="56" height="7" rx="2" fill="#1e293b" stroke="#475569"/>
+        <rect x="252" y="33" width="56" height="7" rx="2" fill="#1e293b" stroke="#475569"/>
+      `;
+
+      // Lane 1: DNA Ladder
+      ladderSizes.forEach(sz => {
+        const y = bpToGelY(sz);
+        const thick = sz === 100 || sz === 200 ? 3.2 : 2.2;
+        content += `
+          <rect x="55" y="${y}" width="50" height="${thick}" rx="1.5" fill="#cbd5e1" opacity="0.88"/>
+          <text x="48" y="${y + 3}" text-anchor="end" fill="#64748b" font-size="8.5" font-family="JetBrains Mono">${sz}</text>
+        `;
+      });
+
+      // Lane 2: Expected Control Band (~135 bp)
+      const expY = bpToGelY(135);
+      content += `
+        <rect x="155" y="${expY}" width="50" height="3.5" rx="1.5" fill="#fbbf24" opacity="0.55"/>
+        <text x="180" y="${expY - 5}" text-anchor="middle" fill="#fbbf24" font-size="8" font-family="JetBrains Mono" opacity="0.8">~135 bp</text>
+      `;
+
+      // Lane 3: Player Sample Output
+      if (evalRes) {
+        const targetLost = evalRes.taState === 'TOO_HIGH' || evalRes.overlapBad;
+        const mainOpacity = targetLost ? 0.08 : evalRes.dimer.found || evalRes.fHair.found || evalRes.rHair.found ? 0.42 : Math.max(0.35, evalRes.score / 100);
+        const mainColor = evalRes.score >= 82 ? '#34d399' : '#22d3ee';
+
+        if (!targetLost && evalRes.ampliconSize >= 30) {
+          const yMain = bpToGelY(evalRes.ampliconSize);
+          content += `
+            <rect class="gel-band-glow" x="255" y="${yMain}" width="50" height="4.5" rx="2" fill="${mainColor}" style="color:${mainColor}" opacity="${mainOpacity.toFixed(2)}"/>
+            <text x="311" y="${yMain + 3}" fill="${mainColor}" font-size="8.5" font-family="JetBrains Mono" font-weight="700">${evalRes.ampliconSize}bp</text>
+          `;
+        }
+
+        // Off-target ghost bands or low-Ta non-specific bands
+        const ghosts = [...evalRes.offTarget.ghostSizes];
+        if (evalRes.taState === 'TOO_LOW' && ghosts.length === 0) {
+          ghosts.push(75, 225);
+        }
+        ghosts.slice(0, 4).forEach(gsz => {
+          const yg = bpToGelY(gsz);
+          content += `
+            <rect x="255" y="${yg}" width="50" height="2.6" rx="1.2" fill="#fb7185" opacity="0.82"/>
+            <text x="311" y="${yg + 3}" fill="#fb7185" font-size="8" font-family="JetBrains Mono">${gsz}bp!</text>
+          `;
+        });
+
+        // Primer-dimer artifact band at ~40 bp
+        if (evalRes.dimer.found) {
+          const yd = bpToGelY(40);
+          content += `
+            <rect class="gel-band-glow" x="253" y="${yd}" width="54" height="6" rx="3" fill="#f43f5e" style="color:#f43f5e" opacity="0.92"/>
+            <text x="311" y="${yd + 4}" fill="#fda4af" font-size="8" font-family="JetBrains Mono" font-weight="700">Dimer</text>
+          `;
+        }
+      }
+
+      svg.innerHTML = content;
+    }
+
+    function renderDiagnostic(res) {
+      const dict = t();
+      const scoreEl = document.getElementById('diag-score');
+      const gradeEl = document.getElementById('diag-grade');
+
+      scoreEl.textContent = `${res.score} / 100`;
+      scoreEl.className = `text-2xl font-mono font-black ${res.score >= 82 ? 'text-emerald-400' : res.score >= 65 ? 'text-amber-300' : 'text-rose-400'}`;
+
+      gradeEl.textContent = res.grade;
+      const gradeCls = res.grade === 'S'
+        ? 'border-emerald-400 bg-emerald-500/20 text-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.4)]'
+        : res.grade === 'A'
+        ? 'border-cyan-400 bg-cyan-500/20 text-cyan-300'
+        : res.grade === 'B'
+        ? 'border-amber-400 bg-amber-500/20 text-amber-300'
+        : 'border-rose-500 bg-rose-500/20 text-rose-300';
+      gradeEl.className = `w-12 h-12 rounded-2xl border flex items-center justify-center text-xl font-black ${gradeCls}`;
+
+      document.getElementById('diag-subtitle').textContent = res.grade === 'S' || res.grade === 'A'
+        ? dict.passMsg(res.score)
+        : dict.diagWait;
+
+      document.getElementById('diag-list').innerHTML = res.notes.map(n => {
+        const msg = dict.diagNotes[n.key](...n.args);
+        return `
+          <li class="flex items-start gap-2 p-2 rounded-xl border ${n.ok ? 'bg-emerald-950/20 border-emerald-500/20 text-emerald-300' : 'bg-rose-950/25 border-rose-500/30 text-rose-300'}">
+            <span class="font-black shrink-0">${n.ok ? '✓' : '✕'}</span>
+            <span class="leading-relaxed">${msg}</span>
+          </li>`;
+      }).join('');
+    }
+
+    function openFieldGuide() {
+      renderFieldGuide();
+      const modal = document.getElementById('guide-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeFieldGuide() {
+      const modal = document.getElementById('guide-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderFieldGuide() {
+      document.getElementById('guide-body').innerHTML = t().guideItems.map(item => `
+        <div class="bg-white/[0.04] border border-white/10 rounded-2xl p-4">
+          <h3 class="font-black text-sm mb-1.5 ${item.color}">${item.title}</h3>
+          <p class="text-slate-300 leading-relaxed">${item.body}</p>
+        </div>
+      `).join('');
+    }
+
+    // Boot
+    loadMission(0, false);
+    applyLanguage();
+  </script>
+</body>
+</html>
