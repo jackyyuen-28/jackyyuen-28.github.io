@@ -533,6 +533,111 @@
       color: #64748b;
       line-height: 1.75;
     }
+
+    /* Separated Educational Materials & Dry Lab Section */
+    .edu-jump {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(6, 182, 212, 0.2));
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #6ee7b7;
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .edu-jump:hover {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(6, 182, 212, 0.35));
+      transform: translateY(-1px);
+    }
+    .edu-section {
+      margin-top: 56px;
+      padding-top: 40px;
+      border-top: 1px solid rgba(52, 211, 153, 0.25);
+    }
+    .edu-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .edu-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #34d399;
+      margin-bottom: 8px;
+    }
+    .edu-title {
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      background: linear-gradient(120deg, #ecfdf5, #34d399 55%, #22d3ee);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+    .edu-sub {
+      color: #94a3b8;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+    .edu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 22px;
+    }
+    .edu-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: rgba(9, 20, 28, 0.9);
+      backdrop-filter: blur(16px);
+      border-radius: 22px;
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .edu-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(52, 211, 153, 0.85);
+    }
+    .edu-scene {
+      position: relative;
+      padding: 20px 22px 16px;
+      background: radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.25), transparent 55%),
+                  linear-gradient(135deg, #041b1a 0%, #0a2533 100%);
+      border-bottom: 1px solid rgba(52, 211, 153, 0.16);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .edu-badge {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(52, 211, 153, 0.48);
+      color: #6ee7b7;
+    }
+    .edu-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 18px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #34d399, #22d3ee);
+      color: #022c22;
+    }
   </style>
 </head>
 <body>
@@ -544,6 +649,7 @@
         <span>JACKY YUEN'S GAME STUDIO · 6 PLAYABLE WORLDS</span>
       </div>
       <div class="lang-switch" role="group" aria-label="Language mode">
+        <a class="edu-jump" href="#education-section">🎓 教育教材 Education</a>
         <button class="lang-btn active" onclick="setLang('both', this)">雙語 / Both</button>
         <button class="lang-btn" onclick="setLang('zh', this)">繁體中文</button>
         <button class="lang-btn" onclick="setLang('en', this)">English</button>
@@ -909,6 +1015,72 @@
       </a>
 
     </main>
+
+    <!-- ==================== EDUCATIONAL MATERIALS & DRY LAB ==================== -->
+    <section class="edu-section" id="education-section" aria-labelledby="edu-heading">
+      <div class="edu-header">
+        <div class="edu-eyebrow">JACKY YUEN · EDUCATIONAL MATERIALS</div>
+        <h2 class="edu-title" id="edu-heading">iGEM DRY LAB &amp; STEM EDUCATION</h2>
+        <p class="edu-sub">
+          <span class="zh-only">教育教材與合成生物學乾實驗室（獨立於遊戲館之外，專為師生課堂共學與居家自學設計）</span>
+          <span class="en-only"> · Bilingual Curriculum &amp; Self-Learning Platform for Teachers &amp; Students</span>
+        </p>
+      </div>
+
+      <div class="edu-grid">
+        <a class="edu-card" href="https://jackyyuen-28.github.io/igem-dry-lab/">
+          <div class="edu-scene">
+            <span class="index-num">EDU 01 / SELF-LEARNING HUB</span>
+            <span class="edu-badge">📚 207 Bilingual Files · P5–S6</span>
+          </div>
+          <div class="card-body">
+            <div class="title-row">
+              <h3 class="card-title-zh zh-only">iGEM 合成生物學乾實驗室學習平台</h3>
+              <div class="card-title-en">iGEM DRY LAB LEARNING HUB · CURRICULUM &amp; REPORTS</div>
+            </div>
+            <div>
+              <p class="desc-zh zh-only">完整收錄香港高小（P5–P6）與高中（S4–S6）中英雙語教材、全套單元教科書與工作紙、31 份免安裝 Google Colab 互動筆記本、教師總教案／標準答案，以及中英教育研究評鑑報告與分析圖表。</p>
+              <p class="desc-en en-only">Complete bilingual Hong Kong P5–P6 &amp; S4–S6 curriculum: textbooks, slides, worksheets, 31 zero-install Google Colab notebooks, Teacher Keys, and Bilingual Educational Research Reports with analytical figures.</p>
+            </div>
+            <div class="spec-strip">
+              <span class="spec-item">📘 207 份雙語教材</span>
+              <span class="spec-item">💻 31 份 Colab 筆記本</span>
+              <span class="spec-item">🎒 學生 / 🍎 教師雙模式</span>
+            </div>
+            <div class="card-footer">
+              <span class="play-meta">🌐 居家自學 &amp; 課堂共學</span>
+              <span class="edu-cta">▶ 進入教材平台 Open Hub</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="edu-card" href="https://jackyyuen-28.github.io/igem-dry-lab/simulator.html">
+          <div class="edu-scene">
+            <span class="index-num">EDU 02 / INTERACTIVE DRY LAB</span>
+            <span class="edu-badge">🧪 6 Lab Missions · Browser Sim</span>
+          </div>
+          <div class="card-body">
+            <div class="title-row">
+              <h3 class="card-title-zh zh-only">iGEM Dry Lab 互動模擬器（六大生物數學實驗室）</h3>
+              <div class="card-title-en">iGEM DRY LAB INTERACTIVE SIMULATOR · 6 LAB MISSIONS</div>
+            </div>
+            <div>
+              <p class="desc-zh zh-only">與課程 100% 同步的免安裝互動模擬器！親手操作細菌生長歐拉 ODE、Hill 生物發光開關、單細胞隨機保安、一維空間擴散與蠟筆防水牆、96 孔板數據清洗擬合，以及藥物動力學 C_opt 與龍捲風敏感度闖關。</p>
+              <p class="desc-en en-only">Zero-install interactive simulator synchronized 100% with the textbooks: master Growth ODEs, Hill Switches, Stochastic Biosafety, 1D Spatial PDEs, 96-Well Fitting, and Drug PK &amp; Tornado Sensitivity across 6 gamified missions.</p>
+            </div>
+            <div class="spec-strip">
+              <span class="spec-item">🧬 6 大教學模擬實驗</span>
+              <span class="spec-item">📊 真實 96 孔板數據</span>
+              <span class="spec-item">🏆 金獎建模師徽章</span>
+            </div>
+            <div class="card-footer">
+              <span class="play-meta">🌐 中英雙語 · ZH / EN</span>
+              <span class="edu-cta">▶ 啟動模擬器 Launch Sim</span>
+            </div>
+          </div>
+        </a>
+      </div>
+    </section>
 
     <footer>
       <div>© 2026 Jacky Yuen's Game Studio · 互動戰棋、文學格鬥與科學教育原創作品集</div>
