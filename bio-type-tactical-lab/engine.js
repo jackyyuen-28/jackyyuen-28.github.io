@@ -17,10 +17,20 @@
     turnData: { recycled: false },
     selHandIdx: null,
     manualTab: 0,
-    previewOrgId: 'ecoli'
+    previewOrgId: 'ecoli',
+    lastReport: null
   };
 
   window.G = G;
+
+  window.imgFallback = function (imgEl, label) {
+    if (!imgEl || imgEl.dataset.fallbackApplied) return;
+    imgEl.dataset.fallbackApplied = '1';
+    imgEl.onerror = null;
+    const safe = String(label || 'BIO').replace(/[<>&"']/g, '').slice(0, 14);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160"><defs><pattern id="d" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#111827" opacity="0.14"/></pattern></defs><rect width="160" height="160" fill="#fef3c7"/><rect width="160" height="160" fill="url(#d)"/><circle cx="80" cy="70" r="42" fill="#38bdf8" stroke="#111827" stroke-width="5"/><circle cx="80" cy="70" r="20" fill="#facc15" stroke="#111827" stroke-width="4"/><rect x="10" y="122" width="140" height="26" rx="6" fill="#111827"/><text x="80" y="139" font-family="monospace" font-weight="bold" font-size="13" fill="#fde047" text-anchor="middle">${safe}</text></svg>`;
+    imgEl.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  };
 
   function t(key) {
     return (window.I18N[G.lang] && window.I18N[G.lang][key]) || key;
@@ -67,6 +77,9 @@
     }
     if (!document.getElementById('modal-manual').classList.contains('hidden')) {
       renderManual();
+    }
+    if (!document.getElementById('modal-report').classList.contains('hidden') && G.lastReport) {
+      renderPlasmidReport();
     }
   };
 
@@ -142,7 +155,7 @@
       card.className = `org-card ${k.badgeClass} p-2.5 flex items-center gap-3 ${isSel ? 'is-selected' : ''}`;
       card.innerHTML = `
         <div class="relative w-14 h-14 shrink-0 rounded-xl border-2 border-slate-900 overflow-hidden bg-white">
-          <img src="${o.img}" alt="${o.en}" class="w-full h-full object-cover"/>
+          <img src="${o.img}" alt="${o.en}" onerror="imgFallback(this, '${o.id}')" class="w-full h-full object-cover"/>
           ${isSel ? `<span class="absolute top-0.5 right-0.5 bg-emerald-500 text-white border border-slate-900 text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center">${selIdx + 1}</span>` : ''}
         </div>
         <div class="flex-1 min-w-0">
@@ -189,10 +202,10 @@
     const k = window.KINGDOMS[o.kingdom];
     box.innerHTML = `
       <div class="flex items-center gap-3 mb-2">
-        <img src="${o.img}" alt="${o.en}" class="w-12 h-12 rounded-xl border-2 border-slate-900 object-cover bg-white shrink-0"/>
+        <img src="${o.img}" alt="${o.en}" onerror="imgFallback(this, '${o.id}')" class="w-12 h-12 rounded-xl border-2 border-slate-900 object-cover bg-white shrink-0"/>
         <div class="min-w-0">
-          <div class="text-xs font-black text-slate-900">${G.lang === 'zh' ? o.zh : o.en} · <span class="text-slate-600">${G.lang === 'zh' ? k.zh : k.en}</span></div>
-          <div class="text-[10px] text-slate-600">${G.lang === 'zh' ? o.descZh : o.descEn}</div>
+          <div class="text-xs font-black text-slate-900">${G.lang === 'zh' ? o.zh : o.en} · <span class="text-slate-600 italic">${o.latin || ''}</span></div>
+          <div class="text-[10px] text-slate-600">${G.lang === 'zh' ? k.zh : k.en} — ${G.lang === 'zh' ? o.descZh : o.descEn}</div>
         </div>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
@@ -469,7 +482,10 @@
     // AI Info
     if (aiOrg) {
       const kAi = window.KINGDOMS[aiOrg.kingdom];
-      document.getElementById('ai-ava-img').src = aiOrg.img;
+      const aiImg = document.getElementById('ai-ava-img');
+      delete aiImg.dataset.fallbackApplied;
+      aiImg.onerror = () => window.imgFallback(aiImg, aiOrg.id);
+      aiImg.src = aiOrg.img;
       document.getElementById('ai-name').textContent = G.lang === 'zh' ? aiOrg.zh : aiOrg.en;
       const aiKgd = document.getElementById('ai-kgd');
       aiKgd.textContent = G.lang === 'zh' ? kAi.shortZh : kAi.shortEn;
@@ -503,7 +519,10 @@
     // Player Info
     if (pOrg) {
       const kP = window.KINGDOMS[pOrg.kingdom];
-      document.getElementById('p-ava-img').src = pOrg.img;
+      const pImg = document.getElementById('p-ava-img');
+      delete pImg.dataset.fallbackApplied;
+      pImg.onerror = () => window.imgFallback(pImg, pOrg.id);
+      pImg.src = pOrg.img;
       document.getElementById('p-name').textContent = G.lang === 'zh' ? pOrg.zh : pOrg.en;
       const pKgd = document.getElementById('p-kgd');
       pKgd.textContent = G.lang === 'zh' ? kP.shortZh : kP.shortEn;
@@ -535,7 +554,7 @@
       btn.disabled = dead || G.turn !== 'player';
       btn.className = `manga-btn flex items-center gap-2 px-2 py-1 rounded-xl bg-white text-left ${dead ? 'opacity-45 grayscale' : ''}`;
       btn.innerHTML = `
-        <img src="${o.img}" alt="${o.en}" class="w-8 h-8 rounded-lg border border-slate-900 object-cover"/>
+        <img src="${o.img}" alt="${o.en}" onerror="imgFallback(this, '${o.id}')" class="w-8 h-8 rounded-lg border border-slate-900 object-cover"/>
         <div class="text-[10px] leading-tight">
           <div class="font-black text-slate-900">${G.lang === 'zh' ? o.zh.split(' ')[0] : o.en}</div>
           <div class="font-mono-lab font-bold ${dead ? 'text-rose-600' : 'text-emerald-700'}">${dead ? 'KO' : `${o.hp}/${o.maxHp}`}</div>
@@ -664,7 +683,7 @@
         el.innerHTML = `
           <div class="text-[10px] font-mono-lab font-bold text-slate-500">SLOT ${idx + 1}</div>
           <div class="text-[11px] font-black text-center ${isActive ? 'text-sky-700' : 'text-slate-400'}">${isActive ? t('clickToEquip') : t('emptyPlasmidSlot')}</div>
-          <div class="text-[9px] text-center font-mono-lab text-slate-400">[B]→[P]→[G×3]→[T]</div>
+          <div class="text-[9px] text-center font-mono-lab text-slate-400">[B]→[P]→[G×3~4]→[T]</div>
         `;
       } else {
         const cap = slot[0].cap || 3;
@@ -699,7 +718,7 @@
       cardEl.className = `manga-card card-type-${c.type} ${isSel ? 'is-selected' : ''}`;
       cardEl.innerHTML = `
         <div class="card-art-window">
-          <img src="${c.img}" alt="${c.en}"/>
+          <img src="${c.img}" alt="${c.en}" onerror="imgFallback(this, '${c.id}')"/>
           <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded border border-slate-900 text-[9px] font-mono-lab font-black text-white" style="background: var(--card-accent);">[${c.type}]</span>
         </div>
         <div class="p-1.5 flex-1 flex flex-col justify-between bg-[#fffdf8]">
@@ -765,6 +784,258 @@
     }
   }
 
+  function evaluateRecombinantPlasmid(slot, org, statsSummary) {
+    const vec = slot.find((c) => c.type === 'B');
+    const prom = slot.find((c) => c.type === 'P');
+    const genes = slot.filter((c) => c.type === 'G');
+    const term = slot.find((c) => c.type === 'T');
+
+    const totalBp = slot.reduce((acc, c) => acc + (c.bp || 0), 0);
+    const geneStr = genes.length ? genes.map((g) => g.shortCode || g.id).join('-') : 'MCS';
+    const constructName = `${vec.shortCode || vec.id}::${prom.shortCode || prom.id}-${geneStr}-${term.shortCode || term.id}`;
+
+    // Determine effective host machinery domain (Phage uses bacterial host; Lenti/AAV9 use eukaryotic host)
+    let effDomain = org.domain || 'prokaryote';
+    if (org.id === 'phage') effDomain = 'prokaryote';
+    else if (org.id === 'lenti' || org.id === 'aav') effDomain = 'eukaryote';
+
+    // 1. Host-Part Compatibility (max 25)
+    let hostScore = 1;
+    const mismatches = [];
+    [vec, prom, term].forEach((part) => {
+      const hd = part.hostDomain || 'universal';
+      if (hd === 'universal' || hd === effDomain) {
+        hostScore += 8;
+      } else {
+        hostScore += 3;
+        mismatches.push(part);
+      }
+    });
+    const hostNoteZh = mismatches.length === 0
+      ? `所有調控元件與 ${org.latin}（${effDomain === 'prokaryote' ? '原核' : '真核'}轉錄／轉譯系統）完全相容！`
+      : `偵測到跨界元件（${mismatches.map((m) => m.shortCode || m.zh).join('、')}）與 ${org.latin} 存在原核／真核啟動或複製差異，建議搭配穿梭載體或對應宿主元件。`;
+    const hostNoteEn = mismatches.length === 0
+      ? `All backbone/promoter/terminator parts match ${org.latin} (${effDomain} machinery) cleanly!`
+      : `Cross-domain mismatch on ${mismatches.map((m) => m.shortCode || m.en).join(', ')} for ${org.latin}; consider matching host-specific elements or a Shuttle Vector.`;
+
+    // 2. Transcriptional Architecture (max 25)
+    const txScore = Math.min(25, ((vec.tier || 1) * 3) + ((prom.tier || 1) * 3) + ((term.tier || 1) * 3) + 1);
+    const txNoteZh = `採用 ${prom.shortCode} 啟動子驅動轉錄並由 ${term.shortCode} 終止，搭配 ${vec.shortCode} 骨架（理論容量 ${vec.cap || 3} 基因）。`;
+    const txNoteEn = `Transcription driven by ${prom.shortCode} and terminated at ${term.shortCode} on ${vec.shortCode} (Cap: ${vec.cap || 3} genes).`;
+
+    // 3. Operon Synergy & Metabolic Load (max 25)
+    const gIds = new Set(genes.map((g) => g.id));
+    const combos = [];
+    let comboPts = 0;
+    if (gIds.has('G_CAS9') && gIds.has('G_HEAL')) {
+      comboPts += 6;
+      combos.push({
+        zh: '🔬 CRISPR-HDR 精準編輯套組（SpCas9 + 修復酶）：雙鏈切割耦合高保真同源修復！',
+        en: '🔬 CRISPR-HDR Precision Kit (SpCas9 + Repair Enzyme): DSB coupled with high-fidelity repair!'
+      });
+    }
+    if (gIds.has('G_GFP') && (gIds.has('G_MCHERRY') || gIds.has('G_LUC'))) {
+      comboPts += 5;
+      combos.push({
+        zh: '🌈 雙通道光學報告電路（GFP + mCherry/Luc）：支援多靶點定量與冷光校正！',
+        en: '🌈 Dual-Channel Optical Reporter (GFP + mCherry/Luc): Multiplexed ratiometric readout!'
+      });
+    }
+    if (gIds.has('G_AMP') && (gIds.has('G_INS') || gIds.has('G_TOX') || gIds.has('G_CAS9'))) {
+      comboPts += 5;
+      combos.push({
+        zh: '🛡️ 抗性篩選穩定表達盒（AmpR + 功效載荷）：有效防止高表達負荷下的質粒丟失！',
+        en: '🛡️ Selection-Stabilized Expression Cassette (AmpR + Payload): Prevents plasmid loss under metabolic load!'
+      });
+    }
+    if (gIds.has('G_INS') && gIds.has('G_HEAL')) {
+      comboPts += 5;
+      combos.push({
+        zh: '💉 醫療級合成代謝修復操縱子（Insulin + 修復酶）：兼具合成代謝與基因組穩態保護！',
+        en: '💉 Therapeutic Anabolic Operon (Insulin + Repair Enzyme): Combines metabolic recovery with DNA stability!'
+      });
+    }
+    const operonScore = Math.min(25, 10 + genes.length * 3 + comboPts);
+    const loadZh = genes.length >= 3
+      ? `串聯 ${genes.length} 個目的基因（多順反子操縱子），代謝負荷較高但功能高度整合。`
+      : `串聯 ${genes.length} 個目的基因，細胞代謝負荷輕微、表達穩定度高。`;
+    const loadEn = genes.length >= 3
+      ? `${genes.length}-gene polycistronic operon: higher metabolic load offset by strong functional integration.`
+      : `${genes.length}-gene cassette: low metabolic burden with high expression stability.`;
+
+    // 4. Functional Payload & Yield (max 25)
+    const rawPower = statsSummary.atk * 2.1 + statsSummary.maxHp * 0.35 + statsSummary.res * 2.5 + genes.length * 2;
+    const yieldScore = Math.max(10, Math.min(25, Math.round(rawPower)));
+    const yieldNoteZh = `累計永久增益：ATK +${statsSummary.atk}、MaxHP +${statsSummary.maxHp}、即時能量補給 +${statsSummary.res}。`;
+    const yieldNoteEn = `Net permanent gains: ATK +${statsSummary.atk}, MaxHP +${statsSummary.maxHp}, Resource surge +${statsSummary.res}.`;
+
+    const totalScore = Math.min(100, hostScore + txScore + operonScore + yieldScore);
+    let grade = 'C';
+    let gradeColor = '#64748b';
+    if (totalScore >= 95) { grade = 'S+'; gradeColor = '#f59e0b'; }
+    else if (totalScore >= 85) { grade = 'S'; gradeColor = '#10b981'; }
+    else if (totalScore >= 75) { grade = 'A'; gradeColor = '#0284c7'; }
+    else if (totalScore >= 60) { grade = 'B'; gradeColor = '#7c3aed'; }
+
+    return {
+      constructName,
+      totalBp,
+      org,
+      effDomain,
+      parts: [...slot],
+      rubrics: [
+        { titleKey: 'rubricHost', score: hostScore, noteZh: hostNoteZh, noteEn: hostNoteEn, color: '#0284c7' },
+        { titleKey: 'rubricTx', score: txScore, noteZh: txNoteZh, noteEn: txNoteEn, color: '#d97706' },
+        { titleKey: 'rubricOperon', score: operonScore, noteZh: loadZh, noteEn: loadEn, color: '#7c3aed' },
+        { titleKey: 'rubricYield', score: yieldScore, noteZh: yieldNoteZh, noteEn: yieldNoteEn, color: '#10b981' }
+      ],
+      combos,
+      totalScore,
+      grade,
+      gradeColor,
+      peerBonus: totalScore >= 85,
+      statsSummary
+    };
+  }
+
+  function buildPlasmidSvgMap(report) {
+    const cx = 105, cy = 105, r = 74;
+    const total = Math.max(1, report.totalBp);
+    const palette = {
+      B: '#475569',
+      P: '#f59e0b',
+      G: ['#2563eb', '#10b981', '#9333ea', '#e11d48'],
+      T: '#dc2626'
+    };
+
+    let angle = -90;
+    let geneIdx = 0;
+    const arcs = report.parts.map((part) => {
+      // Give small regulatory parts a minimum visual arc so they are clearly visible on the map
+      const rawFrac = (part.bp || 100) / total;
+      const minDeg = part.type === 'B' ? 95 : 22;
+      const span = Math.max(minDeg, rawFrac * 360);
+      return { part, span };
+    });
+    const sumSpan = arcs.reduce((s, a) => s + a.span, 0);
+
+    const paths = arcs.map((item) => {
+      const deg = (item.span / sumSpan) * 360;
+      const startRad = (angle * Math.PI) / 180;
+      const endRad = ((angle + deg - 3) * Math.PI) / 180;
+      const x1 = cx + r * Math.cos(startRad);
+      const y1 = cy + r * Math.sin(startRad);
+      const x2 = cx + r * Math.cos(endRad);
+      const y2 = cy + r * Math.sin(endRad);
+      const largeArc = deg - 3 > 180 ? 1 : 0;
+      let stroke = palette[item.part.type] || '#334155';
+      if (item.part.type === 'G') {
+        stroke = palette.G[geneIdx % palette.G.length];
+        geneIdx++;
+      }
+      const midRad = ((angle + deg / 2) * Math.PI) / 180;
+      const lx = cx + (r + 18) * Math.cos(midRad);
+      const ly = cy + (r + 18) * Math.sin(midRad);
+      angle += deg;
+      return `
+        <path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${stroke}" stroke-width="14" stroke-linecap="butt"/>
+        <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" font-family="monospace" font-size="8.5" font-weight="bold" fill="#111827" text-anchor="middle" dominant-baseline="middle">${item.part.shortCode || item.part.type}</text>
+      `;
+    }).join('');
+
+    return `
+      <svg viewBox="0 0 210 210" class="w-44 h-44 mx-auto shrink-0">
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="16"/>
+        ${paths}
+        <circle cx="${cx}" cy="${cy}" r="42" fill="#fffdf8" stroke="#111827" stroke-width="2.5"/>
+        <text x="${cx}" y="${cy - 6}" font-family="monospace" font-size="11" font-weight="bold" fill="#111827" text-anchor="middle">${report.totalBp} bp</text>
+        <text x="${cx}" y="${cy + 10}" font-family="monospace" font-size="9" font-weight="bold" fill="#0284c7" text-anchor="middle">(${(report.totalBp / 1000).toFixed(2)} kb)</text>
+      </svg>
+    `;
+  }
+
+  function renderPlasmidReport() {
+    const r = G.lastReport;
+    const body = document.getElementById('report-body');
+    if (!r || !body) return;
+    const zh = G.lang === 'zh';
+
+    body.innerHTML = `
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center manga-panel-sm p-3 bg-white">
+        <div class="sm:col-span-5 flex flex-col items-center">
+          ${buildPlasmidSvgMap(r)}
+        </div>
+        <div class="sm:col-span-7 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-black uppercase text-slate-500">${t('constructNameLbl')}</div>
+              <div class="font-mono-lab text-xs sm:text-sm font-black text-slate-900 break-all">${r.constructName}</div>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl border-2 border-slate-900 text-center shadow-[3px_3px_0_#111827] shrink-0" style="background:${r.gradeColor}; color:#fff;">
+              <div class="text-[9px] font-black uppercase">${t('scoreLbl')}</div>
+              <div class="font-manga-display text-2xl leading-none">${r.grade}</div>
+              <div class="font-mono-lab text-[10px] font-bold">${r.totalScore}/100</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="p-2 rounded-lg border border-slate-900/25 bg-slate-50">
+              <div class="text-[10px] font-bold text-slate-500">${t('hostChassisLbl')}</div>
+              <div class="font-black text-slate-900 truncate">${zh ? r.org.zh : r.org.en}</div>
+              <div class="text-[10px] italic text-slate-600 truncate">${r.org.latin || ''}</div>
+            </div>
+            <div class="p-2 rounded-lg border border-slate-900/25 bg-slate-50">
+              <div class="text-[10px] font-bold text-slate-500">${t('constructSizeLbl')}</div>
+              <div class="font-mono-lab font-black text-slate-900">${r.totalBp.toLocaleString()} bp</div>
+              <div class="text-[10px] font-mono-lab text-sky-700">${(r.totalBp / 1000).toFixed(2)} kb · ${r.parts.length} parts</div>
+            </div>
+          </div>
+          ${r.peerBonus ? `<div class="p-2 rounded-lg border-2 border-slate-900 bg-amber-200 text-xs font-black text-slate-900">${t('peerReviewBonus')}</div>` : ''}
+        </div>
+      </div>
+
+      ${r.combos.length > 0 ? `
+        <div class="manga-panel-sm p-3 bg-emerald-50 space-y-1">
+          <div class="text-xs font-black text-emerald-900">✨ ${t('comboDetectedLbl')}</div>
+          ${r.combos.map((c) => `<div class="text-xs font-bold text-slate-800">${zh ? c.zh : c.en}</div>`).join('')}
+        </div>
+      ` : ''}
+
+      <div class="manga-panel-sm p-3 bg-white space-y-2.5">
+        ${r.rubrics.map((rb) => `
+          <div>
+            <div class="flex items-center justify-between text-xs font-black mb-1">
+              <span class="text-slate-900">${t(rb.titleKey)}</span>
+              <span class="font-mono-lab">${rb.score} / 25</span>
+            </div>
+            <div class="h-2.5 rounded-full bg-slate-200 border border-slate-900 overflow-hidden mb-1">
+              <div class="h-full transition-all" style="width:${(rb.score / 25) * 100}%; background:${rb.color};"></div>
+            </div>
+            <div class="text-[11px] text-slate-600 leading-snug">${zh ? rb.noteZh : rb.noteEn}</div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="manga-panel-sm p-3 bg-slate-50 space-y-2">
+        <div class="text-xs font-black text-slate-900">🧬 ${t('partBreakdownLbl')}</div>
+        <div class="space-y-1.5">
+          ${r.parts.map((c) => `
+            <div class="p-2 rounded-lg border border-slate-900/25 bg-white flex items-start gap-2.5">
+              <img src="${c.img}" alt="${c.en}" onerror="imgFallback(this, '${c.id}')" class="w-10 h-10 rounded-lg border border-slate-900 object-cover shrink-0"/>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                  <span class="text-xs font-black text-slate-900">[${c.type}] ${zh ? c.zh : c.en}</span>
+                  <span class="font-mono-lab text-[10px] font-bold text-slate-600">${c.shortCode || c.id} · ${c.bp || 0} bp</span>
+                </div>
+                <div class="text-[11px] font-bold text-indigo-800 mt-0.5">${zh ? c.descZh : c.descEn}</div>
+                <div class="text-[10.5px] text-slate-600 mt-0.5">${zh ? (c.bioNoteZh || '') : (c.bioNoteEn || '')}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
   function resolvePlasmid(side, slotIdx, isBurst) {
     const slot = side.slots[slotIdx];
     if (isBurst) {
@@ -772,8 +1043,10 @@
       if (!slot.find((c) => c.type === 'T')) slot.push({ ...window.CARDS.T_STD });
     }
     const org = side.roster[side.activeIdx];
-    const logs = [];
     const tags = [];
+    const beforeAtk = org.atk;
+    const beforeMaxHp = org.maxHp;
+    const beforeRes = side.res.atp + side.res.mat;
 
     slot.forEach((c) => {
       if (c.onComplete) c.onComplete(org, side);
@@ -784,13 +1057,22 @@
           org.hp += c.stat.hp;
         }
       }
-      if (c.type === 'G' || c.id === 'B_EXP' || c.type === 'P') {
-        logs.push(`▸ [${G.lang === 'zh' ? c.zh : c.en}] ${G.lang === 'zh' ? c.descZh : c.descEn}`);
-      }
       if (c.type === 'G') tags.push(G.lang === 'zh' ? c.zh : c.en);
     });
 
-    org.plasmids.push(tags.length ? `[${tags.join('+')}]` : '[Plasmid]');
+    const statsSummary = {
+      atk: Math.max(0, org.atk - beforeAtk),
+      maxHp: Math.max(0, org.maxHp - beforeMaxHp),
+      res: Math.max(0, (side.res.atp + side.res.mat) - beforeRes)
+    };
+
+    const report = evaluateRecombinantPlasmid(slot, org, statsSummary);
+    if (report.peerBonus) {
+      side.res.atp = Math.min(10, side.res.atp + 1);
+      side.res.mat = Math.min(10, side.res.mat + 1);
+    }
+
+    org.plasmids.push(tags.length ? `[${tags.join('+')} · ${report.grade}]` : `[Plasmid · ${report.grade}]`);
     side.slots[slotIdx] = [];
 
     if (window.SFX) window.SFX.play('plasmidComplete');
@@ -798,7 +1080,8 @@
     showFxOnSide(side, 'energy');
 
     if (side === G.player) {
-      document.getElementById('report-logs').innerHTML = logs.join('<br>') || '▸ Plasmid expressed!';
+      G.lastReport = report;
+      renderPlasmidReport();
       document.getElementById('modal-report').classList.remove('hidden');
     }
     updateBattleUI();
@@ -1134,7 +1417,7 @@
           <div class="manga-panel-sm p-4 bg-amber-50">
             <h3 class="font-black text-base mb-2">${zh ? '1. 遊戲流程與資源系統 (Resources & Turn SOP)' : '1. Resources & Turn SOP'}</h3>
             <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
-              <li>${zh ? '開局雙方擁有 3 ATP 與 3 MAT（上限各 10 點），並從 96 張牌庫抽取 5 張初始手牌（手牌上限 7 張）。' : 'Both sides start with 3 ATP & 3 MAT (cap 10 each) and 5 starting cards (hand limit 7).'}</li>
+              <li>${zh ? '開局雙方擁有 3 ATP 與 3 MAT（上限各 10 點），並從 152 張牌庫抽取 5 張初始手牌（手牌上限 7 張）。' : 'Both sides start with 3 ATP & 3 MAT (cap 10 each) and 5 starting cards from the 152-card deck (hand limit 7).'}</li>
               <li>${zh ? '回合開始自動補給：科研官技能 CD -1、+2 ATP & +2 MAT、抽 2 張牌、觸發 NF+植物(+10 HP)、結算流血（每回合 5 點真實傷害，層數 -1）與虛弱（層數 -1）。' : 'Start-of-turn upkeep: MBTI CD -1, +2 ATP & +2 MAT, draw 2 cards, NF+Plant (+10 HP), Bleed (5 True DMG, -1), Weaken (-1).'}</li>
               <li>${zh ? '自由行動階段（不結束回合）：打出手牌資源/事件卡、裝入質粒組件、切換備戰區生物、發動 MBTI 主動技（CD 3 回合）、或每回合 1 次「回收重抽」（選牌棄 1 抽 1；不選則棄全手牌抽 3）。' : 'Free actions (do not end turn): play R/E cards, equip plasmid parts, switch Bench organisms, trigger MBTI skill (CD 3), or Recycle & Redraw once per turn.'}</li>
               <li>${zh ? '生物主動技能：施放生物三大招式後將自動結束你的回合；率先擊倒敵方全部 3 隻生物者獲勝！' : 'Organism Skills: Using an organism skill ends your turn. Knock out all 3 enemy organisms to win!'}</li>
@@ -1151,8 +1434,9 @@
             <p class="text-xs text-slate-600 mt-2">${zh ? '註：事件卡與科研官主動技造成的真實傷害無視防禦與克制倍率。' : 'Note: True Damage from Event cards & MBTI skills ignores multipliers.'}</p>
           </div>
           <div class="manga-panel-sm p-4 bg-emerald-50">
-            <h3 class="font-black text-base mb-2">${zh ? '3. 質粒三槽組裝法則' : '3. 3-Slot Plasmid Assembly Rules'}</h3>
-            <p class="text-xs sm:text-sm">${zh ? '每個槽位須嚴格遵守線性轉錄順序：[B] 載體骨架 → [P] 啟動子 → [G] 目的基因（可串聯 1~3 個）→ [T] 標準終止子。放入 [T] 時立即表達並將所有永久屬性融合至當前出戰生物，同時清空槽位！' : 'Each slot enforces strict linear order: [B] Vector → [P] Promoter → [G] Target Genes (1–3 stacked) → [T] Terminator. Playing [T] immediately fuses all permanent buffs onto your active organism and clears the slot.'}</p>
+            <h3 class="font-black text-base mb-2">${zh ? '3. 重組質粒組裝與學術評分系統' : '3. 3-Slot Plasmid Assembly & Academic Grading'}</h3>
+            <p class="text-xs sm:text-sm mb-2">${zh ? '每個槽位須遵守線性轉錄順序：[B] 載體骨架 → [P] 啟動子 → [G] 目的基因（標準載體上限 3 個，pUC19 上限 4 個）→ [T] 終止子。放入 [T] 後會立即啟動「重組質粒評鑑報告」（包含質粒圖譜、原核／真核相容性、轉錄架構、操縱子組合與總長 bp 分析，需手動關閉）。' : 'Linear order: [B] Vector → [P] Promoter → [G] Target Genes (up to 3, or 4 on pUC19) → [T] Terminator. Completing a plasmid opens the Academic Plasmid Dossier (circular vector map, host compatibility, transcriptional design, operon combos, and bp size—manual close required).'}</p>
+            <p class="text-xs font-bold text-emerald-900">🏆 ${zh ? '同儕審查傑出獎勵：評分達 S / S+（≥ 85 分）額外獲得 +1 ATP 與 +1 MAT！' : 'Peer-Review Excellence: Scoring Grade S or S+ (≥85/100) grants +1 ATP & +1 MAT!'}</p>
           </div>
         </div>
       `;
@@ -1164,7 +1448,7 @@
             return `
               <div class="manga-panel-sm p-3 bg-white flex flex-col gap-2">
                 <div class="flex items-center gap-3">
-                  <img src="${o.img}" alt="${o.en}" class="w-14 h-14 rounded-xl border-2 border-slate-900 object-cover shrink-0"/>
+                  <img src="${o.img}" alt="${o.en}" onerror="imgFallback(this, '${o.id}')" class="w-14 h-14 rounded-xl border-2 border-slate-900 object-cover shrink-0"/>
                   <div class="min-w-0">
                     <div class="font-black text-sm text-slate-900">${zh ? o.zh : o.en}</div>
                     <div class="text-xs font-mono-lab font-bold text-slate-700">${zh ? k.zh : k.en} | ♥ ${o.hp} | ⚔ ${o.atk}</div>
@@ -1218,14 +1502,15 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           ${Object.values(window.CARDS).map((c) => `
             <div class="manga-panel-sm p-2.5 bg-white flex items-center gap-3">
-              <img src="${c.img}" alt="${c.en}" class="w-14 h-14 rounded-lg border-2 border-slate-900 object-cover shrink-0"/>
+              <img src="${c.img}" alt="${c.en}" onerror="imgFallback(this, '${c.id}')" class="w-14 h-14 rounded-lg border-2 border-slate-900 object-cover shrink-0"/>
               <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 text-[10px] font-mono-lab font-black">[${c.type}]</span>
                   <span class="font-black text-xs text-slate-900">${zh ? c.zh : c.en}</span>
-                  <span class="text-[10px] font-mono-lab text-slate-500">×${c.qty}</span>
+                  <span class="text-[10px] font-mono-lab text-slate-500">×${c.qty}${c.bp ? ` · ${c.bp}bp` : ''}</span>
                 </div>
                 <div class="text-[11px] text-slate-700 mt-1">${zh ? c.descZh : c.descEn}</div>
+                ${c.bioNoteZh ? `<div class="text-[10px] text-slate-500 mt-0.5">${zh ? c.bioNoteZh : c.bioNoteEn}</div>` : ''}
               </div>
             </div>
           `).join('')}

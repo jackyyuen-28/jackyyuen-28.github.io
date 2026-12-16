@@ -31,7 +31,7 @@ window.I18N = {
     cdLabel: 'CD',
     resTitle: '生物能量與招式 (SKILLS)',
     plasmidTitle: '質粒裝配台 (3-SLOT WORKBENCH)',
-    plasmidHint: '順序：[B]骨架 → [P]啟動子 → [G]基因(1~3) → [T]終止子',
+    plasmidHint: '順序：[B]骨架 → [P]啟動子 → [G]基因(1~4) → [T]終止子',
     handTitle: '戰術手牌（上限 7 張）',
     recycleBtn: '♻️ 回收重抽 (1次/回合)',
     emptyPlasmidSlot: '空質粒槽',
@@ -47,9 +47,20 @@ window.I18N = {
     weakenTag: '虛弱',
     bleedTag: '流血',
     immuneTag: '免疫虛弱',
-    plasmidReportTitle: '質粒轉錄完成！',
-    plasmidReportSub: '融合基因組件已永久加持於當前出戰生物身上：',
-    confirmBtn: '確認繼續',
+    plasmidReportTitle: '重組質粒表達評鑑報告 (Recombinant Plasmid Dossier)',
+    plasmidReportSub: '重組表達載體已完成轉錄與蛋白融合，請詳閱分子鑑定與同儕審查評分（需手動關閉）：',
+    constructNameLbl: '載體命名',
+    constructSizeLbl: '分子總長',
+    hostChassisLbl: '宿主底盤',
+    scoreLbl: '學術評分',
+    peerReviewBonus: '🏆 傑出設計獎勵 (S/S+ 級 ≥85分)：額外獲得 +1 ATP 與 +1 MAT！',
+    comboDetectedLbl: '偵測到合成生物學黃金組合',
+    partBreakdownLbl: '組件分子生物學解析與戰術增益',
+    rubricHost: '1. 宿主—元件相容性 (Host Compatibility)',
+    rubricTx: '2. 轉錄與調控架構 (Transcriptional Architecture)',
+    rubricOperon: '3. 操縱子協同與代謝負荷 (Operon Synergy & Load)',
+    rubricYield: '4. 功能載荷與表達效益 (Payload & Yield)',
+    confirmBtn: '關閉報告並繼續對戰',
     victoryTitle: '戰術勝利！VICTORY',
     defeatTitle: '實驗崩潰！DEFEAT',
     victoryDesc: '成功擊潰敵方全部 3 隻模式生物，制霸合成生物學競技場！',
@@ -57,8 +68,8 @@ window.I18N = {
     restartBtn: '重新部署 RESTART',
     backPortalBtn: '返回作品館',
     manualTitle: 'BIO-TYPE: TACTICAL LAB 官方雙語戰術說明書',
-    manualTabs: ['戰鬥機制與公式', '11 種模式生物', '16 種科研官學派', '96 張質粒卡牌全書'],
-    battleInitLog: '實驗室對決啟動！點擊手牌裝配質粒或施放生物技能！'
+    manualTabs: ['戰鬥機制與評分', '17 種模式生物', '16 種科研官學派', '152 張質粒卡牌全書'],
+    battleInitLog: '實驗室對決啟動！點擊手牌裝配重組質粒或施放生物技能！'
   },
   en: {
     backArchive: 'Archive',
@@ -90,7 +101,7 @@ window.I18N = {
     cdLabel: 'CD',
     resTitle: 'Resources & Organism Skills',
     plasmidTitle: 'Plasmid Workbench (Slots 1–3)',
-    plasmidHint: 'Order: [B] Vector → [P] Promoter → [G] Genes (1–3) → [T] Terminator',
+    plasmidHint: 'Order: [B] Vector → [P] Promoter → [G] Genes (1–4) → [T] Terminator',
     handTitle: 'Tactical Hand (Max 7)',
     recycleBtn: '♻️ Recycle & Redraw (1/Turn)',
     emptyPlasmidSlot: 'Empty Slot',
@@ -106,9 +117,20 @@ window.I18N = {
     weakenTag: 'Weaken',
     bleedTag: 'Bleed',
     immuneTag: 'Weaken Immune',
-    plasmidReportTitle: 'PLASMID EXPRESSED!',
-    plasmidReportSub: 'Permanent genetic enhancements fused into your active organism:',
-    confirmBtn: 'Continue Battle',
+    plasmidReportTitle: 'RECOMBINANT PLASMID DOSSIER & GRADE',
+    plasmidReportSub: 'Expression construct synthesized and integrated. Review molecular analytics below (manual close required):',
+    constructNameLbl: 'Construct ID',
+    constructSizeLbl: 'Total Size',
+    hostChassisLbl: 'Host Chassis',
+    scoreLbl: 'Peer Grade',
+    peerReviewBonus: '🏆 Peer-Review Excellence (Grade S/S+ ≥85): Bonus +1 ATP & +1 MAT!',
+    comboDetectedLbl: 'Validated SynBio Architecture Combos',
+    partBreakdownLbl: 'Part-by-Part Molecular Annotation & Buffs',
+    rubricHost: '1. Host–Part Compatibility',
+    rubricTx: '2. Transcriptional Architecture',
+    rubricOperon: '3. Operon Synergy & Metabolic Load',
+    rubricYield: '4. Functional Payload & Yield',
+    confirmBtn: 'Close Report & Resume Battle',
     victoryTitle: 'TACTICAL VICTORY!',
     defeatTitle: 'EXPERIMENT FAILED!',
     victoryDesc: 'All 3 opposing model organisms neutralized — total victory in the SynBio arena!',
@@ -116,7 +138,7 @@ window.I18N = {
     restartBtn: 'Deploy Again (RESTART)',
     backPortalBtn: 'Back to Archive',
     manualTitle: 'BIO-TYPE: TACTICAL LAB — Official Bilingual Manual',
-    manualTabs: ['Rules & Damage Math', '11 Model Organisms', '16 MBTI Commanders', '96-Card Plasmid Deck'],
+    manualTabs: ['Rules & Grading', '17 Model Organisms', '16 MBTI Commanders', '152-Card Plasmid Deck'],
     battleInitLog: 'Arena initialized! Equip plasmid parts or trigger organism skills!'
   }
 };
@@ -286,7 +308,7 @@ window.MBTI_ROSTER = [
 
 window.ORGANISMS = [
   {
-    id: 'ecoli', kingdom: 'Bacteria', hp: 120, atk: 10, img: 'assets/organisms/ecoli.jpg',
+    id: 'ecoli', kingdom: 'Bacteria', domain: 'prokaryote', latin: 'Escherichia coli', hp: 120, atk: 10, img: 'assets/organisms/ecoli.jpg',
     zh: '大腸桿菌 (E.coli)', en: 'E. coli',
     descZh: '最經典的合成生物底盤，生長迅速、適應力強。',
     descEn: 'Classic workhorse chassis with rapid growth and high adaptability.',
@@ -297,7 +319,7 @@ window.ORGANISMS = [
     ]
   },
   {
-    id: 'bsub', kingdom: 'Bacteria', hp: 150, atk: 8, img: 'assets/organisms/bsub.jpg',
+    id: 'bsub', kingdom: 'Bacteria', domain: 'prokaryote', latin: 'Bacillus subtilis', hp: 150, atk: 8, img: 'assets/organisms/bsub.jpg',
     zh: '枯草桿菌 (B.sub)', en: 'B. subtilis (B.sub)',
     descZh: '革蘭氏陽性菌，擅長形成堅固芽孢抵抗惡劣環境。',
     descEn: 'Gram-positive guardian capable of forming resilient endospores.',
@@ -308,7 +330,7 @@ window.ORGANISMS = [
     ]
   },
   {
-    id: 'yeast', kingdom: 'Fungi', hp: 130, atk: 9, img: 'assets/organisms/yeast.jpg',
+    id: 'yeast', kingdom: 'Fungi', domain: 'eukaryote', latin: 'Saccharomyces cerevisiae', hp: 130, atk: 9, img: 'assets/organisms/yeast.jpg',
     zh: '釀酒酵母 (Yeast)', en: 'S. cerevisiae (Yeast)',
     descZh: '真核生物模型，擅長發酵產能與複雜蛋白表達。',
     descEn: 'Eukaryotic powerhouse for fermentation energy and protein expression.',
@@ -319,7 +341,7 @@ window.ORGANISMS = [
     ]
   },
   {
-    id: 'myco', kingdom: 'Fungi', hp: 110, atk: 12, img: 'assets/organisms/myco.jpg',
+    id: 'myco', kingdom: 'Fungi', domain: 'eukaryote', latin: 'Rhizophagus irregularis', hp: 110, atk: 12, img: 'assets/organisms/myco.jpg',
     zh: '菌根真菌 (Myco)', en: 'Mycorrhiza (Myco)',
     descZh: '與植物互利共生的地下汲取網路，擅長吸血榨取。',
     descEn: 'Symbiotic mycelial network specialized in nutrient draining.',
@@ -330,7 +352,7 @@ window.ORGANISMS = [
     ]
   },
   {
-    id: 'arabi', kingdom: 'Plant', hp: 160, atk: 7, img: 'assets/organisms/arabi.jpg',
+    id: 'arabi', kingdom: 'Plant', domain: 'eukaryote', latin: 'Arabidopsis thaliana', hp: 160, atk: 7, img: 'assets/organisms/arabi.jpg',
     zh: '阿拉伯芥 (Arabi)', en: 'Arabidopsis (Arabi)',
     descZh: '植物學的果蠅，免費光合作用讓生命力頑強無比。',
     descEn: 'Model plant with free Photosynthesis and relentless vitality.',
@@ -341,7 +363,7 @@ window.ORGANISMS = [
     ]
   },
   {
-    id: 'tobacco', kingdom: 'Plant', hp: 140, atk: 8, img: 'assets/organisms/tobacco.jpg',
+    id: 'tobacco', kingdom: 'Plant', domain: 'eukaryote', latin: 'Nicotiana tabacum BY-2', hp: 140, atk: 8, img: 'assets/organisms/tobacco.jpg',
     zh: '菸草細胞 (Tobacco)', en: 'Tobacco BY-2',
     descZh: '高效植物生物反應器，擅長超長效毒霧壓制。',
     descEn: 'High-yield plant bioreactor with long-duration weaken mist.',
@@ -352,7 +374,7 @@ window.ORGANISMS = [
     ]
   },
   {
-    id: 'phage', kingdom: 'Virus', hp: 80, atk: 18, img: 'assets/organisms/phage.jpg',
+    id: 'phage', kingdom: 'Virus', domain: 'virus', latin: 'Escherichia virus T4', hp: 80, atk: 18, img: 'assets/organisms/phage.jpg',
     zh: 'T4 噬菌體 (Phage)', en: 'T4 Phage',
     descZh: '全遊戲最高基礎攻擊力（ATK 18）的奈米級細菌殺手！',
     descEn: 'Nano-scale glass cannon with the highest base ATK (18) in the lab!',
@@ -363,7 +385,7 @@ window.ORGANISMS = [
     ]
   },
   {
-    id: 'lenti', kingdom: 'Virus', hp: 90, atk: 15, img: 'assets/organisms/lenti.jpg',
+    id: 'lenti', kingdom: 'Virus', domain: 'virus', latin: 'Lentivirus Vector', hp: 90, atk: 15, img: 'assets/organisms/lenti.jpg',
     zh: '慢病毒 (Lentivirus)', en: 'Lentivirus (Lenti)',
     descZh: '將基因永久嵌入宿主，兼具逆轉錄補材與高傷吸血。',
     descEn: 'Integrates into host DNA with rapid MAT synthesis and lifesteal.',
@@ -374,7 +396,7 @@ window.ORGANISMS = [
     ]
   },
   {
-    id: 'celegans', kingdom: 'Animal', hp: 170, atk: 7, img: 'assets/organisms/celegans.jpg',
+    id: 'celegans', kingdom: 'Animal', domain: 'eukaryote', latin: 'Caenorhabditis elegans', hp: 170, atk: 7, img: 'assets/organisms/celegans.jpg',
     zh: '秀麗隱桿線蟲 (C.elegans)', en: 'C. elegans',
     descZh: '全遊戲最高生命值（HP 170）的頑強多細胞先驅。',
     descEn: 'Highest base HP (170) multicellular tank with RNAi silencing.',
@@ -385,7 +407,7 @@ window.ORGANISMS = [
     ]
   },
   {
-    id: 'hek293', kingdom: 'Animal', hp: 140, atk: 11, img: 'assets/organisms/hek293.jpg',
+    id: 'hek293', kingdom: 'Animal', domain: 'eukaryote', latin: 'Homo sapiens HEK293', hp: 140, atk: 11, img: 'assets/organisms/hek293.jpg',
     zh: '人類細胞 (HEK293)', en: 'HEK293 Human Cell',
     descZh: '源自人類胚胎腎細胞，具備攻守兼備的免疫風暴。',
     descEn: 'Human embryonic kidney powerhouse with Cytokine Storm.',
@@ -396,7 +418,7 @@ window.ORGANISMS = [
     ]
   },
   {
-    id: 'agro', kingdom: 'Bacteria', hp: 135, atk: 9, img: 'assets/organisms/agro.jpg',
+    id: 'agro', kingdom: 'Bacteria', domain: 'prokaryote', latin: 'Agrobacterium tumefaciens', hp: 135, atk: 9, img: 'assets/organisms/agro.jpg',
     zh: '根癌農桿菌 (Agro)', en: 'Agrobacterium (Agro)',
     descZh: '天生的跨界基因工程師，擅長強行注入質粒並奪取材料。',
     descEn: 'Natural genetic engineer delivering T-DNA and stealing MAT.',
@@ -405,19 +427,247 @@ window.ORGANISMS = [
       { zh: '冠癭誘發', en: 'Crown Gall', cost: { atp: 2, mat: 2 }, dmgBase: 8, effect: { type: 'bleed', val: 4 }, fx: 'toxin', sfx: 'グサッ!! GALL!', descZh: '8 基傷，附加超長 4 回合流血！', descEn: '8 base dmg + massive 4-turn Bleed!' },
       { zh: '質粒強襲', en: 'Ti-Plasmid Assault', cost: { atp: 3, mat: 2 }, dmgBase: 25, giveMat: 2, fx: 'slash', sfx: 'ドガッ!! ASSAULT!', descZh: '25 基傷強襲並直接獲得 +2 MAT！', descEn: '25 base dmg and harvests +2 MAT!' }
     ]
+  },
+  {
+    id: 'synecho', kingdom: 'Bacteria', domain: 'prokaryote', latin: 'Synechococcus elongatus PCC 7942', hp: 130, atk: 9, img: 'assets/organisms/synecho.jpg',
+    zh: '聚球藍細菌 (Synecho)', en: 'Synechococcus PCC 7942',
+    descZh: '藍細菌生理鐘與固碳模型，擁有羧酶體與 KaiABC 節律系統。',
+    descEn: 'Cyanobacterial circadian clock & carboxysome CO2-fixation chassis.',
+    skills: [
+      { zh: '藻膽體光束', en: 'Phycobilisome Beam', cost: { atp: 1, mat: 0 }, dmgBase: 11, fx: 'beam', sfx: 'ピカーッ!! BEAM!', descZh: '11 基礎傷害捕光天線聚光打擊。', descEn: '11 base damage light-harvesting antenna beam.' },
+      { zh: '羧酶體固碳', en: 'Carboxysome Fixation', cost: { atp: 0, mat: 1 }, giveAtp: 3, heal: 10, fx: 'energy', sfx: 'シュワー!! FIX!', descZh: '零 ATP 消耗：獲得 +3 ATP 並回復 +10 HP。', descEn: '0 ATP cost; converts 1 MAT into +3 ATP & +10 HP.' },
+      { zh: 'KaiABC 生理鐘同步', en: 'KaiABC Circadian Sync', cost: { atp: 3, mat: 2 }, dmgBase: 22, giveAtp: 2, fx: 'energy', sfx: 'カチッ!! SYNC!', descZh: '22 基傷節律共鳴斬擊並產出 +2 ATP！', descEn: '22 base dmg circadian resonance + 2 ATP!' }
+    ]
+  },
+  {
+    id: 'drosophila', kingdom: 'Animal', domain: 'eukaryote', latin: 'Drosophila melanogaster', hp: 125, atk: 12, img: 'assets/organisms/drosophila.jpg',
+    zh: '黑腹果蠅 (Drosophila)', en: 'Drosophila (Fruit Fly)',
+    descZh: '百年遺傳學皇者，掌握 GAL4/UAS 雙元表達與 Hox 發育調控。',
+    descEn: 'Classic genetics titan wielding GAL4/UAS & Hox morphogenesis.',
+    skills: [
+      { zh: '複眼突擊', en: 'Compound Eye Strike', cost: { atp: 1, mat: 0 }, dmgBase: 13, fx: 'slash', sfx: 'シュッ!! STRIKE!', descZh: '13 基礎傷害高速複眼鎖定突刺。', descEn: 'High-precision 13 base damage compound-eye strike.' },
+      { zh: 'GAL4/UAS 驅動', en: 'GAL4/UAS Drive', cost: { atp: 1, mat: 1 }, giveAtp: 2, giveMat: 2, fx: 'energy', sfx: 'ブースト!! DRIVE!', descZh: '啟動組織特異性轉錄網路：+2 ATP & +2 MAT。', descEn: 'Activates binary transcriptional drive: +2 ATP & +2 MAT.' },
+      { zh: 'Hox 型態發生', en: 'Hox Morphogenesis', cost: { atp: 3, mat: 2 }, dmgBase: 28, effect: { type: 'weaken', val: 3 }, fx: 'debuff', sfx: 'ドゴォ!! HOX!', descZh: '28 基傷重寫體節發育軸線並虛弱對手 3 回合！', descEn: '28 base dmg + 3-turn developmental Weaken!' }
+    ]
+  },
+  {
+    id: 'zebrafish', kingdom: 'Animal', domain: 'eukaryote', latin: 'Danio rerio', hp: 155, atk: 10, img: 'assets/organisms/zebrafish.jpg',
+    zh: '斑馬魚 (Zebrafish)', en: 'Zebrafish (Danio rerio)',
+    descZh: '透明胚胎脊椎動物模型，兼具強大組織再生與光遺傳成像優勢。',
+    descEn: 'Optically transparent vertebrate champion with blastema regeneration.',
+    skills: [
+      { zh: '側線水脈衝', en: 'Lateral Line Pulse', cost: { atp: 1, mat: 0 }, dmgBase: 11, fx: 'beam', sfx: 'ザバーッ!! PULSE!', descZh: '11 基礎傷害流體感測水壓衝擊。', descEn: '11 base damage mechanosensory water pulse.' },
+      { zh: '芽基組織再生', en: 'Blastema Regeneration', cost: { atp: 2, mat: 1 }, heal: 30, clearSelfWeaken: true, fx: 'heal', sfx: 'キラーン!! REGEN!', descZh: '回復 30 HP 並徹底清除自身虛弱狀態！', descEn: 'Restores 30 HP and purges self Weaken!' },
+      { zh: '光遺傳閃光', en: 'Optogenetic Flash', cost: { atp: 3, mat: 2 }, dmgBase: 26, effect: { type: 'bleed', val: 2 }, fx: 'toxin', sfx: 'パシャッ!! FLASH!', descZh: '26 基傷穿透透明胚胎光束並附加 2 回合流血。', descEn: '26 base dmg optogenetic burst + 2-turn Bleed.' }
+    ]
+  },
+  {
+    id: 'chlamy', kingdom: 'Plant', domain: 'eukaryote', latin: 'Chlamydomonas reinhardtii', hp: 130, atk: 10, img: 'assets/organisms/chlamy.jpg',
+    zh: '萊茵衣藻 (Chlamy)', en: 'Chlamydomonas',
+    descZh: '單細胞綠藻光遺傳先驅（ChR2 來源），能光合產氫與雙鞭毛突進。',
+    descEn: 'Unicellular green alga source of ChR2 & bio-hydrogen production.',
+    skills: [
+      { zh: '雙鞭毛抽擊', en: 'Dual-Flagella Whip', cost: { atp: 1, mat: 0 }, dmgBase: 12, fx: 'slash', sfx: 'バシッ!! WHIP!', descZh: '12 基礎傷害雙鞭毛高速連擊。', descEn: '12 base damage twin-flagella lash.' },
+      { zh: 'ChR2 趨光調控', en: 'ChR2 Phototaxis', cost: { atp: 1, mat: 0 }, giveAtp: 2, heal: 12, fx: 'energy', sfx: 'ピカッ!! CHR2!', descZh: '藍光開啟離子通道：+2 ATP 並回復 +12 HP。', descEn: 'Blue-light ion channel influx: +2 ATP & +12 HP.' },
+      { zh: '生物氫能爆裂', en: 'Bio-Hydrogen Burst', cost: { atp: 3, mat: 2 }, dmgBase: 29, fx: 'nuke', sfx: 'ドッカーン!! H2-BURST!', descZh: '缺硫誘導鐵氫化酶爆發，造成 29 基傷！', descEn: 'FeFe-hydrogenase burst dealing 29 base damage!' }
+    ]
+  },
+  {
+    id: 'neurospora', kingdom: 'Fungi', domain: 'eukaryote', latin: 'Neurospora crassa', hp: 125, atk: 11, img: 'assets/organisms/neurospora.jpg',
+    zh: '粗糙脈孢菌 (Neurospora)', en: 'Neurospora crassa',
+    descZh: '「一基因一酶」諾貝爾獎模型真菌，擅長 RIP 重複序列沉默。',
+    descEn: '"One-gene-one-enzyme" pioneer fungus with RIP gene silencing.',
+    skills: [
+      { zh: '分生孢子連射', en: 'Conidia Barrage', cost: { atp: 1, mat: 0 }, dmgBase: 13, fx: 'slash', sfx: 'シュババ!! CONIDIA!', descZh: '13 基礎傷害橘紅分生孢子齊射。', descEn: '13 base damage orange conidial volley.' },
+      { zh: '一基因一酶', en: 'One-Gene-One-Enzyme', cost: { atp: 2, mat: 1 }, dmgBase: 14, giveMat: 2, fx: 'energy', sfx: 'カチン!! ENZYME!', descZh: '14 基傷代謝通路合成，額外產出 +2 MAT！', descEn: '14 base dmg metabolic catalysis + 2 MAT!' },
+      { zh: 'RIP 重複沉默', en: 'RIP Silencing', cost: { atp: 3, mat: 2 }, dmgBase: 24, effect: { type: 'weaken', val: 3 }, fx: 'debuff', sfx: 'ズンッ!! RIP!', descZh: '24 基傷並誘導 C→T 點突變，虛弱對手 3 回合！', descEn: '24 base dmg + 3-turn repeat-induced Weaken!' }
+    ]
+  },
+  {
+    id: 'aav', kingdom: 'Virus', domain: 'virus', latin: 'Adeno-Associated Virus 9', hp: 105, atk: 14, img: 'assets/organisms/aav.jpg',
+    zh: '腺相關病毒 (AAV9)', en: 'AAV9 Viral Vector',
+    descZh: '臨床級非致病性基因治療載體，能跨血腦屏障精準遞送基因。',
+    descEn: 'Clinical-grade gene therapy vector crossing the blood-brain barrier.',
+    skills: [
+      { zh: '衣殼嗜性穿刺', en: 'Capsid Tropism Pierce', cost: { atp: 1, mat: 0 }, dmgBase: 14, fx: 'slash', sfx: 'ズバッ!! TROPISM!', descZh: '14 基礎傷害特異性組織受體鎖定攻擊。', descEn: '14 base damage receptor-targeted strike.' },
+      { zh: '游離基因持久表達', en: 'Episomal Persistence', cost: { atp: 2, mat: 1 }, heal: 22, giveMat: 2, fx: 'heal', sfx: 'フワッ!! EPISOME!', descZh: '穩定維持游離環狀 DNA：回復 22 HP 並獲 +2 MAT。', descEn: 'Stable episomal maintenance: +22 HP & +2 MAT.' },
+      { zh: '跨血腦屏障遞送', en: 'BBB Gene Delivery', cost: { atp: 4, mat: 2 }, dmgBase: 36, lifesteal: 0.35, fx: 'drain', sfx: 'ドゴォォ!! DELIVERY!', descZh: '36 基傷高穿透遞送，並將 35% 傷害轉為自身 HP！', descEn: '36 base dmg deep-tissue delivery with 35% lifesteal!' }
+    ]
   }
 ];
 
 window.CARDS = {
-  B_STD: { id: 'B_STD', type: 'B', qty: 12, cap: 3, img: 'assets/cards/B_STD.jpg', zh: '標準載體', en: 'Standard Vector', descZh: '基礎質粒骨架，開啟槽位（容量 3 基因）。', descEn: 'Base plasmid backbone (Cap: 3 Genes).' },
-  B_EXP: { id: 'B_EXP', type: 'B', qty: 6, cap: 3, img: 'assets/cards/B_EXP.jpg', zh: '高表現載體', en: 'High-Exp Vector', descZh: '容量 3 基因；質粒完成時 ATK +3！', descEn: 'Cap 3; on completion: active ATK +3!', onComplete: (o) => { o.atk += 3; } },
-  P_LAC: { id: 'P_LAC', type: 'P', qty: 10, img: 'assets/cards/P_LAC.jpg', zh: 'Lac 啟動子', en: 'Lac Promoter', descZh: '接於骨架後；完成時獲得 +2 ATP！', descEn: 'On completion: gain +2 ATP!', onComplete: (_o, p) => { p.res.atp = Math.min(10, p.res.atp + 2); } },
-  P_T7:  { id: 'P_T7',  type: 'P', qty: 8,  img: 'assets/cards/P_T7.jpg',  zh: 'T7 強啟動子', en: 'T7 Promoter', descZh: '接於骨架後；完成時 MaxHP+15, HP+15！', descEn: 'On completion: MaxHP +15 & HP +15!', onComplete: (o) => { o.maxHp += 15; o.hp += 15; } },
-  G_GFP: { id: 'G_GFP', type: 'G', qty: 6,  img: 'assets/cards/G_GFP.jpg', zh: 'GFP 螢光基因', en: 'GFP Gene', descZh: '完成時永久 ATK +2, MaxHP +10, HP +10。', descEn: 'On completion: ATK +2, MaxHP +10, HP +10.', stat: { atk: 2, hp: 10 } },
-  G_TOX: { id: 'G_TOX', type: 'G', qty: 8,  img: 'assets/cards/G_TOX.jpg', zh: 'Cry 毒素基因', en: 'Cry Toxin Gene', descZh: '完成時永久 ATK +6！', descEn: 'On completion: ATK +6!', stat: { atk: 6, hp: 0 } },
-  G_HEAL:{ id: 'G_HEAL',type: 'G', qty: 6,  img: 'assets/cards/G_HEAL.jpg',zh: '修復酶基因', en: 'Repair Enzyme', descZh: '完成時永久 MaxHP +30, HP +30！', descEn: 'On completion: MaxHP +30, HP +30!', stat: { atk: 0, hp: 30 } },
-  G_AMP: { id: 'G_AMP', type: 'G', qty: 4,  img: 'assets/cards/G_AMP.jpg', zh: 'AmpR 抗性基因', en: 'AmpR Gene', descZh: '完成時永久 ATK +1, MaxHP +20, HP +20。', descEn: 'On completion: ATK +1, MaxHP +20, HP +20.', stat: { atk: 1, hp: 20 } },
-  T_STD: { id: 'T_STD', type: 'T', qty: 12, img: 'assets/cards/T_STD.jpg', zh: '標準終止子', en: 'Std Terminator', descZh: '需≥1基因，放入立即完成轉錄與融合！', descEn: 'Requires ≥1 Gene; expresses plasmid!' },
+  B_STD: {
+    id: 'B_STD', type: 'B', qty: 12, cap: 3, bp: 2070, shortCode: 'pSB1C3', hostDomain: 'prokaryote', tier: 1,
+    img: 'assets/cards/B_STD.jpg', zh: '標準載體', en: 'Standard Vector (pSB1C3)',
+    descZh: '基礎 iGEM 質粒骨架，提供 3 個目的基因克隆位點。',
+    descEn: 'Standard iGEM BioBrick backbone (Cap: 3 Genes).',
+    bioNoteZh: '具備 pMB1 高拷貝複製起點與標準 MCS 多元克隆位點，適合細菌底盤快速組裝。',
+    bioNoteEn: 'Standardized high-copy pMB1 origin plasmid backbone with BioBrick cloning sites.'
+  },
+  B_EXP: {
+    id: 'B_EXP', type: 'B', qty: 6, cap: 3, bp: 5420, shortCode: 'pET-28a', hostDomain: 'prokaryote', tier: 2,
+    img: 'assets/cards/B_EXP.jpg', zh: '高表現載體', en: 'High-Exp Vector (pET-28a)',
+    descZh: '容量 3 基因；質粒完成時 ATK +3！',
+    descEn: 'Cap 3; on completion: active ATK +3!',
+    bioNoteZh: '密碼子偏好性與 RBS 優化設計，結合 His-tag 表達框大幅拉升重組蛋白產率。',
+    bioNoteEn: 'Optimized translation initiation & codon-tuned expression cassette for high protein yield.',
+    onComplete: (o) => { o.atk += 3; }
+  },
+  B_PUC19: {
+    id: 'B_PUC19', type: 'B', qty: 5, cap: 4, bp: 2686, shortCode: 'pUC19-HC', hostDomain: 'prokaryote', tier: 3,
+    img: 'assets/cards/B_PUC19.jpg', zh: '超高拷貝載體 (pUC19)', en: 'pUC19 Ultra-Copy Vector',
+    descZh: '容量高達 4 基因！質粒完成時額外獲得 +2 MAT。',
+    descEn: 'Cap 4 Genes! On completion: gain +2 MAT.',
+    bioNoteZh: '攜帶突變 ColE1 複製起點（每細胞 500–700 拷貝），可串聯最多 4 個目的基因。',
+    bioNoteEn: 'Mutant ColE1 origin yields 500–700 copies/cell and supports up to 4 stacked genes.',
+    onComplete: (_o, p) => { p.res.mat = Math.min(10, p.res.mat + 2); }
+  },
+  B_SHUTTLE: {
+    id: 'B_SHUTTLE', type: 'B', qty: 5, cap: 3, bp: 5856, shortCode: 'pYES2-Sh', hostDomain: 'universal', tier: 3,
+    img: 'assets/cards/B_SHUTTLE.jpg', zh: '穿梭載體 (pYES2)', en: 'Dual-Origin Shuttle Vector',
+    descZh: '跨界通用骨架（細菌/真核/病毒皆相容）！完成時 ATK+2、MaxHP+15、清除流血。',
+    descEn: 'Universal host compatibility! On completion: ATK+2, MaxHP+15 & purge Bleed.',
+    bioNoteZh: '同時具備原核 ColE1 與真核 2μ/CEN 複製起點，可跨物種穿梭保存與表達。',
+    bioNoteEn: 'Dual prokaryotic/eukaryotic replication origins enable seamless cross-kingdom shuttling.',
+    onComplete: (o) => { o.atk += 2; o.maxHp += 15; o.hp += 15; o.status.bleed = 0; }
+  },
+  P_LAC: {
+    id: 'P_LAC', type: 'P', qty: 10, bp: 210, shortCode: 'Plac', hostDomain: 'prokaryote', tier: 1,
+    img: 'assets/cards/P_LAC.jpg', zh: 'Lac 啟動子', en: 'Lac Promoter',
+    descZh: '接於骨架後；完成時獲得 +2 ATP！',
+    descEn: 'On completion: gain +2 ATP!',
+    bioNoteZh: '經典 IPTG/乳糖誘導型操縱子啟動子，兼顧代謝節能與可控轉錄。',
+    bioNoteEn: 'Classic lactose/IPTG-inducible operon promoter balancing metabolic energy.',
+    onComplete: (_o, p) => { p.res.atp = Math.min(10, p.res.atp + 2); }
+  },
+  P_T7: {
+    id: 'P_T7', type: 'P', qty: 8, bp: 39, shortCode: 'PT7', hostDomain: 'prokaryote', tier: 2,
+    img: 'assets/cards/P_T7.jpg', zh: 'T7 強啟動子', en: 'T7 Promoter',
+    descZh: '接於骨架後；完成時 MaxHP+15, HP+15！',
+    descEn: 'On completion: MaxHP +15 & HP +15!',
+    bioNoteZh: '由 T7 RNA 聚合酶專一性識別，轉錄速率可達宿主聚合酶的 5 倍以上。',
+    bioNoteEn: 'Phage T7 RNAP-specific promoter driving ultra-high transcriptional flux.',
+    onComplete: (o) => { o.maxHp += 15; o.hp += 15; }
+  },
+  P_PBAD: {
+    id: 'P_PBAD', type: 'P', qty: 6, bp: 285, shortCode: 'pBAD', hostDomain: 'prokaryote', tier: 3,
+    img: 'assets/cards/P_PBAD.jpg', zh: '阿拉伯糖啟動子 (pBAD)', en: 'AraBAD Tight Promoter',
+    descZh: '嚴密調控啟動子；完成時 ATK +3 且免疫虛弱 1 回合！',
+    descEn: 'Tightly regulated! On completion: ATK +3 & 1-turn Weaken Immune!',
+    bioNoteZh: 'AraC 雙向調控極低滲漏表達，避免毒性基因在誘導前對宿主造成負荷。',
+    bioNoteEn: 'Tightly repressed by AraC without L-arabinose, minimizing leaky host toxicity.',
+    onComplete: (o) => { o.atk += 3; o.status.weaken = 0; o.status.weakenImmune = Math.max(o.status.weakenImmune || 0, 1); }
+  },
+  P_CMV: {
+    id: 'P_CMV', type: 'P', qty: 6, bp: 589, shortCode: 'PCMV', hostDomain: 'eukaryote', tier: 3,
+    img: 'assets/cards/P_CMV.jpg', zh: 'CMV 真核強啟動子', en: 'CMV Enhancer-Promoter',
+    descZh: '真核/動物細胞黃金啟動子；完成時 ATK +4, MaxHP +10, HP +10！',
+    descEn: 'Eukaryotic powerhouse! On completion: ATK +4, MaxHP +10, HP +10!',
+    bioNoteZh: '源自巨細胞病毒即刻早期增強子，能於哺乳類、線蟲、植物與酵母細胞高效驅動表達。',
+    bioNoteEn: 'Cytomegalovirus immediate-early enhancer driving constitutive high expression in eukaryotes.',
+    onComplete: (o) => { o.atk += 4; o.maxHp += 10; o.hp += 10; }
+  },
+  G_GFP: {
+    id: 'G_GFP', type: 'G', qty: 6, bp: 717, shortCode: 'sfGFP', hostDomain: 'universal', tier: 1,
+    img: 'assets/cards/G_GFP.jpg', zh: 'GFP 螢光基因', en: 'GFP Reporter Gene',
+    descZh: '完成時永久 ATK +2, MaxHP +10, HP +10。',
+    descEn: 'On completion: ATK +2, MaxHP +10, HP +10.',
+    bioNoteZh: '源自維多利亞多管發光水母（Ex 488nm / Em 509nm），無需輔助因子即可定量追蹤基因表達。',
+    bioNoteEn: 'Superfolder green fluorescent protein (488/509 nm) enabling real-time expression tracking.',
+    stat: { atk: 2, hp: 10 }
+  },
+  G_TOX: {
+    id: 'G_TOX', type: 'G', qty: 8, bp: 1845, shortCode: 'Cry1Ac', hostDomain: 'universal', tier: 2,
+    img: 'assets/cards/G_TOX.jpg', zh: 'Cry 毒素基因', en: 'Cry Toxin Gene',
+    descZh: '完成時永久 ATK +6！',
+    descEn: 'On completion: ATK +6!',
+    bioNoteZh: '蘇雲金芽孢桿菌殺蟲晶體 δ-內毒素序列，能精準穿孔靶細胞膜。',
+    bioNoteEn: 'Bacillus thuringiensis crystal delta-endotoxin coding sequence for potent pore formation.',
+    stat: { atk: 6, hp: 0 }
+  },
+  G_HEAL: {
+    id: 'G_HEAL', type: 'G', qty: 6, bp: 2130, shortCode: 'MutS/L', hostDomain: 'universal', tier: 2,
+    img: 'assets/cards/G_HEAL.jpg', zh: '修復酶基因', en: 'DNA Repair Enzyme',
+    descZh: '完成時永久 MaxHP +30, HP +30！',
+    descEn: 'On completion: MaxHP +30, HP +30!',
+    bioNoteZh: '強化 DNA 錯配修復與同源重組修復（HDR）保真度，大幅提升細胞穩態。',
+    bioNoteEn: 'Boosts DNA mismatch & homology-directed repair fidelity, elevating cellular survival.',
+    stat: { atk: 0, hp: 30 }
+  },
+  G_AMP: {
+    id: 'G_AMP', type: 'G', qty: 4, bp: 861, shortCode: 'AmpR', hostDomain: 'universal', tier: 1,
+    img: 'assets/cards/G_AMP.jpg', zh: 'AmpR 抗性基因', en: 'AmpR Selection Marker',
+    descZh: '完成時永久 ATK +1, MaxHP +20, HP +20。',
+    descEn: 'On completion: ATK +1, MaxHP +20, HP +20.',
+    bioNoteZh: '編碼 β-內酰胺酶分解氨苄青黴素，為質粒篩選與維持拷貝數的核心標記。',
+    bioNoteEn: 'Encodes beta-lactamase for ampicillin resistance, ensuring plasmid retention.',
+    stat: { atk: 1, hp: 20 }
+  },
+  G_LUC: {
+    id: 'G_LUC', type: 'G', qty: 5, bp: 1653, shortCode: 'Fluc', hostDomain: 'universal', tier: 2,
+    img: 'assets/cards/G_LUC.jpg', zh: '螢光素酶基因 (Luc)', en: 'Firefly Luciferase',
+    descZh: '完成時永久 ATK +3, MaxHP +10, HP +10，並產出 +2 ATP！',
+    descEn: 'On completion: ATK +3, MaxHP +10, HP +10 & +2 ATP!',
+    bioNoteZh: '催化蟲螢光素與 ATP 產生 560 nm 生物冷光，兼具超高靈敏度報告與能量耦合特性。',
+    bioNoteEn: 'ATP-dependent bioluminescent reporter (560 nm) with ultra-low background noise.',
+    stat: { atk: 3, hp: 10 },
+    onComplete: (_o, p) => { p.res.atp = Math.min(10, p.res.atp + 2); }
+  },
+  G_INS: {
+    id: 'G_INS', type: 'G', qty: 5, bp: 333, shortCode: 'rhINS', hostDomain: 'universal', tier: 2,
+    img: 'assets/cards/G_INS.jpg', zh: '重組胰島素基因 (INS)', en: 'Recombinant Insulin',
+    descZh: '合成生物學里程碑！完成時永久 MaxHP +25, HP +35。',
+    descEn: 'SynBio milestone! On completion: MaxHP +25, HP +35.',
+    bioNoteZh: '1978 年人類首個臨床生物製造重組蛋白（Humulin），調節細胞葡萄糖攝取與合成代謝。',
+    bioNoteEn: 'First FDA-approved recombinant therapeutic (1978), driving anabolic cellular recovery.',
+    stat: { atk: 0, hp: 25 },
+    onComplete: (o) => { o.hp = Math.min(o.maxHp, o.hp + 10); }
+  },
+  G_CAS9: {
+    id: 'G_CAS9', type: 'G', qty: 5, bp: 4107, shortCode: 'SpCas9', hostDomain: 'universal', tier: 3,
+    img: 'assets/cards/G_CAS9.jpg', zh: 'Cas9 編輯酶基因', en: 'SpCas9 Nuclease Gene',
+    descZh: '終極基因魔剪載荷！完成時永久 ATK +7！',
+    descEn: 'Precision genome editor! On completion: ATK +7!',
+    bioNoteZh: '化膿性鏈球菌 CRISPR-Cas9 RNA 引導雙鏈內切酶，搭配修復酶可執行高精準編輯。',
+    bioNoteEn: 'RNA-guided DNA endonuclease creating targeted double-strand breaks for genome editing.',
+    stat: { atk: 7, hp: 0 }
+  },
+  G_MCHERRY: {
+    id: 'G_MCHERRY', type: 'G', qty: 5, bp: 711, shortCode: 'mCherry', hostDomain: 'universal', tier: 2,
+    img: 'assets/cards/G_MCHERRY.jpg', zh: 'mCherry 紅螢光基因', en: 'mCherry Reporter',
+    descZh: '完成時永久 ATK +3, MaxHP +15, HP +15。',
+    descEn: 'On completion: ATK +3, MaxHP +15, HP +15.',
+    bioNoteZh: '單體紅色螢光蛋白（Ex 587nm / Em 610nm），成熟速度極快，常與 GFP 組成雙通道光學電路。',
+    bioNoteEn: 'Fast-maturing monomeric red fluorophore (587/610 nm) ideal for dual-reporter multiplexing.',
+    stat: { atk: 3, hp: 15 }
+  },
+  T_STD: {
+    id: 'T_STD', type: 'T', qty: 12, bp: 80, shortCode: 'T-Hairpin', hostDomain: 'universal', tier: 1,
+    img: 'assets/cards/T_STD.jpg', zh: '標準終止子', en: 'Std Terminator',
+    descZh: '需≥1基因，放入立即完成轉錄與融合！',
+    descEn: 'Requires ≥1 Gene; expresses plasmid!',
+    bioNoteZh: 'Rho 非依賴型富 GC 髮夾結構與 poly-U 尾端，促使 RNA 聚合酶解離終止轉錄。',
+    bioNoteEn: 'Intrinsic GC-rich RNA hairpin terminator preventing transcriptional read-through.'
+  },
+  T_RRNB: {
+    id: 'T_RRNB', type: 'T', qty: 7, bp: 129, shortCode: 'rrnB_T1', hostDomain: 'prokaryote', tier: 2,
+    img: 'assets/cards/T_RRNB.jpg', zh: 'rrnB 雙終止子', en: 'rrnB T1 Double Terminator',
+    descZh: '高效絕緣終止（需≥1基因）；完成時額外 ATK +2 與 +1 ATP！',
+    descEn: 'High-efficiency BBa_B0015! On completion: ATK +2 & +1 ATP!',
+    bioNoteZh: '串聯 BBa_B0010/B0012 雙髮夾結構（終止效率 >98%），杜絕下遊基因轉錄滲漏。',
+    bioNoteEn: 'Tandem double-hairpin terminator (BBa_B0015, >98% efficiency) insulating downstream parts.',
+    onComplete: (o, p) => { o.atk += 2; p.res.atp = Math.min(10, p.res.atp + 1); }
+  },
+  T_POLY_A: {
+    id: 'T_POLY_A', type: 'T', qty: 7, bp: 225, shortCode: 'BGH_pA', hostDomain: 'eukaryote', tier: 2,
+    img: 'assets/cards/T_POLY_A.jpg', zh: 'Poly(A) 真核終止子', en: 'BGH Poly(A) Signal',
+    descZh: '真核 mRNA 穩定加尾信號（需≥1基因）；完成時額外 MaxHP +15, HP +20！',
+    descEn: 'Eukaryotic mRNA polyadenylation! On completion: MaxHP +15 & HP +20!',
+    bioNoteZh: '牛生長激素 Poly(A) 加尾訊號，保護真核 mRNA 免於核糖核酸酶降解並促進核輸出。',
+    bioNoteEn: 'Bovine growth hormone polyadenylation signal enhancing eukaryotic mRNA stability & translation.',
+    onComplete: (o) => { o.maxHp += 15; o.hp += 20; }
+  },
   R_ATP: { id: 'R_ATP', type: 'R', qty: 6,  img: 'assets/cards/R_ATP.jpg', zh: '高能磷酸鍵', en: 'High-Energy Bond', descZh: '立即獲得 +4 ATP（上限 10）。', descEn: 'Instantly gain +4 ATP (max 10).', sfx: 'チャージ!! +4 ATP', effect: (p, _e, ctx) => { p.res.atp = Math.min(10, p.res.atp + 4); ctx.fxOnSide(p, 'energy'); } },
   R_MAT: { id: 'R_MAT', type: 'R', qty: 6,  img: 'assets/cards/R_MAT.jpg', zh: '核苷酸池', en: 'Nucleotide Pool', descZh: '立即獲得 +4 MAT（上限 10）。', descEn: 'Instantly gain +4 MAT (max 10).', sfx: 'ストック!! +4 MAT', effect: (p, _e, ctx) => { p.res.mat = Math.min(10, p.res.mat + 4); ctx.fxOnSide(p, 'energy'); } },
   R_OVERDRIVE: { id: 'R_OVERDRIVE', type: 'R', qty: 4, img: 'assets/cards/R_OVERDRIVE.jpg', zh: '腎上腺素', en: 'Adrenaline', descZh: '熱血特技：+4 ATP & +2 MAT，己方虛弱 2 回合。', descEn: 'Gain +4 ATP & +2 MAT, self Weaken 2 turns.', sfx: 'オーバードライブ!!', effect: (p, _e, ctx) => { p.res.atp = Math.min(10, p.res.atp + 4); p.res.mat = Math.min(10, p.res.mat + 2); const o = p.roster[p.activeIdx]; if (!o.status.weakenImmune) o.status.weaken += 2; ctx.fxOnSide(p, 'energy'); } },

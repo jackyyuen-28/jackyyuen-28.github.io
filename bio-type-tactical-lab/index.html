@@ -82,7 +82,7 @@
       <section class="lg:col-span-7 manga-panel p-4 flex flex-col gap-3">
         <div class="flex items-center justify-between border-b-2 border-slate-900 pb-2">
           <span class="font-black text-sm text-slate-900" data-i18n="step2Label">STEP 2 · 招募 3 隻模式生物</span>
-          <span class="text-[11px] font-mono-lab font-bold px-2 py-0.5 rounded bg-emerald-200 border border-slate-900">3 / 11 ROSTER</span>
+          <span class="text-[11px] font-mono-lab font-bold px-2 py-0.5 rounded bg-emerald-200 border border-slate-900">3 / 17 ROSTER</span>
         </div>
 
         <div id="setup-roster" class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl border-2 border-slate-900 bg-amber-50"></div>
@@ -228,7 +228,7 @@
         <div class="border-t-2 border-slate-900 pt-2.5">
           <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
             <span class="text-xs font-black text-slate-900 uppercase" data-i18n="plasmidTitle">質粒裝配台 (3-SLOT WORKBENCH)</span>
-            <span class="text-[10px] font-bold text-slate-600" data-i18n="plasmidHint">順序：[B]骨架 → [P]啟動子 → [G]基因(1~3) → [T]終止子</span>
+            <span class="text-[10px] font-bold text-slate-600" data-i18n="plasmidHint">順序：[B]骨架 → [P]啟動子 → [G]基因(1~4) → [T]終止子</span>
           </div>
           <div id="p-slots" class="flex gap-2"></div>
         </div>
@@ -250,14 +250,20 @@
   <!-- MANGA CUT-IN HOST -->
   <div id="cutin-host"></div>
 
-  <!-- PLASMID REPORT MODAL -->
-  <div id="modal-report" class="fixed inset-0 z-[130] hidden bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="manga-panel max-w-md w-full p-5 text-center bg-white">
-      <div class="text-4xl mb-1">🧬✨</div>
-      <h2 class="font-manga-jp text-xl font-black text-slate-900 mb-1" data-i18n="plasmidReportTitle">質粒轉錄完成！</h2>
-      <p class="text-xs font-bold text-slate-600 mb-3" data-i18n="plasmidReportSub">融合基因組件已永久加持於當前出戰生物身上：</p>
-      <div id="report-logs" class="p-3 rounded-xl border-2 border-slate-900 bg-slate-900 text-amber-300 font-mono-lab text-xs text-left space-y-1 mb-4"></div>
-      <button type="button" onclick="closeReport()" class="manga-btn w-full py-2.5 rounded-xl bg-cyan-300 text-slate-900 font-black text-sm" data-i18n="confirmBtn">確認繼續</button>
+  <!-- ACADEMIC RECOMBINANT PLASMID REPORT MODAL (MANUAL CLOSE ONLY) -->
+  <div id="modal-report" class="fixed inset-0 z-[130] hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="manga-panel max-w-2xl w-full max-h-[90vh] flex flex-col bg-[#fffdf8] overflow-hidden">
+      <div class="px-4 py-3 border-b-2 border-slate-900 bg-cyan-100 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <h2 class="font-manga-jp text-base sm:text-lg font-black text-slate-900 truncate" data-i18n="plasmidReportTitle">重組質粒表達評鑑報告 (Recombinant Plasmid Dossier)</h2>
+          <p class="text-[11px] font-bold text-slate-700 truncate" data-i18n="plasmidReportSub">重組表達載體已完成轉錄與蛋白融合，請詳閱分子鑑定與同儕審查評分（需手動關閉）：</p>
+        </div>
+        <button type="button" onclick="closeReport()" class="manga-btn px-3 py-1 rounded-lg bg-white text-xs font-black shrink-0">✕</button>
+      </div>
+      <div id="report-body" class="p-4 overflow-y-auto scroll-manga flex-1 space-y-3"></div>
+      <div class="px-4 py-3 border-t-2 border-slate-900 bg-white shrink-0">
+        <button type="button" onclick="closeReport()" class="manga-btn w-full py-2.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-slate-900 font-black text-sm" data-i18n="confirmBtn">關閉報告並繼續對戰</button>
+      </div>
     </div>
   </div>
 
