@@ -433,6 +433,31 @@ body {
   border-bottom-color: #ef4444;
 }
 
+.cutin-fx-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.72;
+  filter: contrast(1.12) saturate(1.18);
+  transform: scale(1.06);
+  animation: cutinBgZoom 0.95s ease-out forwards;
+  pointer-events: none;
+}
+
+.cutin-strip.has-fx-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(92deg, rgba(15, 23, 42, 0.86) 0%, rgba(15, 23, 42, 0.62) 48%, rgba(15, 23, 42, 0.25) 100%);
+  pointer-events: none;
+}
+
+@keyframes cutinBgZoom {
+  0% { transform: scale(1.16); }
+  100% { transform: scale(1.02); }
+}
+
 .cutin-speedlines {
   position: absolute;
   inset: 0;

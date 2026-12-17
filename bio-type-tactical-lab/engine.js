@@ -436,19 +436,54 @@
     setTimeout(() => arena.classList.remove('arena-shake'), 380);
   }
 
-  function showMangaCutIn(imgSrc, title, subtitle, sfxText, isAi = false, tagline = '') {
+  const FX_BG_MAP = {
+    flurry: 'flurry',
+    pierce: 'pierce',
+    slash: 'slash',
+    toxin: 'toxin',
+    burn: 'burn',
+    shield: 'shield',
+    regen: 'regen',
+    heal: 'regen',
+    overcharge: 'overcharge',
+    drain: 'drain',
+    beam: 'beam',
+    debuff: 'debuff',
+    nuke: 'nuke',
+    cardDraw: 'cardDraw',
+    energy: 'energy'
+  };
+
+  let fxPreloaded = false;
+  function preloadBattleFxAssets() {
+    if (fxPreloaded) return;
+    fxPreloaded = true;
+    const files = Array.from(new Set(Object.values(FX_BG_MAP)));
+    files.forEach((name) => {
+      const im = new Image();
+      im.src = `assets/fx/${name}.jpg`;
+    });
+  }
+  preloadBattleFxAssets();
+
+  function showMangaCutIn(imgSrc, title, subtitle, sfxText, isAi = false, tagline = '', fxKey = '') {
     const host = document.getElementById('cutin-host');
     if (!host) return;
+    const bgName = fxKey && FX_BG_MAP[fxKey] ? FX_BG_MAP[fxKey] : '';
+    const bgLayer = bgName
+      ? `<div class="cutin-fx-bg" style="background-image:url('assets/fx/${bgName}.jpg')"></div>`
+      : '';
     host.innerHTML = `
       <div class="cutin-overlay">
-        <div class="cutin-strip ${isAi ? 'is-ai' : ''}">
+        <div class="cutin-strip ${isAi ? 'is-ai' : ''} ${bgName ? 'has-fx-bg' : ''}">
+          ${bgLayer}
           <div class="cutin-speedlines"></div>
           <img src="${imgSrc}" alt="" class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl border-4 border-white object-cover bg-white relative z-10 shadow-lg shrink-0"/>
           <div class="relative z-10 min-w-0 flex-1">
             <div class="font-manga-display text-xl sm:text-3xl text-amber-300 tracking-wider drop-shadow-[2px_2px_0_#000]">${sfxText}</div>
-            <div class="text-lg sm:text-2xl font-black text-white truncate">${title}</div>
-            <div class="text-xs sm:text-sm font-bold text-cyan-300 truncate">${subtitle}</div>
-            ${tagline ? `<div class="text-[11px] font-black text-amber-200 italic truncate mt-0.5">${tagline}</div>` : ''}
+            <div class="text-lg sm:text-2xl font-black text-white truncate drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">${title}</div>
+            <div class="text-xs sm:text-sm font-bold text-cyan-300 truncate drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">${subtitle}</div>
+            ${tagline ? `<div class="text-[11px] font-black text-amber-200 italic truncate mt-0.5 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">${tagline}</div>` : ''}
           </div>
         </div>
       </div>
@@ -858,7 +893,8 @@
           c.effect(G.player, G.ai, ctx);
           G.player.hand.splice(idx, 1);
           G.selHandIdx = null;
-          showMangaCutIn(c.img, G.lang === 'zh' ? c.zh : c.en, G.lang === 'zh' ? c.descZh : c.descEn, c.sfx || 'ACTION!!', false);
+          const cardFx = c.id === 'E_CRISPR' ? 'pierce' : c.id === 'E_NUKE' ? 'nuke' : c.id === 'R_OVERDRIVE' ? 'overcharge' : 'energy';
+          showMangaCutIn(c.img, G.lang === 'zh' ? c.zh : c.en, G.lang === 'zh' ? c.descZh : c.descEn, c.sfx || 'ACTION!!', false, '', cardFx);
           logSys(G.lang === 'zh' ? `發動卡牌：${c.zh}` : `Played card: ${c.en}`);
           checkDeath(G.ai);
           checkDeath(G.player);
@@ -1194,7 +1230,7 @@
     org.plasmids.push(tags.length ? `[${tags.join('+')} · ${report.grade}]` : `[Plasmid · ${report.grade}]`);
     side.slots[slotIdx] = [];
 
-    if (window.SFX) window.SFX.play('plasmidComplete');
+    if (window.SFX) window.SFX.play((report.grade === 'S+' || report.grade === 'S') ? 'gradeS' : 'plasmidComplete');
     triggerAnim(side, 'anim-heal');
     showFxOnSide(side, 'energy');
 
@@ -1227,7 +1263,8 @@
       G.lang === 'zh' ? skill.zh : skill.en,
       skill.sfx || 'ATTACK!!',
       isAi,
-      tagline
+      tagline,
+      skill.fx || ''
     );
     logSys(G.lang === 'zh' ? `${aOrg.zh} 發動【${skill.zh}】！` : `${aOrg.en} used ${skill.en}!`);
 
@@ -1353,7 +1390,8 @@
     const ok = skill.effect(G.player, G.ai, makeEffectContext());
     if (ok === false) return;
     if (window.SFX) window.SFX.play('mbtiSkill');
-    showMangaCutIn(school.img, `${G.player.mbti.id} · ${G.lang === 'zh' ? skill.zh : skill.en}`, G.lang === 'zh' ? skill.descZh : skill.descEn, skill.sfx, false);
+    const mbtiFxMap = { NT: 'cardDraw', NF: 'regen', SJ: 'shield', SP: 'overcharge' };
+    showMangaCutIn(G.player.mbti.img || school.img, `${G.player.mbti.id} · ${G.lang === 'zh' ? skill.zh : skill.en}`, G.lang === 'zh' ? skill.descZh : skill.descEn, skill.sfx, false, '', mbtiFxMap[G.player.mbti.type] || 'overcharge');
     G.player.mbtiCd = 3;
     checkDeath(G.ai);
     updateBattleUI();

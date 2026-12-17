@@ -312,17 +312,17 @@ window.MBTI_SKILLS = {
 window.MBTI_ROSTER = [
   {
     id: 'INTJ', type: 'NT', zh: '系統架構師', en: 'System Architect',
-    charZh: '桐生 零', charEn: 'Rei Kiryu', age: 20,
-    originZh: '🇯🇵 東京大學・合成基因電路研', originEn: '🇯🇵 U-Tokyo SynBio Lab',
+    charZh: 'Elisa Nguyen', charEn: 'Elisa Nguyen', age: 19,
+    originZh: '🇻🇳 越南國家大學・合成基因電路研', originEn: '🇻🇳 VNU-HCMC SynBio Lab',
     img: 'assets/commanders/intj.jpg', fallbackImg: 'assets/commanders/nt.jpg',
-    descZh: '冷靜推演全局的完美主義建築師，腦中永遠在模擬五步後的基因調控迴路。',
-    descEn: 'Ice-cool grand strategist simulating multi-layer gene circuits five turns ahead.',
+    descZh: '黑長髮大眼鏡下藏著不服輸的倔強笑意，冷靜推演全局、腦中永遠模擬五步後的基因調控迴路。',
+    descEn: 'Behind her oversized glasses lies a stubborn, confident smile—an unyielding strategist simulating gene circuits five turns ahead.',
     synbioZh: '多層次合成基因電路（Logic Gates）與人工染色體架構設計',
     synbioEn: 'Multi-layer synthetic logic gates & artificial chromosome architecture',
     careersZh: 'CRISPR 基因治療架構師 · 計算生物資訊研究員 · 合成生物系統工程師',
     careersEn: 'CRISPR Gene Therapy Architect · Bioinformatics Scientist · SynBio Systems Engineer',
-    quoteZh: '「混亂的培養皿只是噪音——在我的邏輯迴路裡，連突變都已在計算之中。」',
-    quoteEn: '“Chaos in a petri dish is merely noise—in my circuit, even mutation is pre-calculated.”',
+    quoteZh: '「想靠運氣贏過我的邏輯迴路？抱歉，連你的突變我都在五步前算好了。」',
+    quoteEn: '“Trying to beat my logic circuit with luck? Sorry—I calculated even your mutations five turns ago.”',
     skill: 'NT_DRAW'
   },
   {

@@ -87,6 +87,23 @@
         tone(f, f * 1.01, 0.22, 'triangle', 0.12, idx * 0.07);
       });
     },
+    gradeS() {
+      [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, idx) => {
+        tone(f, f * 1.015, idx === 5 ? 0.42 : 0.2, 'triangle', 0.13, idx * 0.065);
+      });
+      noiseBurst(0.12, 0.06, 3200, 0.28);
+    },
+    flurry() {
+      [0, 0.07, 0.14].forEach((d, i) => {
+        noiseBurst(0.08, 0.13, 1400 + i * 350, d);
+        tone(340 + i * 90, 120, 0.09, 'sawtooth', 0.12, d);
+      });
+    },
+    pierce() {
+      noiseBurst(0.12, 0.16, 2600);
+      tone(1280, 320, 0.16, 'sawtooth', 0.14);
+      tone(1760, 2200, 0.12, 'triangle', 0.1, 0.05);
+    },
     attack() {
       noiseBurst(0.14, 0.16, 900);
       tone(220, 65, 0.18, 'sawtooth', 0.16);
