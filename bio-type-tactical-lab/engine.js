@@ -123,7 +123,7 @@
           <span class="font-mono-lab text-xs font-extrabold text-slate-900">${m.id}</span>
         </div>
         <div class="flex items-center gap-2">
-          <img src="${m.img}" alt="${m.id}" onerror="this.onerror=null; this.src='${m.fallbackImg || school.img}';" class="w-10 h-10 rounded-lg border-2 border-slate-900 object-cover shrink-0 bg-white"/>
+          <img src="${m.img}" alt="${m.id}" onerror="this.onerror=null; this.src='${m.fallbackImg || school.img}';" class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl border-2 border-slate-900 object-cover shrink-0 bg-white shadow-[2px_2px_0_#111827]"/>
           <div class="min-w-0">
             <div class="text-xs font-black text-slate-900 truncate">${G.lang === 'zh' ? m.charZh : m.charEn}</div>
             <div class="text-[10px] font-bold text-slate-700 truncate">${G.lang === 'zh' ? m.zh : m.en}</div>
@@ -164,7 +164,7 @@
         <span class="text-[10px] font-black px-2 py-0.5 rounded border border-slate-900 school-${m.type}" style="background: var(--school-bg); color: var(--school-color);">${m.id} · ${zh ? school.zh : school.en}</span>
       </div>
       <div class="flex items-start gap-3">
-        <img src="${m.img}" alt="${m.charEn}" onerror="this.onerror=null; this.src='${m.fallbackImg || school.img}';" class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl border-2 border-slate-900 shadow-[3px_3px_0_#111827] object-cover shrink-0 bg-white"/>
+        <img src="${m.img}" alt="${m.charEn}" onerror="this.onerror=null; this.src='${m.fallbackImg || school.img}';" class="w-28 h-28 sm:w-36 sm:h-36 rounded-xl border-2 border-slate-900 shadow-[4px_4px_0_#111827] object-cover shrink-0 bg-white"/>
         <div class="min-w-0 flex-1 space-y-1">
           <div class="flex flex-wrap items-center gap-1.5">
             <span class="text-sm sm:text-base font-black text-slate-900">${zh ? m.charZh : m.charEn}</span>
@@ -207,7 +207,7 @@
       const card = document.createElement('div');
       card.className = `org-card ${k.badgeClass} p-2.5 flex items-center gap-3 ${isSel ? 'is-selected' : ''}`;
       card.innerHTML = `
-        <div class="relative w-14 h-14 shrink-0 rounded-xl border-2 border-slate-900 overflow-hidden bg-white">
+        <div class="relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-xl border-2 border-slate-900 overflow-hidden bg-white shadow-[2px_2px_0_#111827]">
           <img src="${o.img}" alt="${o.en}" onerror="imgFallback(this, '${o.id}')" class="w-full h-full object-cover"/>
           ${isSel ? `<span class="absolute top-0.5 right-0.5 bg-emerald-500 text-white border border-slate-900 text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center">${selIdx + 1}</span>` : ''}
         </div>
@@ -255,22 +255,28 @@
     const k = window.KINGDOMS[o.kingdom];
     box.innerHTML = `
       <div class="flex items-center gap-3 mb-2">
-        <img src="${o.img}" alt="${o.en}" onerror="imgFallback(this, '${o.id}')" class="w-12 h-12 rounded-xl border-2 border-slate-900 object-cover bg-white shrink-0"/>
+        <img src="${o.img}" alt="${o.en}" onerror="imgFallback(this, '${o.id}')" class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl border-2 border-slate-900 shadow-[3px_3px_0_#111827] object-cover bg-white shrink-0"/>
         <div class="min-w-0">
           <div class="text-xs font-black text-slate-900">${G.lang === 'zh' ? o.zh : o.en} · <span class="text-slate-600 italic">${o.latin || ''}</span></div>
           <div class="text-[10px] text-slate-600">${G.lang === 'zh' ? k.zh : k.en} — ${G.lang === 'zh' ? o.descZh : o.descEn}</div>
         </div>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-        ${o.skills.map((s) => `
-          <div class="p-1.5 rounded-lg border border-slate-900/25 bg-white text-[10px]">
-            <div class="flex items-center justify-between font-black text-slate-900">
-              <span class="truncate">${G.lang === 'zh' ? s.zh : s.en}</span>
-              <span class="font-mono-lab text-[9px] text-amber-700 shrink-0">⚡${s.cost.atp} 🧪${s.cost.mat}</span>
+        ${o.skills.map((s) => {
+          const fxFile = FX_BG_MAP[s.fx] || 'slash';
+          return `
+          <div class="p-1.5 rounded-lg border border-slate-900/25 bg-white text-[10px] flex items-start gap-2">
+            <img src="assets/fx/${fxFile}.jpg" alt="${fxFile}" class="w-11 h-11 rounded-md border border-slate-900 object-cover shrink-0 bg-slate-900"/>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between font-black text-slate-900 gap-1">
+                <span class="truncate">${G.lang === 'zh' ? s.zh : s.en}</span>
+                <span class="font-mono-lab text-[9px] text-amber-700 shrink-0">⚡${s.cost.atp} 🧪${s.cost.mat}</span>
+              </div>
+              <div class="text-[9px] text-slate-600 leading-snug mt-0.5">${G.lang === 'zh' ? s.descZh : s.descEn}</div>
             </div>
-            <div class="text-[9px] text-slate-600 leading-snug mt-0.5">${G.lang === 'zh' ? s.descZh : s.descEn}</div>
           </div>
-        `).join('')}
+        `;
+        }).join('')}
       </div>
     `;
   }
@@ -285,7 +291,7 @@
       }
       return `
         <div class="flex items-center gap-2 px-2.5 py-1 rounded-xl border-2 border-slate-900 bg-emerald-100 shadow-[2px_2px_0_#111827]">
-          <img src="${o.img}" alt="${o.en}" class="w-8 h-8 rounded-lg border border-slate-900 object-cover bg-white"/>
+          <img src="${o.img}" alt="${o.en}" class="w-12 h-12 rounded-xl border-2 border-slate-900 object-cover bg-white"/>
           <span class="text-xs font-black text-slate-900">${G.lang === 'zh' ? o.zh.split(' ')[0] : o.en}</span>
         </div>
       `;
@@ -478,7 +484,7 @@
         <div class="cutin-strip ${isAi ? 'is-ai' : ''} ${bgName ? 'has-fx-bg' : ''}">
           ${bgLayer}
           <div class="cutin-speedlines"></div>
-          <img src="${imgSrc}" alt="" class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl border-4 border-white object-cover bg-white relative z-10 shadow-lg shrink-0"/>
+          <img src="${imgSrc}" alt="" class="w-28 h-28 sm:w-32 sm:h-32 rounded-xl border-4 border-white object-cover bg-white relative z-10 shadow-lg shrink-0"/>
           <div class="relative z-10 min-w-0 flex-1">
             <div class="font-manga-display text-xl sm:text-3xl text-amber-300 tracking-wider drop-shadow-[2px_2px_0_#000]">${sfxText}</div>
             <div class="text-lg sm:text-2xl font-black text-white truncate drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">${title}</div>
@@ -488,7 +494,7 @@
         </div>
       </div>
     `;
-    setTimeout(() => { host.innerHTML = ''; }, 950);
+    setTimeout(() => { host.innerHTML = ''; }, 1250);
   }
 
   function getFxSvg(fxType) {
@@ -795,24 +801,28 @@
       const preview = calcSkillPreview(G.player, G.ai, s);
       const dmgLabel = preview.hits > 1 ? `${preview.perHitDmg}×${preview.hits}` : `${preview.finalDmg}`;
 
+      const fxFile = FX_BG_MAP[s.fx] || 'slash';
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.disabled = disabled;
-      btn.className = `manga-btn w-full text-left px-2.5 py-2 rounded-xl flex flex-col justify-between gap-1 ${disabled ? 'bg-slate-200' : 'bg-white hover:bg-amber-50'}`;
+      btn.className = `manga-btn w-full text-left px-2 py-2 rounded-xl flex items-center gap-2.5 ${disabled ? 'bg-slate-200' : 'bg-white hover:bg-amber-50'}`;
       btn.innerHTML = `
-        <div class="flex items-start justify-between gap-1.5 w-full">
-          <span class="text-[11px] font-black text-slate-900 leading-tight">${G.lang === 'zh' ? s.zh : s.en}</span>
-          <div class="shrink-0 font-mono-lab text-[10px] font-black flex items-center gap-1">
-            ${s.cost.atp > 0 ? `<span class="px-1 py-0.5 rounded bg-amber-200 border border-slate-900 text-slate-900">⚡${s.cost.atp}</span>` : ''}
-            ${costMat > 0 ? `<span class="px-1 py-0.5 rounded bg-emerald-200 border border-slate-900 text-slate-900">🧪${costMat}</span>` : ''}
-            ${s.cost.atp === 0 && costMat === 0 ? `<span class="px-1 py-0.5 rounded bg-cyan-200 border border-slate-900 text-slate-900">${t('freeLbl')}</span>` : ''}
+        <img src="assets/fx/${fxFile}.jpg" alt="${fxFile}" class="w-14 h-14 rounded-lg border-2 border-slate-900 object-cover shrink-0 bg-slate-900 shadow-[2px_2px_0_#111827]"/>
+        <div class="min-w-0 flex-1 flex flex-col justify-between gap-1">
+          <div class="flex items-start justify-between gap-1.5 w-full">
+            <span class="text-[11px] font-black text-slate-900 leading-tight">${G.lang === 'zh' ? s.zh : s.en}</span>
+            <div class="shrink-0 font-mono-lab text-[10px] font-black flex items-center gap-1">
+              ${s.cost.atp > 0 ? `<span class="px-1 py-0.5 rounded bg-amber-200 border border-slate-900 text-slate-900">⚡${s.cost.atp}</span>` : ''}
+              ${costMat > 0 ? `<span class="px-1 py-0.5 rounded bg-emerald-200 border border-slate-900 text-slate-900">🧪${costMat}</span>` : ''}
+              ${s.cost.atp === 0 && costMat === 0 ? `<span class="px-1 py-0.5 rounded bg-cyan-200 border border-slate-900 text-slate-900">${t('freeLbl')}</span>` : ''}
+            </div>
           </div>
+          <div class="flex items-center gap-1 flex-wrap">
+            ${s.dmgBase ? `<span class="text-[9px] font-mono-lab font-black px-1 py-0.2 rounded bg-rose-100 border border-slate-900/40 text-rose-800">${t('estDmg')}: ${dmgLabel}</span>` : ''}
+            ${getSkillTagsHtml(s)}
+          </div>
+          <div class="text-[9.5px] text-slate-600 leading-tight">${G.lang === 'zh' ? s.descZh : s.descEn}</div>
         </div>
-        <div class="flex items-center gap-1 flex-wrap">
-          ${s.dmgBase ? `<span class="text-[9px] font-mono-lab font-black px-1 py-0.2 rounded bg-rose-100 border border-slate-900/40 text-rose-800">${t('estDmg')}: ${dmgLabel}</span>` : ''}
-          ${getSkillTagsHtml(s)}
-        </div>
-        <div class="text-[9.5px] text-slate-600 leading-tight">${G.lang === 'zh' ? s.descZh : s.descEn}</div>
       `;
       if (!disabled) {
         btn.onclick = () => {
@@ -1666,7 +1676,7 @@
             return `
               <div class="manga-panel-sm p-3 bg-white flex flex-col gap-2">
                 <div class="flex items-center gap-3">
-                  <img src="${o.img}" alt="${o.en}" onerror="imgFallback(this, '${o.id}')" class="w-14 h-14 rounded-xl border-2 border-slate-900 object-cover shrink-0"/>
+                  <img src="${o.img}" alt="${o.en}" onerror="imgFallback(this, '${o.id}')" class="w-20 h-20 rounded-xl border-2 border-slate-900 object-cover shrink-0 shadow-[2px_2px_0_#111827]"/>
                   <div class="min-w-0">
                     <div class="font-black text-sm text-slate-900">${zh ? o.zh : o.en}</div>
                     <div class="text-xs font-mono-lab font-bold text-slate-700">${zh ? k.zh : k.en} | ♥ ${o.hp} | ⚔ ${o.atk}</div>
@@ -1693,7 +1703,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             ${Object.values(window.MBTI_TYPES).map((s) => `
               <div class="manga-panel-sm school-${s.id} p-3 flex items-center gap-3 bg-white">
-                <img src="${s.img}" alt="${s.id}" class="w-14 h-14 rounded-xl border-2 border-slate-900 object-cover shrink-0"/>
+                <img src="${s.img}" alt="${s.id}" class="w-20 h-20 rounded-xl border-2 border-slate-900 object-cover shrink-0 shadow-[2px_2px_0_#111827]"/>
                 <div>
                   <div class="font-black text-sm" style="color: var(--school-color);">${zh ? s.zh : s.en}</div>
                   <div class="text-xs text-slate-700">${zh ? s.synergyZh : s.synergyEn}</div>
@@ -1709,7 +1719,7 @@
               return `
                 <div class="manga-panel-sm p-3 bg-white text-xs space-y-1.5">
                   <div class="flex items-start gap-2.5">
-                    <img src="${m.img}" alt="${m.charEn}" onerror="this.onerror=null; this.src='${m.fallbackImg || sc.img}';" class="w-14 h-14 rounded-xl border-2 border-slate-900 object-cover shrink-0"/>
+                    <img src="${m.img}" alt="${m.charEn}" onerror="this.onerror=null; this.src='${m.fallbackImg || sc.img}';" class="w-20 h-20 rounded-xl border-2 border-slate-900 object-cover shrink-0 shadow-[2px_2px_0_#111827]"/>
                     <div class="min-w-0 flex-1">
                       <div class="font-black text-slate-900">${m.id} · ${zh ? m.charZh : m.charEn} (${m.age}y)</div>
                       <div class="text-[11px] font-bold text-sky-800">${zh ? m.originZh : m.originEn} · ${zh ? m.zh : m.en}</div>

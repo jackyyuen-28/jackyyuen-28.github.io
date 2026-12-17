@@ -413,7 +413,7 @@ body {
 .cutin-strip {
   width: 100%;
   max-width: 980px;
-  height: 150px;
+  height: 188px;
   background: linear-gradient(95deg, #111827 0%, #1e293b 55%, #0f172a 100%);
   border-top: 5px solid #facc15;
   border-bottom: 5px solid #facc15;
@@ -425,7 +425,7 @@ body {
   position: relative;
   overflow: hidden;
   transform: skewY(-2deg);
-  animation: cutinSlide 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: cutinSlide 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .cutin-strip.is-ai {
@@ -436,12 +436,13 @@ body {
 .cutin-fx-bg {
   position: absolute;
   inset: 0;
+  z-index: 1;
   background-size: cover;
   background-position: center;
-  opacity: 0.72;
-  filter: contrast(1.12) saturate(1.18);
+  opacity: 0.96;
+  filter: contrast(1.12) saturate(1.2);
   transform: scale(1.06);
-  animation: cutinBgZoom 0.95s ease-out forwards;
+  animation: cutinBgZoom 1.25s ease-out forwards;
   pointer-events: none;
 }
 
@@ -449,7 +450,8 @@ body {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(92deg, rgba(15, 23, 42, 0.86) 0%, rgba(15, 23, 42, 0.62) 48%, rgba(15, 23, 42, 0.25) 100%);
+  z-index: 2;
+  background: linear-gradient(92deg, rgba(15, 23, 42, 0.72) 0%, rgba(15, 23, 42, 0.30) 48%, rgba(15, 23, 42, 0.04) 100%);
   pointer-events: none;
 }
 
@@ -461,6 +463,7 @@ body {
 .cutin-speedlines {
   position: absolute;
   inset: 0;
+  z-index: 3;
   background: repeating-linear-gradient(
     -18deg,
     rgba(255, 255, 255, 0.08) 0px,

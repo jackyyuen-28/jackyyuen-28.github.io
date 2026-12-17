@@ -313,10 +313,10 @@ window.MBTI_ROSTER = [
   {
     id: 'INTJ', type: 'NT', zh: '系統架構師', en: 'System Architect',
     charZh: 'Elisa Nguyen', charEn: 'Elisa Nguyen', age: 19,
-    originZh: '🇻🇳 越南國家大學・合成基因電路研', originEn: '🇻🇳 VNU-HCMC SynBio Lab',
+    originZh: '🇻🇳 越南國家大學・19歲合成基因電路教授', originEn: '🇻🇳 VNU-HCMC · 19yo SynBio Professor',
     img: 'assets/commanders/intj.jpg', fallbackImg: 'assets/commanders/nt.jpg',
-    descZh: '黑長髮大眼鏡下藏著不服輸的倔強笑意，冷靜推演全局、腦中永遠模擬五步後的基因調控迴路。',
-    descEn: 'Behind her oversized glasses lies a stubborn, confident smile—an unyielding strategist simulating gene circuits five turns ahead.',
+    descZh: '19 歲高智商黑長髮越南教授，大眼鏡下藏著不服輸的倔強笑意，冷靜推演全局、腦中永遠模擬五步後的基因調控迴路。',
+    descEn: 'A 19-year-old genius Vietnamese professor with long black hair. Behind her oversized glasses lies a stubborn, confident smile—simulating gene circuits five turns ahead.',
     synbioZh: '多層次合成基因電路（Logic Gates）與人工染色體架構設計',
     synbioEn: 'Multi-layer synthetic logic gates & artificial chromosome architecture',
     careersZh: 'CRISPR 基因治療架構師 · 計算生物資訊研究員 · 合成生物系統工程師',
