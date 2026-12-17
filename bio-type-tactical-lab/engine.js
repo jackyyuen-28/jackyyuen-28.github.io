@@ -98,6 +98,7 @@
   // ---------------- SETUP SCREEN ----------------
   function renderSetup() {
     renderSetupMbti();
+    renderMbtiProfile();
     renderSetupOrganisms();
     renderSetupRoster();
     renderOrgPreview();
@@ -115,20 +116,20 @@
       const isSel = G.player.mbti && G.player.mbti.id === m.id;
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = `mbti-card school-${m.type} p-2.5 text-left flex flex-col gap-1.5 ${isSel ? 'is-selected' : ''}`;
+      card.className = `mbti-card school-${m.type} p-2 text-left flex flex-col gap-1 ${isSel ? 'is-selected' : ''}`;
       card.innerHTML = `
         <div class="flex items-center justify-between gap-1">
-          <span class="text-[10px] font-black px-1.5 py-0.5 rounded border-2 border-slate-900" style="background: var(--school-bg); color: var(--school-color);">${m.type}</span>
+          <span class="text-[9.5px] font-black px-1.5 py-0.5 rounded border-2 border-slate-900" style="background: var(--school-bg); color: var(--school-color);">${m.type}</span>
           <span class="font-mono-lab text-xs font-extrabold text-slate-900">${m.id}</span>
         </div>
         <div class="flex items-center gap-2">
-          <img src="${school.img}" alt="${m.id}" class="w-10 h-10 rounded-lg border-2 border-slate-900 object-cover shrink-0 bg-white"/>
+          <img src="${m.img}" alt="${m.id}" onerror="this.onerror=null; this.src='${m.fallbackImg || school.img}';" class="w-10 h-10 rounded-lg border-2 border-slate-900 object-cover shrink-0 bg-white"/>
           <div class="min-w-0">
-            <div class="text-xs font-black text-slate-900 truncate">${G.lang === 'zh' ? m.zh : m.en}</div>
-            <div class="text-[10px] text-slate-600 leading-tight line-clamp-2">${G.lang === 'zh' ? m.descZh : m.descEn}</div>
+            <div class="text-xs font-black text-slate-900 truncate">${G.lang === 'zh' ? m.charZh : m.charEn}</div>
+            <div class="text-[10px] font-bold text-slate-700 truncate">${G.lang === 'zh' ? m.zh : m.en}</div>
           </div>
         </div>
-        <div class="mt-auto text-[10px] font-bold px-2 py-1 rounded border border-slate-900/30 bg-slate-100 text-slate-800 truncate">
+        <div class="mt-auto text-[9.5px] font-bold px-1.5 py-0.5 rounded border border-slate-900/30 bg-slate-100 text-slate-800 truncate">
           ⚡ ${G.lang === 'zh' ? skill.zh : skill.en}
         </div>
       `;
@@ -136,11 +137,63 @@
         if (window.SFX) window.SFX.play('click');
         G.player.mbti = m;
         renderSetupMbti();
+        renderMbtiProfile();
         updateSynergyBanner();
         checkSetupReady();
       };
       grid.appendChild(card);
     });
+  }
+
+  function renderMbtiProfile() {
+    const box = document.getElementById('setup-mbti-profile');
+    if (!box) return;
+    const m = G.player.mbti;
+    if (!m) {
+      box.innerHTML = `<div class="text-xs font-bold text-slate-600 py-3 text-center">${t('profileEmptyHint')}</div>`;
+      return;
+    }
+    const zh = G.lang === 'zh';
+    const school = window.MBTI_TYPES[m.type];
+    const skill = window.MBTI_SKILLS[m.skill];
+    const careers = (zh ? m.careersZh : m.careersEn).split('·').map((c) => c.trim());
+
+    box.innerHTML = `
+      <div class="flex items-center justify-between gap-2 border-b-2 border-slate-900 pb-1.5 mb-2">
+        <span class="text-[10px] font-mono-lab font-black uppercase tracking-wider text-slate-700">${t('profileTitle')}</span>
+        <span class="text-[10px] font-black px-2 py-0.5 rounded border border-slate-900 school-${m.type}" style="background: var(--school-bg); color: var(--school-color);">${m.id} · ${zh ? school.zh : school.en}</span>
+      </div>
+      <div class="flex items-start gap-3">
+        <img src="${m.img}" alt="${m.charEn}" onerror="this.onerror=null; this.src='${m.fallbackImg || school.img}';" class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl border-2 border-slate-900 shadow-[3px_3px_0_#111827] object-cover shrink-0 bg-white"/>
+        <div class="min-w-0 flex-1 space-y-1">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-sm sm:text-base font-black text-slate-900">${zh ? m.charZh : m.charEn}</span>
+            <span class="text-[10px] font-mono-lab font-bold px-1.5 py-0.5 rounded bg-slate-900 text-amber-300">${m.age}y</span>
+            <span class="text-xs font-bold text-slate-700">${zh ? m.zh : m.en}</span>
+          </div>
+          <div class="text-[11px] font-bold text-sky-800">${zh ? m.originZh : m.originEn}</div>
+          <div class="text-[11px] text-slate-700 leading-snug">${zh ? m.descZh : m.descEn}</div>
+        </div>
+      </div>
+      <div class="mt-2.5 p-2 rounded-xl border-2 border-slate-900 bg-amber-50 text-xs font-bold text-slate-900 italic">
+        💬 ${zh ? m.quoteZh : m.quoteEn}
+      </div>
+      <div class="mt-2 space-y-1.5 text-[11px]">
+        <div class="p-1.5 rounded-lg border border-slate-900/25 bg-cyan-50">
+          <span class="font-black text-cyan-950">🧬 ${t('profileSpecialty')}: </span>
+          <span class="font-bold text-slate-800">${zh ? m.synbioZh : m.synbioEn}</span>
+        </div>
+        <div class="p-1.5 rounded-lg border border-slate-900/25 bg-emerald-50">
+          <div class="font-black text-emerald-950 mb-1">🎓 ${t('profileCareers')}:</div>
+          <div class="flex flex-wrap gap-1">
+            ${careers.map((c) => `<span class="px-1.5 py-0.5 rounded border border-slate-900/40 bg-white text-[10px] font-bold text-slate-800">${c}</span>`).join('')}
+          </div>
+        </div>
+        <div class="p-1.5 rounded-lg border border-slate-900/25 bg-violet-50">
+          <span class="font-black text-violet-950">⚡ ${t('profileSkill')}: ${zh ? skill.zh : skill.en}</span> — <span class="text-slate-700">${zh ? skill.descZh : skill.descEn}</span>
+        </div>
+      </div>
+    `;
   }
 
   function renderSetupOrganisms() {
@@ -208,12 +261,12 @@
           <div class="text-[10px] text-slate-600">${G.lang === 'zh' ? k.zh : k.en} — ${G.lang === 'zh' ? o.descZh : o.descEn}</div>
         </div>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
         ${o.skills.map((s) => `
           <div class="p-1.5 rounded-lg border border-slate-900/25 bg-white text-[10px]">
             <div class="flex items-center justify-between font-black text-slate-900">
               <span class="truncate">${G.lang === 'zh' ? s.zh : s.en}</span>
-              <span class="font-mono-lab text-[9px] text-amber-700">⚡${s.cost.atp} 🧪${s.cost.mat}</span>
+              <span class="font-mono-lab text-[9px] text-amber-700 shrink-0">⚡${s.cost.atp} 🧪${s.cost.mat}</span>
             </div>
             <div class="text-[9px] text-slate-600 leading-snug mt-0.5">${G.lang === 'zh' ? s.descZh : s.descEn}</div>
           </div>
@@ -274,7 +327,7 @@
     return {
       ...o,
       maxHp: o.hp,
-      status: { bleed: 0, weaken: 0, weakenImmune: 0 },
+      status: { bleed: 0, weaken: 0, weakenImmune: 0, shield: 0, regen: 0, overcharge: 0, burn: 0 },
       plasmids: []
     };
   }
@@ -361,14 +414,29 @@
     const dOrg = defSide.roster[defSide.activeIdx];
     const actAtk = getActAtk(aOrg);
     const synergyBonus = (atkSide.mbti.type === 'NT' && aOrg.kingdom === 'Virus') ? 5 : 0;
+    let condBonus = 0;
+    if (skill.executeBonus && dOrg && dOrg.hp < dOrg.maxHp * 0.5) condBonus += skill.executeBonus;
+    if (skill.selfLowBonus && aOrg && aOrg.hp < aOrg.maxHp * 0.5) condBonus += skill.selfLowBonus;
     const fKingdom = window.KINGDOMS[aOrg.kingdom].beats === dOrg.kingdom ? 1.5 : 1.0;
     const fMbti = window.MBTI_TYPES[atkSide.mbti.type].beats === defSide.mbti.type ? 1.2 : 1.0;
-    const finalDmg = skill.dmgBase ? Math.floor((skill.dmgBase + actAtk + synergyBonus) * fKingdom * fMbti) : 0;
-    return { actAtk, synergyBonus, fKingdom, fMbti, finalDmg };
+    const fOver = aOrg.status.overcharge > 0 ? 1.4 : 1.0;
+    const hits = skill.multiHit || 1;
+    const perHitDmg = skill.dmgBase ? Math.floor((skill.dmgBase + actAtk + synergyBonus + condBonus) * fKingdom * fMbti * fOver) : 0;
+    const finalDmg = perHitDmg * hits;
+    return { actAtk, synergyBonus, condBonus, fKingdom, fMbti, fOver, hits, perHitDmg, finalDmg };
   }
 
   // ---------------- VFX & MANGA CUT-INS ----------------
-  function showMangaCutIn(imgSrc, title, subtitle, sfxText, isAi = false) {
+  function triggerArenaShake() {
+    const arena = document.getElementById('battle-arena');
+    if (!arena) return;
+    arena.classList.remove('arena-shake');
+    void arena.offsetWidth;
+    arena.classList.add('arena-shake');
+    setTimeout(() => arena.classList.remove('arena-shake'), 380);
+  }
+
+  function showMangaCutIn(imgSrc, title, subtitle, sfxText, isAi = false, tagline = '') {
     const host = document.getElementById('cutin-host');
     if (!host) return;
     host.innerHTML = `
@@ -380,6 +448,7 @@
             <div class="font-manga-display text-xl sm:text-3xl text-amber-300 tracking-wider drop-shadow-[2px_2px_0_#000]">${sfxText}</div>
             <div class="text-lg sm:text-2xl font-black text-white truncate">${title}</div>
             <div class="text-xs sm:text-sm font-bold text-cyan-300 truncate">${subtitle}</div>
+            ${tagline ? `<div class="text-[11px] font-black text-amber-200 italic truncate mt-0.5">${tagline}</div>` : ''}
           </div>
         </div>
       </div>
@@ -390,7 +459,14 @@
   function getFxSvg(fxType) {
     const svgs = {
       slash: '<svg class="w-28 h-28 fx-anim" viewBox="0 0 120 120"><path d="M16,104 L104,16" stroke="#facc15" stroke-width="12" stroke-linecap="round"/><path d="M16,104 L104,16" stroke="#111827" stroke-width="4" stroke-linecap="round"/><path d="M28,28 L92,92" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/></svg>',
+      flurry: '<svg class="w-32 h-32 fx-anim" viewBox="0 0 120 120"><path d="M14,92 L96,14" stroke="#facc15" stroke-width="9" stroke-linecap="round"/><path d="M24,108 L108,32" stroke="#38bdf8" stroke-width="9" stroke-linecap="round"/><path d="M18,32 L102,96" stroke="#f43f5e" stroke-width="8" stroke-linecap="round"/></svg>',
+      pierce: '<svg class="w-32 h-32 fx-anim" viewBox="0 0 120 120"><polygon points="60,6 76,54 114,60 76,66 60,114 44,66 6,60 44,54" fill="#22d3ee" stroke="#111827" stroke-width="4"/><circle cx="60" cy="60" r="14" fill="#ffffff"/></svg>',
       toxin: '<svg class="w-28 h-28 fx-anim" viewBox="0 0 120 120"><circle cx="42" cy="48" r="18" fill="#a855f7" stroke="#111827" stroke-width="4"/><circle cx="76" cy="40" r="14" fill="#22c55e" stroke="#111827" stroke-width="4"/><circle cx="62" cy="78" r="22" fill="#9333ea" stroke="#111827" stroke-width="4"/></svg>',
+      burn: '<svg class="w-32 h-32 fx-anim" viewBox="0 0 120 120"><path d="M60,8 C78,34 98,48 90,78 C84,100 36,104 30,78 C24,52 44,36 60,8 Z" fill="#f97316" stroke="#111827" stroke-width="4"/><path d="M60,34 C70,52 78,62 72,80 C66,94 50,94 46,80 C42,66 52,52 60,34 Z" fill="#fef08a"/></svg>',
+      shield: '<svg class="w-28 h-28 fx-anim" viewBox="0 0 120 120"><polygon points="60,10 104,28 96,76 60,110 24,76 16,28" fill="#38bdf8" stroke="#111827" stroke-width="5"/><polygon points="60,24 88,36 82,72 60,96 38,72 32,36" fill="#e0f2fe"/></svg>',
+      regen: '<svg class="w-28 h-28 fx-anim" viewBox="0 0 120 120"><circle cx="60" cy="60" r="42" fill="none" stroke="#10b981" stroke-width="10" stroke-dasharray="18 8"/><rect x="50" y="28" width="20" height="64" rx="4" fill="#34d399" stroke="#111827" stroke-width="3"/><rect x="28" y="50" width="64" height="20" rx="4" fill="#34d399" stroke="#111827" stroke-width="3"/></svg>',
+      overcharge: '<svg class="w-32 h-32 fx-anim" viewBox="0 0 120 120"><polygon points="68,8 22,62 56,62 44,112 98,52 64,52" fill="#facc15" stroke="#111827" stroke-width="4.5"/><circle cx="60" cy="60" r="46" fill="none" stroke="#f59e0b" stroke-width="6" stroke-dasharray="10 6"/></svg>',
+      cardDraw: '<svg class="w-28 h-28 fx-anim" viewBox="0 0 120 120"><rect x="24" y="28" width="46" height="66" rx="6" transform="rotate(-10 47 61)" fill="#e0f2fe" stroke="#111827" stroke-width="4"/><rect x="48" y="24" width="46" height="66" rx="6" transform="rotate(8 71 57)" fill="#fde047" stroke="#111827" stroke-width="4"/></svg>',
       heal: '<svg class="w-28 h-28 fx-anim" viewBox="0 0 120 120"><rect x="48" y="20" width="24" height="80" rx="5" fill="#34d399" stroke="#111827" stroke-width="4"/><rect x="20" y="48" width="80" height="24" rx="5" fill="#34d399" stroke="#111827" stroke-width="4"/></svg>',
       energy: '<svg class="w-28 h-28 fx-anim" viewBox="0 0 120 120"><polygon points="68,12 28,64 58,64 46,108 92,52 62,52" fill="#facc15" stroke="#111827" stroke-width="4"/></svg>',
       beam: '<svg class="w-28 h-28 fx-anim" viewBox="0 0 120 120"><circle cx="60" cy="60" r="44" fill="#38bdf8" opacity="0.85" stroke="#111827" stroke-width="4"/><circle cx="60" cy="60" r="22" fill="#ffffff"/></svg>',
@@ -409,13 +485,13 @@
     setTimeout(() => { el.innerHTML = ''; }, 600);
   }
 
-  function showDmgPopup(side, text, colorClass = 'bg-amber-300 text-slate-900') {
+  function showDmgPopup(side, text, colorClass = 'bg-amber-300 text-slate-900', yOffset = 8) {
     const hostId = side === G.ai ? 'ai-ava-wrap' : 'p-ava-wrap';
     const host = document.getElementById(hostId);
     if (!host) return;
     const pop = document.createElement('div');
     pop.className = `dmg-burst ${colorClass}`;
-    pop.style.top = '8px';
+    pop.style.top = `${yOffset}px`;
     pop.style.right = '-8px';
     pop.textContent = text;
     host.appendChild(pop);
@@ -431,14 +507,28 @@
     setTimeout(() => el.classList.remove(animClass), 600);
   }
 
-  function dealDmg(targetSide, amt, isTrue = false) {
+  function dealDmg(targetSide, amt, isTrue = false, opts = {}) {
     const org = targetSide.roster[targetSide.activeIdx];
     if (!org || org.hp <= 0) return 0;
-    org.hp = Math.max(0, org.hp - amt);
-    triggerAnim(targetSide, 'anim-dmg');
-    showFxOnSide(targetSide, isTrue ? 'nuke' : 'slash');
-    showDmgPopup(targetSide, `-${amt}`, isTrue ? 'bg-rose-500 text-white' : 'bg-amber-300 text-slate-900');
-    return amt;
+    let remaining = amt;
+    if (!isTrue && !opts.pierce && org.status.shield > 0) {
+      const absorbed = Math.min(org.status.shield, remaining);
+      org.status.shield -= absorbed;
+      remaining -= absorbed;
+      if (absorbed > 0) {
+        showDmgPopup(targetSide, `🛡-${absorbed}`, 'bg-sky-300 text-slate-900', -10);
+      }
+    }
+    if (remaining > 0) {
+      org.hp = Math.max(0, org.hp - remaining);
+      triggerAnim(targetSide, 'anim-dmg');
+      showFxOnSide(targetSide, opts.fx || (isTrue ? 'nuke' : 'slash'));
+      const label = opts.pierce ? `⚡-${remaining}` : `-${remaining}`;
+      showDmgPopup(targetSide, label, isTrue || opts.pierce ? 'bg-rose-500 text-white' : 'bg-amber-300 text-slate-900', opts.yOffset || 8);
+    } else {
+      showFxOnSide(targetSide, 'shield');
+    }
+    return remaining;
   }
 
   function healOrg(side, amt) {
@@ -567,8 +657,10 @@
     // Player MBTI Commander Panel
     const pSchool = window.MBTI_TYPES[G.player.mbti.type];
     const pSkill = window.MBTI_SKILLS[G.player.mbti.skill];
-    document.getElementById('p-cmd-img').src = pSchool.img;
-    document.getElementById('p-mbti-id').textContent = `${G.player.mbti.id} · ${G.lang === 'zh' ? G.player.mbti.zh : G.player.mbti.en}`;
+    const cmdImg = document.getElementById('p-cmd-img');
+    cmdImg.onerror = () => { cmdImg.onerror = null; cmdImg.src = G.player.mbti.fallbackImg || pSchool.img; };
+    cmdImg.src = G.player.mbti.img || pSchool.img;
+    document.getElementById('p-mbti-id').textContent = `${G.player.mbti.id} · ${G.lang === 'zh' ? G.player.mbti.charZh : G.player.mbti.charEn}`;
     document.getElementById('p-mbti-skill-name').textContent = G.lang === 'zh' ? pSkill.zh : pSkill.en;
     document.getElementById('p-mbti-skill-desc').textContent = G.lang === 'zh' ? pSkill.descZh : pSkill.descEn;
     const mBtn = document.getElementById('btn-mbti');
@@ -613,6 +705,18 @@
 
   function renderStatusHtml(o) {
     let html = '';
+    if (o.status.shield > 0) {
+      html += `<span class="px-1.5 py-0.5 rounded border border-slate-900 bg-sky-200 text-sky-950 text-[10px] font-black">🛡 ${t('shieldTag')} ${o.status.shield}</span>`;
+    }
+    if (o.status.overcharge > 0) {
+      html += `<span class="px-1.5 py-0.5 rounded border border-slate-900 bg-amber-300 text-slate-900 text-[10px] font-black">⚡ ${t('overchargeTag')}</span>`;
+    }
+    if (o.status.regen > 0) {
+      html += `<span class="px-1.5 py-0.5 rounded border border-slate-900 bg-emerald-200 text-emerald-950 text-[10px] font-black">💚 ${t('regenTag')} ${o.status.regen}</span>`;
+    }
+    if (o.status.burn > 0) {
+      html += `<span class="px-1.5 py-0.5 rounded border border-slate-900 bg-orange-300 text-orange-950 text-[10px] font-black">🔥 ${t('burnTag')} ${o.status.burn}</span>`;
+    }
     if (o.status.bleed > 0) {
       html += `<span class="px-1.5 py-0.5 rounded border border-slate-900 bg-rose-200 text-rose-900 text-[10px] font-black">🩸 ${t('bleedTag')} ${o.status.bleed}</span>`;
     }
@@ -623,6 +727,19 @@
       html += `<span class="px-1.5 py-0.5 rounded border border-slate-900 bg-emerald-200 text-emerald-900 text-[10px] font-black">🛡 ${t('immuneTag')}</span>`;
     }
     return html;
+  }
+
+  function getSkillTagsHtml(s) {
+    const pills = [];
+    if (s.multiHit) pills.push(`<span class="px-1 py-0.2 rounded bg-amber-300 border border-slate-900/50 text-[8.5px] font-black text-slate-900">${s.multiHit}-HIT</span>`);
+    if (s.pierce) pills.push(`<span class="px-1 py-0.2 rounded bg-cyan-200 border border-slate-900/50 text-[8.5px] font-black text-cyan-950">PIERCE</span>`);
+    if (s.overcharge) pills.push(`<span class="px-1 py-0.2 rounded bg-yellow-200 border border-slate-900/50 text-[8.5px] font-black text-amber-900">×1.4</span>`);
+    if (s.shield) pills.push(`<span class="px-1 py-0.2 rounded bg-sky-200 border border-slate-900/50 text-[8.5px] font-black text-sky-900">🛡+${s.shield}</span>`);
+    if (s.burn) pills.push(`<span class="px-1 py-0.2 rounded bg-orange-200 border border-slate-900/50 text-[8.5px] font-black text-orange-900">🔥${s.burn}T</span>`);
+    if (s.regen) pills.push(`<span class="px-1 py-0.2 rounded bg-emerald-200 border border-slate-900/50 text-[8.5px] font-black text-emerald-900">💚${s.regen}T</span>`);
+    if (s.drawCards) pills.push(`<span class="px-1 py-0.2 rounded bg-indigo-200 border border-slate-900/50 text-[8.5px] font-black text-indigo-900">+${s.drawCards} CARD</span>`);
+    if (s.stealAtp || s.stealMat) pills.push(`<span class="px-1 py-0.2 rounded bg-fuchsia-200 border border-slate-900/50 text-[8.5px] font-black text-fuchsia-900">STEAL</span>`);
+    return pills.join('');
   }
 
   function renderPlasmidsHtml(o) {
@@ -641,24 +758,26 @@
       const canAfford = G.player.res.atp >= s.cost.atp && G.player.res.mat >= costMat;
       const disabled = G.turn !== 'player' || !canAfford || G.screen === 'end';
       const preview = calcSkillPreview(G.player, G.ai, s);
+      const dmgLabel = preview.hits > 1 ? `${preview.perHitDmg}×${preview.hits}` : `${preview.finalDmg}`;
 
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.disabled = disabled;
-      btn.className = `manga-btn w-full text-left px-3 py-2 rounded-xl flex items-center justify-between gap-2 ${disabled ? 'bg-slate-200' : 'bg-white hover:bg-amber-50'}`;
+      btn.className = `manga-btn w-full text-left px-2.5 py-2 rounded-xl flex flex-col justify-between gap-1 ${disabled ? 'bg-slate-200' : 'bg-white hover:bg-amber-50'}`;
       btn.innerHTML = `
-        <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="text-xs font-black text-slate-900">${G.lang === 'zh' ? s.zh : s.en}</span>
-            ${s.dmgBase ? `<span class="text-[10px] font-mono-lab font-black px-1.5 py-0.5 rounded bg-rose-100 border border-slate-900/40 text-rose-800">${t('estDmg')}: ${preview.finalDmg}</span>` : ''}
+        <div class="flex items-start justify-between gap-1.5 w-full">
+          <span class="text-[11px] font-black text-slate-900 leading-tight">${G.lang === 'zh' ? s.zh : s.en}</span>
+          <div class="shrink-0 font-mono-lab text-[10px] font-black flex items-center gap-1">
+            ${s.cost.atp > 0 ? `<span class="px-1 py-0.5 rounded bg-amber-200 border border-slate-900 text-slate-900">⚡${s.cost.atp}</span>` : ''}
+            ${costMat > 0 ? `<span class="px-1 py-0.5 rounded bg-emerald-200 border border-slate-900 text-slate-900">🧪${costMat}</span>` : ''}
+            ${s.cost.atp === 0 && costMat === 0 ? `<span class="px-1 py-0.5 rounded bg-cyan-200 border border-slate-900 text-slate-900">${t('freeLbl')}</span>` : ''}
           </div>
-          <div class="text-[10px] text-slate-600 leading-tight mt-0.5">${G.lang === 'zh' ? s.descZh : s.descEn}</div>
         </div>
-        <div class="shrink-0 font-mono-lab text-[11px] font-black flex items-center gap-1.5">
-          ${s.cost.atp > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-200 border border-slate-900 text-slate-900">⚡${s.cost.atp}</span>` : ''}
-          ${costMat > 0 ? `<span class="px-1.5 py-0.5 rounded bg-emerald-200 border border-slate-900 text-slate-900">🧪${costMat}</span>` : ''}
-          ${s.cost.atp === 0 && costMat === 0 ? `<span class="px-1.5 py-0.5 rounded bg-cyan-200 border border-slate-900 text-slate-900">${t('freeLbl')}</span>` : ''}
+        <div class="flex items-center gap-1 flex-wrap">
+          ${s.dmgBase ? `<span class="text-[9px] font-mono-lab font-black px-1 py-0.2 rounded bg-rose-100 border border-slate-900/40 text-rose-800">${t('estDmg')}: ${dmgLabel}</span>` : ''}
+          ${getSkillTagsHtml(s)}
         </div>
+        <div class="text-[9.5px] text-slate-600 leading-tight">${G.lang === 'zh' ? s.descZh : s.descEn}</div>
       `;
       if (!disabled) {
         btn.onclick = () => {
@@ -1099,6 +1218,7 @@
     const aOrg = atkSide.roster[atkSide.activeIdx];
     const dOrg = defSide.roster[defSide.activeIdx];
     const isAi = atkSide === G.ai;
+    const tagline = G.lang === 'zh' ? (skill.taglineZh || '') : (skill.taglineEn || '');
 
     triggerAnim(atkSide, isAi ? 'anim-atk-ai' : 'anim-atk');
     showMangaCutIn(
@@ -1106,35 +1226,84 @@
       G.lang === 'zh' ? aOrg.zh : aOrg.en,
       G.lang === 'zh' ? skill.zh : skill.en,
       skill.sfx || 'ATTACK!!',
-      isAi
+      isAi,
+      tagline
     );
     logSys(G.lang === 'zh' ? `${aOrg.zh} 發動【${skill.zh}】！` : `${aOrg.en} used ${skill.en}!`);
 
     setTimeout(() => {
       if (G.screen === 'end') return;
+      let totalDealt = 0;
+
       if (skill.dmgBase) {
         const preview = calcSkillPreview(atkSide, defSide, skill);
         const isSuper = preview.fKingdom > 1 || preview.fMbti > 1;
+        if (preview.fOver > 1) aOrg.status.overcharge = 0;
+
+        if (isSuper || (skill.dmgBase >= 25) || preview.hits > 1) {
+          triggerArenaShake();
+        }
         if (window.SFX) window.SFX.play(isSuper ? 'superEffective' : 'attack');
-        dealDmg(defSide, preview.finalDmg, false);
-        showFxOnSide(defSide, skill.fx || 'slash');
+
+        if (preview.hits > 1) {
+          for (let h = 0; h < preview.hits; h++) {
+            setTimeout(() => {
+              if (G.screen === 'end' || dOrg.hp <= 0) return;
+              const dealt = dealDmg(defSide, preview.perHitDmg, false, { pierce: !!skill.pierce, fx: skill.fx || 'flurry', yOffset: -6 + h * 18 });
+              totalDealt += dealt;
+              if (h === preview.hits - 1) {
+                checkDeath(defSide);
+                updateBattleUI();
+              }
+            }, h * 140);
+          }
+        } else {
+          totalDealt = dealDmg(defSide, preview.finalDmg, false, { pierce: !!skill.pierce, fx: skill.fx || 'slash' });
+        }
 
         if (isSuper) {
-          logSys(G.lang === 'zh' ? `💥 屬性克制！造成 ${preview.finalDmg} 點傷害！` : `💥 Counter Hit! Dealt ${preview.finalDmg} damage!`);
+          logSys(G.lang === 'zh' ? `💥 屬性克制！總傷害 ${preview.finalDmg}！` : `💥 Counter Hit! ${preview.finalDmg} total damage!`);
         }
         if (skill.lifesteal) {
           const healed = Math.floor(preview.finalDmg * skill.lifesteal);
           healOrg(atkSide, healed);
         }
       } else {
-        if (window.SFX) window.SFX.play(skill.heal ? 'heal' : 'equip');
+        if (window.SFX) window.SFX.play(skill.heal || skill.regen ? 'heal' : 'equip');
         showFxOnSide(atkSide, skill.fx || 'energy');
       }
 
       if (skill.heal) healOrg(atkSide, skill.heal);
+      if (skill.shield) {
+        aOrg.status.shield += skill.shield;
+        showFxOnSide(atkSide, 'shield');
+        showDmgPopup(atkSide, `+🛡${skill.shield}`, 'bg-sky-300 text-slate-900', -6);
+      }
+      if (skill.regen) aOrg.status.regen = Math.max(aOrg.status.regen, skill.regen);
+      if (skill.overcharge) {
+        aOrg.status.overcharge = 1;
+        showFxOnSide(atkSide, 'overcharge');
+      }
       if (skill.clearSelfWeaken) aOrg.status.weaken = 0;
       if (skill.giveAtp) atkSide.res.atp = Math.min(10, atkSide.res.atp + skill.giveAtp);
       if (skill.giveMat) atkSide.res.mat = Math.min(10, atkSide.res.mat + skill.giveMat);
+      if (skill.drawCards) {
+        for (let d = 0; d < skill.drawCards; d++) drawCard(atkSide);
+      }
+      if (skill.stealAtp) {
+        const stolenA = Math.min(defSide.res.atp, skill.stealAtp);
+        defSide.res.atp -= stolenA;
+        atkSide.res.atp = Math.min(10, atkSide.res.atp + stolenA);
+      }
+      if (skill.stealMat) {
+        const stolenM = Math.min(defSide.res.mat, skill.stealMat);
+        defSide.res.mat -= stolenM;
+        atkSide.res.mat = Math.min(10, atkSide.res.mat + stolenM);
+      }
+      if (skill.burn) {
+        dOrg.status.burn = Math.max(dOrg.status.burn, skill.burn);
+        showFxOnSide(defSide, 'burn');
+      }
       if (skill.effect) {
         if (skill.effect.type === 'weaken' && dOrg.status.weakenImmune > 0) {
           logSys(G.lang === 'zh' ? `${dOrg.zh} 免疫了虛弱效果！` : `${dOrg.en} resisted Weaken!`);
@@ -1219,8 +1388,18 @@
     if (side.mbti.type === 'NF' && o.kingdom === 'Plant') {
       healOrg(side, 10);
     }
-    if (o.status.bleed > 0) {
-      dealDmg(side, 5, true);
+    if (o.status.regen > 0) {
+      healOrg(side, 10);
+      o.status.regen--;
+    }
+    if (o.status.burn > 0 && o.hp > 0) {
+      dealDmg(side, 6, true, { fx: 'burn' });
+      logSys(G.lang === 'zh' ? `🔥 ${o.zh} 受到 6 點灼燒傷害` : `🔥 ${o.en} took 6 Burn damage`, true);
+      o.status.burn--;
+      checkDeath(side);
+    }
+    if (o.status.bleed > 0 && o.hp > 0) {
+      dealDmg(side, 5, true, { fx: 'toxin' });
       logSys(G.lang === 'zh' ? `🩸 ${o.zh} 受到 5 點流血傷害` : `🩸 ${o.en} took 5 Bleed damage`, true);
       o.status.bleed--;
       checkDeath(side);
@@ -1326,8 +1505,9 @@
             let costMat = s.cost.mat;
             if (G.ai.mbti.type === 'SP' && org.kingdom === 'Fungi') costMat = Math.max(0, costMat - 1);
             if (G.ai.res.atp >= s.cost.atp && G.ai.res.mat >= costMat) {
-              let sc = (s.dmgBase || 0) + (s.heal || 0) * 1.4 + (s.giveAtp || 0) * 4 + (s.giveMat || 0) * 3;
-              if (s.heal && org.hp > org.maxHp * 0.8) sc = 0;
+              const hits = s.multiHit || 1;
+              let sc = ((s.dmgBase || 0) * hits) + (s.heal || 0) * 1.4 + (s.shield || 0) * 1.1 + (s.burn || 0) * 4 + (s.overcharge ? 12 : 0) + (s.drawCards || 0) * 5 + (s.giveAtp || 0) * 4 + (s.giveMat || 0) * 3 + ((s.stealAtp || 0) + (s.stealMat || 0)) * 5;
+              if (s.heal && org.hp > org.maxHp * 0.8) sc -= s.heal * 1.2;
               if (sc > maxScore) {
                 maxScore = sc;
                 bestS = s;
@@ -1483,14 +1663,25 @@
               </div>
             `).join('')}
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             ${window.MBTI_ROSTER.map((m) => {
               const sk = window.MBTI_SKILLS[m.skill];
+              const sc = window.MBTI_TYPES[m.type];
+              const crs = (zh ? m.careersZh : m.careersEn).split('·').map((c) => c.trim());
               return `
-                <div class="p-2.5 rounded-lg border-2 border-slate-900 bg-white text-xs">
-                  <div class="font-black text-slate-900">${m.id} · ${zh ? m.zh : m.en} <span class="text-slate-500">(${m.type})</span></div>
-                  <div class="text-[11px] text-slate-600 mb-1">${zh ? m.descZh : m.descEn}</div>
-                  <div class="text-[11px] font-bold text-indigo-800">⚡ ${zh ? sk.zh : sk.en} (CD 3): ${zh ? sk.descZh : sk.descEn}</div>
+                <div class="manga-panel-sm p-3 bg-white text-xs space-y-1.5">
+                  <div class="flex items-start gap-2.5">
+                    <img src="${m.img}" alt="${m.charEn}" onerror="this.onerror=null; this.src='${m.fallbackImg || sc.img}';" class="w-14 h-14 rounded-xl border-2 border-slate-900 object-cover shrink-0"/>
+                    <div class="min-w-0 flex-1">
+                      <div class="font-black text-slate-900">${m.id} · ${zh ? m.charZh : m.charEn} (${m.age}y)</div>
+                      <div class="text-[11px] font-bold text-sky-800">${zh ? m.originZh : m.originEn} · ${zh ? m.zh : m.en}</div>
+                      <div class="text-[10.5px] text-slate-600 mt-0.5">${zh ? m.descZh : m.descEn}</div>
+                    </div>
+                  </div>
+                  <div class="p-1.5 rounded bg-amber-50 border border-slate-900/20 text-[10.5px] italic text-slate-800">${zh ? m.quoteZh : m.quoteEn}</div>
+                  <div class="text-[10.5px]"><strong class="text-cyan-900">🧬 ${t('profileSpecialty')}:</strong> ${zh ? m.synbioZh : m.synbioEn}</div>
+                  <div class="flex flex-wrap gap-1">${crs.map((c) => `<span class="px-1.5 py-0.5 rounded bg-emerald-50 border border-slate-900/25 text-[9.5px] font-bold">${c}</span>`).join('')}</div>
+                  <div class="text-[10.5px] font-bold text-indigo-800">⚡ ${zh ? sk.zh : sk.en} (CD 3): ${zh ? sk.descZh : sk.descEn}</div>
                 </div>
               `;
             }).join('')}
