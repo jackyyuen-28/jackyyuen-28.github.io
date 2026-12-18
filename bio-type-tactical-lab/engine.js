@@ -67,6 +67,7 @@
     });
 
     updateSoundButton();
+    renderBgmSelector();
     if (G.screen === 'setup') {
       renderSetup();
     } else if (G.screen === 'battle') {
@@ -86,6 +87,7 @@
   window.toggleSound = function () {
     if (window.SFX) window.SFX.toggleMute();
     updateSoundButton();
+    renderBgmSelector();
   };
 
   function updateSoundButton() {
@@ -94,6 +96,25 @@
     const muted = window.SFX ? window.SFX.isMuted() : false;
     btn.innerHTML = `${muted ? '🔇' : '🔊'} <span>${muted ? t('soundOff') : t('soundOn')}</span>`;
   }
+
+  function renderBgmSelector() {
+    const sel = document.getElementById('bgm-select');
+    if (!sel || !window.BGM) return;
+    const current = window.BGM.getCurrentId();
+    const tracks = window.BGM.getTracks();
+    sel.innerHTML = tracks.map((tr) =>
+      `<option value="${tr.id}" ${tr.id === current ? 'selected' : ''}>${G.lang === 'zh' ? tr.zh : tr.en}</option>`
+    ).join('');
+  }
+
+  window.selectBgm = function (trackId) {
+    if (window.BGM) {
+      window.BGM.select(trackId);
+    }
+    if (window.SFX && trackId !== 'mute') {
+      window.SFX.play('click');
+    }
+  };
 
   // ---------------- SETUP SCREEN ----------------
   function renderSetup() {
@@ -1760,5 +1781,10 @@
 
   window.addEventListener('DOMContentLoaded', () => {
     setLanguage(resolveInitialLang());
+    const startBgmOnce = () => {
+      if (window.BGM) window.BGM.ensureStarted();
+      document.removeEventListener('pointerdown', startBgmOnce);
+    };
+    document.addEventListener('pointerdown', startBgmOnce, { once: true });
   });
 })();

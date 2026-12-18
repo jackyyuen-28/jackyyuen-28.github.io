@@ -161,4 +161,103 @@
       return muted;
     }
   };
+
+  // Royalty-free Classical Background Music Controller
+  const BGM_STORAGE_KEY = 'biotype_bgm_track';
+  const BGM_TRACKS = [
+    {
+      id: 'mute',
+      src: '',
+      zh: '🔇 靜音 (無背景音樂)',
+      en: '🔇 Mute BGM'
+    },
+    {
+      id: 'dvorak_new_world',
+      src: '../king-of-scientists/assets/bgm/dvorak_new_world_4.ogg',
+      zh: '🎼 德弗札克《新世界》第四樂章',
+      en: '🎼 Dvořák: New World IV'
+    },
+    {
+      id: 'bach_brandenburg_3',
+      src: '../king-of-scientists/assets/bgm/bach_brandenburg_3.ogg',
+      zh: '🎻 巴赫《布蘭登堡協奏曲》No.3',
+      en: '🎻 Bach: Brandenburg No.3'
+    },
+    {
+      id: 'smetana_vltava',
+      src: '../king-of-scientists/assets/bgm/smetana_vltava.ogg',
+      zh: '🌊 史麥塔納《莫爾道河》',
+      en: '🌊 Smetana: Vltava (Moldau)'
+    },
+    {
+      id: 'bach_toccata_fugue',
+      src: '../king-of-scientists/assets/bgm/bach_toccata_fugue.ogg',
+      zh: '🎹 巴赫《D小調觸技曲與賦格》',
+      en: '🎹 Bach: Toccata & Fugue'
+    }
+  ];
+
+  let currentTrackId = 'dvorak_new_world';
+  try {
+    const saved = localStorage.getItem(BGM_STORAGE_KEY);
+    if (saved && BGM_TRACKS.some((t) => t.id === saved)) {
+      currentTrackId = saved;
+    }
+  } catch (_) {}
+
+  let bgmAudio = null;
+
+  function ensureBgmElement() {
+    if (!bgmAudio) {
+      bgmAudio = new Audio();
+      bgmAudio.loop = true;
+      bgmAudio.volume = 0.28;
+      bgmAudio.preload = 'none';
+    }
+    return bgmAudio;
+  }
+
+  function playTrack(trackId) {
+    const track = BGM_TRACKS.find((t) => t.id === trackId) || BGM_TRACKS[0];
+    if (track.id === 'mute' || !track.src) {
+      if (bgmAudio) {
+        bgmAudio.pause();
+        bgmAudio.removeAttribute('src');
+        bgmAudio.load();
+      }
+      return;
+    }
+    const el = ensureBgmElement();
+    if (el.getAttribute('data-track') !== track.id) {
+      el.setAttribute('data-track', track.id);
+      el.src = track.src;
+    }
+    const p = el.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {});
+    }
+  }
+
+  window.BGM = {
+    getTracks() {
+      return BGM_TRACKS;
+    },
+    getCurrentId() {
+      return currentTrackId;
+    },
+    select(trackId) {
+      const valid = BGM_TRACKS.find((t) => t.id === trackId);
+      currentTrackId = valid ? valid.id : 'mute';
+      try {
+        localStorage.setItem(BGM_STORAGE_KEY, currentTrackId);
+      } catch (_) {}
+      playTrack(currentTrackId);
+      return currentTrackId;
+    },
+    ensureStarted() {
+      if (currentTrackId !== 'mute') {
+        playTrack(currentTrackId);
+      }
+    }
+  };
 })();
