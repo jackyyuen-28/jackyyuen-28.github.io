@@ -1103,6 +1103,7 @@
       <nav class="primary-nav" aria-label="Primary Navigation">
         <a class="nav-link" href="#works" data-i18n="navWorks">作品</a>
         <a class="nav-link" href="#education" data-i18n="navEducation">科學教育</a>
+        <a class="nav-link" href="#picture-books" data-i18n="navBooks">繪本</a>
       </nav>
 
       <div class="header-actions">
@@ -1205,6 +1206,20 @@
         <div id="edu-citation-slot"></div>
       </div>
     </section>
+
+    <!-- Section III: Picture Books -->
+    <section class="section edu-section" id="picture-books" aria-labelledby="books-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-eyebrow" data-i18n="sec3Eyebrow">第三部 · 科普繪本</div>
+            <h2 class="section-title" id="books-heading" data-i18n="sec3Title">雙語科普繪本</h2>
+          </div>
+        </div>
+
+        <div class="edu-grid" id="books-grid"></div>
+      </div>
+    </section>
   </main>
 
   <!-- Minimal Colophon Footer -->
@@ -1214,6 +1229,7 @@
       <div class="footer-links">
         <a href="#works" data-i18n="footerWorks">作品總覽</a>
         <a href="#education" data-i18n="footerEdu">乾實驗</a>
+        <a href="#picture-books" data-i18n="footerBooks">繪本</a>
         <a href="https://github.com/jackyyuen-28" target="_blank" rel="noopener noreferrer">GitHub</a>
         <span class="footer-note" data-i18n="footerNote">免安裝</span>
       </div>
@@ -1228,6 +1244,7 @@
         metaDesc: "遊戲與科學教育",
         navWorks: "互動作品",
         navEducation: "科學教育",
+        navBooks: "繪本",
         colophonNote: "十部互動作品 · 雙語合成生物學乾實驗室",
         sec1Eyebrow: "第一部 · 互動館藏",
         sec1Title: "互動作品",
@@ -1238,9 +1255,12 @@
         sec2Eyebrow: "第二部 · 科學教育",
         sec2Title: "合成生物學乾實驗課程",
         sec2Desc: "專為香港高小（P5–P6）與高中（S4–S6）師生課堂教學及居家自學設計的合成生物學課程",
+        sec3Eyebrow: "第三部 · 科普繪本",
+        sec3Title: "雙語科普繪本",
         footerCopy: "© 2027 Jacky Yuen",
         footerWorks: "作品總覽",
         footerEdu: "乾實驗",
+        footerBooks: "繪本",
         footerNote: ""
       },
       en: {
@@ -1249,6 +1269,7 @@
         metaDesc: "Native interactive works and bilingual iGEM synthetic biology dry-lab platforms.",
         navWorks: "Works",
         navEducation: "Education",
+        navBooks: "Picture Books",
         colophonNote: "Ten Interactive Works · Bilingual Synthetic Biology Dry Lab",
         sec1Eyebrow: "SECTION I · INTERACTIVE ARCHIVE",
         sec1Title: "Selected Interactive Works",
@@ -1259,9 +1280,12 @@
         sec2Eyebrow: "SECTION II · STEM EDUCATION",
         sec2Title: "iGEM Dry Lab & STEM Education",
         sec2Desc: "A bilingual computational biology curriculum and browser-native laboratory designed for Hong Kong primary (P5–P6) and secondary (S4–S6) classroom instruction and self-paced study.",
+        sec3Eyebrow: "SECTION III · PICTURE BOOKS",
+        sec3Title: "Science Picture Books",
         footerCopy: "© 2027 Jacky Yuen",
         footerWorks: "Works",
         footerEdu: "Dry Lab",
+        footerBooks: "Picture Books",
         footerNote: "Zero-Install Browser Archive"
       }
     };
@@ -1612,6 +1636,31 @@
       }
     };
 
+    const PICTURE_BOOKS = [
+      {
+        num: "PB 01",
+        url: "https://jackyyuen-28.github.io/picture-books/one-piece-in-thirty-seven-trillion.pdf",
+        zh: {
+          category: "科普繪本",
+          title: "在三十七兆個細胞之間",
+          subtitle: "ONE PIECE IN THIRTY-SEVEN TRILLION",
+          desc: "《在三十七兆個細胞之間》是一本適合小學高年級閱讀的科普繪本。故事發生在下著雨的香港山海之間：安靜愛思考的女孩 Minnie 體內缺少一種關鍵蛋白質，而在山坡另一端的實驗室裡，三個個性迥異的小夥伴——DNA「小螺」、限制酶剪刀「喀嚓」與 T4 連接酶膠水瓶「黏黏」——決定聯手製作重組質粒，歷經精準剪切、磷酸二酯鍵接合、熱休克轉型、抗生素篩選與核糖體轉譯，為她造出救命的蛋白質。",
+          specs: ["小學高年級科普繪本", "PDF 雙語圖畫書"],
+          langBadge: "中英雙語",
+          cta: "閱讀繪本"
+        },
+        en: {
+          category: "Science Picture Book",
+          title: "One Piece in Thirty-Seven Trillion",
+          subtitle: "在三十七兆個細胞之間",
+          desc: "One Piece in Thirty-Seven Trillion is a bilingual science picture book for upper-elementary readers. Set on a rainy hillside overlooking Hong Kong, it follows Minnie—a quiet, analytical girl missing a vital protein—and three unlikely friends in a nearby lab: Helix (a strand of DNA), Snip (an EcoRI restriction enzyme), and Stick (T4 DNA ligase). Together, they build a recombinant plasmid and send it through heat shock, antibiotic selection, and bacterial protein synthesis to produce the medicine Minnie needs.",
+          specs: ["Upper-Elementary Science", "Bilingual PDF Picture Book"],
+          langBadge: "ZH / EN",
+          cta: "Read Picture Book"
+        }
+      }
+    ];
+
     let currentLang = "zh";
     let currentFilter = "all";
 
@@ -1750,6 +1799,37 @@
 
       renderWorks();
       renderEducation();
+      renderPictureBooks();
+    }
+
+    function renderPictureBooks() {
+      const lang = currentLang;
+      const booksGrid = document.getElementById("books-grid");
+      if (!booksGrid) return;
+
+      booksGrid.innerHTML = PICTURE_BOOKS.map(book => {
+        const copy = book[lang];
+        return `
+          <a class="edu-card" href="${book.url}" target="_blank" rel="noopener noreferrer">
+            <div>
+              <div class="work-meta-top">
+                <span>${escapeHtml(copy.category)}</span>
+                <span class="work-index">${book.num}</span>
+              </div>
+              <h3 class="edu-title">${escapeHtml(copy.title)}</h3>
+              <div class="work-title-secondary">${escapeHtml(copy.subtitle)}</div>
+              <p class="work-desc">${escapeHtml(copy.desc)}</p>
+            </div>
+            <div>
+              <div class="work-specs">${renderSpecs(copy.specs)}</div>
+              <div class="work-footer" style="margin-top: 16px;">
+                <span class="work-lang">${escapeHtml(copy.langBadge)}</span>
+                <span class="work-cta">${escapeHtml(copy.cta)} <span class="cta-arrow" aria-hidden="true">→</span></span>
+              </div>
+            </div>
+          </a>
+        `;
+      }).join("");
     }
 
     function applyFilter(filter) {
