@@ -1,11 +1,5 @@
-# AdipoLab (GPER Study)
+# AdipoLab (GPER Study) v4
 
-Bilingual (Traditional Chinese / English) 3T3-L1 adipogenesis and GPER (G1) cell-culture simulation game with manga-style illustrations, interactive cell biology notes, and PvE/PvP modes.
-
-## Included Assets
-- `index.html`
-- `images/preadipocyte.jpg`
-- `images/adipocyte.jpg`
-- `images/gper_commander.jpg`
-- `images/dr_cheng.jpg`
-- `images/acid_crisis.jpg`
+Complete self-contained release with all 9 anime illustrations bundled in `images/`:
+- Characters & Crisis: `preadipocyte.jpg`, `adipocyte.jpg`, `gper_commander.jpg`, `dr_cheng.jpg`, `acid_crisis.jpg`
+- Live In-Game Cell Microscopy Stages: `flask_growth.jpg`, `flask_confluent.jpg`, `flask_diff.jpg`, `flask_stained.jpg`
