@@ -1640,6 +1640,9 @@
       {
         num: "PB 01",
         url: "https://jackyyuen-28.github.io/picture-books/one-piece-in-thirty-seven-trillion.pdf",
+        image: "assets/portal/picture-book-minnie.jpg",
+        altZh: "《在三十七兆個細胞之間》科普繪本封面",
+        altEn: "One Piece in Thirty-Seven Trillion science picture book cover",
         zh: {
           category: "科普繪本",
           title: "在三十七兆個細胞之間",
@@ -1809,22 +1812,31 @@
 
       booksGrid.innerHTML = PICTURE_BOOKS.map(book => {
         const copy = book[lang];
+        const alt = lang === "zh" ? book.altZh : book.altEn;
         return `
-          <a class="edu-card" href="${book.url}" target="_blank" rel="noopener noreferrer">
-            <div>
-              <div class="work-meta-top">
-                <span>${escapeHtml(copy.category)}</span>
-                <span class="work-index">${book.num}</span>
-              </div>
-              <h3 class="edu-title">${escapeHtml(copy.title)}</h3>
-              <div class="work-title-secondary">${escapeHtml(copy.subtitle)}</div>
-              <p class="work-desc">${escapeHtml(copy.desc)}</p>
+          <a class="work-card" href="${book.url}" target="_blank" rel="noopener noreferrer">
+            <div class="work-media">
+              <img src="${book.image}" alt="${escapeHtml(alt)}" loading="lazy" />
+              <div class="work-vignette" aria-hidden="true"></div>
             </div>
-            <div>
-              <div class="work-specs">${renderSpecs(copy.specs)}</div>
-              <div class="work-footer" style="margin-top: 16px;">
-                <span class="work-lang">${escapeHtml(copy.langBadge)}</span>
-                <span class="work-cta">${escapeHtml(copy.cta)} <span class="cta-arrow" aria-hidden="true">→</span></span>
+            <div class="work-body">
+              <div>
+                <div class="work-meta-top">
+                  <span>${escapeHtml(copy.category)}</span>
+                  <span class="work-index">${book.num}</span>
+                </div>
+                <div class="work-titles">
+                  <h3 class="work-title-primary">${escapeHtml(copy.title)}</h3>
+                  <div class="work-title-secondary">${escapeHtml(copy.subtitle)}</div>
+                </div>
+                <p class="work-desc">${escapeHtml(copy.desc)}</p>
+              </div>
+              <div>
+                <div class="work-specs">${renderSpecs(copy.specs)}</div>
+                <div class="work-footer" style="margin-top: 16px;">
+                  <span class="work-lang">${escapeHtml(copy.langBadge)}</span>
+                  <span class="work-cta">${escapeHtml(copy.cta)} <span class="cta-arrow" aria-hidden="true">→</span></span>
+                </div>
               </div>
             </div>
           </a>
