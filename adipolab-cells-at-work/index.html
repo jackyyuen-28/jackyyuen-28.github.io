@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AdipoLab: Cells at Work! Edition | 脂肪細胞大作戰：GPER 競技篇</title>
+  <title>AdipoLab | GPER Study</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
@@ -216,7 +216,7 @@
   <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2 mb-3">
     <div class="flex items-center gap-2">
       <span class="px-2.5 py-1 rounded bg-pink-600 border-2 border-black font-black text-xs tracking-wider shadow-[3px_3px_0_#000]">
-        CELLS AT WORK! BIO-SIM
+        ADIPOLAB
       </span>
       <span id="hdr-tagline" class="text-xs text-slate-400 font-bold hidden sm:inline"></span>
     </div>
@@ -239,6 +239,9 @@
       <h1 class="text-5xl md:text-7xl font-black italic tracking-tight title-manga">
         ADIPO<span class="text-pink-500">LAB</span>
       </h1>
+      <h2 class="text-base md:text-xl font-black text-cyan-300 tracking-widest mt-1" data-i18n="menu_subtitle">
+        GPER 脂肪細胞分化模擬
+      </h2>
     </div>
 
     <!-- Manga Character Showcase Strip -->
@@ -268,7 +271,7 @@
         <img data-art="dr_cheng" alt="Dr. Cheng AI" class="w-full h-32 sm:h-36 object-cover bg-slate-950" />
         <div class="p-2 border-t-2 border-black">
           <div class="text-xs font-black text-sky-400" data-i18n="char_cheng_name">鄭博士 (勁敵 AI)</div>
-          <div class="text-[10px] text-slate-300 leading-tight mt-0.5" data-i18n="char_cheng_desc">頂尖內分泌學者，目標是比你早一步登上期刊！</div>
+          <div class="text-[10px] text-slate-300 leading-tight mt-0.5" data-i18n="char_cheng_desc">內分泌研究對手，與你同步進行實驗。</div>
         </div>
       </div>
       <div class="manga-card bg-slate-900 rounded-xl overflow-hidden flex flex-col col-span-2 sm:col-span-1">
@@ -285,7 +288,7 @@
       <!-- How to Win Panel -->
       <div class="lg:col-span-7 manga-panel rounded-xl p-5 bg-slate-900/95">
         <h3 class="text-lg font-black text-amber-400 mb-3 border-b-2 border-slate-700 pb-1 flex items-center gap-2">
-          <span>🧪</span> <span data-i18n="how_title">四步頂尖科研操作 SOP</span>
+          <span>🧪</span> <span data-i18n="how_title">實驗流程</span>
         </h3>
         <ol class="space-y-2.5 text-sm text-slate-200">
           <li class="flex gap-2">
@@ -308,7 +311,7 @@
         <div class="mt-4 p-3 rounded-lg bg-slate-950 border-2 border-cyan-500/40 text-xs text-cyan-200 flex items-start gap-2">
           <span class="text-lg">⚡</span>
           <div data-i18n="how_quiz_tip">
-            <strong>全新「科研突破快問快答」：</strong>PvE 模式中可隨時觸發研究所級細胞學挑戰，答對立刻獲得「細胞增殖加速 / 緩衝液護盾」逆轉戰局！
+            <strong>細胞學問答：</strong>PvE 模式中可觸發細胞生物學題目，答對可獲得增殖或緩衝液加成。
           </div>
         </div>
       </div>
@@ -320,7 +323,7 @@
             <h3 class="text-2xl font-black text-pink-400" data-i18n="mode_pve_title">PvE 科研對決</h3>
             <span class="text-xs font-black px-2 py-1 rounded bg-pink-500 text-black border border-black">SOLO + QUIZ</span>
           </div>
-          <p class="text-xs text-slate-300 mt-2" data-i18n="mode_pve_desc">單人迎戰「鄭博士 AI」，支援突發實驗室危機與科研突破加分題！（手機／電腦皆宜）</p>
+          <p class="text-xs text-slate-300 mt-2" data-i18n="mode_pve_desc">單人對戰鄭博士 AI，含突發事件與細胞學問答。</p>
         </div>
 
         <div class="manga-card rounded-xl p-5 bg-gradient-to-br from-cyan-950/90 to-slate-900 hover:border-cyan-400 cursor-pointer" onclick="startGame('pvp')">
@@ -372,7 +375,7 @@
           </div>
         </div>
         <button id="btn-quiz-boost" onclick="openQuizModal()" class="hidden px-3 py-2 rounded-lg bg-gradient-to-r from-amber-400 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-slate-950 font-black text-xs border-2 border-black shadow-[3px_3px_0_#000] transition active:translate-y-0.5">
-          ⚡ <span id="quiz-btn-txt">科研突破題</span>
+          ⚡ <span id="quiz-btn-txt">細胞學問答</span>
         </button>
         <button onclick="togglePause()" id="btn-pause" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-black text-xs border-2 border-black shadow-[3px_3px_0_#000]">
           ⏸
@@ -396,13 +399,13 @@
       <div id="crisis-timer" class="font-mono font-black text-lg text-yellow-300 shrink-0">6s</div>
     </div>
 
-    <!-- Cells at Work! Live Manga Commentary Strip -->
+    <!-- Live Lab Commentary Strip -->
     <div class="manga-panel rounded-xl p-3 bg-slate-900/95 flex items-center gap-4">
       <img id="manga-speaker-img" data-art="preadipocyte" alt="Speaker" class="w-16 h-16 md:w-20 md:h-20 rounded-xl object-cover border-3 border-black shadow-[3px_3px_0_#000] shrink-0 bg-pink-100" />
       <div class="speech-bubble flex-1 px-4 py-2.5">
         <div class="flex justify-between items-center mb-0.5">
           <span id="manga-speaker-name" class="text-xs font-black text-pink-600 uppercase">3T3-L1 前脂肪細胞小隊員</span>
-          <span id="manga-speaker-tag" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-900 text-amber-300">CELLS AT WORK!</span>
+          <span id="manga-speaker-tag" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-900 text-amber-300">LAB LOG</span>
         </div>
         <p id="manga-speaker-text" class="text-xs md:text-sm font-bold text-slate-900 leading-snug"></p>
       </div>
@@ -491,11 +494,11 @@
         <div class="flex items-center gap-3">
           <img data-art="gper_commander" alt="Quiz" class="w-12 h-12 rounded-lg object-cover border-2 border-black" />
           <div>
-            <div class="text-[10px] font-black uppercase text-amber-400 tracking-wider" data-i18n="quiz_tag">大學／研究院細胞學突發題 (遊戲已暫停)</div>
-            <h3 class="text-base md:text-lg font-black text-white" data-i18n="quiz_title">⚡ 科研突破挑戰！</h3>
+            <div class="text-[10px] font-black uppercase text-amber-400 tracking-wider" data-i18n="quiz_tag">細胞學問答 (遊戲已暫停)</div>
+            <h3 class="text-base md:text-lg font-black text-white" data-i18n="quiz_title">⚡ 細胞學問答</h3>
           </div>
         </div>
-        <span id="quiz-level-badge" class="px-2.5 py-1 rounded bg-cyan-500 text-slate-950 font-black text-xs border border-black">GRAD LEVEL</span>
+        <span id="quiz-level-badge" class="px-2.5 py-1 rounded bg-cyan-500 text-slate-950 font-black text-xs border border-black">CELL BIO</span>
       </div>
 
       <p id="quiz-question" class="text-sm md:text-base font-bold text-white mb-4 leading-relaxed"></p>
@@ -514,8 +517,8 @@
     <div class="manga-panel max-w-4xl w-full rounded-2xl p-5 md:p-6 bg-slate-900 max-h-[92vh] flex flex-col">
       <div class="flex justify-between items-center border-b-2 border-slate-700 pb-3 mb-3 shrink-0">
         <div>
-          <span class="text-[10px] font-black uppercase text-amber-400 tracking-widest" data-i18n="comp_badge">UNIVERSITY &amp; GRADUATE MOLECULAR CELL BIOLOGY</span>
-          <h3 class="text-xl md:text-2xl font-black text-white" data-i18n="comp_title">📚 《工作細胞風》脂肪生成與 GPER 細胞學圖鑑</h3>
+          <span class="text-[10px] font-black uppercase text-amber-400 tracking-widest" data-i18n="comp_badge">CELL BIOLOGY NOTES</span>
+          <h3 class="text-xl md:text-2xl font-black text-white" data-i18n="comp_title">📚 細胞學筆記</h3>
         </div>
         <button onclick="closeEncyclopedia()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-xs border-2 border-black shadow-[2px_2px_0_#000]">✕</button>
       </div>
@@ -622,9 +625,8 @@ let currentLang = 'tc';
 const I18N = {
   tc: {
     hdr_tagline: '3T3-L1 脂肪生成 × GPER 非經典雌激素信號模擬',
-    btn_compendium: '細胞學圖鑑',
-    menu_badge: '',
-    menu_subtitle: '',
+    btn_compendium: '細胞學筆記',
+        menu_subtitle: 'GPER 脂肪細胞分化模擬',
     char_pre_name: '3T3-L1 前脂肪細胞',
     char_pre_desc: '成纖維細胞小隊員！負責增殖達 100% 接觸抑制。',
     char_mat_name: '成熟脂肪細胞',
@@ -632,18 +634,18 @@ const I18N = {
     char_gper_name: 'GPER 膜受體指揮官',
     char_gper_desc: '七次跨膜 GPCR！被 G1 激活後築起抗脂化屏障。',
     char_cheng_name: '鄭博士 (勁敵 AI)',
-    char_cheng_desc: '頂尖內分泌學者，目標是比你早一步登上期刊！',
+    char_cheng_desc: '內分泌研究對手，與你同步進行實驗。',
     char_acid_name: '乳酸酸化危機',
     char_acid_desc: '酚紅變黃即警報！pH 崩潰將誘發細胞凋亡。',
-    how_title: '四步頂尖科研操作 SOP',
+    how_title: '實驗流程',
     how_1: '當融合度 ≥ 60%，以胰蛋白酶傳代擴張至 3 個平行實驗瓶（0 / 20 / 100 nM G1）。',
     how_2: '糖解產乳酸使 DMEM 酚紅由粉紅變黃！及時換液恢復 pH 7.4，防止全滅。',
     how_3: '嚴格控制變量：必須 3 瓶同時達 100% 接觸抑制，方可加入 MDI + G1 誘導分化。',
     how_4: '分化滿 10 天後以油紅 O (ORO) 染色定量！率先完成 3 瓶染色並發表論文者勝出。',
-    how_quiz_tip: '<strong>全新「科研突破快問快答」：</strong>PvE 模式中可隨時觸發研究所級細胞學挑戰，答對立刻獲得「細胞增殖加速 / 緩衝液護盾」逆轉戰局！',
-    mode_pve_title: 'PvE 科研對決',
-    mode_pve_desc: '單人迎戰「鄭博士 AI」，支援突發實驗室危機與科研突破加分題！（手機／電腦皆宜）',
-    mode_pvp_title: 'PvP 雙人同屏競速',
+    how_quiz_tip: '<strong>細胞學問答：</strong>PvE 模式中可觸發細胞生物學題目，答對可獲得增殖或緩衝液加成。',
+    mode_pve_title: 'PvE 單人對戰',
+    mode_pve_desc: '單人對戰鄭博士 AI，含突發事件與細胞學問答。',
+    mode_pvp_title: 'PvP 雙人對戰',
     mode_pvp_desc: 'Player 1 vs Player 2 同場較勁，搶先在 25 天內完成三組油紅 O 染色發表期刊！',
     lbl_difficulty: '酸化難度 Difficulty',
     diff_normal: 'Normal 標準代謝 (1.0x)',
@@ -677,17 +679,17 @@ const I18N = {
     stat_day: '分化 DAY',
     lbl_confl: '融合度 CONFL',
     lbl_ph: '酸鹼度 pH',
-    quiz_ready: '科研突破題 READY!',
+    quiz_ready: '細胞學問答',
     quiz_charging: '充能中',
-    quiz_tag: '突發題 (遊戲已暫停)',
-    quiz_title: '⚡ 科研突破挑戰！',
+    quiz_tag: '細胞學問答 (遊戲已暫停)',
+    quiz_title: '⚡ 細胞學問答',
     quiz_continue: '返回實驗室！',
-    quiz_correct_hdr: '✅ 回答正確！科研突破發動 (+150 PTS + 實驗室增益)：',
+    quiz_correct_hdr: '✅ 回答正確 (+150 PTS + 實驗室加成)：',
     quiz_wrong_hdr: '❌ 答案有誤 (-5% pH 擾動)，立刻掌握關鍵分子機制：',
-    comp_badge: 'UNIVERSITY & GRADUATE MOLECULAR CELL BIOLOGY',
-    comp_title: '📚 脂肪生成與 GPER 圖鑑',
+    comp_badge: 'CELL BIOLOGY NOTES',
+    comp_title: '📚 細胞學筆記',
     peer_review_hdr: '📝 期刊同行評審報告 (Endocrinology Peer Review)',
-    btn_review_science: '複習細胞生物學圖鑑',
+    btn_review_science: '查看細胞學筆記',
     btn_return_menu: '返回主選單',
     res_win: '學術完勝！VICTORY',
     res_lose: '競爭落敗 DEFEAT',
@@ -701,14 +703,13 @@ const I18N = {
     shout_pass: 'TRYPSIN SPLIT! 胰蛋白酶傳代成功！',
     shout_induce: 'MDI + G1 INDUCTION! 啟動脂肪分化！',
     shout_stain: 'OIL RED O STAIN! 油紅 O 脂質定量！',
-    shout_boost: 'BREAKTHROUGH BOOST! 科研突破加速！',
+    shout_boost: 'LAB BOOST! 實驗加成！',
     chart_label: '油紅 O 分化率 (%)'
   },
   en: {
     hdr_tagline: '3T3-L1 Adipogenesis × Non-Genomic GPER Signaling Sim',
-    btn_compendium: 'Cell Bio Guide',
-    menu_badge: 'UNIVERSITY & GRADUATE CELL BIOLOGY BATTLE SIM',
-    menu_subtitle: 'Cells at Work! Style — Competitive GPER Study',
+    btn_compendium: 'Cell Bio Notes',
+        menu_subtitle: 'Competitive GPER Study',
     char_pre_name: '3T3-L1 Preadipocyte',
     char_pre_desc: 'Fibroblast rookie! Proliferates to 100% contact inhibition.',
     char_mat_name: 'Mature Adipocyte',
@@ -716,18 +717,18 @@ const I18N = {
     char_gper_name: 'Commander GPER',
     char_gper_desc: '7-TM membrane GPCR! Activated by G1 to block lipogenesis.',
     char_cheng_name: 'Dr. Cheng (Rival AI)',
-    char_cheng_desc: 'Top endocrinologist racing to scoop your publication!',
+    char_cheng_desc: 'Rival endocrinologist racing to finish the study.',
     char_acid_name: 'Lactic Acidosis',
     char_acid_desc: 'Yellow phenol red = danger! pH collapse causes apoptosis.',
-    how_title: 'Four-Step Research SOP',
+    how_title: 'Protocol',
     how_1: 'At ≥ 60% confluency, trypsin-PASSAGE to expand into 3 parallel flasks (0 / 20 / 100 nM G1).',
     how_2: 'Glycolytic lactate turns phenol red yellow! FEED fresh DMEM to restore pH 7.4.',
     how_3: 'Controlled Variables: ALL 3 flasks must hit 100% contact inhibition before MDI + G1 INDUCTION.',
     how_4: 'After 10 days of differentiation, apply Oil Red O STAIN. First to stain all 3 flasks publishes & wins!',
-    how_quiz_tip: '<strong>NEW "Breakthrough Quiz":</strong> In PvE, trigger graduate-level Cell Bio MCQs anytime when charged — answer right for an instant Growth Surge or pH Buffer Shield!',
-    mode_pve_title: 'PvE Research Duel',
-    mode_pve_desc: 'Solo vs Dr. Cheng AI with Lab Crisis Events & Graduate Cell Bio Quiz Boosts!',
-    mode_pvp_title: 'PvP Split-Screen Race',
+    how_quiz_tip: '<strong>Cell Biology Quiz:</strong> In PvE, answer cell biology questions when charged for a growth or pH buffer boost.',
+    mode_pve_title: 'PvE Mode',
+    mode_pve_desc: 'Solo vs Dr. Cheng AI with lab events and cell biology quizzes.',
+    mode_pvp_title: 'PvP Mode',
     mode_pvp_desc: 'Player 1 vs Player 2 head-to-head race to finish all 3 ORO stains before Day 25!',
     lbl_difficulty: 'Acidification Rate',
     diff_normal: 'Normal Metabolism (1.0x)',
@@ -761,17 +762,17 @@ const I18N = {
     stat_day: 'DAY',
     lbl_confl: 'CONFL',
     lbl_ph: 'pH LEVEL',
-    quiz_ready: 'QUIZ BOOST READY!',
+    quiz_ready: 'Cell Bio Quiz',
     quiz_charging: 'Charging',
-    quiz_tag: 'UNIVERSITY / GRADUATE CELL BIO CHALLENGE (PAUSED)',
-    quiz_title: '⚡ Breakthrough Quiz!',
+    quiz_tag: 'CELL BIOLOGY QUIZ (PAUSED)',
+    quiz_title: '⚡ Cell Biology Quiz',
     quiz_continue: 'Return to Lab!',
-    quiz_correct_hdr: '✅ Correct! Breakthrough Activated (+150 PTS + Lab Buff):',
+    quiz_correct_hdr: '✅ Correct! (+150 PTS + Lab Boost):',
     quiz_wrong_hdr: '❌ Incorrect (-5% pH perturbation). Key molecular insight:',
-    comp_badge: 'UNIVERSITY & GRADUATE MOLECULAR CELL BIOLOGY',
-    comp_title: '📚 Cells at Work! Adipogenesis & GPER Compendium',
+    comp_badge: 'CELL BIOLOGY NOTES',
+    comp_title: '📚 Cell Biology Notes',
     peer_review_hdr: '📝 Endocrinology Journal Peer Review',
-    btn_review_science: 'Study Cell Bio Compendium',
+    btn_review_science: 'View Cell Bio Notes',
     btn_return_menu: 'Return to Main Menu',
     res_win: 'VICTORY!',
     res_lose: 'DEFEAT',
@@ -785,7 +786,7 @@ const I18N = {
     shout_pass: 'TRYPSIN SPLIT! PASSAGE COMPLETE!',
     shout_induce: 'MDI + G1 INDUCTION TRIGGERED!',
     shout_stain: 'OIL RED O STAIN QUANTIFIED!',
-    shout_boost: 'BREAKTHROUGH BOOST ACTIVATED!',
+    shout_boost: 'LAB BOOST ACTIVATED!',
     chart_label: 'ORO Differentiation (%)'
   }
 };
@@ -979,7 +980,7 @@ function renderCompendium(tabId) {
    ========================================================= */
 const QUIZ_BANK = [
   {
-    level: 'UNDERGRAD',
+    level: 'CELL BIO',
     q: {
       tc: '在 3T3-L1 脂肪分化實驗中，為何必須等待所有平行培養瓶皆達 100% 融合度（接觸抑制）才加入 MDI 誘導劑？',
       en: 'Why must all parallel 3T3-L1 flasks reach 100% confluency (contact inhibition) before adding the MDI cocktail?'
@@ -995,7 +996,7 @@ const QUIZ_BANK = [
     }
   },
   {
-    level: 'GRADUATE',
+    level: 'CELL BIO',
     q: {
       tc: 'MDI 分化雞尾酒中的 IBMX (異丁基甲基黃嘌呤) 是透過抑制哪一種酵素來提高胞內 cAMP 並誘導 C/EBPβ 表達？',
       en: 'IBMX in the MDI cocktail elevates intracellular cAMP to induce C/EBPβ by inhibiting which enzyme?'
@@ -1011,7 +1012,7 @@ const QUIZ_BANK = [
     }
   },
   {
-    level: 'GRADUATE',
+    level: 'CELL BIO',
     q: {
       tc: '下列哪一對轉錄因子構成成熟脂肪細胞分化的核心「主控正回饋迴路」，並與 RXRα 協同驅動 FABP4、GLUT4 與 PLIN1 表達？',
       en: 'Which transcription factor pair forms the core positive-feedback master switch (heterodimerizing with RXRα) driving FABP4, GLUT4, and PLIN1?'
@@ -1027,7 +1028,7 @@ const QUIZ_BANK = [
     }
   },
   {
-    level: 'GRADUATE',
+    level: 'CELL BIO',
     q: {
       tc: 'GPER (GPR30) 與經典雌激素受體 ERα / ERβ 最根本的結構與信號傳導差異為何？',
       en: 'What is the fundamental structural and signaling difference between GPER (GPR30) and classical ERα/ERβ?'
@@ -1043,7 +1044,7 @@ const QUIZ_BANK = [
     }
   },
   {
-    level: 'GRADUATE',
+    level: 'CELL BIO',
     q: {
       tc: 'GPER 活化後常透過 Gβγ 誘發 EGFR 交叉活化 (Transactivation)，此過程仰賴哪類蛋白酶切割膜上 pro-HB-EGF？',
       en: 'GPER-induced EGFR transactivation via Gβγ relies on which protease family cleaving membrane-bound pro-HB-EGF?'
@@ -1059,7 +1060,7 @@ const QUIZ_BANK = [
     }
   },
   {
-    level: 'UNDERGRAD',
+    level: 'CELL BIO',
     q: {
       tc: '細胞培養基 DMEM 中的「酚紅 (Phenol Red)」由粉紅轉為鮮黃色時，代表培養液內發生了什麼變化？',
       en: 'When Phenol Red in DMEM shifts from pink-red to bright yellow, what biochemical change has occurred?'
@@ -1075,7 +1076,7 @@ const QUIZ_BANK = [
     }
   },
   {
-    level: 'GRADUATE',
+    level: 'CELL BIO',
     q: {
       tc: '在 MDI 誘導劑中，高濃度胰島素 (Insulin) 透過 PI3K/Akt 通路磷酸化哪一個轉錄抑制因子，將其逐出細胞核以解除對 PPARγ 的壓抑？',
       en: 'In MDI induction, insulin signals via PI3K/Akt to phosphorylate and nuclear-export which repressor of PPARγ?'
@@ -1091,7 +1092,7 @@ const QUIZ_BANK = [
     }
   },
   {
-    level: 'GRADUATE',
+    level: 'CELL BIO',
     q: {
       tc: '油紅 O (Oil Red O) 染色法之所以能特異性染紅成熟脂肪細胞內的脂滴，而不染極性細胞膜磷脂，其物理化學原理為？',
       en: 'Why does Oil Red O selectively stain adipocyte lipid droplets crimson without staining polar membrane phospholipids?'
@@ -1107,7 +1108,7 @@ const QUIZ_BANK = [
     }
   },
   {
-    level: 'GRADUATE',
+    level: 'CELL BIO',
     q: {
       tc: '成熟脂肪細胞脂滴表面高度表達哪一種包被蛋白，作為脂解酵素 (HSL / ATGL) 的守門員？',
       en: 'Which lipid droplet-coating protein is highly expressed in mature adipocytes to gate lipases (HSL / ATGL)?'
@@ -1123,7 +1124,7 @@ const QUIZ_BANK = [
     }
   },
   {
-    level: 'UNDERGRAD',
+    level: 'CELL BIO',
     q: {
       tc: '根據本實驗的定量抑制公式 Result = Oil × (1 − G1 / 250)，當 Oil = 80 且加入 High G1 (100 nM) 時，理論終局分化率為？',
       en: 'Using Result = Oil × (1 − G1 / 250), if Oil = 80 in the High G1 (100 nM) flask, what is the final differentiation result?'
@@ -1139,7 +1140,7 @@ const QUIZ_BANK = [
     }
   },
   {
-    level: 'GRADUATE',
+    level: 'CELL BIO',
     q: {
       tc: '3T3-L1 由梭形前脂肪細胞轉變為圓球形成熟脂肪細胞時，細胞骨架重塑主要伴隨哪一條訊號軸活性「下降」？',
       en: 'Morphological rounding from spindle 3T3-L1 fibroblasts to spherical adipocytes requires DOWNREGULATION of which signaling axis?'
@@ -1155,7 +1156,7 @@ const QUIZ_BANK = [
     }
   },
   {
-    level: 'GRADUATE',
+    level: 'CELL BIO',
     q: {
       tc: 'MDI 中的 Dexamethasone (地塞米松) 除了誘導 C/EBPδ，還透過抑制哪一種已知的「抗脂肪分化」細胞表面蛋白來促進成熟？',
       en: 'Besides inducing C/EBPδ, Dexamethasone promotes adipogenesis by suppressing which well-known anti-adipogenic surface protein?'
@@ -1171,7 +1172,7 @@ const QUIZ_BANK = [
     }
   },
   {
-    level: 'UNDERGRAD',
+    level: 'CELL BIO',
     q: {
       tc: '在細胞傳代 (PASSAGE) 操作中，為何需使用 Trypsin-EDTA 溶液處理貼壁生長的 3T3-L1 細胞？',
       en: 'Why is Trypsin-EDTA used during PASSAGE of adherent 3T3-L1 preadipocytes?'
@@ -1187,7 +1188,7 @@ const QUIZ_BANK = [
     }
   },
   {
-    level: 'GRADUATE',
+    level: 'CELL BIO',
     q: {
       tc: '若實驗者誤將 100 nM G1 培養瓶在「60% 融合度」就提前誘導，而對照組在「100% 融合度」誘導，這會違反哪一項實驗設計鐵律？',
       en: 'If a researcher induces the 100 nM G1 flask at 60% confluency while inducing Control at 100%, what scientific principle is violated?'
@@ -1256,7 +1257,7 @@ function createPlayerState(id) {
   };
 }
 
-function setMangaSpeech(artKey, nameTC, nameEN, textTC, textEN, tag = 'CELLS AT WORK!') {
+function setMangaSpeech(artKey, nameTC, nameEN, textTC, textEN, tag = 'LAB LOG') {
   bindArtwork(document.getElementById('manga-speaker-img'), artKey);
   document.getElementById('manga-speaker-name').innerText = currentLang === 'tc' ? nameTC : nameEN;
   document.getElementById('manga-speaker-text').innerText = currentLang === 'tc' ? textTC : textEN;
@@ -1948,10 +1949,10 @@ function endGame(outcome) {
   document.getElementById('result-subtitle').innerText = sub;
 
   // Academic Rank
-  const rank = isWin && gameState.score >= 550 ? 'RANK S — NATURE / ENDOCRINOLOGY COVER'
-    : isWin ? 'RANK A — ACCEPTED WITHOUT REVISION'
-    : gameState.score >= 300 ? 'RANK B — MAJOR REVISION'
-    : 'RANK C — REJECTED / RESUBMIT';
+  const rank = isWin && gameState.score >= 550 ? 'RANK S'
+    : isWin ? 'RANK A'
+    : gameState.score >= 300 ? 'RANK B'
+    : 'RANK C';
   document.getElementById('result-rank-badge').innerText = `${rank} (${gameState.score} PTS)`;
 
   document.getElementById('result-quiz-stats').innerText = gameState.mode === 'pve'
