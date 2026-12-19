@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AdipoLab: Cells at Work! Edition | 脂肪細胞大作戰：GPER 競技篇</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bangers&family=M+PLUS+Rounded+1c:wght@400;700;900&family=Noto+Sans+TC:wght@400;700;900&family=Space+Mono:wght@400;700&display=swap');
+
+    :root {
+      --ink: #0f172a;
+      --paper: #fffdf7;
+      --pink: #ec4899;
+      --cyan: #06b6d4;
+      --gold: #f59e0b;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', 'M PLUS Rounded 1c', sans-serif;
+      background-color: #0b1120;
+      background-image:
+        radial-gradient(rgba(236, 72, 153, 0.14) 1px, transparent 1px),
+        radial-gradient(rgba(6, 182, 212, 0.12) 1px, transparent 1px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      color: #f1f5f9;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .manga-panel {
+      border: 3px solid #020617;
+      box-shadow: 6px 6px 0px #020617;
+      background: #1e293b;
+      position: relative;
+    }
+
+    .manga-card {
+      border: 3px solid #020617;
+      box-shadow: 5px 5px 0px #020617;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .manga-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0px #020617;
+    }
+
+    .speech-bubble {
+      position: relative;
+      background: #ffffff;
+      color: #0f172a;
+      border: 3px solid #020617;
+      border-radius: 14px;
+      box-shadow: 4px 4px 0px #020617;
+    }
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      left: -14px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-width: 9px 14px 9px 0;
+      border-style: solid;
+      border-color: transparent #020617 transparent transparent;
+    }
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      left: -9px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-width: 6px 10px 6px 0;
+      border-style: solid;
+      border-color: transparent #ffffff transparent transparent;
+    }
+
+    .title-manga {
+      text-shadow: 4px 4px 0px #020617, 0 0 22px rgba(236, 72, 153, 0.75);
+    }
+
+    .flask-box {
+      position: relative;
+      background: #0f172a;
+      border: 3px solid #334155;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      transition: all 0.25s ease;
+      box-shadow: 4px 4px 0px #020617;
+    }
+    .flask-locked {
+      filter: grayscale(1) brightness(0.42);
+      opacity: 0.72;
+      pointer-events: none;
+    }
+    .flask-view {
+      width: 100%;
+      height: 108px;
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+      border: 2px solid #020617;
+      margin-bottom: 8px;
+    }
+
+    .danger-flash { animation: flashRed 0.75s infinite; }
+    @keyframes flashRed {
+      0%, 100% { box-shadow: inset 0 0 0px #ef4444; }
+      50% { box-shadow: inset 0 0 38px #ef4444; }
+    }
+
+    .cell { position: absolute; transition: opacity 0.25s; pointer-events: none; }
+    .cell-pre {
+      width: 22px; height: 8px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(15, 23, 42, 0.55);
+      border-radius: 50% 50% 50% 50% / 100% 100% 0% 0%;
+    }
+    .cell-mature {
+      width: 19px; height: 19px;
+      background: #fef3c7;
+      border: 2px solid #b45309;
+      border-radius: 50%;
+    }
+    .lipid {
+      position: absolute;
+      background: #f59e0b;
+      border-radius: 50%;
+      box-shadow: inset -1px -1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-action {
+      padding: 8px 6px;
+      font-size: 11px;
+      font-weight: 900;
+      border-radius: 8px;
+      color: #fff;
+      text-transform: uppercase;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+      border: 2px solid #020617;
+      box-shadow: 0 3px 0 #020617;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-action:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #020617; }
+    .btn-action:disabled {
+      background: #334155 !important;
+      color: #64748b;
+      cursor: not-allowed;
+      box-shadow: none;
+      border-color: #1e293b;
+    }
+    .btn-subtext {
+      font-size: 9px;
+      font-weight: 600;
+      font-family: 'Space Mono', 'Noto Sans TC', monospace;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .meter-bg {
+      background: #020617;
+      height: 10px;
+      border-radius: 5px;
+      overflow: hidden;
+      margin-top: 3px;
+      border: 1.5px solid #334155;
+    }
+    .meter-fill { height: 100%; transition: width 0.25s ease-out; }
+
+    .check-item { display: flex; align-items: center; gap: 7px; font-size: 12px; margin-bottom: 4px; color: #94a3b8; }
+    .check-item.done { color: #10b981; text-decoration: line-through; }
+    .check-item.active { color: #f8fafc; font-weight: 800; }
+    .check-box { width: 15px; height: 15px; border: 2px solid currentColor; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; }
+    .check-item.done .check-box::after { content: '✓'; font-weight: 900; }
+
+    #screen-game, #screen-results { display: none; }
+
+    /* Manga Shoutout Toast */
+    @keyframes shoutPop {
+      0% { opacity: 0; transform: translate(-50%, -20%) scale(0.6) rotate(-6deg); }
+      20% { opacity: 1; transform: translate(-50%, -50%) scale(1.08) rotate(-2deg); }
+      80% { opacity: 1; transform: translate(-50%, -55%) scale(1) rotate(1deg); }
+      100% { opacity: 0; transform: translate(-50%, -80%) scale(0.95) rotate(2deg); }
+    }
+    .shout-banner {
+      position: fixed;
+      top: 22%;
+      left: 50%;
+      z-index: 90;
+      pointer-events: none;
+      animation: shoutPop 1.35s ease-out forwards;
+      border: 4px solid #020617;
+      box-shadow: 6px 6px 0 #020617;
+      padding: 10px 24px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+  </style>
+</head>
+<body class="p-2 md:p-5">
+
+  <!-- GLOBAL TOP UTILITY BAR -->
+  <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2 mb-3">
+    <div class="flex items-center gap-2">
+      <span class="px-2.5 py-1 rounded bg-pink-600 border-2 border-black font-black text-xs tracking-wider shadow-[3px_3px_0_#000]">
+        CELLS AT WORK! BIO-SIM
+      </span>
+      <span id="hdr-tagline" class="text-xs text-slate-400 font-bold hidden sm:inline"></span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="openEncyclopedia()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs border-2 border-black shadow-[3px_3px_0_#000] transition active:translate-y-0.5">
+        📚 <span data-i18n="btn_compendium">細胞學圖鑑</span>
+      </button>
+      <button id="btn-mute" onclick="toggleMute()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs border-2 border-black shadow-[3px_3px_0_#000]">
+        🔊 SFX
+      </button>
+      <button id="btn-lang" onclick="toggleLanguage()" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs border-2 border-black shadow-[3px_3px_0_#000] transition active:translate-y-0.5">
+        🌐 EN / 繁中
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= MAIN MENU ================= -->
+  <div id="screen-menu" class="max-w-6xl mx-auto flex flex-col items-center py-3">
+    <div class="text-center mb-5">
+      <div class="inline-block bg-yellow-400 text-slate-950 font-black text-xs px-3 py-1 border-2 border-black shadow-[3px_3px_0_#000] -rotate-2 mb-2" data-i18n="menu_badge">
+        大學・研究院級 細胞生物學對戰模擬
+      </div>
+      <h1 class="text-5xl md:text-7xl font-black italic tracking-tight title-manga">
+        ADIPO<span class="text-pink-500">LAB</span>
+      </h1>
+      <h2 class="text-base md:text-xl font-black text-cyan-300 tracking-widest mt-1" data-i18n="menu_subtitle">
+        《工作細胞風》GPER 脂肪分化競技篇
+      </h2>
+    </div>
+
+    <!-- Manga Character Showcase Strip -->
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 w-full mb-6">
+      <div class="manga-card bg-slate-900 rounded-xl overflow-hidden flex flex-col">
+        <img data-art="preadipocyte" alt="3T3-L1 Preadipocyte" class="w-full h-32 sm:h-36 object-cover bg-pink-100" />
+        <div class="p-2 border-t-2 border-black">
+          <div class="text-xs font-black text-pink-400" data-i18n="char_pre_name">3T3-L1 前脂肪細胞</div>
+          <div class="text-[10px] text-slate-300 leading-tight mt-0.5" data-i18n="char_pre_desc">成纖維細胞小隊員！負責增殖達 100% 接觸抑制。</div>
+        </div>
+      </div>
+      <div class="manga-card bg-slate-900 rounded-xl overflow-hidden flex flex-col">
+        <img data-art="adipocyte" alt="Mature Adipocyte" class="w-full h-32 sm:h-36 object-cover bg-amber-100" />
+        <div class="p-2 border-t-2 border-black">
+          <div class="text-xs font-black text-amber-400" data-i18n="char_mat_name">成熟脂肪細胞</div>
+          <div class="text-[10px] text-slate-300 leading-tight mt-0.5" data-i18n="char_mat_desc">經 PPARγ/C/EBPα 覺醒，滿載三酸甘油酯脂滴！</div>
+        </div>
+      </div>
+      <div class="manga-card bg-slate-900 rounded-xl overflow-hidden flex flex-col">
+        <img data-art="gper_commander" alt="Commander GPER" class="w-full h-32 sm:h-36 object-cover bg-cyan-950" />
+        <div class="p-2 border-t-2 border-black">
+          <div class="text-xs font-black text-cyan-400" data-i18n="char_gper_name">GPER 膜受體指揮官</div>
+          <div class="text-[10px] text-slate-300 leading-tight mt-0.5" data-i18n="char_gper_desc">七次跨膜 GPCR！被 G1 激活後築起抗脂化屏障。</div>
+        </div>
+      </div>
+      <div class="manga-card bg-slate-900 rounded-xl overflow-hidden flex flex-col">
+        <img data-art="dr_cheng" alt="Dr. Cheng AI" class="w-full h-32 sm:h-36 object-cover bg-slate-950" />
+        <div class="p-2 border-t-2 border-black">
+          <div class="text-xs font-black text-sky-400" data-i18n="char_cheng_name">鄭博士 (勁敵 AI)</div>
+          <div class="text-[10px] text-slate-300 leading-tight mt-0.5" data-i18n="char_cheng_desc">頂尖內分泌學者，目標是比你早一步登上期刊！</div>
+        </div>
+      </div>
+      <div class="manga-card bg-slate-900 rounded-xl overflow-hidden flex flex-col col-span-2 sm:col-span-1">
+        <img data-art="acid_crisis" alt="Acidosis Crisis" class="w-full h-32 sm:h-36 object-cover bg-amber-900" />
+        <div class="p-2 border-t-2 border-black">
+          <div class="text-xs font-black text-rose-400" data-i18n="char_acid_name">乳酸酸化危機</div>
+          <div class="text-[10px] text-slate-300 leading-tight mt-0.5" data-i18n="char_acid_desc">酚紅變黃即警報！pH 崩潰將誘發細胞凋亡。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Protocol & Modes -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 w-full">
+      <!-- How to Win Panel -->
+      <div class="lg:col-span-7 manga-panel rounded-xl p-5 bg-slate-900/95">
+        <h3 class="text-lg font-black text-amber-400 mb-3 border-b-2 border-slate-700 pb-1 flex items-center gap-2">
+          <span>🧪</span> <span data-i18n="how_title">四步頂尖科研操作 SOP</span>
+        </h3>
+        <ol class="space-y-2.5 text-sm text-slate-200">
+          <li class="flex gap-2">
+            <span class="px-2 py-0.5 h-fit rounded bg-indigo-600 border border-black font-black text-xs">1. PASSAGE</span>
+            <span data-i18n="how_1">當融合度 ≥ 60%，以胰蛋白酶傳代擴張至 3 個平行實驗瓶（0 / 20 / 100 nM G1）。</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="px-2 py-0.5 h-fit rounded bg-emerald-600 border border-black font-black text-xs">2. FEED</span>
+            <span data-i18n="how_2">糖解產乳酸使 DMEM 酚紅由粉紅變黃！及時換液恢復 pH 7.4，防止全滅。</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="px-2 py-0.5 h-fit rounded bg-amber-600 border border-black font-black text-xs">3. INDUCE</span>
+            <span data-i18n="how_3">嚴格控制變量：必須 3 瓶同時達 100% 接觸抑制，方可加入 MDI + G1 誘導分化。</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="px-2 py-0.5 h-fit rounded bg-rose-600 border border-black font-black text-xs">4. STAIN</span>
+            <span data-i18n="how_4">分化滿 10 天後以油紅 O (ORO) 染色定量！率先完成 3 瓶染色並發表論文者勝出。</span>
+          </li>
+        </ol>
+        <div class="mt-4 p-3 rounded-lg bg-slate-950 border-2 border-cyan-500/40 text-xs text-cyan-200 flex items-start gap-2">
+          <span class="text-lg">⚡</span>
+          <div data-i18n="how_quiz_tip">
+            <strong>全新「科研突破快問快答」：</strong>PvE 模式中可隨時觸發研究所級細胞學挑戰，答對立刻獲得「細胞增殖加速 / 緩衝液護盾」逆轉戰局！
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Selection & Config -->
+      <div class="lg:col-span-5 flex flex-col gap-4">
+        <div class="manga-card rounded-xl p-5 bg-gradient-to-br from-pink-950/90 to-slate-900 hover:border-pink-400 cursor-pointer" onclick="startGame('pve')">
+          <div class="flex justify-between items-center">
+            <h3 class="text-2xl font-black text-pink-400" data-i18n="mode_pve_title">PvE 科研對決</h3>
+            <span class="text-xs font-black px-2 py-1 rounded bg-pink-500 text-black border border-black">SOLO + QUIZ</span>
+          </div>
+          <p class="text-xs text-slate-300 mt-2" data-i18n="mode_pve_desc">單人迎戰「鄭博士 AI」，支援突發實驗室危機與科研突破加分題！（手機／電腦皆宜）</p>
+        </div>
+
+        <div class="manga-card rounded-xl p-5 bg-gradient-to-br from-cyan-950/90 to-slate-900 hover:border-cyan-400 cursor-pointer" onclick="startGame('pvp')">
+          <div class="flex justify-between items-center">
+            <h3 class="text-2xl font-black text-cyan-400" data-i18n="mode_pvp_title">PvP 雙人同屏競速</h3>
+            <span class="text-xs font-black px-2 py-1 rounded bg-cyan-400 text-black border border-black">2 PLAYERS</span>
+          </div>
+          <p class="text-xs text-slate-300 mt-2" data-i18n="mode_pvp_desc">Player 1 vs Player 2 同場較勁，搶先在 25 天內完成三組油紅 O 染色發表期刊！</p>
+        </div>
+
+        <div class="manga-panel rounded-xl p-4 bg-slate-900 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-black uppercase text-slate-300" data-i18n="lbl_difficulty">酸化難度 Difficulty</label>
+            <select id="diff-select" class="bg-slate-950 text-white text-xs font-bold px-3 py-1.5 rounded border-2 border-slate-600 outline-none">
+              <option value="normal" data-i18n="diff_normal">Normal 標準代謝 (1.0x)</option>
+              <option value="hard" data-i18n="diff_hard">Hard 劇烈酸化 (1.4x)</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-black uppercase text-slate-300" data-i18n="lbl_events">突發實驗危機 Events</label>
+            <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-amber-300">
+              <input id="events-toggle" type="checkbox" checked class="w-4 h-4 accent-amber-400" />
+              <span data-i18n="events_on">啟用 ON (PvE)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= GAME SCREEN ================= -->
+  <div id="screen-game" class="max-w-7xl mx-auto flex flex-col gap-3">
+    <!-- Top HUD -->
+    <div class="manga-panel px-4 py-2.5 flex flex-wrap justify-between items-center gap-3 bg-slate-900 rounded-xl sticky top-1 z-40">
+      <div class="flex items-center gap-3">
+        <div class="text-pink-400 font-black text-lg md:text-xl italic">
+          P1 <span class="hidden sm:inline text-slate-400 text-xs not-italic" data-i18n="hud_p1">研究員</span>
+        </div>
+        <div id="p1-score-badge" class="px-2.5 py-1 rounded bg-slate-950 border border-pink-500/50 text-xs font-mono text-pink-300">
+          PTS: <span id="ui-score">0</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="flex flex-col items-center bg-slate-950 px-5 py-1 border-2 border-amber-500/60 rounded-lg">
+          <div class="text-[10px] uppercase font-black text-slate-400" data-i18n="hud_day">實驗日數 DAY</div>
+          <div class="text-xl md:text-2xl font-black text-amber-400 font-mono leading-none">
+            <span id="ui-day">1</span><span class="text-slate-600 text-base">/25</span>
+          </div>
+        </div>
+        <button id="btn-quiz-boost" onclick="openQuizModal()" class="hidden px-3 py-2 rounded-lg bg-gradient-to-r from-amber-400 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-slate-950 font-black text-xs border-2 border-black shadow-[3px_3px_0_#000] transition active:translate-y-0.5">
+          ⚡ <span id="quiz-btn-txt">科研突破題</span>
+        </button>
+        <button onclick="togglePause()" id="btn-pause" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-black text-xs border-2 border-black shadow-[3px_3px_0_#000]">
+          ⏸
+        </button>
+      </div>
+
+      <div class="text-cyan-400 font-black text-lg md:text-xl italic">
+        <span class="text-slate-400 text-xs not-italic mr-1" id="p2-name-label">DR. CHENG (AI)</span>P2
+      </div>
+    </div>
+
+    <!-- Active Crisis Banner -->
+    <div id="crisis-banner" class="hidden manga-panel rounded-xl px-4 py-2.5 bg-gradient-to-r from-rose-900 via-amber-900 to-rose-900 border-amber-400 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img data-art="acid_crisis" alt="Crisis" class="w-14 h-10 object-cover rounded border-2 border-black shrink-0" />
+        <div>
+          <div id="crisis-title" class="text-xs md:text-sm font-black text-yellow-300 uppercase"></div>
+          <div id="crisis-desc" class="text-[11px] text-rose-100"></div>
+        </div>
+      </div>
+      <div id="crisis-timer" class="font-mono font-black text-lg text-yellow-300 shrink-0">6s</div>
+    </div>
+
+    <!-- Cells at Work! Live Manga Commentary Strip -->
+    <div class="manga-panel rounded-xl p-3 bg-slate-900/95 flex items-center gap-4">
+      <img id="manga-speaker-img" data-art="preadipocyte" alt="Speaker" class="w-16 h-16 md:w-20 md:h-20 rounded-xl object-cover border-3 border-black shadow-[3px_3px_0_#000] shrink-0 bg-pink-100" />
+      <div class="speech-bubble flex-1 px-4 py-2.5">
+        <div class="flex justify-between items-center mb-0.5">
+          <span id="manga-speaker-name" class="text-xs font-black text-pink-600 uppercase">3T3-L1 前脂肪細胞小隊員</span>
+          <span id="manga-speaker-tag" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-900 text-amber-300">CELLS AT WORK!</span>
+        </div>
+        <p id="manga-speaker-text" class="text-xs md:text-sm font-bold text-slate-900 leading-snug"></p>
+      </div>
+    </div>
+
+    <!-- Split Lab Boards -->
+    <div class="flex flex-col md:flex-row gap-4 w-full">
+      <!-- Player 1 Board -->
+      <div class="flex-1 manga-panel p-3 md:p-4 rounded-xl bg-slate-900 border-t-8 border-t-pink-500">
+        <div class="flex justify-between items-center mb-2 border-b-2 border-slate-700 pb-1.5">
+          <h3 class="font-black text-pink-400 text-base" data-i18n="board_p1">PLAYER 1 實驗台</h3>
+          <span class="text-[10px] font-mono text-slate-400">3T3-L1 / DMEM 5% CO₂</span>
+        </div>
+        <div class="bg-slate-950 p-3 rounded-lg border-2 border-slate-800 mb-3">
+          <div id="p1-obj-1" class="check-item active"><div class="check-box"></div><span data-i18n="obj_1">1. 傳代擴張至 3 個培養瓶 (≥60% 融合度)</span></div>
+          <div id="p1-obj-2" class="check-item"><div class="check-box"></div><span data-i18n="obj_2">2. 全部 3 瓶同步達 100% 接觸抑制</span></div>
+          <div id="p1-obj-3" class="check-item"><div class="check-box"></div><span data-i18n="obj_3">3. 誘導分化 (加入 MDI + 各濃度 G1)</span></div>
+          <div id="p1-obj-4" class="check-item"><div class="check-box"></div><span data-i18n="obj_4">4. 分化滿 10 天後完成油紅 O 染色</span></div>
+        </div>
+        <div id="p1-flasks" class="flex flex-col"></div>
+      </div>
+
+      <!-- Player 2 / AI Board -->
+      <div class="flex-1 manga-panel p-3 md:p-4 rounded-xl bg-slate-900 border-t-8 border-t-cyan-500">
+        <div class="flex justify-between items-center mb-2 border-b-2 border-slate-700 pb-1.5">
+          <h3 id="p2-board-title" class="font-black text-cyan-400 text-base">AI LAB</h3>
+          <span class="text-[10px] font-mono text-slate-400">3T3-L1 / DMEM 5% CO₂</span>
+        </div>
+        <div class="bg-slate-950 p-3 rounded-lg border-2 border-slate-800 mb-3">
+          <div id="p2-obj-1" class="check-item active"><div class="check-box"></div><span data-i18n="obj_1">1. 傳代擴張至 3 個培養瓶 (≥60% 融合度)</span></div>
+          <div id="p2-obj-2" class="check-item"><div class="check-box"></div><span data-i18n="obj_2">2. 全部 3 瓶同步達 100% 接觸抑制</span></div>
+          <div id="p2-obj-3" class="check-item"><div class="check-box"></div><span data-i18n="obj_3">3. 誘導分化 (加入 MDI + 各濃度 G1)</span></div>
+          <div id="p2-obj-4" class="check-item"><div class="check-box"></div><span data-i18n="obj_4">4. 分化滿 10 天後完成油紅 O 染色</span></div>
+        </div>
+        <div id="p2-flasks" class="flex flex-col"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= RESULTS SCREEN ================= -->
+  <div id="screen-results" class="max-w-5xl mx-auto py-4">
+    <div class="manga-panel rounded-2xl p-6 md:p-8 bg-slate-900 text-center">
+      <div class="flex flex-col md:flex-row items-center justify-center gap-5 mb-5">
+        <img id="result-art" data-art="adipocyte" alt="Result" class="w-28 h-28 rounded-2xl object-cover border-4 border-black shadow-[5px_5px_0_#000]" />
+        <div class="text-center md:text-left">
+          <div class="inline-block px-3 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-xs border-2 border-black mb-1" id="result-rank-badge">RANK S</div>
+          <h1 id="result-title" class="text-4xl md:text-6xl font-black italic title-manga">VICTORY!</h1>
+          <h2 id="result-subtitle" class="text-sm md:text-base font-bold text-slate-300 mt-1"></h2>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+        <div class="bg-slate-950 p-3 rounded-xl border-2 border-slate-700 h-56">
+          <canvas id="chart-p1"></canvas>
+        </div>
+        <div class="bg-slate-950 p-3 rounded-xl border-2 border-slate-700 h-56">
+          <canvas id="chart-p2"></canvas>
+        </div>
+      </div>
+
+      <!-- Simulated Endocrinology Peer Review -->
+      <div class="p-4 bg-slate-950 rounded-xl border-2 border-cyan-500/50 text-left mb-6">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-black uppercase tracking-wider text-cyan-400" data-i18n="peer_review_hdr">📝 期刊同行評審報告 (Endocrinology Peer Review)</span>
+          <span id="result-quiz-stats" class="text-xs font-mono text-amber-300"></span>
+        </div>
+        <p id="ai-conclusion" class="text-xs md:text-sm text-slate-200 leading-relaxed"></p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button onclick="openEncyclopedia()" class="flex-1 py-3.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-base rounded-xl border-3 border-black shadow-[4px_4px_0_#000]">
+          📚 <span data-i18n="btn_review_science">複習細胞生物學圖鑑</span>
+        </button>
+        <button onclick="location.reload()" class="flex-1 py-3.5 bg-pink-600 hover:bg-pink-500 text-white font-black text-base rounded-xl border-3 border-black shadow-[4px_4px_0_#000]">
+          🔄 <span data-i18n="btn_return_menu">返回主選單</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= QUIZ MODAL ================= -->
+  <div id="modal-quiz" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="manga-panel max-w-2xl w-full rounded-2xl p-5 md:p-6 bg-slate-900 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b-2 border-slate-700 pb-3 mb-4">
+        <div class="flex items-center gap-3">
+          <img data-art="gper_commander" alt="Quiz" class="w-12 h-12 rounded-lg object-cover border-2 border-black" />
+          <div>
+            <div class="text-[10px] font-black uppercase text-amber-400 tracking-wider" data-i18n="quiz_tag">大學／研究院細胞學突發題 (遊戲已暫停)</div>
+            <h3 class="text-base md:text-lg font-black text-white" data-i18n="quiz_title">⚡ 科研突破挑戰！</h3>
+          </div>
+        </div>
+        <span id="quiz-level-badge" class="px-2.5 py-1 rounded bg-cyan-500 text-slate-950 font-black text-xs border border-black">GRAD LEVEL</span>
+      </div>
+
+      <p id="quiz-question" class="text-sm md:text-base font-bold text-white mb-4 leading-relaxed"></p>
+      <div id="quiz-options" class="flex flex-col gap-2.5 mb-4"></div>
+
+      <div id="quiz-feedback" class="hidden p-4 rounded-xl border-2 mb-4 text-xs md:text-sm leading-relaxed"></div>
+
+      <button id="quiz-continue-btn" onclick="closeQuizModal()" class="hidden w-full py-3 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-black text-sm border-2 border-black shadow-[3px_3px_0_#000]" data-i18n="quiz_continue">
+        繼續實驗！
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= COMPENDIUM (ENCYCLOPEDIA) MODAL ================= -->
+  <div id="modal-compendium" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="manga-panel max-w-4xl w-full rounded-2xl p-5 md:p-6 bg-slate-900 max-h-[92vh] flex flex-col">
+      <div class="flex justify-between items-center border-b-2 border-slate-700 pb-3 mb-3 shrink-0">
+        <div>
+          <span class="text-[10px] font-black uppercase text-amber-400 tracking-widest" data-i18n="comp_badge">UNIVERSITY &amp; GRADUATE MOLECULAR CELL BIOLOGY</span>
+          <h3 class="text-xl md:text-2xl font-black text-white" data-i18n="comp_title">📚 《工作細胞風》脂肪生成與 GPER 細胞學圖鑑</h3>
+        </div>
+        <button onclick="closeEncyclopedia()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-xs border-2 border-black shadow-[2px_2px_0_#000]">✕</button>
+      </div>
+
+      <!-- Tabs -->
+      <div id="comp-tabs" class="flex flex-wrap gap-2 mb-4 shrink-0"></div>
+
+      <!-- Content -->
+      <div id="comp-body" class="overflow-y-auto pr-1 space-y-3 text-sm text-slate-200 leading-relaxed"></div>
+    </div>
+  </div>
+
+<script>
+/* =========================================================
+   1. ARTWORK LOADER (Priority: Gemini JPG -> PNG -> SVG)
+   ========================================================= */
+function bindArtwork(imgEl, key) {
+  imgEl.dataset.art = key;
+  imgEl.onerror = function () {
+    if (!this.dataset.tryPng) {
+      this.dataset.tryPng = '1';
+      this.src = `images/${key}.png`;
+    } else if (!this.dataset.trySvg) {
+      this.dataset.trySvg = '1';
+      this.src = `images/${key}.svg`;
+    }
+  };
+  delete imgEl.dataset.tryPng;
+  delete imgEl.dataset.trySvg;
+  imgEl.src = `images/${key}.jpg`;
+}
+
+function initAllArtworks() {
+  document.querySelectorAll('img[data-art]').forEach(img => bindArtwork(img, img.dataset.art));
+}
+
+/* =========================================================
+   2. WEB AUDIO SYNTHESIZED SFX (Zero external dependencies)
+   ========================================================= */
+let audioCtx = null;
+let isMuted = false;
+
+function playSfx(type) {
+  if (isMuted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === 'feed') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(840, now + 0.14);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      osc.start(now); osc.stop(now + 0.16);
+    } else if (type === 'pass') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(300, now);
+      osc.frequency.exponentialRampToValueAtTime(620, now + 0.18);
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      osc.start(now); osc.stop(now + 0.2);
+    } else if (type === 'induce') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(260, now);
+      osc.frequency.exponentialRampToValueAtTime(780, now + 0.28);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      osc.start(now); osc.stop(now + 0.3);
+    } else if (type === 'stain' || type === 'correct') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(523, now);
+      osc.frequency.setValueAtTime(659, now + 0.08);
+      osc.frequency.setValueAtTime(784, now + 0.16);
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+      osc.start(now); osc.stop(now + 0.32);
+    } else if (type === 'wrong' || type === 'alarm') {
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.setValueAtTime(165, now + 0.12);
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+      osc.start(now); osc.stop(now + 0.26);
+    }
+  } catch (e) {}
+}
+
+function toggleMute() {
+  isMuted = !isMuted;
+  document.getElementById('btn-mute').innerText = isMuted ? '🔇 MUTE' : '🔊 SFX';
+}
+
+/* =========================================================
+   3. BILINGUAL I18N DICTIONARY (Traditional Chinese & English)
+   ========================================================= */
+let currentLang = 'tc';
+
+const I18N = {
+  tc: {
+    hdr_tagline: '3T3-L1 脂肪生成 × GPER 非經典雌激素信號模擬',
+    btn_compendium: '細胞學圖鑑',
+    menu_badge: '大學・研究院級 細胞生物學對戰模擬',
+    menu_subtitle: '《工作細胞風》GPER 脂肪分化競技篇',
+    char_pre_name: '3T3-L1 前脂肪細胞',
+    char_pre_desc: '成纖維細胞小隊員！負責增殖達 100% 接觸抑制。',
+    char_mat_name: '成熟脂肪細胞',
+    char_mat_desc: '經 PPARγ/C/EBPα 覺醒，滿載三酸甘油酯脂滴！',
+    char_gper_name: 'GPER 膜受體指揮官',
+    char_gper_desc: '七次跨膜 GPCR！被 G1 激活後築起抗脂化屏障。',
+    char_cheng_name: '鄭博士 (勁敵 AI)',
+    char_cheng_desc: '頂尖內分泌學者，目標是比你早一步登上期刊！',
+    char_acid_name: '乳酸酸化危機',
+    char_acid_desc: '酚紅變黃即警報！pH 崩潰將誘發細胞凋亡。',
+    how_title: '四步頂尖科研操作 SOP',
+    how_1: '當融合度 ≥ 60%，以胰蛋白酶傳代擴張至 3 個平行實驗瓶（0 / 20 / 100 nM G1）。',
+    how_2: '糖解產乳酸使 DMEM 酚紅由粉紅變黃！及時換液恢復 pH 7.4，防止全滅。',
+    how_3: '嚴格控制變量：必須 3 瓶同時達 100% 接觸抑制，方可加入 MDI + G1 誘導分化。',
+    how_4: '分化滿 10 天後以油紅 O (ORO) 染色定量！率先完成 3 瓶染色並發表論文者勝出。',
+    how_quiz_tip: '<strong>全新「科研突破快問快答」：</strong>PvE 模式中可隨時觸發研究所級細胞學挑戰，答對立刻獲得「細胞增殖加速 / 緩衝液護盾」逆轉戰局！',
+    mode_pve_title: 'PvE 科研對決',
+    mode_pve_desc: '單人迎戰「鄭博士 AI」，支援突發實驗室危機與科研突破加分題！（手機／電腦皆宜）',
+    mode_pvp_title: 'PvP 雙人同屏競速',
+    mode_pvp_desc: 'Player 1 vs Player 2 同場較勁，搶先在 25 天內完成三組油紅 O 染色發表期刊！',
+    lbl_difficulty: '酸化難度 Difficulty',
+    diff_normal: 'Normal 標準代謝 (1.0x)',
+    diff_hard: 'Hard 劇烈酸化 (1.4x)',
+    lbl_events: '突發實驗危機 Events',
+    events_on: '啟用 ON (PvE)',
+    hud_p1: '研究員',
+    hud_day: '實驗日數 DAY',
+    board_p1: 'PLAYER 1 實驗台',
+    board_p2_ai: '鄭博士 AI 實驗台',
+    board_p2_human: 'PLAYER 2 實驗台',
+    obj_1: '1. 傳代擴張至 3 個培養瓶 (≥60% 融合度)',
+    obj_2: '2. 全部 3 瓶同步達 100% 接觸抑制',
+    obj_3: '3. 誘導分化 (加入 MDI + 各濃度 G1)',
+    obj_4: '4. 分化滿 10 天後完成油紅 O 染色',
+    flask_names: ['Control 對照組 (0 nM G1)', 'Low G1 低劑量 (20 nM)', 'High G1 高劑量 (100 nM)'],
+    btn_feed: 'FEED 換液',
+    btn_feed_sub: '恢復 pH 7.4',
+    btn_pass: 'PASSAGE 傳代',
+    btn_induce: 'INDUCE 誘導',
+    btn_stain: 'STAIN 染色',
+    sub_max: '已達 3 瓶上限',
+    sub_need60: '需達 60% 融合',
+    sub_ready: '就緒 READY!',
+    sub_done: '已完成 DONE',
+    sub_need100: '需 3 瓶皆 100%',
+    sub_wait10: '等待 10 天成熟',
+    stat_growth: '增殖期 GROWTH',
+    stat_stained: '已染色 STAINED',
+    stat_finish: '成熟 FINISH!',
+    stat_day: '分化 DAY',
+    lbl_confl: '融合度 CONFL',
+    lbl_ph: '酸鹼度 pH',
+    quiz_ready: '科研突破題 READY!',
+    quiz_charging: '充能中',
+    quiz_tag: '大學／研究院細胞學突發題 (遊戲已暫停)',
+    quiz_title: '⚡ 科研突破挑戰！',
+    quiz_continue: '返回實驗室！',
+    quiz_correct_hdr: '✅ 回答正確！科研突破發動 (+150 PTS + 實驗室增益)：',
+    quiz_wrong_hdr: '❌ 答案有誤 (-5% pH 擾動)，立刻掌握關鍵分子機制：',
+    comp_badge: 'UNIVERSITY & GRADUATE MOLECULAR CELL BIOLOGY',
+    comp_title: '📚 《工作細胞風》脂肪生成與 GPER 細胞學圖鑑',
+    peer_review_hdr: '📝 期刊同行評審報告 (Endocrinology Peer Review)',
+    btn_review_science: '複習細胞生物學圖鑑',
+    btn_return_menu: '返回主選單',
+    res_win: '學術完勝！VICTORY',
+    res_lose: '競爭落敗 DEFEAT',
+    res_draw: '雙方失敗 DRAW',
+    res_timeup: '實驗超時 TIME UP',
+    msg_p1_win: '你搶在鄭博士之前成功發表 GPER 激動劑 G1 抑制脂肪分化的關鍵數據！',
+    msg_ai_win: '鄭博士搶先完成油紅 O 定量並投稿成功，下次記得在 60% 融合度立刻傳代！',
+    msg_p1_fail: '培養基嚴重酸化 (pH < 5%) 導致細胞全面凋亡，鄭博士奪得發表權。',
+    msg_ai_fail: '鄭博士的培養瓶發生嚴重乳酸酸化崩潰！你憑藉穩定操作獲勝！',
+    msg_timeup: '超過 25 天研究期限，未能取得完整平行對照數據。',
+    shout_pass: 'TRYPSIN SPLIT! 胰蛋白酶傳代成功！',
+    shout_induce: 'MDI + G1 INDUCTION! 啟動脂肪分化！',
+    shout_stain: 'OIL RED O STAIN! 油紅 O 脂質定量！',
+    shout_boost: 'BREAKTHROUGH BOOST! 科研突破加速！',
+    chart_label: '油紅 O 分化率 (%)'
+  },
+  en: {
+    hdr_tagline: '3T3-L1 Adipogenesis × Non-Genomic GPER Signaling Sim',
+    btn_compendium: 'Cell Bio Guide',
+    menu_badge: 'UNIVERSITY & GRADUATE CELL BIOLOGY BATTLE SIM',
+    menu_subtitle: 'Cells at Work! Style — Competitive GPER Study',
+    char_pre_name: '3T3-L1 Preadipocyte',
+    char_pre_desc: 'Fibroblast rookie! Proliferates to 100% contact inhibition.',
+    char_mat_name: 'Mature Adipocyte',
+    char_mat_desc: 'Awakened via PPARγ/C/EBPα, packed with golden TG droplets!',
+    char_gper_name: 'Commander GPER',
+    char_gper_desc: '7-TM membrane GPCR! Activated by G1 to block lipogenesis.',
+    char_cheng_name: 'Dr. Cheng (Rival AI)',
+    char_cheng_desc: 'Top endocrinologist racing to scoop your publication!',
+    char_acid_name: 'Lactic Acidosis',
+    char_acid_desc: 'Yellow phenol red = danger! pH collapse causes apoptosis.',
+    how_title: 'Four-Step Research SOP',
+    how_1: 'At ≥ 60% confluency, trypsin-PASSAGE to expand into 3 parallel flasks (0 / 20 / 100 nM G1).',
+    how_2: 'Glycolytic lactate turns phenol red yellow! FEED fresh DMEM to restore pH 7.4.',
+    how_3: 'Controlled Variables: ALL 3 flasks must hit 100% contact inhibition before MDI + G1 INDUCTION.',
+    how_4: 'After 10 days of differentiation, apply Oil Red O STAIN. First to stain all 3 flasks publishes & wins!',
+    how_quiz_tip: '<strong>NEW "Breakthrough Quiz":</strong> In PvE, trigger graduate-level Cell Bio MCQs anytime when charged — answer right for an instant Growth Surge or pH Buffer Shield!',
+    mode_pve_title: 'PvE Research Duel',
+    mode_pve_desc: 'Solo vs Dr. Cheng AI with Lab Crisis Events & Graduate Cell Bio Quiz Boosts!',
+    mode_pvp_title: 'PvP Split-Screen Race',
+    mode_pvp_desc: 'Player 1 vs Player 2 head-to-head race to finish all 3 ORO stains before Day 25!',
+    lbl_difficulty: 'Acidification Rate',
+    diff_normal: 'Normal Metabolism (1.0x)',
+    diff_hard: 'Hard Acidification (1.4x)',
+    lbl_events: 'Lab Crisis Events',
+    events_on: 'Enabled ON (PvE)',
+    hud_p1: 'RESEARCHER',
+    hud_day: 'DAY COUNTER',
+    board_p1: 'PLAYER 1 LAB BENCH',
+    board_p2_ai: 'DR. CHENG AI LAB',
+    board_p2_human: 'PLAYER 2 LAB BENCH',
+    obj_1: '1. Passage to expand into 3 flasks (≥60% confl.)',
+    obj_2: '2. Synchronize all 3 flasks at 100% contact inhibition',
+    obj_3: '3. Induce differentiation (MDI + G1 doses)',
+    obj_4: '4. Complete Oil Red O staining on Day 10',
+    flask_names: ['Control (0 nM G1)', 'Low G1 (20 nM)', 'High G1 (100 nM)'],
+    btn_feed: 'FEED',
+    btn_feed_sub: 'Restore pH 7.4',
+    btn_pass: 'PASSAGE',
+    btn_induce: 'INDUCE',
+    btn_stain: 'STAIN',
+    sub_max: 'Max 3 Flasks',
+    sub_need60: 'Need 60% Confl',
+    sub_ready: 'READY!',
+    sub_done: 'DONE',
+    sub_need100: 'Need 3 @ 100%',
+    sub_wait10: 'Wait 10 Days',
+    stat_growth: 'GROWTH',
+    stat_stained: 'STAINED',
+    stat_finish: 'FINISH!',
+    stat_day: 'DAY',
+    lbl_confl: 'CONFL',
+    lbl_ph: 'pH LEVEL',
+    quiz_ready: 'QUIZ BOOST READY!',
+    quiz_charging: 'Charging',
+    quiz_tag: 'UNIVERSITY / GRADUATE CELL BIO CHALLENGE (PAUSED)',
+    quiz_title: '⚡ Breakthrough Quiz!',
+    quiz_continue: 'Return to Lab!',
+    quiz_correct_hdr: '✅ Correct! Breakthrough Activated (+150 PTS + Lab Buff):',
+    quiz_wrong_hdr: '❌ Incorrect (-5% pH perturbation). Key molecular insight:',
+    comp_badge: 'UNIVERSITY & GRADUATE MOLECULAR CELL BIOLOGY',
+    comp_title: '📚 Cells at Work! Adipogenesis & GPER Compendium',
+    peer_review_hdr: '📝 Endocrinology Journal Peer Review',
+    btn_review_science: 'Study Cell Bio Compendium',
+    btn_return_menu: 'Return to Main Menu',
+    res_win: 'VICTORY!',
+    res_lose: 'DEFEAT',
+    res_draw: 'DRAW',
+    res_timeup: 'TIME UP',
+    msg_p1_win: 'You published the G1 dose-dependent GPER inhibition dataset ahead of Dr. Cheng!',
+    msg_ai_win: 'Dr. Cheng scooped the publication! Pro tip: Passage right at 60% confluency for tempo.',
+    msg_p1_fail: 'Complete pH collapse (<5%) induced apoptosis across your flasks. Dr. Cheng claims the paper.',
+    msg_ai_fail: 'Dr. Cheng suffered catastrophic lactic acidosis! You win by superior culture homeostasis!',
+    msg_timeup: 'Exceeded the 25-day protocol limit without complete parallel ORO staining.',
+    shout_pass: 'TRYPSIN SPLIT! PASSAGE COMPLETE!',
+    shout_induce: 'MDI + G1 INDUCTION TRIGGERED!',
+    shout_stain: 'OIL RED O STAIN QUANTIFIED!',
+    shout_boost: 'BREAKTHROUGH BOOST ACTIVATED!',
+    chart_label: 'ORO Differentiation (%)'
+  }
+};
+
+function t(key) { return I18N[currentLang][key] || key; }
+
+function applyI18n() {
+  document.getElementById('hdr-tagline').innerText = t('hdr_tagline');
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (I18N[currentLang][key] !== undefined) {
+      if (key === 'how_quiz_tip') el.innerHTML = I18N[currentLang][key];
+      else el.innerText = I18N[currentLang][key];
+    }
+  });
+  document.getElementById('btn-lang').innerText = currentLang === 'tc' ? '🌐 Switch to EN' : '🌐 切換繁體中文';
+  if (gameState.running || document.getElementById('screen-game').style.display === 'flex') {
+    document.getElementById('p2-board-title').innerText = gameState.mode === 'pve' ? t('board_p2_ai') : t('board_p2_human');
+    ['p1', 'p2'].forEach(pKey => {
+      for (let i = 0; i < 3; i++) {
+        const nameEl = document.getElementById(`${pKey}-f${i}-name`);
+        if (nameEl) nameEl.innerText = I18N[currentLang].flask_names[i];
+      }
+    });
+    updateUI();
+  }
+  if (!document.getElementById('modal-compendium').classList.contains('hidden')) {
+    renderCompendium(activeCompTab);
+  }
+}
+
+function toggleLanguage() {
+  currentLang = currentLang === 'tc' ? 'en' : 'tc';
+  applyI18n();
+}
+
+/* =========================================================
+   4. UNIVERSITY & GRADUATE CELL BIOLOGY COMPENDIUM (6 MODULES)
+   ========================================================= */
+const COMPENDIUM = [
+  {
+    id: 'mce',
+    art: 'preadipocyte',
+    tab: { tc: '1. 接觸抑制與 MCE', en: '1. Contact Inhibition & MCE' },
+    title: { tc: '3T3-L1 前脂肪細胞、接觸抑制與有絲分裂純系擴張 (MCE)', en: '3T3-L1 Preadipocytes, Contact Inhibition & Mitotic Clonal Expansion (MCE)' },
+    body: {
+      tc: `<p><strong>3T3-L1</strong> 是從 Swiss 小鼠胚胎成纖維細胞株選殖出的前脂肪細胞模型。在增殖期 (GROWTH)，細胞呈梭形，仰賴高糖 DMEM 與 10% FBS 進行指數增長。</p>
+      <div class="p-3 rounded-lg bg-slate-950 border border-pink-500/40 font-mono text-xs text-pink-200">
+        100% Confluency → 細胞間接觸抑制 → p27<sup>Kip1</sup> 上調 → Rb 去磷酸化 → 同步停滯於 G<sub>0</sub>/G<sub>1</sub> 期
+      </div>
+      <p><strong>為什麼遊戲強制 3 瓶都必須達到 100% 融合度才能誘導？</strong>因為在分子細胞學中，只有當所有平行組皆同步進入 <strong>G<sub>0</sub>/G<sub>1</sub> 靜止期</strong>，加入 MDI 誘導劑後才會同步啟動 1–2 輪<strong>有絲分裂純系擴張 (Mitotic Clonal Expansion, MCE)</strong>。在此期間，DNA 複製伴隨染色質重塑，讓後續的脂肪生成轉錄因子得以結合至增強子區域！</p>
+      <p>同時，細胞骨架會發生劇烈重塑：<strong>RhoA/ROCK</strong> 活性下降，原本的肌動蛋白應力纖維 (Actin stress fibers) 解聚為圓形皮質肌動蛋白環 (Cortical actin)，使細胞從梭形變為圓球形。</p>`,
+      en: `<p><strong>3T3-L1</strong> is a clonal murine embryonic fibroblast line serving as the gold standard for adipogenesis research. During GROWTH, spindle-shaped preadipocytes proliferate exponentially in high-glucose DMEM + 10% FBS.</p>
+      <div class="p-3 rounded-lg bg-slate-950 border border-pink-500/40 font-mono text-xs text-pink-200">
+        100% Confluency → Contact Inhibition → ↑ p27<sup>Kip1</sup> → Hypophosphorylated Rb → Synchronous G<sub>0</sub>/G<sub>1</sub> Arrest
+      </div>
+      <p><strong>Why must ALL 3 flasks reach 100% confluency before induction?</strong> Synchronizing all experimental groups in post-confluent G<sub>0</sub>/G<sub>1</sub> arrest is essential so that MDI triggers 1–2 synchronous rounds of <strong>Mitotic Clonal Expansion (MCE)</strong>. DNA replication during MCE unwinds chromatin, exposing adipogenic enhancers for transcription factor binding.</p>
+      <p>Simultaneously, downregulation of <strong>RhoA/ROCK</strong> signaling depolymerizes filamentous actin stress fibers into cortical actin rings, converting elongated fibroblasts into spherical adipocytes.</p>`
+    }
+  },
+  {
+    id: 'mdi',
+    art: 'adipocyte',
+    tab: { tc: '2. MDI 誘導與轉錄級聯', en: '2. MDI Cocktail & Cascade' },
+    title: { tc: 'MDI 荷爾蒙雞尾酒與 PPARγ / C/EBPα 主控轉錄正回饋迴路', en: 'MDI Hormonal Cocktail & The PPARγ / C/EBPα Transcriptional Loop' },
+    body: {
+      tc: `<p>標準 <strong>MDI 分化誘導劑</strong>由三種精密協同的化學訊號組成：</p>
+      <ul class="list-disc pl-5 space-y-1.5">
+        <li><strong>IBMX (0.5 mM，異丁基甲基黃嘌呤)：</strong>非選擇性磷酸二酯酶 (PDE) 抑制劑 → 阻斷 cAMP 水解 → 活化 <strong>PKA / Epac</strong> → 磷酸化 CREB → 迅速誘導早期轉錄因子 <strong>C/EBPβ</strong>。</li>
+        <li><strong>Dexamethasone (1 μM，地塞米松)：</strong>合成糖皮質激素 → 結合糖皮質激素受體 (GR) → 誘導 <strong>C/EBPδ</strong> 並抑制抗脂肪分化膜蛋白 <strong>Pref-1 (DLK1)</strong>。</li>
+        <li><strong>Insulin (1–10 μg/mL，胰島素)：</strong>高濃度下同時活化 <strong>IGF-1R</strong> 與胰島素受體 → 啟動 <strong>PI3K/Akt</strong> → 磷酸化並將抑制因子 <strong>FOXO1</strong> 逐出細胞核，同時活化 mTORC1 / SREBP-1c 促進脂肪酸合成。</li>
+      </ul>
+      <div class="p-3 rounded-lg bg-slate-950 border border-amber-500/40 font-mono text-xs text-amber-200">
+        C/EBPβ + C/EBPδ ──▶ PPARγ2 (主控核受體, 與 RXRα 形成異二聚體) ⇄ C/EBPα ──▶ FABP4 (aP2), GLUT4, LPL, FAS, PLIN1 (Perilipin-1), Adiponectin
+      </div>`,
+      en: `<p>The classic <strong>MDI differentiation cocktail</strong> orchestrates three synergistic signaling arms:</p>
+      <ul class="list-disc pl-5 space-y-1.5">
+        <li><strong>IBMX (0.5 mM):</strong> Non-selective phosphodiesterase (PDE) inhibitor → elevates intracellular cAMP → activates <strong>PKA &amp; Epac</strong> → phosphorylates CREB → rapidly induces <strong>C/EBPβ</strong>.</li>
+        <li><strong>Dexamethasone (1 μM):</strong> Synthetic glucocorticoid → binds Glucocorticoid Receptor (GR) → induces <strong>C/EBPδ</strong> while repressing the anti-adipogenic inhibitor <strong>Pref-1 (DLK1)</strong>.</li>
+        <li><strong>Insulin (1–10 μg/mL):</strong> At supraphysiological doses activates <strong>IGF-1R</strong> &amp; IR → triggers <strong>PI3K/Akt</strong> → phosphorylates &amp; exports <strong>FOXO1</strong> from the nucleus and activates mTORC1/SREBP-1c for <em>de novo</em> lipogenesis.</li>
+      </ul>
+      <div class="p-3 rounded-lg bg-slate-950 border border-amber-500/40 font-mono text-xs text-amber-200">
+        C/EBPβ + C/EBPδ ──▶ PPARγ2 (Master Nuclear Receptor + RXRα) ⇄ C/EBPα ──▶ FABP4 (aP2), GLUT4, LPL, FAS, PLIN1 (Perilipin-1), ADIPOQ
+      </div>`
+    }
+  },
+  {
+    id: 'gper',
+    art: 'gper_commander',
+    tab: { tc: '3. GPER 與激動劑 G1', en: '3. GPER & Agonist G1' },
+    title: { tc: 'GPER (GPR30) 七次跨膜非經典雌激素通路與 G1 劑量抑制模型', en: 'GPER (GPR30) 7-TM Non-Genomic Signaling & G1 Dose-Response Model' },
+    body: {
+      tc: `<p>不同於緩慢調控核內 ERE 基因轉錄的經典核雌激素受體 (ERα / ERβ)，<strong>GPER (G Protein-Coupled Estrogen Receptor / GPR30)</strong> 是位於細胞膜與內質網上的<strong>七次跨膜 G 蛋白偶聯受體 (7-TM GPCR)</strong>，負責快速非基因組 (Non-genomic) 信號傳導。</p>
+      <p><strong>特異性激動劑 G1</strong> 對 GPER 具有高度選擇性（幾乎不結合 ERα/ERβ）。當 G1 結合 GPER 後：</p>
+      <ul class="list-disc pl-5 space-y-1">
+        <li>活化 <strong>Gα<sub>s</sub> → 腺苷酸環化酶 (AC) → cAMP</strong> 動態微區訊號與胞內 <strong>Ca<sup>2+</sup></strong> 釋放。</li>
+        <li>經由 <strong>Gβγ → Src → MMP</strong> 切割膜上 pro-HB-EGF，引發 <strong>EGFR 交叉活化 (Transactivation)</strong>，下游調控 <strong>MAPK/ERK1/2</strong> 與 <strong>Hippo/YAP-TAZ</strong>。</li>
+        <li>ERK1/2 磷酸化並抑制 <strong>PPARγ</strong> 轉錄活性，大幅下調 <em>C/EBPα</em> 與脂滴包被蛋白 <em>PLIN1</em>，最終以劑量依賴性方式阻斷脂肪生成！</li>
+      </ul>
+      <div class="p-3 rounded-lg bg-slate-950 border border-cyan-500/40 font-mono text-xs text-cyan-200">
+        遊戲定量抑制公式：Final ORO Result (%) = Oil × (1 − G1 / 250) &nbsp;|&nbsp; 0 nM (0% 抑制) vs 20 nM (8% 抑制) vs 100 nM (40% 強效抑制)
+      </div>`,
+      en: `<p>Unlike classical nuclear estrogen receptors (ERα/ERβ) that slowly regulate ERE-driven transcription, <strong>GPER (GPR30)</strong> is a <strong>7-transmembrane GPCR</strong> localized to the plasma membrane and ER mediating rapid non-genomic signaling.</p>
+      <p><strong>G1</strong> is a highly selective GPER agonist with negligible affinity for ERα/ERβ. Upon G1 binding:</p>
+      <ul class="list-disc pl-5 space-y-1">
+        <li>Couples to <strong>Gα<sub>s</sub> → Adenylyl Cyclase → cAMP</strong> compartmentalized signaling and intracellular <strong>Ca<sup>2+</sup></strong> mobilization.</li>
+        <li>Triggers <strong>Gβγ → Src → MMP</strong> cleavage of pro-HB-EGF, driving <strong>EGFR transactivation</strong> and downstream <strong>MAPK/ERK1/2</strong> and <strong>Hippo/YAP-TAZ</strong> modulation.</li>
+        <li>ERK-mediated phosphorylation attenuates <strong>PPARγ</strong> transcriptional activity and downregulates lipogenic enzymes, suppressing lipid accumulation in a strict dose-dependent manner!</li>
+      </ul>
+      <div class="p-3 rounded-lg bg-slate-950 border border-cyan-500/40 font-mono text-xs text-cyan-200">
+        Quantitative Model: Final ORO Result (%) = Oil × (1 − G1 / 250) &nbsp;|&nbsp; 0 nM (Control) vs 20 nM (Moderate) vs 100 nM (Strong Inhibition)
+      </div>`
+    }
+  },
+  {
+    id: 'ph',
+    art: 'acid_crisis',
+    tab: { tc: '4. 酚紅緩衝與乳酸酸化', en: '4. Phenol Red & Acidosis' },
+    title: { tc: 'DMEM 碳酸氫鈉緩衝系統、有氧糖解與乳酸酸化凋亡機制', en: 'DMEM Bicarbonate Buffering, Aerobic Glycolysis & Acidosis Apoptosis' },
+    body: {
+      tc: `<p>哺乳類細胞培養依賴 <strong>NaHCO<sub>3</sub> / 5% CO<sub>2</sub></strong> 平衡系統維持生理酸鹼值 (pH 7.2–7.4)，遵循 Henderson–Hasselbalch 方程：</p>
+      <div class="p-3 rounded-lg bg-slate-950 border border-rose-500/40 font-mono text-xs text-rose-200">
+        pH = 6.1 + log₁₀( [HCO₃⁻] / (0.03 × pCO₂) ) &nbsp;|&nbsp; 遊戲酸化速率：ΔpH = −(Confluency / 800 + 0.08) × DiffMult
+      </div>
+      <p>高速增殖的 3T3-L1 細胞進行旺盛的<strong>有氧糖解 (Aerobic Glycolysis)</strong>，透過單羧酸轉運蛋白 <strong>MCT1 / MCT4</strong> 將大量<strong>乳酸 + H<sup>+</sup></strong> 排出胞外。培養基中的指示劑<strong>酚紅 (Phenol Red)</strong> 會在 pH 7.4 呈粉紅色，一旦 pH 跌破 6.8 即轉為刺眼的黃色！</p>
+      <p>若未及時點擊 <strong>FEED</strong> 更換新鮮培養液，嚴重胞外酸化將破壞跨膜質子梯度、抑制 Na<sup>+</sup>/K<sup>+</sup>-ATPase 並啟動 <strong>Caspase-3</strong> 依賴性細胞凋亡。</p>`,
+      en: `<p>Mammalian cell culture relies on the <strong>NaHCO<sub>3</sub> / 5% CO<sub>2</sub></strong> buffer system to maintain physiological pH 7.2–7.4 via the Henderson–Hasselbalch equation:</p>
+      <div class="p-3 rounded-lg bg-slate-950 border border-rose-500/40 font-mono text-xs text-rose-200">
+        pH = 6.1 + log₁₀( [HCO₃⁻] / (0.03 × pCO₂) ) &nbsp;|&nbsp; Kinetic Decay: ΔpH = −(Confluency / 800 + 0.08) × DiffMult
+      </div>
+      <p>Rapidly proliferating 3T3-L1 cells run high-flux <strong>aerobic glycolysis</strong>, exporting <strong>lactate + H<sup>+</sup></strong> via <strong>MCT1/MCT4</strong> symporters. <strong>Phenol Red</strong> shifts from healthy pink-red (pH 7.4) to bright yellow below pH 6.8.</p>
+      <p>Failure to <strong>FEED</strong> fresh medium causes severe extracellular acidosis, collapsing membrane potential, arresting Na<sup>+</sup>/K<sup>+</sup>-ATPase, and triggering <strong>Caspase-3</strong> mediated apoptosis.</p>`
+    }
+  },
+  {
+    id: 'oro',
+    art: 'dr_cheng',
+    tab: { tc: '5. 油紅 O 染色與控制變量', en: '5. Oil Red O & Rigor' },
+    title: { tc: '油紅 O (ORO) 親脂性偶氮染料定量原理與平行實驗設計', en: 'Oil Red O (ORO) Lysochrome Assay & Controlled-Variable Rigor' },
+    body: {
+      tc: `<p><strong>油紅 O (Oil Red O, ORO)</strong> 是一種強疏水性的重氮脂溶性染料 (Lysochrome diazo dye)。當溶於 60% 異丙醇水溶液中與固定後的成熟脂肪細胞接觸時，染料分子因熱力學分配係數差異，優先從極性溶劑進入由 <strong>Perilipin-1 (PLIN1)</strong> 包覆的中性脂滴核心（富含<strong>三酸甘油酯 TG</strong> 與膽固醇酯），使其染成鮮明深紅色，而不染細胞膜磷脂。</p>
+      <p><strong>定量分析：</strong>實務中常以 100% 異丙醇將胞內油紅 O 萃取洗脫，於分光光度計 <strong>490–510 nm</strong> 波長測吸光值 (OD)，繪製 G1 濃度—效應柱狀圖。</p>
+      <p><strong>鄭博士 AI 的弱點與科研策略：</strong>鄭博士 AI 會在融合度 > 80% 才傳代、pH < 35% 才換液。只要你在 Flask 0 剛達 <strong>60% 融合度</strong>時第一時間傳代，並在誘導前補滿 pH，就能在嚴守科學控制變量的同時取得決定性時間優勢！</p>`,
+      en: `<p><strong>Oil Red O (ORO)</strong> is a hydrophobic lysochrome diazo dye. Applied in 60% isopropanol to fixed adipocytes, ORO partitions thermodynamically from the polar solvent into neutral lipid cores (<strong>triacylglycerols &amp; cholesteryl esters</strong>) coated by <strong>Perilipin-1 (PLIN1)</strong>, staining lipid droplets vivid crimson without staining polar membrane phospholipids.</p>
+      <p><strong>Spectrophotometric Quantification:</strong> Bound ORO is eluted with 100% isopropanol and measured at <strong>490–510 nm</strong> to plot dose-response inhibition across 0, 20, and 100 nM G1.</p>
+      <p><strong>Beating Dr. Cheng AI:</strong> Dr. Cheng waits until >80% confluency to passage. Passaging immediately at the <strong>60% threshold</strong> and utilizing Breakthrough Quizzes gives you a decisive publication lead while maintaining strict experimental synchronization!</p>`
+    }
+  }
+];
+
+let activeCompTab = 'mce';
+
+function openEncyclopedia() {
+  if (gameState.running) {
+    gameState.pausedByModal = true;
+  }
+  document.getElementById('modal-compendium').classList.remove('hidden');
+  renderCompendium(activeCompTab);
+}
+
+function closeEncyclopedia() {
+  document.getElementById('modal-compendium').classList.add('hidden');
+  gameState.pausedByModal = false;
+}
+
+function renderCompendium(tabId) {
+  activeCompTab = tabId;
+  const tabsEl = document.getElementById('comp-tabs');
+  tabsEl.innerHTML = COMPENDIUM.map(m => `
+    <button onclick="renderCompendium('${m.id}')" class="px-3 py-1.5 rounded-lg text-xs font-black border-2 border-black transition ${
+      m.id === tabId ? 'bg-pink-500 text-white shadow-[2px_2px_0_#000]' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+    }">${m.tab[currentLang]}</button>
+  `).join('');
+
+  const mod = COMPENDIUM.find(m => m.id === tabId) || COMPENDIUM[0];
+  const bodyEl = document.getElementById('comp-body');
+  bodyEl.innerHTML = `
+    <div class="flex flex-col sm:flex-row gap-4 items-start bg-slate-950/70 p-4 rounded-xl border-2 border-slate-700">
+      <img id="comp-art-img" alt="${mod.id}" class="w-full sm:w-36 h-36 object-cover rounded-xl border-3 border-black shadow-[4px_4px_0_#000] shrink-0" />
+      <div class="space-y-3">
+        <h4 class="text-base md:text-lg font-black text-amber-300">${mod.title[currentLang]}</h4>
+        ${mod.body[currentLang]}
+      </div>
+    </div>
+  `;
+  bindArtwork(document.getElementById('comp-art-img'), mod.art);
+}
+
+/* =========================================================
+   5. GRADUATE-LEVEL CELL BIOLOGY QUIZ BANK (14 QUESTIONS)
+   ========================================================= */
+const QUIZ_BANK = [
+  {
+    level: 'UNDERGRAD',
+    q: {
+      tc: '在 3T3-L1 脂肪分化實驗中，為何必須等待所有平行培養瓶皆達 100% 融合度（接觸抑制）才加入 MDI 誘導劑？',
+      en: 'Why must all parallel 3T3-L1 flasks reach 100% confluency (contact inhibition) before adding the MDI cocktail?'
+    },
+    opts: {
+      tc: ['讓細胞同步停滯於 G0/G1 期，確保後續同步進入有絲分裂純系擴張 (MCE)', '防止細胞黏附在培養瓶底部', '直接使酚紅變色以提高吸光值', '讓胰蛋白酶自動失活'],
+      en: ['Synchronizes cells in G0/G1 arrest for coordinated Mitotic Clonal Expansion (MCE)', 'Prevents cells from adhering to the flask surface', 'Turns phenol red yellow to boost ORO absorbance', 'Automatically inactivates trypsin']
+    },
+    ans: 0,
+    exp: {
+      tc: '接觸抑制上調 p27^Kip1 並維持 Rb 去磷酸化，使全體細胞同步停於 G0/G1 期；加入 MDI 後才能同步進行 MCE 與染色質重塑，確保 0/20/100 nM G1 組間具備嚴謹可比性。',
+      en: 'Contact inhibition upregulates p27^Kip1 and hypophosphorylated Rb, arresting cells in G0/G1 so MDI triggers synchronous MCE and chromatin remodeling across all dose groups.'
+    }
+  },
+  {
+    level: 'GRADUATE',
+    q: {
+      tc: 'MDI 分化雞尾酒中的 IBMX (異丁基甲基黃嘌呤) 是透過抑制哪一種酵素來提高胞內 cAMP 並誘導 C/EBPβ 表達？',
+      en: 'IBMX in the MDI cocktail elevates intracellular cAMP to induce C/EBPβ by inhibiting which enzyme?'
+    },
+    opts: {
+      tc: ['磷酸二酯酶 (Phosphodiesterase, PDE)', '腺苷酸環化酶 (Adenylyl Cyclase)', '脂肪酸合酶 (Fatty Acid Synthase)', '乳酸脫氫酶 (LDH)'],
+      en: ['Phosphodiesterase (PDE)', 'Adenylyl Cyclase', 'Fatty Acid Synthase (FAS)', 'Lactate Dehydrogenase (LDH)']
+    },
+    ans: 0,
+    exp: {
+      tc: 'IBMX 是非選擇性 PDE 抑制劑，阻止 cAMP 被水解為 5\'-AMP，進而活化 PKA/Epac → CREB 磷酸化，開啟早期脂肪分化轉錄因子 C/EBPβ 的轉錄。',
+      en: 'IBMX inhibits PDE, preventing cAMP hydrolysis into 5\'-AMP. Sustained cAMP activates PKA/Epac and phosphorylates CREB to drive C/EBPβ transcription.'
+    }
+  },
+  {
+    level: 'GRADUATE',
+    q: {
+      tc: '下列哪一對轉錄因子構成成熟脂肪細胞分化的核心「主控正回饋迴路」，並與 RXRα 協同驅動 FABP4、GLUT4 與 PLIN1 表達？',
+      en: 'Which transcription factor pair forms the core positive-feedback master switch (heterodimerizing with RXRα) driving FABP4, GLUT4, and PLIN1?'
+    },
+    opts: {
+      tc: ['PPARγ2 與 C/EBPα', 'p53 與 Rb', 'NF-κB 與 STAT3', 'HIF-1α 與 c-Myc'],
+      en: ['PPARγ2 and C/EBPα', 'p53 and Rb', 'NF-κB and STAT3', 'HIF-1α and c-Myc']
+    },
+    ans: 0,
+    exp: {
+      tc: 'PPARγ2（與 RXRα 形成異二聚體）是脂肪生成的「必要且充分」主控核受體，與 C/EBPα 互相促進轉錄，鎖定成熟脂肪細胞表型並建立胰島素敏感性。',
+      en: 'PPARγ2 (heterodimerizing with RXRα) and C/EBPα mutually reinforce each other to lock in mature adipocyte identity, lipid storage, and insulin sensitivity.'
+    }
+  },
+  {
+    level: 'GRADUATE',
+    q: {
+      tc: 'GPER (GPR30) 與經典雌激素受體 ERα / ERβ 最根本的結構與信號傳導差異為何？',
+      en: 'What is the fundamental structural and signaling difference between GPER (GPR30) and classical ERα/ERβ?'
+    },
+    opts: {
+      tc: ['GPER 是七次跨膜 GPCR，主要介導快速非基因組 (Non-genomic) 信號', 'GPER 僅存在於細胞核內結合 DNA', 'GPER 是一種胞內脂質合成酶', 'GPER 無法被選擇性激動劑 G1 活化'],
+      en: ['GPER is a 7-transmembrane GPCR mediating rapid non-genomic signaling', 'GPER is strictly a nuclear DNA-binding transcription factor', 'GPER is a cytosolic triglyceride synthase', 'GPER cannot be activated by selective agonist G1']
+    },
+    ans: 0,
+    exp: {
+      tc: 'GPER 屬於七次跨膜 G 蛋白偶聯受體，結合 G1 後可在數秒至數分鐘內調控 cAMP、Ca²⁺ 與 EGFR/ERK1/2 交叉活化，不同於 ERα/ERβ 的核內慢速轉錄機制。',
+      en: 'GPER is a 7-TM GPCR that rapidly modulates cAMP, Ca²⁺, and EGFR/ERK1/2 transactivation within seconds to minutes, distinct from classical nuclear ERα/ERβ.'
+    }
+  },
+  {
+    level: 'GRADUATE',
+    q: {
+      tc: 'GPER 活化後常透過 Gβγ 誘發 EGFR 交叉活化 (Transactivation)，此過程仰賴哪類蛋白酶切割膜上 pro-HB-EGF？',
+      en: 'GPER-induced EGFR transactivation via Gβγ relies on which protease family cleaving membrane-bound pro-HB-EGF?'
+    },
+    opts: {
+      tc: ['基質金屬蛋白酶 (MMPs / ADAMs)', '胰蛋白酶 (Trypsin)', '半胱天冬酶 (Caspase-8)', '蛋白酶體 (26S Proteasome)'],
+      en: ['Matrix Metalloproteinases (MMPs / ADAMs)', 'Trypsin', 'Caspase-8', '26S Proteasome']
+    },
+    ans: 0,
+    exp: {
+      tc: 'GPER 透過 Gβγ → Src 活化 MMP/ADAM，釋放成熟 HB-EGF 結合 EGFR，進而啟動 MAPK/ERK1/2 通路並磷酸化抑制 PPARγ 活性。',
+      en: 'GPER activates Src → MMPs/ADAMs to shed mature HB-EGF, activating EGFR → MAPK/ERK1/2, which can phosphorylate and attenuate PPARγ.'
+    }
+  },
+  {
+    level: 'UNDERGRAD',
+    q: {
+      tc: '細胞培養基 DMEM 中的「酚紅 (Phenol Red)」由粉紅轉為鮮黃色時，代表培養液內發生了什麼變化？',
+      en: 'When Phenol Red in DMEM shifts from pink-red to bright yellow, what biochemical change has occurred?'
+    },
+    opts: {
+      tc: ['糖解產生大量乳酸與 H⁺，使培養基 pH 跌破 6.8（酸化）', '培養基過度鹼化 (pH > 8.2)', '細胞已完全分化為成熟脂肪細胞', '油紅 O 染料已經滲入細胞'],
+      en: ['Glycolytic lactic acid + H⁺ efflux dropped medium pH below 6.8 (acidosis)', 'Medium became strongly alkaline (pH > 8.2)', 'Cells finished differentiating into mature adipocytes', 'Oil Red O dye permeated the plasma membrane']
+    },
+    ans: 0,
+    exp: {
+      tc: '高密度細胞進行有氧糖解，經 MCT1/MCT4 排出乳酸與質子，消耗 NaHCO₃ 緩衝容量，使酚紅呈酸性黃色，需立即 FEED 換液。',
+      en: 'Dense cells export glycolytic lactate and H⁺ via MCT1/4, exhausting NaHCO₃ buffering capacity and shifting phenol red to acidic yellow.'
+    }
+  },
+  {
+    level: 'GRADUATE',
+    q: {
+      tc: '在 MDI 誘導劑中，高濃度胰島素 (Insulin) 透過 PI3K/Akt 通路磷酸化哪一個轉錄抑制因子，將其逐出細胞核以解除對 PPARγ 的壓抑？',
+      en: 'In MDI induction, insulin signals via PI3K/Akt to phosphorylate and nuclear-export which repressor of PPARγ?'
+    },
+    opts: {
+      tc: ['FOXO1', 'CREB', 'RXRα', 'C/EBPδ'],
+      en: ['FOXO1', 'CREB', 'RXRα', 'C/EBPδ']
+    },
+    ans: 0,
+    exp: {
+      tc: '未磷酸化的 FOXO1 在核內會直接結合並抑制 PPARγ 啟動子活性；Akt 磷酸化 FOXO1 後促使其與 14-3-3 結合並移出細胞核，加速脂肪生成。',
+      en: 'Unphosphorylated nuclear FOXO1 directly represses PPARγ. Akt phosphorylates FOXO1, triggering 14-3-3 binding and nuclear exclusion to permit adipogenesis.'
+    }
+  },
+  {
+    level: 'GRADUATE',
+    q: {
+      tc: '油紅 O (Oil Red O) 染色法之所以能特異性染紅成熟脂肪細胞內的脂滴，而不染極性細胞膜磷脂，其物理化學原理為？',
+      en: 'Why does Oil Red O selectively stain adipocyte lipid droplets crimson without staining polar membrane phospholipids?'
+    },
+    opts: {
+      tc: ['ORO 為強疏水性偶氮染料，熱力學上優先分配進入中性三酸甘油酯核心', 'ORO 與磷脂雙層形成共價雙硫鍵', 'ORO 特異性結合細胞核 DNA 溝槽', 'ORO 僅在酸性 pH < 5.0 才會顯色'],
+      en: ['ORO is a hydrophobic diazo lysochrome partitioning into neutral triglyceride cores', 'ORO forms covalent disulfide bonds with phospholipids', 'ORO intercalates specifically into nuclear DNA', 'ORO only develops color below pH 5.0']
+    },
+    ans: 0,
+    exp: {
+      tc: '油紅 O 屬於親脂性重氮染料 (Lysochrome)，從 60% 異丙醇極性環境優先分配至疏水中性脂（三酸甘油酯與膽固醇酯），隨後可用 100% 異丙醇洗脫於 ~500 nm 定量。',
+      en: 'As a hydrophobic lysochrome, ORO partitions out of 60% isopropanol into neutral triglycerides and cholesteryl esters, later eluted in 100% isopropanol for ~500 nm OD reading.'
+    }
+  },
+  {
+    level: 'GRADUATE',
+    q: {
+      tc: '成熟脂肪細胞脂滴表面高度表達哪一種包被蛋白，作為脂解酵素 (HSL / ATGL) 的守門員？',
+      en: 'Which lipid droplet-coating protein is highly expressed in mature adipocytes to gate lipases (HSL / ATGL)?'
+    },
+    opts: {
+      tc: ['Perilipin-1 (PLIN1)', 'Clathrin', 'Tubulin-α', 'Lamin B1'],
+      en: ['Perilipin-1 (PLIN1)', 'Clathrin', 'α-Tubulin', 'Lamin B1']
+    },
+    ans: 0,
+    exp: {
+      tc: 'PLIN1 是 PPARγ 的經典下游靶基因，在基礎狀態下包覆脂滴防止無謂脂解；PKA 磷酸化 PLIN1 後才會招募 HSL 進行脂解。',
+      en: 'PLIN1 is a canonical PPARγ target that shields lipid droplets from basal lipolysis until PKA phosphorylation recruits hormone-sensitive lipase (HSL).'
+    }
+  },
+  {
+    level: 'UNDERGRAD',
+    q: {
+      tc: '根據本實驗的定量抑制公式 Result = Oil × (1 − G1 / 250)，當 Oil = 80 且加入 High G1 (100 nM) 時，理論終局分化率為？',
+      en: 'Using Result = Oil × (1 − G1 / 250), if Oil = 80 in the High G1 (100 nM) flask, what is the final differentiation result?'
+    },
+    opts: {
+      tc: ['48%', '80%', '20%', '64%'],
+      en: ['48%', '80%', '20%', '64%']
+    },
+    ans: 0,
+    exp: {
+      tc: '計算：80 × (1 − 100/250) = 80 × (1 − 0.4) = 80 × 0.6 = 48%。這呈現了清晰的 G1 劑量依賴性抑制梯度！',
+      en: 'Calculation: 80 × (1 − 100/250) = 80 × 0.6 = 48%, demonstrating clear dose-dependent G1 inhibition.'
+    }
+  },
+  {
+    level: 'GRADUATE',
+    q: {
+      tc: '3T3-L1 由梭形前脂肪細胞轉變為圓球形成熟脂肪細胞時，細胞骨架重塑主要伴隨哪一條訊號軸活性「下降」？',
+      en: 'Morphological rounding from spindle 3T3-L1 fibroblasts to spherical adipocytes requires DOWNREGULATION of which signaling axis?'
+    },
+    opts: {
+      tc: ['RhoA / ROCK 訊號軸', 'PI3K / Akt 訊號軸', 'cAMP / PKA 訊號軸', 'PPARγ / RXRα 訊號軸'],
+      en: ['RhoA / ROCK pathway', 'PI3K / Akt pathway', 'cAMP / PKA pathway', 'PPARγ / RXRα pathway']
+    },
+    ans: 0,
+    exp: {
+      tc: '高 RhoA/ROCK 活性維持肌動蛋白應力纖維與張力並促進成骨/肌纖維化；抑制 RhoA/ROCK 使應力纖維解聚為皮質肌動蛋白，促使細胞變圓並啟動脂肪生成。',
+      en: 'Suppressing RhoA/ROCK depolymerizes actin stress fibers into cortical actin, enabling spherical morphology and permissive adipogenic gene expression.'
+    }
+  },
+  {
+    level: 'GRADUATE',
+    q: {
+      tc: 'MDI 中的 Dexamethasone (地塞米松) 除了誘導 C/EBPδ，還透過抑制哪一種已知的「抗脂肪分化」細胞表面蛋白來促進成熟？',
+      en: 'Besides inducing C/EBPδ, Dexamethasone promotes adipogenesis by suppressing which well-known anti-adipogenic surface protein?'
+    },
+    opts: {
+      tc: ['Pref-1 (DLK1)', 'GLUT4', 'Adiponectin', 'CD36'],
+      en: ['Pref-1 (DLK1)', 'GLUT4', 'Adiponectin', 'CD36']
+    },
+    ans: 0,
+    exp: {
+      tc: 'Pref-1 (Preadipocyte factor-1 / DLK1) 高表達於未分化前脂肪細胞，會透過 Sox9 阻斷分化；地塞米松能顯著下調 Pref-1，打開分化大門。',
+      en: 'Pref-1 (DLK1) maintains the preadipocyte state via Sox9; dexamethasone strongly downregulates Pref-1 to unlock differentiation.'
+    }
+  },
+  {
+    level: 'UNDERGRAD',
+    q: {
+      tc: '在細胞傳代 (PASSAGE) 操作中，為何需使用 Trypsin-EDTA 溶液處理貼壁生長的 3T3-L1 細胞？',
+      en: 'Why is Trypsin-EDTA used during PASSAGE of adherent 3T3-L1 preadipocytes?'
+    },
+    opts: {
+      tc: ['EDTA 螯合 Ca²⁺/Mg²⁺ 削弱黏附分子，Trypsin 水解胞外基質與整合素蛋白使細胞脫壁', '直接裂解細胞核以萃取 DNA', '將三酸甘油酯染成紅色', '降低培養箱內的 CO₂ 濃度'],
+      en: ['EDTA chelates Ca²⁺/Mg²⁺ while trypsin cleaves adhesion proteins to detach cells', 'Lyses nuclei to extract genomic DNA', 'Stains neutral triglycerides red', 'Lowers CO₂ concentration inside the incubator']
+    },
+    ans: 0,
+    exp: {
+      tc: 'Ca²⁺ 與 Mg²⁺ 是鈣黏蛋白 (Cadherin) 與整合素 (Integrin) 維持貼壁所需的二價陽離子，EDTA 螯合之並配合胰蛋白酶溫和消化，即可安全分瓶。',
+      en: 'EDTA chelates divalent cations required by cadherins/integrins, allowing trypsin to gently cleave adhesion complexes for subculturing.'
+    }
+  },
+  {
+    level: 'GRADUATE',
+    q: {
+      tc: '若實驗者誤將 100 nM G1 培養瓶在「60% 融合度」就提前誘導，而對照組在「100% 融合度」誘導，這會違反哪一項實驗設計鐵律？',
+      en: 'If a researcher induces the 100 nM G1 flask at 60% confluency while inducing Control at 100%, what scientific principle is violated?'
+    },
+    opts: {
+      tc: ['控制變量法與細胞週期同步化，導致劑量效應數據受密度混淆變項干擾', '熱力學第二定律', '米氏酵素動力學飽和假設', '巴斯德滅菌原則'],
+      en: ['Controlled variables & cell-cycle synchronization, confounding dose-response data with density bias', 'Second Law of Thermodynamics', 'Michaelis-Menten saturation assumption', 'Pasteurization principle']
+    },
+    ans: 0,
+    exp: {
+      tc: '低融合度細胞尚未進入接觸抑制，分化效率天生偏低，會造成「假陽性」的高抑制假象，使 G1 劑量曲線失去同行評審可信度。',
+      en: 'Subconfluent cells fail to undergo proper contact inhibition and MCE, artificially lowering differentiation and creating false-positive drug inhibition.'
+    }
+  }
+];
+
+/* =========================================================
+   6. GAME STATE & CORE ENGINE
+   ========================================================= */
+const MAX_DAYS = 25;
+let gameLoopInterval, dayLoopInterval, aiLoopInterval, crisisLoopInterval;
+let chartP1Inst = null, chartP2Inst = null;
+
+let gameState = {
+  mode: 'pve',
+  difficulty: 'normal',
+  eventsEnabled: true,
+  day: 1,
+  running: false,
+  paused: false,
+  pausedByModal: false,
+  score: 0,
+  quizCooldown: 0,
+  quizTotal: 0,
+  quizCorrect: 0,
+  usedQuizIdx: [],
+  activeCrisis: null, // { type, mult, leftSec }
+  players: {
+    p1: createPlayerState('p1'),
+    p2: createPlayerState('p2')
+  }
+};
+
+function createPlayerState(id) {
+  return {
+    id,
+    failed: false,
+    finished: false,
+    flasks: [
+      { id: 0, active: true, confl: 20, ph: 100, phase: 'growth', g1: 0, oil: 0, stained: false, result: 0, diffDays: 0, growthRate: 0.9 },
+      { id: 1, active: false, confl: 0, ph: 100, phase: 'growth', g1: 20, oil: 0, stained: false, result: 0, diffDays: 0, growthRate: 0.9 },
+      { id: 2, active: false, confl: 0, ph: 100, phase: 'growth', g1: 100, oil: 0, stained: false, result: 0, diffDays: 0, growthRate: 0.9 }
+    ],
+    cellData: Array.from({ length: 3 }, () =>
+      Array.from({ length: 120 }, () => ({
+        x: 5 + Math.random() * 86,
+        y: 6 + Math.random() * 78,
+        rot: Math.random() * 360,
+        lipids: Array.from({ length: 3 }, () => ({
+          lx: 18 + Math.random() * 60,
+          ly: 18 + Math.random() * 60,
+          s: 2.5 + Math.random() * 4.5
+        }))
+      }))
+    )
+  };
+}
+
+function setMangaSpeech(artKey, nameTC, nameEN, textTC, textEN, tag = 'CELLS AT WORK!') {
+  bindArtwork(document.getElementById('manga-speaker-img'), artKey);
+  document.getElementById('manga-speaker-name').innerText = currentLang === 'tc' ? nameTC : nameEN;
+  document.getElementById('manga-speaker-text').innerText = currentLang === 'tc' ? textTC : textEN;
+  document.getElementById('manga-speaker-tag').innerText = tag;
+}
+
+function triggerShout(text, bgClass = 'bg-yellow-400 text-slate-950') {
+  const el = document.createElement('div');
+  el.className = `shout-banner rounded-xl text-sm md:text-lg ${bgClass}`;
+  el.innerText = text;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1400);
+}
+
+/* =========================================================
+   7. BOARD RENDERING
+   ========================================================= */
+function createFlaskHTML(pKey, fIndex) {
+  const f = gameState.players[pKey].flasks[fIndex];
+  const lockClass = f.active ? '' : 'flask-locked';
+  const accent = pKey === 'p1' ? 'pink' : 'cyan';
+
+  return `
+    <div id="${pKey}-f${fIndex}" class="flask-box ${lockClass}">
+      <div class="flex justify-between items-center mb-1.5">
+        <span id="${pKey}-f${fIndex}-name" class="text-xs font-black text-white">${I18N[currentLang].flask_names[fIndex]}</span>
+        <span class="text-[10px] font-mono font-black px-2 py-0.5 rounded bg-slate-950 border border-${accent}-500/50 text-${accent}-400" id="${pKey}-f${fIndex}-stat">${t('stat_growth')}</span>
+      </div>
+
+      <div class="flask-view bg-slate-800" id="${pKey}-f${fIndex}-view">
+        <div id="${pKey}-f${fIndex}-cells" class="absolute inset-0"></div>
+      </div>
+
+      <div class="flex gap-3 items-center mb-2.5">
+        <div class="flex-1">
+          <div class="flex justify-between text-[10px] text-slate-300 font-bold">
+            <span data-i18n="lbl_confl">${t('lbl_confl')}</span>
+            <span id="${pKey}-f${fIndex}-confl-txt" class="font-mono">0%</span>
+          </div>
+          <div class="meter-bg"><div id="${pKey}-f${fIndex}-confl-bar" class="meter-fill bg-sky-400" style="width:0%"></div></div>
+        </div>
+        <div class="flex-1">
+          <div class="flex justify-between text-[10px] text-slate-300 font-bold">
+            <span data-i18n="lbl_ph">${t('lbl_ph')}</span>
+            <span id="${pKey}-f${fIndex}-ph-txt" class="font-mono">100%</span>
+          </div>
+          <div class="meter-bg"><div id="${pKey}-f${fIndex}-ph-bar" class="meter-fill bg-rose-500" style="width:100%"></div></div>
+        </div>
+      </div>
+
+      <div class="action-grid">
+        <button id="${pKey}-f${fIndex}-btn-feed" class="btn-action bg-emerald-600 hover:bg-emerald-500" onclick="handleAction('${pKey}', ${fIndex}, 'FEED')">
+          <span data-i18n="btn_feed">${t('btn_feed')}</span>
+          <span class="btn-subtext" data-i18n="btn_feed_sub">${t('btn_feed_sub')}</span>
+        </button>
+        <button id="${pKey}-f${fIndex}-btn-pass" class="btn-action bg-indigo-600 hover:bg-indigo-500" onclick="handleAction('${pKey}', ${fIndex}, 'PASS')">
+          <span data-i18n="btn_pass">${t('btn_pass')}</span>
+          <span class="btn-subtext">...</span>
+        </button>
+        <button id="${pKey}-f${fIndex}-btn-induce" class="btn-action bg-amber-600 hover:bg-amber-500" onclick="handleAction('${pKey}', ${fIndex}, 'INDUCE')">
+          <span data-i18n="btn_induce">${t('btn_induce')}</span>
+          <span class="btn-subtext">...</span>
+        </button>
+        <button id="${pKey}-f${fIndex}-btn-stain" class="btn-action bg-rose-600 hover:bg-rose-500" onclick="handleAction('${pKey}', ${fIndex}, 'STAIN')">
+          <span data-i18n="btn_stain">${t('btn_stain')}</span>
+          <span class="btn-subtext">...</span>
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderBoards() {
+  ['p1', 'p2'].forEach(pKey => {
+    const container = document.getElementById(`${pKey}-flasks`);
+    let html = '';
+    for (let i = 0; i < 3; i++) html += createFlaskHTML(pKey, i);
+    container.innerHTML = html;
+
+    for (let i = 0; i < 3; i++) {
+      const layer = document.getElementById(`${pKey}-f${i}-cells`);
+      const cellData = gameState.players[pKey].cellData[i];
+      let cellHtml = '';
+      cellData.forEach((d, cIdx) => {
+        const lipHtml = d.lipids.map(l =>
+          `<div class="lipid l-${cIdx}" style="width:${l.s}px;height:${l.s}px;left:${l.lx}%;top:${l.ly}%;"></div>`
+        ).join('');
+        cellHtml += `<div class="cell c-${i}-${cIdx}" style="left:${d.x}%;top:${d.y}%;"><div class="cell-inner cell-pre" style="transform:rotate(${d.rot}deg)">${lipHtml}</div></div>`;
+      });
+      layer.innerHTML = cellHtml;
+    }
+  });
+}
+
+/* =========================================================
+   8. GAME LOOP, CRISIS EVENTS & AI
+   ========================================================= */
+function startGame(mode) {
+  gameState.mode = mode;
+  gameState.difficulty = document.getElementById('diff-select').value;
+  gameState.eventsEnabled = document.getElementById('events-toggle').checked && mode === 'pve';
+  gameState.day = 1;
+  gameState.running = true;
+  gameState.paused = false;
+  gameState.pausedByModal = false;
+  gameState.score = 0;
+  gameState.quizCooldown = 0;
+  gameState.quizTotal = 0;
+  gameState.quizCorrect = 0;
+  gameState.usedQuizIdx = [];
+  gameState.activeCrisis = null;
+  gameState.players = { p1: createPlayerState('p1'), p2: createPlayerState('p2') };
+
+  document.getElementById('screen-menu').style.display = 'none';
+  document.getElementById('screen-results').style.display = 'none';
+  document.getElementById('screen-game').style.display = 'flex';
+
+  if (mode === 'pve') {
+    document.getElementById('p2-name-label').innerText = 'DR. CHENG (AI) ';
+    document.getElementById('p2-board-title').innerText = t('board_p2_ai');
+    document.getElementById('btn-quiz-boost').classList.remove('hidden');
+  } else {
+    document.getElementById('p2-name-label').innerText = 'PLAYER 2 ';
+    document.getElementById('p2-board-title').innerText = t('board_p2_human');
+    document.getElementById('btn-quiz-boost').classList.add('hidden');
+  }
+
+  renderBoards();
+  setMangaSpeech(
+    'preadipocyte',
+    '3T3-L1 前脂肪細胞小隊員', '3T3-L1 Preadipocyte Rookie',
+    '早安研究員！今天也要在 5% CO₂ 培養箱裡努力增殖喔！融合度一到 60% 就立刻點擊 PASSAGE 分瓶吧！',
+    'Good morning Researcher! Let\'s proliferate in our 5% CO₂ incubator! Hit PASSAGE right at 60% confluency!',
+    'DAY 1 START!'
+  );
+
+  clearInterval(gameLoopInterval);
+  clearInterval(dayLoopInterval);
+  clearInterval(aiLoopInterval);
+  clearInterval(crisisLoopInterval);
+
+  gameLoopInterval = setInterval(gameTick, 150);
+  dayLoopInterval = setInterval(dayTick, 4000);
+  crisisLoopInterval = setInterval(secondTick, 1000);
+  if (mode === 'pve') aiLoopInterval = setInterval(aiTick, 950);
+
+  updateUI();
+}
+
+function togglePause() {
+  if (!gameState.running) return;
+  gameState.paused = !gameState.paused;
+  document.getElementById('btn-pause').innerText = gameState.paused ? '▶' : '⏸';
+}
+
+function isFrozen() {
+  return !gameState.running || gameState.paused || gameState.pausedByModal;
+}
+
+function secondTick() {
+  if (isFrozen()) return;
+
+  // Quiz cooldown
+  if (gameState.quizCooldown > 0) gameState.quizCooldown--;
+
+  // Active crisis countdown
+  if (gameState.activeCrisis) {
+    gameState.activeCrisis.leftSec--;
+    document.getElementById('crisis-timer').innerText = `${gameState.activeCrisis.leftSec}s`;
+    if (gameState.activeCrisis.leftSec <= 0) {
+      gameState.activeCrisis = null;
+      document.getElementById('crisis-banner').classList.add('hidden');
+    }
+  } else if (gameState.eventsEnabled && gameState.day >= 3 && gameState.day <= 21 && Math.random() < 0.085) {
+    triggerLabCrisis();
+  }
+  updateQuizButton();
+}
+
+function triggerLabCrisis() {
+  const roll = Math.random();
+  const banner = document.getElementById('crisis-banner');
+  banner.classList.remove('hidden');
+  if (roll < 0.65) {
+    gameState.activeCrisis = { type: 'co2', mult: 1.55, leftSec: 6 };
+    document.getElementById('crisis-title').innerText = currentLang === 'tc'
+      ? '⚠️ 突發危機：CO₂ 培養箱氣壓漂移 (Henderson-Hasselbalch 失衡)！'
+      : '⚠️ LAB CRISIS: CO₂ Incubator Drift (Bicarbonate Buffer Imbalance)!';
+    document.getElementById('crisis-desc').innerText = currentLang === 'tc'
+      ? '乳酸酸化速度暫時提升 1.55x！盯緊酚紅顏色並及時點擊 FEED！'
+      : 'Acidification rate temporarily surged 1.55x! Watch phenol red & FEED promptly!';
+    playSfx('alarm');
+    setMangaSpeech(
+      'acid_crisis',
+      '乳酸酸化警報！', 'Lactic Acidosis Alert!',
+      '嗚哇哇！CO₂ 濃度飄移，乳酸和 H⁺ 湧出來了！快換新鮮 DMEM 救救我們啊！',
+      'Whoa!! CO₂ drifted and glycolytic H⁺ is flooding the flask! FEED fresh DMEM now!',
+      'CRISIS!'
+    );
+  } else {
+    gameState.activeCrisis = { type: 'igf', mult: 0.75, growthBoost: 1.45, leftSec: 6 };
+    document.getElementById('crisis-title').innerText = currentLang === 'tc'
+      ? '✨ 科研好運：新鮮批次 FBS 富含 IGF-1 生長因子！'
+      : '✨ LAB BONUS: High-Potency FBS Lot Rich in IGF-1!';
+    document.getElementById('crisis-desc').innerText = currentLang === 'tc'
+      ? '細胞增殖速度暫時加速 1.45x，酸化減緩 25%！把握黃金窗口！'
+      : 'Cell proliferation boosted 1.45x with 25% slower acidification! Seize the lead!';
+    playSfx('correct');
+    setMangaSpeech(
+      'preadipocyte',
+      '3T3-L1 前脂肪細胞小隊員', '3T3-L1 Preadipocyte Rookie',
+      '太棒了！這批胎牛血清 (FBS) 滿滿都是生長因子，我們正在全速分裂中！',
+      'Awesome! This FBS batch is loaded with growth factors — mitosis at full speed!',
+      'IGF-1 BUFF!'
+    );
+  }
+  document.getElementById('crisis-timer').innerText = `${gameState.activeCrisis.leftSec}s`;
+}
+
+function gameTick() {
+  if (isFrozen()) return;
+  const diffMult = gameState.difficulty === 'hard' ? 1.4 : 1.0;
+  const crisisPhMult = (gameState.activeCrisis && gameState.activeCrisis.mult) ? gameState.activeCrisis.mult : 1.0;
+  const crisisGrowthMult = (gameState.activeCrisis && gameState.activeCrisis.growthBoost) ? gameState.activeCrisis.growthBoost : 1.0;
+
+  ['p1', 'p2'].forEach(pKey => {
+    const p = gameState.players[pKey];
+    if (p.failed || p.finished) return;
+
+    let allDead = true;
+    let anyActive = false;
+
+    p.flasks.forEach(f => {
+      if (!f.active) return;
+      anyActive = true;
+
+      const phMult = pKey === 'p1' ? diffMult * crisisPhMult : diffMult;
+      const baseDrop = (f.confl / 800 + 0.08) * phMult;
+      f.ph = Math.max(0, f.ph - baseDrop);
+
+      if (f.phase === 'growth') {
+        const gMult = pKey === 'p1' ? crisisGrowthMult : 1.0;
+        f.confl = Math.min(100, f.confl + f.growthRate * gMult);
+      }
+
+      if (f.phase === 'differentiation') {
+        const inhibition = (f.g1 / 100) * 0.75;
+        f.oil = Math.min(100, f.oil + (1.2 - inhibition) * 0.3);
+      }
+
+      if (f.ph >= 5) allDead = false;
+    });
+
+    if (anyActive && allDead) {
+      failPlayer(pKey);
+    }
+  });
+
+  // Low pH manga warning for P1
+  const p1Low = gameState.players.p1.flasks.some(f => f.active && f.ph < 22);
+  if (p1Low && Math.random() < 0.08) {
+    setMangaSpeech(
+      'acid_crisis',
+      '乳酸酸化警報！', 'Lactic Acidosis Alert!',
+      '酚紅變黃了 (pH < 6.8)！再不點擊 FEED 更換新鮮培養基，Caspase-3 凋亡就要啟動啦！',
+      'Phenol red turned yellow (pH < 6.8)! Click FEED now before Caspase-3 apoptosis triggers!',
+      'pH DANGER!'
+    );
+  }
+
+  updateUI();
+}
+
+function dayTick() {
+  if (isFrozen()) return;
+  gameState.day++;
+
+  ['p1', 'p2'].forEach(pKey => {
+    const p = gameState.players[pKey];
+    p.flasks.forEach(f => {
+      if (f.phase === 'differentiation') {
+        f.diffDays++;
+        if (f.diffDays >= 10) f.phase = 'finish';
+      }
+    });
+  });
+
+  if (gameState.day > MAX_DAYS) {
+    endGame('timeup');
+  }
+}
+
+window.handleAction = function (pKey, fIndex, action) {
+  if (isFrozen()) return;
+  const p = gameState.players[pKey];
+  if (p.failed || p.finished) return;
+  const f = p.flasks[fIndex];
+
+  if (action === 'FEED') {
+    f.ph = 100;
+    if (pKey === 'p1') {
+      gameState.score += 15;
+      playSfx('feed');
+      setMangaSpeech(
+        'preadipocyte',
+        '3T3-L1 前脂肪細胞小隊員', '3T3-L1 Preadipocyte Rookie',
+        '呼～新鮮的高糖 DMEM + NaHCO₃ 緩衝液進來了！pH 回到健康的粉紅色 7.4！',
+        'Phew! Fresh high-glucose DMEM + NaHCO₃ restored healthy pink pH 7.4!',
+        'pH RESTORED'
+      );
+    }
+  } else if (action === 'PASS') {
+    const next = p.flasks.find(fl => !fl.active);
+    if (next) {
+      next.active = true;
+      next.confl = 20;
+      next.ph = 100;
+      f.confl = 20;
+      if (pKey === 'p1') {
+        gameState.score += 60;
+        playSfx('pass');
+        triggerShout(t('shout_pass'), 'bg-indigo-500 text-white');
+        setMangaSpeech(
+          'preadipocyte',
+          '3T3-L1 前脂肪細胞小隊員', '3T3-L1 Preadipocyte Rookie',
+          'Trypsin-EDTA 消化分瓶完成！成功擴張出新實驗組，繼續朝三瓶 100% 接觸抑制邁進！',
+          'Trypsin-EDTA subculture complete! New experimental flask unlocked — push for 100% confluency!',
+          'PASSAGE!'
+        );
+      }
+    }
+  } else if (action === 'INDUCE') {
+    f.phase = 'differentiation';
+    f.diffDays = 0;
+    f.ph = 100;
+    if (pKey === 'p1') {
+      gameState.score += 80;
+      playSfx('induce');
+      triggerShout(t('shout_induce'), 'bg-amber-400 text-slate-950');
+      if (f.g1 > 0) {
+        setMangaSpeech(
+          'gper_commander',
+          'GPER 膜受體指揮官', 'Commander GPER',
+          `偵測到 ${f.g1} nM 特異性激動劑 G1！啟動七次跨膜 GPCR 非基因組護盾，經 ERK1/2 壓制 PPARγ 脂質合成！`,
+          `${f.g1} nM selective agonist G1 detected! Deploying 7-TM GPCR barrier via ERK1/2 to suppress PPARγ lipogenesis!`,
+          `G1 ${f.g1} nM`
+        );
+      } else {
+        setMangaSpeech(
+          'adipocyte',
+          '成熟脂肪細胞 (對照組)', 'Mature Adipocyte (Control)',
+          'MDI 誘導成功！IBMX、地塞米松與胰島素聯手喚醒 PPARγ 與 C/EBPα，準備合成金色三酸甘油酯脂滴！',
+          'MDI induction live! IBMX, Dex & Insulin awakened PPARγ/C/EBPα — synthesizing golden triglyceride droplets!',
+          'PPARγ ON!'
+        );
+      }
+    }
+  } else if (action === 'STAIN') {
+    f.stained = true;
+    f.result = f.oil * (1 - f.g1 / 250);
+    if (pKey === 'p1') {
+      gameState.score += 120;
+      playSfx('stain');
+      triggerShout(t('shout_stain'), 'bg-rose-500 text-white');
+      setMangaSpeech(
+        'adipocyte',
+        '成熟脂肪細胞', 'Mature Adipocyte',
+        `油紅 O (ORO) 染色完成！親脂性重氮染料精準標定中性脂滴，此組定量結果為 ${f.result.toFixed(1)}%！`,
+        `Oil Red O stain complete! Lysochrome dye quantified neutral lipids at ${f.result.toFixed(1)}%!`,
+        'ORO 500nm'
+      );
+    }
+    checkWinCondition(pKey);
+  }
+  updateUI();
+};
+
+function updateUI() {
+  document.getElementById('ui-day').innerText = gameState.day;
+  document.getElementById('ui-score').innerText = gameState.score;
+  updateQuizButton();
+
+  ['p1', 'p2'].forEach(pKey => {
+    const p = gameState.players[pKey];
+    if (p.failed) {
+      document.getElementById(`${pKey}-flasks`).style.filter = 'grayscale(1) brightness(0.35)';
+      return;
+    }
+
+    const numActive = p.flasks.filter(f => f.active).length;
+    const all100 = numActive === 3 && p.flasks.every(f => f.confl >= 98);
+    const allInduced = numActive === 3 && p.flasks.every(f => f.phase === 'differentiation' || f.phase === 'finish');
+    const allStained = p.flasks.every(f => f.stained);
+
+    setObj(`${pKey}-obj-1`, numActive === 3, true);
+    setObj(`${pKey}-obj-2`, all100, numActive === 3);
+    setObj(`${pKey}-obj-3`, allInduced, all100);
+    setObj(`${pKey}-obj-4`, allStained, allInduced);
+
+    p.flasks.forEach((f, i) => {
+      const box = document.getElementById(`${pKey}-f${i}`);
+      if (!box) return;
+      box.className = `flask-box ${f.active ? '' : 'flask-locked'}`;
+
+      document.getElementById(`${pKey}-f${i}-confl-txt`).innerText = `${Math.floor(f.confl)}%`;
+      document.getElementById(`${pKey}-f${i}-confl-bar`).style.width = `${f.confl}%`;
+      document.getElementById(`${pKey}-f${i}-ph-txt`).innerText = `${Math.floor(f.ph)}%`;
+      document.getElementById(`${pKey}-f${i}-ph-bar`).style.width = `${f.ph}%`;
+
+      // Phenol Red color shift (pink -> orange -> yellow)
+      const view = document.getElementById(`${pKey}-f${i}-view`);
+      const shift = Math.pow(1 - f.ph / 100, 0.72);
+      const gVal = Math.round(95 + 155 * shift);
+      const bVal = Math.round(150 * (f.ph / 100));
+      view.style.backgroundColor = `rgb(255, ${gVal}, ${bVal})`;
+
+      if (f.ph < 20 && f.active) view.classList.add('danger-flash');
+      else view.classList.remove('danger-flash');
+
+      // Buttons
+      const btnFeed = document.getElementById(`${pKey}-f${i}-btn-feed`);
+      const btnPass = document.getElementById(`${pKey}-f${i}-btn-pass`);
+      const btnInduce = document.getElementById(`${pKey}-f${i}-btn-induce`);
+      const btnStain = document.getElementById(`${pKey}-f${i}-btn-stain`);
+
+      // Lock P2 manual buttons in PvE mode so user can't click AI's board
+      const isAiLocked = (gameState.mode === 'pve' && pKey === 'p2');
+      btnFeed.disabled = !f.active || isAiLocked;
+
+      if (numActive >= 3) {
+        btnPass.disabled = true; btnPass.querySelector('.btn-subtext').innerText = t('sub_max');
+      } else if (f.confl < 60) {
+        btnPass.disabled = true; btnPass.querySelector('.btn-subtext').innerText = t('sub_need60');
+      } else {
+        btnPass.disabled = isAiLocked; btnPass.querySelector('.btn-subtext').innerText = t('sub_ready');
+      }
+
+      if (f.phase !== 'growth') {
+        btnInduce.disabled = true; btnInduce.querySelector('.btn-subtext').innerText = t('sub_done');
+      } else if (!all100) {
+        btnInduce.disabled = true; btnInduce.querySelector('.btn-subtext').innerText = t('sub_need100');
+      } else {
+        btnInduce.disabled = isAiLocked; btnInduce.querySelector('.btn-subtext').innerText = t('sub_ready');
+      }
+
+      if (f.stained) {
+        btnStain.disabled = true; btnStain.querySelector('.btn-subtext').innerText = t('sub_done');
+      } else if (f.phase !== 'finish') {
+        btnStain.disabled = true; btnStain.querySelector('.btn-subtext').innerText = t('sub_wait10');
+      } else {
+        btnStain.disabled = isAiLocked; btnStain.querySelector('.btn-subtext').innerText = t('sub_ready');
+      }
+
+      let statText = f.stained ? t('stat_stained') : (f.phase === 'finish' ? t('stat_finish') : t('stat_growth'));
+      if (f.phase === 'differentiation') statText = `${t('stat_day')} ${f.diffDays}/10`;
+      document.getElementById(`${pKey}-f${i}-stat`).innerText = statText;
+
+      // Cell visualization
+      const targetCount = Math.floor(f.confl * 1.2);
+      const cells = document.getElementById(`${pKey}-f${i}-cells`).children;
+      for (let c = 0; c < cells.length; c++) {
+        cells[c].style.opacity = c < targetCount ? '1' : '0';
+        const inner = cells[c].firstChild;
+        if (f.phase === 'differentiation' || f.phase === 'finish' || f.stained) {
+          inner.className = 'cell-inner cell-mature';
+          inner.style.transform = 'rotate(0deg)';
+          inner.style.backgroundColor = f.stained ? '#dc2626' : '#fef3c7';
+          const lipids = inner.children;
+          for (let l = 0; l < lipids.length; l++) lipids[l].style.opacity = f.oil / 100;
+        } else {
+          inner.className = 'cell-inner cell-pre';
+          inner.style.backgroundColor = '';
+          inner.style.transform = `rotate(${p.cellData[i][c].rot}deg)`;
+        }
+      }
+    });
+  });
+}
+
+function setObj(id, isDone, isActive) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = `check-item ${isDone ? 'done' : ''} ${isActive && !isDone ? 'active' : ''}`;
+}
+
+function aiTick() {
+  if (isFrozen() || gameState.mode !== 'pve') return;
+  const ai = gameState.players.p2;
+  if (ai.failed || ai.finished) return;
+
+  const numActive = ai.flasks.filter(f => f.active).length;
+  const all100 = numActive === 3 && ai.flasks.every(f => f.confl >= 98);
+
+  for (let i = 0; i < 3; i++) {
+    if (ai.flasks[i].active && ai.flasks[i].ph < 35) {
+      handleAction('p2', i, 'FEED'); return;
+    }
+  }
+  for (let i = 0; i < 3; i++) {
+    if (ai.flasks[i].phase === 'finish' && !ai.flasks[i].stained) {
+      handleAction('p2', i, 'STAIN'); return;
+    }
+  }
+  if (all100 && ai.flasks[0].phase === 'growth') {
+    for (let i = 0; i < 3; i++) handleAction('p2', i, 'INDUCE');
+    setMangaSpeech(
+      'dr_cheng',
+      '鄭博士 (勁敵 AI)', 'Dr. Cheng (Rival AI)',
+      '哼，我的三個平行組已經同步進入 MDI + G1 分化期了。你的數據趕得上截稿日嗎？',
+      'Hmph. All three of my flasks have entered synchronized MDI + G1 differentiation. Can you keep up?',
+      'RIVAL LEAD!'
+    );
+    return;
+  }
+  if (numActive < 3) {
+    const source = ai.flasks.find(f => f.active && f.confl > 80);
+    if (source) { handleAction('p2', source.id, 'PASS'); return; }
+  }
+}
+
+/* =========================================================
+   9. BREAKTHROUGH QUIZ MODAL LOGIC
+   ========================================================= */
+function updateQuizButton() {
+  const btn = document.getElementById('btn-quiz-boost');
+  const txt = document.getElementById('quiz-btn-txt');
+  if (gameState.mode !== 'pve') return;
+  if (gameState.quizCooldown <= 0) {
+    btn.disabled = false;
+    btn.classList.remove('opacity-50', 'cursor-not-allowed');
+    txt.innerText = t('quiz_ready');
+  } else {
+    btn.disabled = true;
+    btn.classList.add('opacity-50', 'cursor-not-allowed');
+    txt.innerText = `${t('quiz_charging')} (${gameState.quizCooldown}s)`;
+  }
+}
+
+let activeQuizObj = null;
+
+function openQuizModal() {
+  if (!gameState.running || gameState.quizCooldown > 0) return;
+  gameState.pausedByModal = true;
+
+  // Pick unused question
+  if (gameState.usedQuizIdx.length >= QUIZ_BANK.length) gameState.usedQuizIdx = [];
+  const pool = QUIZ_BANK.map((_, idx) => idx).filter(idx => !gameState.usedQuizIdx.includes(idx));
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  gameState.usedQuizIdx.push(pick);
+  activeQuizObj = QUIZ_BANK[pick];
+
+  document.getElementById('quiz-level-badge').innerText = activeQuizObj.level;
+  document.getElementById('quiz-question').innerText = activeQuizObj.q[currentLang];
+  document.getElementById('quiz-feedback').classList.add('hidden');
+  document.getElementById('quiz-continue-btn').classList.add('hidden');
+
+  // Shuffle option order while tracking correct index
+  const indexedOpts = activeQuizObj.opts[currentLang].map((text, origIdx) => ({ text, isCorrect: origIdx === activeQuizObj.ans }));
+  indexedOpts.sort(() => Math.random() - 0.5);
+
+  const optsEl = document.getElementById('quiz-options');
+  optsEl.innerHTML = '';
+  indexedOpts.forEach((opt, idx) => {
+    const b = document.createElement('button');
+    b.className = 'w-full text-left px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-xs md:text-sm font-bold text-slate-100 transition';
+    b.innerText = `${String.fromCharCode(65 + idx)}. ${opt.text}`;
+    b.onclick = () => answerQuiz(opt.isCorrect, b);
+    optsEl.appendChild(b);
+  });
+
+  document.getElementById('modal-quiz').classList.remove('hidden');
+}
+
+function answerQuiz(isCorrect, clickedBtn) {
+  const optsEl = document.getElementById('quiz-options');
+  Array.from(optsEl.children).forEach(b => b.disabled = true);
+
+  gameState.quizTotal++;
+  gameState.quizCooldown = 12;
+
+  const fb = document.getElementById('quiz-feedback');
+  fb.classList.remove('hidden');
+
+  if (isCorrect) {
+    gameState.quizCorrect++;
+    gameState.score += 150;
+    playSfx('correct');
+    clickedBtn.classList.replace('bg-slate-800', 'bg-emerald-700');
+    clickedBtn.classList.replace('border-slate-600', 'border-emerald-300');
+    fb.className = 'p-4 rounded-xl border-2 border-emerald-400 bg-emerald-950/80 text-emerald-100 text-xs md:text-sm leading-relaxed mb-4';
+    fb.innerHTML = `<div class="font-black text-emerald-300 mb-1">${t('quiz_correct_hdr')}</div>${activeQuizObj.exp[currentLang]}`;
+
+    // Apply gameplay buff to P1!
+    gameState.players.p1.flasks.forEach(f => {
+      if (!f.active) return;
+      f.ph = 100;
+      if (f.phase === 'growth') f.confl = Math.min(100, f.confl + 12);
+      if (f.phase === 'differentiation') f.oil = Math.min(100, f.oil + 8);
+    });
+    triggerShout(t('shout_boost'), 'bg-emerald-400 text-slate-950');
+  } else {
+    playSfx('wrong');
+    clickedBtn.classList.replace('bg-slate-800', 'bg-rose-800');
+    clickedBtn.classList.replace('border-slate-600', 'border-rose-400');
+    fb.className = 'p-4 rounded-xl border-2 border-rose-400 bg-rose-950/80 text-rose-100 text-xs md:text-sm leading-relaxed mb-4';
+    fb.innerHTML = `<div class="font-black text-rose-300 mb-1">${t('quiz_wrong_hdr')}</div>${activeQuizObj.exp[currentLang]}`;
+    gameState.players.p1.flasks.forEach(f => {
+      if (f.active) f.ph = Math.max(10, f.ph - 5);
+    });
+  }
+
+  document.getElementById('quiz-continue-btn').classList.remove('hidden');
+  updateUI();
+}
+
+function closeQuizModal() {
+  document.getElementById('modal-quiz').classList.add('hidden');
+  gameState.pausedByModal = false;
+}
+
+/* =========================================================
+   10. END GAME, CHARTS & OFFLINE ENDOCRINOLOGY PEER REVIEW
+   ========================================================= */
+function failPlayer(pKey) {
+  const p = gameState.players[pKey];
+  p.failed = true;
+  const other = pKey === 'p1' ? 'p2' : 'p1';
+  if (gameState.players[other].failed) endGame('draw');
+  else if (pKey === 'p1') endGame('p1_fail');
+  else endGame('p2_fail');
+}
+
+function checkWinCondition(pKey) {
+  const p = gameState.players[pKey];
+  if (p.flasks.every(f => f.stained)) {
+    p.finished = true;
+    endGame(pKey === 'p1' ? 'p1_win' : 'p2_win');
+  }
+}
+
+function endGame(outcome) {
+  if (!gameState.running) return;
+  gameState.running = false;
+  clearInterval(gameLoopInterval);
+  clearInterval(dayLoopInterval);
+  clearInterval(aiLoopInterval);
+  clearInterval(crisisLoopInterval);
+
+  document.getElementById('screen-game').style.display = 'none';
+  document.getElementById('screen-results').style.display = 'block';
+
+  let title = t('res_win'), sub = t('msg_p1_win'), isWin = true, art = 'adipocyte';
+  if (outcome === 'p1_win') {
+    title = gameState.mode === 'pvp' ? 'PLAYER 1 WINS!' : t('res_win');
+    sub = t('msg_p1_win');
+    isWin = true;
+    art = 'adipocyte';
+  } else if (outcome === 'p2_win') {
+    title = gameState.mode === 'pvp' ? 'PLAYER 2 WINS!' : t('res_lose');
+    sub = t('msg_ai_win');
+    isWin = false;
+    art = 'dr_cheng';
+  } else if (outcome === 'p1_fail') {
+    title = t('res_lose');
+    sub = t('msg_p1_fail');
+    isWin = false;
+    art = 'acid_crisis';
+  } else if (outcome === 'p2_fail') {
+    title = t('res_win');
+    sub = t('msg_ai_fail');
+    isWin = true;
+    art = 'gper_commander';
+  } else if (outcome === 'draw') {
+    title = t('res_draw');
+    sub = t('msg_p1_fail');
+    isWin = false;
+    art = 'acid_crisis';
+  } else {
+    title = t('res_timeup');
+    sub = t('msg_timeup');
+    isWin = false;
+    art = 'dr_cheng';
+  }
+
+  bindArtwork(document.getElementById('result-art'), art);
+  const titleEl = document.getElementById('result-title');
+  titleEl.innerText = title;
+  titleEl.className = `text-4xl md:text-6xl font-black italic title-manga ${isWin ? 'text-emerald-400' : 'text-rose-500'}`;
+  document.getElementById('result-subtitle').innerText = sub;
+
+  // Academic Rank
+  const rank = isWin && gameState.score >= 550 ? 'RANK S — NATURE / ENDOCRINOLOGY COVER'
+    : isWin ? 'RANK A — ACCEPTED WITHOUT REVISION'
+    : gameState.score >= 300 ? 'RANK B — MAJOR REVISION'
+    : 'RANK C — REJECTED / RESUBMIT';
+  document.getElementById('result-rank-badge').innerText = `${rank} (${gameState.score} PTS)`;
+
+  document.getElementById('result-quiz-stats').innerText = gameState.mode === 'pve'
+    ? `Quiz: ${gameState.quizCorrect}/${gameState.quizTotal} | Day ${gameState.day}/25`
+    : `Day ${gameState.day}/25`;
+
+  drawCharts();
+  generatePeerReview(outcome);
+}
+
+function drawCharts() {
+  if (chartP1Inst) chartP1Inst.destroy();
+  if (chartP2Inst) chartP2Inst.destroy();
+
+  const renderBar = (id, pKey, color, labelPrefix) => {
+    const vals = gameState.players[pKey].flasks.map(f => Number(f.result.toFixed(1)));
+    return new Chart(document.getElementById(id), {
+      type: 'bar',
+      data: {
+        labels: ['Control (0 nM)', 'Low G1 (20 nM)', 'High G1 (100 nM)'],
+        datasets: [{
+          label: `${labelPrefix} — ${t('chart_label')}`,
+          data: vals,
+          backgroundColor: [color, color + 'bb', color + '77'],
+          borderColor: '#020617',
+          borderWidth: 2
+        }]
+      },
+      options: {
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true, max: 100, ticks: { color: '#cbd5e1' }, grid: { color: '#1e293b' } },
+          x: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { display: false } }
+        },
+        plugins: { legend: { labels: { color: '#f8fafc', font: { weight: 'bold' } } } }
+      }
+    });
+  };
+
+  chartP1Inst = renderBar('chart-p1', 'p1', '#ec4899', 'P1');
+  chartP2Inst = renderBar('chart-p2', 'p2', '#06b6d4', gameState.mode === 'pve' ? 'Dr. Cheng AI' : 'P2');
+}
+
+function generatePeerReview(outcome) {
+  const f = gameState.players.p1.flasks;
+  const r0 = f[0].result.toFixed(1), r1 = f[1].result.toFixed(1), r2 = f[2].result.toFixed(1);
+  const el = document.getElementById('ai-conclusion');
+
+  if (currentLang === 'tc') {
+    if (outcome === 'p1_win' || outcome === 'p2_fail') {
+      el.innerHTML = `<strong>審稿人意見 (Reviewer #1)：</strong>本稿件於第 ${gameState.day} 天完成 3T3-L1 三組同步接觸抑制誘導與油紅 O (ORO) 脂質定量，呈現清晰的 GPER 激動劑 G1 劑量依賴性抑制梯度（Control: <strong>${r0}%</strong> → 20 nM: <strong>${r1}%</strong> → 100 nM: <strong>${r2}%</strong>），充分支持 GPER 非基因組信號軸下調 PPARγ/C/EBPα 脂肪生成之假說。建議直接接受發表！`;
+    } else {
+      el.innerHTML = `<strong>審稿人意見 (Reviewer #2)：</strong>研究人員在培養基酸鹼恆定（NaHCO₃ / 5% CO₂ 緩衝）或平行組時間線調度上出現延遲，未能於對手前完成全部三組 ORO 定量（目前讀值：${r0}% / ${r1}% / ${r2}%）。建議檢視 60% 融合度即時傳代策略，並複習圖鑑中之乳酸酸化與 MCE 同步化機制後重新投稿。`;
+    }
+  } else {
+    if (outcome === 'p1_win' || outcome === 'p2_fail') {
+      el.innerHTML = `<strong>Reviewer #1:</strong> Completed by Day ${gameState.day}, this manuscript demonstrates strict contact-inhibition synchronization across all 3T3-L1 groups and a robust G1 dose-dependent reduction in Oil Red O lipid accumulation (Control: <strong>${r0}%</strong> → 20 nM: <strong>${r1}%</strong> → 100 nM: <strong>${r2}%</strong>), strongly supporting non-genomic GPER suppression of PPARγ/C/EBPα adipogenesis. Recommended for immediate acceptance.`;
+    } else {
+      el.innerHTML = `<strong>Reviewer #2:</strong> Culture homeostasis (NaHCO₃/CO₂ buffering) or experimental tempo fell short of publishing a complete synchronized ORO dataset (current values: ${r0}% / ${r1}% / ${r2}%). We recommend passaging immediately at 60% confluency and reviewing the Compendium on lactic acidosis and MCE synchronization prior to resubmission.`;
+    }
+  }
+}
+
+/* =========================================================
+   11. INITIALIZATION
+   ========================================================= */
+initAllArtworks();
+applyI18n();
+document.getElementById('screen-menu').style.display = 'flex';
+</script>
+</body>
+</html>

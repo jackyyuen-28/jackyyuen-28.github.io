@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="bg4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#020617"/><stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg4)"/>
+  <!-- Glowing Flask -->
+  <polygon points="60,120 115,100 140,210 85,230" fill="#ec4899" fill-opacity="0.8" stroke="#f9a8d4" stroke-width="4"/>
+  <rect x="68" y="88" width="32" height="18" rx="4" fill="#9d174d" transform="rotate(-18 84 97)"/>
+  <!-- Rival Hair & Face -->
+  <path d="M175 110 L235 65 L285 95 L310 155 L290 190 L180 185 Z" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+  <ellipse cx="242" cy="182" rx="48" ry="54" fill="#f1d2b6" stroke="#0f172a" stroke-width="4"/>
+  <!-- Glowing Glasses -->
+  <rect x="202" y="168" width="34" height="18" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+  <rect x="248" y="168" width="34" height="18" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+  <line x1="236" y1="176" x2="248" y2="176" stroke="#0284c7" stroke-width="3"/>
+  <path d="M226 212 Q245 222 262 208" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+  <!-- Dark Coat + Lab Coat -->
+  <path d="M150 250 L242 232 L340 250 L365 388 L125 388 Z" fill="#0f172a" stroke="#475569" stroke-width="4"/>
+  <polygon points="205,244 242,388 282,244" fill="#f8fafc"/>
+  <rect x="12" y="12" width="376" height="376" fill="none" stroke="#38bdf8" stroke-width="8"/>
+</svg>
