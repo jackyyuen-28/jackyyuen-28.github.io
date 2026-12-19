@@ -228,7 +228,19 @@
         if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.classList.add('hidden'), 260); }
         if (window.__RAIL_API && window.__RAIL_API.startWorldContinent) {
           window.__RAIL_API.startWorldContinent(cid, false);
+        } else {
+          const mapBtn = document.getElementById('btn-map-world');
+          if (mapBtn) mapBtn.click();
         }
+      });
+      sb.addEventListener('click', function () {
+        const sel = document.getElementById('v14-splash-continent');
+        const cid = sel ? sel.value : 'east_asia';
+        setTimeout(() => {
+          if (window.__RAIL_API && window.__RAIL_API.startWorldContinent) {
+            window.__RAIL_API.startWorldContinent(cid, true);
+          }
+        }, 40);
       });
     }
   });

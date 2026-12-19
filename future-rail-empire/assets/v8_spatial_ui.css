@@ -284,3 +284,12 @@ body.v8-drawer-collapsed #v14-aside-restore { display: inline-flex; }
   background: #e2e8f0; color: #0f172a; border: none; cursor: pointer;
 }
 .v12-close-btn:hover { background: #cbd5e1; }
+
+/* V14.1: Permanently hide legacy regional map buttons (keep DOM nodes intact so wireEvents never crashes) */
+#map-switcher > button[id^="btn-map-"] { display: none !important; }
+#v7-cover-splash button[id="btn-splash-cn"],
+#v7-cover-splash button[id="btn-splash-jp"],
+#v7-cover-splash button[id="btn-splash-eu"],
+#v7-cover-splash button[id="btn-splash-silk"],
+#v7-cover-splash button[id="btn-splash-americas"],
+#v7-cover-splash button[id="btn-splash-indo_afro"] { display: none !important; }

@@ -341,7 +341,6 @@
     // 1. Replace cluttered #map-switcher buttons with ONE compact Continent Navigation & Unlock Dropdown
     const mapSw = document.getElementById('map-switcher');
     if (mapSw && !document.getElementById('v14-continent-select')) {
-      mapSw.innerHTML = '';
       mapSw.style.cssText = 'display:inline-flex;align-items:center;gap:4px;background:transparent;border:none;padding:0;overflow:visible;';
       const sel = document.createElement('select');
       sel.id = 'v14-continent-select';
@@ -361,6 +360,25 @@
 
       mapSw.appendChild(sel);
       mapSw.appendChild(actBtn);
+
+      // Hide any legacy btn-map-* buttons (including those appended later in window.onload) WITHOUT removing them from DOM
+      const hideLegacyMapBtns = () => {
+        mapSw.querySelectorAll('button[id^="btn-map-"]').forEach(b => { b.style.display = 'none'; });
+      };
+      hideLegacyMapBtns();
+      new MutationObserver(hideLegacyMapBtns).observe(mapSw, { childList: true });
+
+      const splash = document.getElementById('v7-cover-splash');
+      if (splash) {
+        const hideLegacySplash = () => {
+          ['btn-splash-cn', 'btn-splash-jp', 'btn-splash-eu', 'btn-splash-silk', 'btn-splash-americas', 'btn-splash-indo_afro'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+          });
+        };
+        hideLegacySplash();
+        new MutationObserver(hideLegacySplash).observe(splash, { childList: true, subtree: true });
+      }
 
       window.refreshV14ContinentMenu = function () {
         const conts = window.WORLD_CONTINENTS || [];
@@ -614,7 +632,7 @@
       function tickPip(ts) {
         if (!pip.classList.contains('v8-pip-mini') && ts - lastDraw > 125) {
           lastDraw = ts;
-          const src = document.getElementById('cab-canvas');
+          const src = document.getElementById('cab-window-canvas');
           if (src && src.width > 0) {
             try { pipCtx.drawImage(src, 0, 0, pipCanvas.width, pipCanvas.height); } catch (err) {}
           }

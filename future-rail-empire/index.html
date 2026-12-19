@@ -3319,9 +3319,9 @@
     // 12. EVENT WIRING & BOOTSTRAP
     // =========================================================================
     function wireEvents() {
-      document.getElementById('btn-map-cn').addEventListener('click', () => switchRegionMap('cn'));
-      document.getElementById('btn-map-jp').addEventListener('click', () => switchRegionMap('jp'));
-      document.getElementById('btn-map-eu').addEventListener('click', () => switchRegionMap('eu'));
+      const _bmCn = document.getElementById('btn-map-cn'); if (_bmCn) _bmCn.addEventListener('click', () => switchRegionMap('cn'));
+      const _bmJp = document.getElementById('btn-map-jp'); if (_bmJp) _bmJp.addEventListener('click', () => switchRegionMap('jp'));
+      const _bmEu = document.getElementById('btn-map-eu'); if (_bmEu) _bmEu.addEventListener('click', () => switchRegionMap('eu'));
 
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => { playSfx('click'); switchTab(btn.getAttribute('data-tab')); });
