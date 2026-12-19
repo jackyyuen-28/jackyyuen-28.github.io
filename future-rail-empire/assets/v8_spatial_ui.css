@@ -293,3 +293,6 @@ body.v8-drawer-collapsed #v14-aside-restore { display: inline-flex; }
 #v7-cover-splash button[id="btn-splash-silk"],
 #v7-cover-splash button[id="btn-splash-americas"],
 #v7-cover-splash button[id="btn-splash-indo_afro"] { display: none !important; }
+
+/* V15.1: Hide unused 繪圖插槽 buttons (keep DOM nodes for safe event binding) */
+#btn-assets-modal, #btn-open-assets-2 { display: none !important; }

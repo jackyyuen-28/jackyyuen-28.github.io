@@ -436,9 +436,20 @@
       });
       tSel.value = saved;
       tSel.addEventListener('change', () => applyTheme(tSel.value));
+      ['btn-assets-modal', 'btn-open-assets-2'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+      const saveHdrBtn = document.createElement('button');
+      saveHdrBtn.type = 'button';
+      saveHdrBtn.id = 'v15-header-save-btn';
+      saveHdrBtn.className = 'v14-mini-action shrink-0';
+      saveHdrBtn.textContent = '💾 存檔';
+      saveHdrBtn.title = '開啟多槽存檔、自動存檔與匯出管理';
+      saveHdrBtn.addEventListener('click', () => { if (window.openV15SaveModal) window.openV15SaveModal(); });
       const rc = header.lastElementChild;
-      if (rc) rc.insertAdjacentElement('afterbegin', tSel);
-      else header.appendChild(tSel);
+      if (rc) { rc.insertAdjacentElement('afterbegin', tSel); rc.insertAdjacentElement('afterbegin', saveHdrBtn); }
+      else { header.appendChild(saveHdrBtn); header.appendChild(tSel); }
     }
 
     // 3. Compact Bottom Dock with Overflow "⋯ 更多 ▾" Dropdown + Minimize Button
@@ -474,6 +485,7 @@
       const moreMenu = document.createElement('div');
       moreMenu.className = 'v14-more-menu';
       moreMenu.innerHTML = `
+        <button type="button" class="v14-more-item" data-act="saves">💾 存檔／讀檔／匯出管理</button>
         <button type="button" class="v14-more-item" data-act="districts">🗺️ 車站街區圖 (8大城市)</button>
         <button type="button" class="v14-more-item" data-act="guide">❓ 操作速查與拆除教學</button>
         <button type="button" class="v14-more-item" data-act="theme">🎨 切換主題風格</button>
@@ -487,7 +499,8 @@
         if (!item) return;
         moreMenu.classList.remove('open');
         const act = item.getAttribute('data-act');
-        if (act === 'districts') document.getElementById('v12-district-modal').classList.add('open');
+        if (act === 'saves') { if (window.openV15SaveModal) window.openV15SaveModal(); }
+        else if (act === 'districts') document.getElementById('v12-district-modal').classList.add('open');
         else if (act === 'guide') document.getElementById('v12-guide-modal').classList.add('open');
         else if (act === 'theme') {
           const cur = document.documentElement.getAttribute('data-v8-theme') || 'daylight';
