@@ -1,0 +1,404 @@
+/* ==========================================================================
+   歐亞鐵道調度局 V8 · Spatial 4-Theme UI Upgrade (A+B+C+D All-in-One)
+   Themes: glass (極簡玻璃) | brass (復古黃銅) | daylight (日系日光) | bridge (全息艦橋)
+   ========================================================================== */
+
+:root {
+  --v8-bg-panel: rgba(11, 18, 34, 0.78);
+  --v8-bg-panel-solid: rgba(15, 23, 42, 0.90);
+  --v8-bg-card: rgba(18, 28, 48, 0.68);
+  --v8-border: rgba(148, 163, 184, 0.24);
+  --v8-border-accent: rgba(56, 189, 248, 0.55);
+  --v8-shadow: 0 20px 50px rgba(2, 6, 23, 0.52);
+  --v8-accent: #38bdf8;
+  --v8-accent-2: #f59e0b;
+  --v8-radius: 18px;
+  --v8-map-filter: contrast(1.06) saturate(1.14);
+}
+
+/* ---------- THEME B: 復古黃銅與羊皮紙鐵道沙龍 (Orient Express) ---------- */
+html[data-v8-theme="brass"] {
+  --v8-bg-panel: rgba(15, 34, 29, 0.90);
+  --v8-bg-panel-solid: rgba(19, 41, 35, 0.95);
+  --v8-bg-card: rgba(26, 51, 43, 0.80);
+  --v8-border: rgba(212, 175, 55, 0.48);
+  --v8-border-accent: rgba(245, 208, 108, 0.85);
+  --v8-shadow: 0 22px 54px rgba(10, 18, 14, 0.65), inset 0 0 0 1px rgba(212, 175, 55, 0.22);
+  --v8-accent: #e5b95c;
+  --v8-accent-2: #d97706;
+  --v8-radius: 12px;
+  --v8-map-filter: sepia(0.56) hue-rotate(-14deg) saturate(1.22) brightness(1.12) contrast(1.05);
+}
+html[data-v8-theme="brass"] body {
+  font-family: 'Noto Serif TC', 'Songti TC', Georgia, serif;
+}
+html[data-v8-theme="brass"] header,
+html[data-v8-theme="brass"] aside,
+html[data-v8-theme="brass"] #v8-bottom-dock,
+html[data-v8-theme="brass"] #v8-cab-pip {
+  box-shadow: var(--v8-shadow);
+  outline: 1px solid rgba(212, 175, 55, 0.32);
+  outline-offset: -4px;
+}
+
+/* ---------- THEME C: 日系清爽日光新幹線旅遊手冊 (A-Train Daylight) ---------- */
+html[data-v8-theme="daylight"] {
+  --v8-bg-panel: rgba(252, 252, 250, 0.92);
+  --v8-bg-panel-solid: rgba(255, 255, 255, 0.96);
+  --v8-bg-card: rgba(241, 245, 249, 0.92);
+  --v8-border: rgba(148, 163, 184, 0.36);
+  --v8-border-accent: rgba(14, 165, 233, 0.65);
+  --v8-shadow: 0 18px 44px rgba(15, 23, 42, 0.14);
+  --v8-accent: #0284c7;
+  --v8-accent-2: #ea580c;
+  --v8-radius: 20px;
+  --v8-map-filter: invert(0.92) hue-rotate(180deg) saturate(1.28) brightness(1.04);
+}
+html[data-v8-theme="daylight"] header,
+html[data-v8-theme="daylight"] aside,
+html[data-v8-theme="daylight"] #v8-bottom-dock,
+html[data-v8-theme="daylight"] #v8-cab-pip {
+  color: #0f172a !important;
+}
+html[data-v8-theme="daylight"] header .text-slate-100,
+html[data-v8-theme="daylight"] header .text-slate-200,
+html[data-v8-theme="daylight"] header .text-slate-300,
+html[data-v8-theme="daylight"] aside .text-slate-100,
+html[data-v8-theme="daylight"] aside .text-slate-200,
+html[data-v8-theme="daylight"] aside .text-slate-300 {
+  color: #0f172a !important;
+}
+html[data-v8-theme="daylight"] header .text-slate-400,
+html[data-v8-theme="daylight"] aside .text-slate-400,
+html[data-v8-theme="daylight"] aside .text-slate-500 {
+  color: #475569 !important;
+}
+html[data-v8-theme="daylight"] aside .bg-slate-950,
+html[data-v8-theme="daylight"] aside .bg-slate-950\/60,
+html[data-v8-theme="daylight"] aside .bg-slate-950\/70,
+html[data-v8-theme="daylight"] aside .bg-slate-950\/80,
+html[data-v8-theme="daylight"] aside .bg-slate-950\/90,
+html[data-v8-theme="daylight"] aside .bg-slate-900,
+html[data-v8-theme="daylight"] aside .bg-slate-900\/70,
+html[data-v8-theme="daylight"] aside .bg-slate-800,
+html[data-v8-theme="daylight"] aside .bg-slate-800\/55,
+html[data-v8-theme="daylight"] aside .bg-slate-800\/60,
+html[data-v8-theme="daylight"] header .bg-slate-950,
+html[data-v8-theme="daylight"] header .bg-slate-800,
+html[data-v8-theme="daylight"] header .bg-slate-800\/80 {
+  background-color: rgba(241, 245, 249, 0.92) !important;
+  border-color: rgba(148, 163, 184, 0.42) !important;
+}
+html[data-v8-theme="daylight"] aside select,
+html[data-v8-theme="daylight"] aside input {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-v8-theme="daylight"] aside .text-sky-200,
+html[data-v8-theme="daylight"] aside .text-sky-300,
+html[data-v8-theme="daylight"] header .text-sky-300 {
+  color: #0369a1 !important;
+}
+html[data-v8-theme="daylight"] aside .text-emerald-300,
+html[data-v8-theme="daylight"] header .text-emerald-400 {
+  color: #047857 !important;
+}
+html[data-v8-theme="daylight"] aside .text-amber-200,
+html[data-v8-theme="daylight"] aside .text-amber-300 {
+  color: #b45309 !important;
+}
+html[data-v8-theme="daylight"] aside .text-indigo-200,
+html[data-v8-theme="daylight"] aside .text-indigo-300 {
+  color: #4338ca !important;
+}
+html[data-v8-theme="daylight"] #map-container .bg-slate-900\/90,
+html[data-v8-theme="daylight"] #map-container .bg-slate-900\/85 {
+  background-color: rgba(255, 255, 255, 0.90) !important;
+  color: #0f172a !important;
+  border-color: rgba(148, 163, 184, 0.45) !important;
+}
+html[data-v8-theme="daylight"] #map-container .bg-slate-800 {
+  background-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+/* ---------- THEME D: 近未來全息磁浮指揮艦橋 (Anno 2205 Command) ---------- */
+html[data-v8-theme="bridge"] {
+  --v8-bg-panel: rgba(5, 11, 26, 0.86);
+  --v8-bg-panel-solid: rgba(7, 15, 34, 0.94);
+  --v8-bg-card: rgba(10, 22, 48, 0.78);
+  --v8-border: rgba(34, 211, 238, 0.42);
+  --v8-border-accent: rgba(232, 121, 249, 0.82);
+  --v8-shadow: 0 0 36px rgba(6, 182, 212, 0.22), 0 18px 46px rgba(2, 6, 23, 0.72);
+  --v8-accent: #22d3ee;
+  --v8-accent-2: #e879f9;
+  --v8-radius: 10px;
+  --v8-map-filter: contrast(1.18) saturate(1.48) brightness(1.04);
+}
+html[data-v8-theme="bridge"] aside,
+html[data-v8-theme="bridge"] #v8-cab-pip {
+  box-shadow: var(--v8-shadow), inset 0 1px 0 rgba(34, 211, 238, 0.35);
+}
+
+/* ==========================================================================
+   FULL-BLEED SPATIAL LAYOUT (DESKTOP >= 768px)
+   ========================================================================== */
+#map-canvas {
+  filter: var(--v8-map-filter);
+  transition: filter 0.35s ease;
+}
+
+header {
+  background: var(--v8-bg-panel) !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border-color: var(--v8-border) !important;
+  box-shadow: var(--v8-shadow);
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+aside {
+  background: var(--v8-bg-panel) !important;
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border-color: var(--v8-border) !important;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, background 0.3s ease;
+}
+
+@media (min-width: 768px) {
+  header {
+    position: fixed !important;
+    top: 10px;
+    left: 14px;
+    right: 14px;
+    height: 48px !important;
+    border: 1px solid var(--v8-border) !important;
+    border-radius: var(--v8-radius);
+    z-index: 35 !important;
+  }
+
+  main {
+    position: fixed !important;
+    inset: 0 !important;
+    display: block !important;
+  }
+
+  #map-container {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  /* Shift map top prompt banner neatly below floating header */
+  #map-container > div.top-2\.5 {
+    top: 68px !important;
+  }
+
+  /* Floating Right Collector Drawer */
+  aside {
+    position: fixed !important;
+    top: 68px !important;
+    right: 14px !important;
+    bottom: 74px !important;
+    width: 396px !important;
+    height: auto !important;
+    border: 1px solid var(--v8-border) !important;
+    border-radius: var(--v8-radius) !important;
+    box-shadow: var(--v8-shadow) !important;
+    overflow: hidden;
+    z-index: 28 !important;
+  }
+
+  body.v8-drawer-collapsed aside {
+    transform: translateX(430px);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Keep toast out of drawer's way */
+  #toast-container {
+    bottom: 80px !important;
+    right: 424px !important;
+    transition: right 0.28s ease;
+  }
+  body.v8-drawer-collapsed #toast-container {
+    right: 20px !important;
+  }
+}
+
+/* ==========================================================================
+   V8 FLOATING BOTTOM-CENTER DOCK
+   ========================================================================== */
+#v8-bottom-dock {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 35;
+  display: none;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+  background: var(--v8-bg-panel);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid var(--v8-border);
+  border-radius: 999px;
+  box-shadow: var(--v8-shadow);
+}
+@media (min-width: 768px) {
+  #v8-bottom-dock {
+    display: flex;
+  }
+}
+.v8-dock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: inherit;
+  opacity: 0.78;
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: transparent;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+.v8-dock-btn:hover {
+  opacity: 1;
+  background: rgba(148, 163, 184, 0.14);
+}
+.v8-dock-btn.active {
+  opacity: 1;
+  background: color-mix(in srgb, var(--v8-accent) 22%, transparent);
+  border-color: var(--v8-border-accent);
+  color: var(--v8-accent);
+}
+.v8-dock-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--v8-border);
+  margin: 0 3px;
+}
+
+/* ==========================================================================
+   V8 BOTTOM-LEFT LIVE DRIVER CAB PICTURE-IN-PICTURE (PiP)
+   ========================================================================== */
+#v8-cab-pip {
+  position: fixed;
+  left: 14px;
+  bottom: 92px;
+  width: 236px;
+  z-index: 26;
+  display: none;
+  flex-direction: column;
+  background: var(--v8-bg-panel);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--v8-border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--v8-shadow);
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+@media (min-width: 1024px) {
+  #v8-cab-pip {
+    display: flex;
+  }
+}
+#v8-cab-pip.v8-pip-mini .v8-pip-body {
+  display: none;
+}
+.v8-pip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 9px;
+  font-size: 10.5px;
+  font-weight: 700;
+  border-bottom: 1px solid var(--v8-border);
+}
+.v8-pip-body {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #020617;
+  cursor: pointer;
+}
+#v8-pip-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.v8-pip-hud {
+  position: absolute;
+  left: 6px;
+  bottom: 5px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  color: #f8fafc;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   4-THEME SWITCHER PILL IN HEADER
+   ========================================================================== */
+#v8-theme-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid var(--v8-border);
+}
+html[data-v8-theme="daylight"] #v8-theme-bar {
+  background: rgba(226, 232, 240, 0.9);
+}
+.v8-theme-btn {
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: transparent;
+  opacity: 0.72;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+.v8-theme-btn:hover {
+  opacity: 1;
+}
+.v8-theme-btn.active {
+  opacity: 1;
+  background: color-mix(in srgb, var(--v8-accent) 26%, transparent);
+  border-color: var(--v8-border-accent);
+}
+
+/* ==========================================================================
+   ARTWORK SHOWCASE ELEVATION (126 ASSETS SHINE BIGGER)
+   ========================================================================== */
+#buildings-grid img {
+  width: 82px !important;
+  height: 82px !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 22px rgba(2, 6, 23, 0.42);
+}
+#postcards-list img {
+  width: 80px !important;
+  height: 58px !important;
+  border-radius: 8px !important;
+}
+#active-lines-list .h-20 {
+  height: 6.25rem !important;
+}
