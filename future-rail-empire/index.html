@@ -1943,7 +1943,7 @@
 
     function resizeCanvases() {
       const rect = document.getElementById('map-container').getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       mapCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
       mapCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
       mapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -3587,7 +3587,7 @@
       if (!lastTime) lastTime = ts;
       const dt = Math.min(0.1, (ts - lastTime) / 1000);
       lastTime = ts;
-      stepSimulation(dt); drawMap(); drawCabAndMarey(dt);
+      stepSimulation(dt); drawMap(); if (state.activeTab === 'cab' || !document.getElementById('v8-cab-pip')?.classList.contains('v8-pip-mini')) drawCabAndMarey(dt);
       uiTimer += dt;
       if (uiTimer >= 0.35) { uiTimer = 0; updateHUD(); }
       requestAnimationFrame(mainLoop);
@@ -3607,7 +3607,7 @@
       populateStockSelect(); renderBuildPreview(); renderActiveLines(); refreshCabTrainSelect(); updateHUD();
 
       try {
-        const res = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json');
+        const res = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');
         if (res.ok) { const topo = await res.json(); worldGeo = topojson.feature(topo, topo.objects.countries); }
       } catch (err) {}
 
