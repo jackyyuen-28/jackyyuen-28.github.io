@@ -322,6 +322,9 @@
               <button id="btn-confirm-build" disabled class="w-full py-2 rounded-md text-xs font-bold bg-slate-800 text-slate-500 cursor-not-allowed transition">
                 選擇兩座城市以評估工程
               </button>
+              <button id="btn-demolish-track" class="hidden w-full py-2 rounded-md text-xs font-bold bg-rose-600/90 hover:bg-rose-500 text-white transition cursor-pointer">
+                🗑️ 拆除軌道（回收 50% 造價並自動改道／退回列車）
+              </button>
             </div>
           </div>
 
@@ -1104,6 +1107,7 @@
 
       const st = {
         mapId, mode: 'career', speed: 1,
+        unlockedContinents: mapId === 'world' ? ['east_asia'] : null,
         simMinutes: 8 * 60, day: 1, month: 3, year: 2008, era: 1,
         cash: cfg.startCash, totalPax: 0,
         onTimeArrivals: 10, totalArrivals: 10,
@@ -2190,12 +2194,42 @@
       }
       mapCtx.restore();
 
-      // Screen-space Cities & Crisp Non-Overlapping Labels
+      // V14 LOD & Continent Unlock visibility helpers
+      function isCityUnlocked(c) {
+        if (!c.continent || !state.unlockedContinents || state.mode === 'sandbox') return true;
+        return state.unlockedContinents.includes(c.continent);
+      }
+      function isCityVisibleLOD(c) {
+        if ((c.tier || 1) === 1) return true;
+        if (mapCamera.scale >= 1.65) return true;
+        if (c.id === state.buildCityA || c.id === state.buildCityB || c.id === state.selectedStationId || state.draftLinePath.includes(c.id)) return true;
+        return state.tracks.some(t => t.a === c.id || t.b === c.id);
+      }
+
+      // Screen-space Cities & Crisp Non-Overlapping Labels (with LOD + Continent Lock)
       const labelOffsets = cfg.labelOffsets || {};
       for (const c of state.cities) {
+        if (!isCityVisibleLOD(c)) continue;
+        const unlocked = isCityUnlocked(c);
+        if (!unlocked && (c.tier || 1) > 1) continue;
         const sp = projectCity(c);
         if (sp.x < -60 || sp.x > W + 60 || sp.y < -40 || sp.y > H + 40) continue;
         const isSelected = (c.id === state.buildCityA || c.id === state.buildCityB || c.id === state.selectedStationId || state.draftLinePath.includes(c.id));
+        if (!unlocked) {
+          mapCtx.save();
+          mapCtx.globalAlpha = 0.45;
+          mapCtx.beginPath(); mapCtx.arc(sp.x, sp.y, 4.2, 0, Math.PI * 2);
+          mapCtx.fillStyle = '#94a3b8'; mapCtx.fill();
+          mapCtx.strokeStyle = '#334155'; mapCtx.lineWidth = 1.2; mapCtx.stroke();
+          if (mapCamera.scale >= 1.2) {
+            mapCtx.font = '600 10px Inter, "PingFang HK", sans-serif';
+            mapCtx.textAlign = 'center'; mapCtx.textBaseline = 'top';
+            mapCtx.fillStyle = '#64748b';
+            mapCtx.fillText(`🔒${c.name}`, sp.x, sp.y + 6);
+          }
+          mapCtx.restore();
+          continue;
+        }
         const r = c.lv >= 3 ? 6.5 : c.lv === 2 ? 5.2 : 4.2;
 
         if ((c.todLevel || 0) > 0) {
@@ -2529,6 +2563,8 @@
       const warnEl = document.getElementById('bp-warning');
       const btn = document.getElementById('btn-confirm-build');
       const clr = document.getElementById('btn-clear-build');
+      const demBtn = document.getElementById('btn-demolish-track');
+      if (demBtn) demBtn.classList.add('hidden');
 
       if (!state.buildCityA) {
         titleEl.textContent = '請在地圖點擊起點站與終點站';
@@ -2573,6 +2609,20 @@
           : 'w-full py-2 rounded-md text-xs font-bold bg-rose-900/50 text-rose-300 cursor-not-allowed';
         btn.textContent = !canAfford ? `資金不足（需 $${ev.cost.toLocaleString()}M）` :
                           ev.isUpgrade ? `確認升級區間（$${ev.cost.toLocaleString()}M）` : `確認動工興建（$${ev.cost.toLocaleString()}M）`;
+      }
+      if (demBtn && ev.existing && ev.existing.owner === 'player') {
+        const salvage = Math.round(ev.existing.cost * 0.5);
+        const affectedLines = state.lines.filter(l => {
+          for (let i = 0; i < l.stops.length - 1; i++) {
+            const u = l.stops[i], v = l.stops[i + 1];
+            if ((u === ev.existing.a && v === ev.existing.b) || (u === ev.existing.b && v === ev.existing.a)) return true;
+          }
+          return false;
+        }).length;
+        demBtn.classList.remove('hidden');
+        demBtn.textContent = affectedLines > 0
+          ? `🗑️ 拆除軌道（回收 $${salvage.toLocaleString()}M · 自動改道/退回 ${affectedLines} 條交路）`
+          : `🗑️ 拆除軌道（回收 50% 造價：+$${salvage.toLocaleString()}M）`;
       }
     }
 
@@ -3207,10 +3257,17 @@
 
       let hitCity = null;
       for (const c of state.cities) {
+        const lodOk = ((c.tier || 1) === 1) || mapCamera.scale >= 1.65 || state.tracks.some(t => t.a === c.id || t.b === c.id);
+        if (!lodOk) continue;
         const p = projectCity(c);
         if (Math.hypot(mx - p.x, my - p.y) <= 18) { hitCity = c; break; }
       }
       if (!hitCity) return;
+      if (hitCity.continent && state.unlockedContinents && state.mode !== 'sandbox' && !state.unlockedContinents.includes(hitCity.continent)) {
+        const cInfo = (window.WORLD_CONTINENTS || []).find(x => x.id === hitCity.continent);
+        showToast(`🔒 「${cInfo ? cInfo.name : hitCity.continent}」尚未解鎖！請用頂部「🌍 洲際導航」選單付費解鎖或升級時代開放。`, 'error');
+        return;
+      }
       playSfx('click');
 
       if (state.pickingLine) {
@@ -3404,6 +3461,151 @@
         state.buildCityA = null; state.buildCityB = null; renderBuildPreview(); updateHUD();
       });
 
+      const demTrackBtn = document.getElementById('btn-demolish-track');
+      if (demTrackBtn) {
+        demTrackBtn.addEventListener('click', () => {
+          if (!state.buildCityA || !state.buildCityB) return;
+          const tr = findTrack(state.buildCityA, state.buildCityB);
+          if (!tr || tr.owner !== 'player') {
+            showToast('只能拆除己方擁有的鐵路軌道！', 'error');
+            return;
+          }
+          const c1 = getCity(tr.a), c2 = getCity(tr.b);
+          const salvage = Math.round(tr.cost * 0.5);
+
+          // 1. Remove track & clear any incident bound to it
+          state.tracks = state.tracks.filter(t => t.id !== tr.id);
+          if (state.incident && state.incident.trackId === tr.id) state.incident = null;
+          if (state.mode === 'career') state.cash += salvage;
+
+          // Helper: BFS shortest alternate path on remaining compatible tracks
+          function findAltPath(startId, endId, needMaglev) {
+            const q = [[startId]];
+            const seen = new Set([startId]);
+            while (q.length) {
+              const path = q.shift();
+              const cur = path[path.length - 1];
+              if (cur === endId) return path;
+              for (const t of state.tracks) {
+                if (!canUseTrack(t, state)) continue;
+                const isMag = (t.specId === 'maglev');
+                if (needMaglev !== isMag) continue;
+                const nxt = t.a === cur ? t.b : (t.b === cur ? t.a : null);
+                if (nxt && !seen.has(nxt)) {
+                  seen.add(nxt);
+                  q.push([...path, nxt]);
+                }
+              }
+            }
+            return null;
+          }
+
+          // 2. Auto-reroute, trim, or return trains to depot for affected lines
+          let reroutedCnt = 0, trimmedCnt = 0, returnedCnt = 0, stockRefund = 0;
+          const keepLines = [];
+
+          for (const line of state.lines) {
+            let usesRemoved = false;
+            for (let i = 0; i < line.stops.length - 1; i++) {
+              const u = line.stops[i], v = line.stops[i + 1];
+              if ((u === tr.a && v === tr.b) || (u === tr.b && v === tr.a)) { usesRemoved = true; break; }
+            }
+            if (!usesRemoved) { keepLines.push(line); continue; }
+
+            const stock = ROLLING_STOCK.find(s => s.id === line.stockId);
+            const needMaglev = !!(stock && stock.maglev);
+
+            let newStops = [line.stops[0]];
+            let allDetoured = true;
+            for (let i = 0; i < line.stops.length - 1; i++) {
+              const u = line.stops[i], v = line.stops[i + 1];
+              if ((u === tr.a && v === tr.b) || (u === tr.b && v === tr.a)) {
+                const alt = findAltPath(u, v, needMaglev);
+                if (alt && alt.length >= 2) {
+                  for (let k = 1; k < alt.length; k++) newStops.push(alt[k]);
+                } else {
+                  allDetoured = false;
+                  break;
+                }
+              } else {
+                newStops.push(v);
+              }
+            }
+
+            const cleanStops = newStops.filter((s, idx) => idx === 0 || s !== newStops[idx - 1]);
+
+            if (allDetoured && cleanStops.length >= 2) {
+              line.stops = cleanStops;
+              const lineTrains = state.trains.filter(t => t.lineId === line.id);
+              const legs = line.stops.length - 1;
+              lineTrains.forEach((t, idx) => {
+                const startLeg = Math.floor((idx / Math.max(1, lineTrains.length)) * legs);
+                t.dir = idx % 2 === 0 ? 1 : -1;
+                t.fromIdx = t.dir === 1 ? startLeg : Math.min(legs, startLeg + 1);
+                t.toIdx = t.dir === 1 ? t.fromIdx + 1 : t.fromIdx - 1;
+                t.progress = (idx * 0.37) % 0.8;
+                t.dwellTimer = 0;
+              });
+              keepLines.push(line);
+              reroutedCnt++;
+            } else {
+              let bestSeg = [], curSeg = [line.stops[0]];
+              for (let i = 0; i < line.stops.length - 1; i++) {
+                const u = line.stops[i], v = line.stops[i + 1];
+                const broken = (u === tr.a && v === tr.b) || (u === tr.b && v === tr.a);
+                if (!broken && canUseTrack(findTrack(u, v, state), state)) {
+                  curSeg.push(v);
+                } else {
+                  if (curSeg.length > bestSeg.length) bestSeg = curSeg;
+                  curSeg = [v];
+                }
+              }
+              if (curSeg.length > bestSeg.length) bestSeg = curSeg;
+
+              if (bestSeg.length >= 2) {
+                line.stops = bestSeg;
+                const lineTrains = state.trains.filter(t => t.lineId === line.id);
+                const legs = line.stops.length - 1;
+                lineTrains.forEach((t, idx) => {
+                  const startLeg = Math.floor((idx / Math.max(1, lineTrains.length)) * legs);
+                  t.dir = idx % 2 === 0 ? 1 : -1;
+                  t.fromIdx = t.dir === 1 ? startLeg : Math.min(legs, startLeg + 1);
+                  t.toIdx = t.dir === 1 ? t.fromIdx + 1 : t.fromIdx - 1;
+                  t.progress = (idx * 0.37) % 0.8;
+                  t.dwellTimer = 0;
+                });
+                keepLines.push(line);
+                trimmedCnt++;
+              } else {
+                const lineTrains = state.trains.filter(t => t.lineId === line.id);
+                if (stock && state.mode === 'career') {
+                  const ref = Math.round(stock.cost * (line.consist === 16 ? 1.85 : 1.0) * lineTrains.length * 0.6);
+                  state.cash += ref;
+                  stockRefund += ref;
+                }
+                state.trains = state.trains.filter(t => t.lineId !== line.id);
+                returnedCnt++;
+              }
+            }
+          }
+
+          state.lines = keepLines;
+          playSfx('click');
+          state.buildCityA = null;
+          state.buildCityB = null;
+          renderBuildPreview();
+          renderActiveLines();
+          refreshCabTrainSelect();
+          updateHUD();
+
+          const notes = [`已拆除 ${c1.name}↔${c2.name}（回收 +$${salvage.toLocaleString()}M）`];
+          if (reroutedCnt) notes.push(`🔀 ${reroutedCnt} 條交路已自動改道`);
+          if (trimmedCnt) notes.push(`✂️ ${trimmedCnt} 條交路已縮短保留連通段`);
+          if (returnedCnt) notes.push(`🏭 ${returnedCnt} 條交路列車退回機廠${stockRefund ? `（退還 +$${stockRefund.toLocaleString()}M）` : ''}`);
+          showToast(notes.join(' · '), 'success');
+        });
+      }
+
       document.getElementById('btn-start-line-pick').addEventListener('click', () => {
         state.pickingLine = true; state.draftLinePath = [];
         document.getElementById('line-draft-path').textContent = '請在地圖上依序點擊 2–6 座已鋪軌的相鄰城市...';
@@ -3518,7 +3720,7 @@
         e.preventDefault();
         const r = mapCanvas.getBoundingClientRect();
         const mx = e.clientX - r.left, my = e.clientY - r.top;
-        const newScale = Math.max(0.75, Math.min(6.0, mapCamera.scale * (e.deltaY < 0 ? 1.15 : 0.87)));
+        const newScale = Math.max(0.75, Math.min(12.0, mapCamera.scale * (e.deltaY < 0 ? 1.15 : 0.87)));
         const ratio = newScale / mapCamera.scale;
         mapCamera.tx = mx - (mx - mapCamera.tx) * ratio; mapCamera.ty = my - (my - mapCamera.ty) * ratio;
         mapCamera.scale = newScale;
@@ -3578,7 +3780,7 @@
     function zoomAtCenter(factor) {
       const r = mapCanvas.getBoundingClientRect();
       const cx = r.width / 2, cy = r.height / 2;
-      const newScale = Math.max(0.75, Math.min(6.0, mapCamera.scale * factor));
+      const newScale = Math.max(0.75, Math.min(12.0, mapCamera.scale * factor));
       const ratio = newScale / mapCamera.scale;
       mapCamera.tx = cx - (cx - mapCamera.tx) * ratio; mapCamera.ty = cy - (cy - mapCamera.ty) * ratio;
       mapCamera.scale = newScale;
@@ -3601,11 +3803,72 @@
       if (Array.isArray(window.RAIL_PENDING_REGIONS)) {
         window.RAIL_PENDING_REGIONS.forEach(r => window.registerRailRegion(r.id, r.config));
       }
-      mapStates.cn = createRegionState('cn');
-      state = mapStates.cn;
+      // V14: Boot directly into Single Seamless World Map when available
+      const bootMap = MAPS_CONFIG.world ? 'world' : 'cn';
+      currentMapId = bootMap;
+      mapStates[bootMap] = createRegionState(bootMap);
+      state = mapStates[bootMap];
       updateSeasonWeather(state);
       resizeCanvases(); focusCorridor(); wireEvents();
       populateStockSelect(); renderBuildPreview(); renderActiveLines(); refreshCabTrainSelect(); updateHUD();
+
+      // V14 Clean Bridge API for Continent Focus, Era/Paid Unlock & Starting Continent Selection
+      window.__RAIL_API = {
+        getState: () => state,
+        focusGlobal: () => { focusAll(); playSfx('click'); },
+        focusContinent: (contId) => {
+          const cont = (window.WORLD_CONTINENTS || []).find(c => c.id === contId);
+          if (!cont || !baseProj) return;
+          const rect = document.getElementById('map-container').getBoundingClientRect();
+          const pt = baseProj(cont.center);
+          mapCamera.scale = cont.zoom || 3.0;
+          mapCamera.tx = rect.width / 2 - pt[0] * mapCamera.scale;
+          mapCamera.ty = rect.height / 2 - pt[1] * mapCamera.scale;
+          playSfx('click');
+        },
+        unlockContinent: (contId, free = false) => {
+          const cont = (window.WORLD_CONTINENTS || []).find(c => c.id === contId);
+          if (!cont || !state) return false;
+          if (!state.unlockedContinents) state.unlockedContinents = [contId];
+          if (state.unlockedContinents.includes(contId)) { window.__RAIL_API.focusContinent(contId); return true; }
+          const eraUnlocked = state.era >= (cont.unlockEra || 2);
+          const cost = (free || state.mode === 'sandbox' || eraUnlocked) ? 0 : (cont.unlockCost || 1800);
+          if (cost > 0 && state.cash < cost) {
+            showToast(`資金不足！提前解鎖「${cont.name}」需 $${cost.toLocaleString()}M（或升級至時代 ${cont.unlockEra} 免費解鎖）`, 'error');
+            return false;
+          }
+          if (cost > 0) state.cash -= cost;
+          state.unlockedContinents.push(contId);
+          showToast(`🌍 已解鎖「${cont.name}」！${cost > 0 ? `（特許費 -$${cost.toLocaleString()}M）` : '（時代／免費開放）'}`, 'success');
+          window.__RAIL_API.focusContinent(contId);
+          updateHUD();
+          return true;
+        },
+        startWorldContinent: (contId, sandbox = false) => {
+          const cont = (window.WORLD_CONTINENTS || []).find(c => c.id === contId) || (window.WORLD_CONTINENTS || [])[0];
+          if (!MAPS_CONFIG.world || !cont) return;
+          MAPS_CONFIG.world.focusCenter = cont.center;
+          MAPS_CONFIG.world.focusScale = cont.zoom;
+          MAPS_CONFIG.world.focusLabel = cont.short;
+          MAPS_CONFIG.world.starterTracks = cont.starterTracks;
+          MAPS_CONFIG.world.starterLine = cont.starterLine;
+          currentMapId = 'world';
+          mapStates.world = createRegionState('world');
+          state = mapStates.world;
+          state.mode = sandbox ? 'sandbox' : 'career';
+          state.unlockedContinents = sandbox ? (window.WORLD_CONTINENTS || []).map(c => c.id) : [cont.id];
+          const vf = document.getElementById('btn-view-focus'); if (vf) vf.textContent = cont.short;
+          updateSeasonWeather(state);
+          resizeCanvases(); focusCorridor();
+          populateStockSelect(); renderBuildPreview(); renderStationInspector();
+          renderActiveLines(); refreshCabTrainSelect(); renderOpsTab(); renderBuildingsTab();
+          updateHUD(); updatePromptText();
+          if (window.refreshV14ContinentMenu) window.refreshV14ContinentMenu();
+          playSfx('chime');
+          showToast(`🌍 已從「${cont.name}」啟程！放大地圖可自動展開次級區域大站。`, 'success');
+        }
+      };
+      if (window.refreshV14ContinentMenu) window.refreshV14ContinentMenu();
 
       try {
         const res = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');

@@ -62,6 +62,26 @@
       id: 'istanbul', label: '🇹🇷 伊斯坦堡錫爾凱吉', url: 'assets/districts/istanbul_sirkeci.webp',
       title: '伊斯坦堡錫爾凱吉站 · 東方快車與博斯普魯斯',
       desc: '作為昔日東方快車歐亞終點，奧斯曼藍瓷穹頂與磚石拱廊直通香料市集石板廣場，緊鄰博斯普魯斯海峽木構渡輪碼頭，讓陸路鐵道與跨海航線在此交會。'
+    },
+    {
+      id: 'samarkand', label: '🇺🇿 撒馬爾罕', url: 'assets/districts/samarkand_registan.webp',
+      title: '撒馬爾罕雷吉斯坦高鐵站 · 絲路青瓷穹頂街區',
+      desc: '帖木兒帝國標誌性的綠松石釉面穹頂與宏偉馬賽克拱門化作中亞高鐵門戶，站前絲路巴扎庭院與柏樹噴泉大道銜接現代流線型玻璃月台，重現古絲綢之路商旅雲集的盛景。'
+    },
+    {
+      id: 'petra', label: '🇯🇴 佩特拉', url: 'assets/districts/petra_canyon.webp',
+      title: '佩特拉玫瑰峽谷站 · 岩鑿古城與綠洲廣場',
+      desc: '砂岩與玻璃拱棚順著玫瑰紅色納巴泰峽谷峭壁雕鑿而生，高速沙漠列車穿梭岩壁隧道駛入曲面月台，旅客步出站房即可踏入棕櫚水渠環繞的駝隊綠洲市集。'
+    },
+    {
+      id: 'nyc', label: '🇺🇸 紐約大中央', url: 'assets/districts/ny_grand_central.webp',
+      title: '紐約大中央車站 · 曼哈頓中城與地底多層軌道',
+      desc: '布雜藝術（Beaux-Arts）雕像鐘樓、公園大道高架與克萊斯勒大廈裝飾藝術尖塔共築曼哈頓天際線；剖面清晰展現繁華黃色計程車街道之下的多層高速與通勤鐵路月台。'
+    },
+    {
+      id: 'machupicchu', label: '🇵🇪 馬丘比丘', url: 'assets/districts/machu_picchu_valley.webp',
+      title: '馬丘比丘熱水鎮山谷站 · 印加梯田與烏魯班巴河',
+      desc: '石造與木構高山車站依循印加梯田層層展開，全景玻璃天窗觀光列車沿著奔騰的烏魯班巴河岸彎道緩緩進站，木造人行吊橋串起安第斯雲霧林中的山城聚落。'
     }
   ];
 
@@ -206,12 +226,19 @@
       d.innerHTML = `
         <div class="v12-modal-card">
           <div class="v12-modal-head">
-            <div style="font-size:17px;font-weight:900;color:#0f172a;">🗺️ 城市車站周邊街道圖鑑（手繪等距建築導覽）</div>
+            <div>
+              <div style="font-size:17px;font-weight:900;color:#0f172a;">🗺️ 城市車站周邊街道圖（8 大樞紐手繪等距圖）</div>
+              <div style="font-size:12px;color:#475569;">使用下拉選單切換檢視各大洲代表性車站與周邊街區配置</div>
+            </div>
             <button type="button" class="v12-close-btn" data-close="v12-district-modal">✕ 關閉</button>
           </div>
           <div class="v12-modal-body">
-            <div class="v12-dist-tabs" id="v12-dist-tabs"></div>
-            <img id="v12-dist-img" src="" alt="" style="width:100%;max-height:54vh;object-fit:contain;border-radius:14px;border:1px solid #cbd5e1;background:#f8fafc;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+              <button type="button" id="v14-dist-prev" class="v12-close-btn">◀ 上一站</button>
+              <select id="v14-district-select" style="flex:1;padding:7px 12px;border-radius:10px;border:1px solid #94a3b8;font-size:13.5px;font-weight:700;background:#ffffff;color:#0f172a;cursor:pointer;"></select>
+              <button type="button" id="v14-dist-next" class="v12-close-btn">下一站 ▶</button>
+            </div>
+            <img id="v12-dist-img" src="" alt="" style="width:100%;max-height:52vh;object-fit:contain;border-radius:14px;border:1px solid #cbd5e1;background:#f8fafc;">
             <div style="margin-top:12px;">
               <div id="v12-dist-title" style="font-size:16px;font-weight:800;color:#0f172a;"></div>
               <div id="v12-dist-desc" style="font-size:13.5px;line-height:1.7;color:#475569;margin-top:4px;"></div>
@@ -220,20 +247,26 @@
         </div>`;
       document.body.appendChild(d);
       d.addEventListener('click', e => { if (e.target === d || e.target.getAttribute('data-close') === 'v12-district-modal') d.classList.remove('open'); });
-      const tabsEl = document.getElementById('v12-dist-tabs');
-      const selectDist = (item) => {
-        document.getElementById('v12-dist-img').src = item.url;
-        document.getElementById('v12-dist-title').textContent = item.title;
-        document.getElementById('v12-dist-desc').textContent = item.desc;
-        tabsEl.querySelectorAll('.v12-dist-tab').forEach(b => b.classList.toggle('active', b.getAttribute('data-did') === item.id));
-      };
-      DISTRICT_MAPS.forEach(item => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'v12-dist-tab'; b.setAttribute('data-did', item.id); b.textContent = item.label;
-        b.addEventListener('click', () => selectDist(item));
-        tabsEl.appendChild(b);
+      const sel = d.querySelector('#v14-district-select');
+      DISTRICT_MAPS.forEach((item, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `${idx + 1}/${DISTRICT_MAPS.length} · ${item.label} — ${item.title}`;
+        sel.appendChild(opt);
       });
-      selectDist(DISTRICT_MAPS[0]);
+      let curIdx = 0;
+      function selectDistIdx(idx) {
+        curIdx = (idx + DISTRICT_MAPS.length) % DISTRICT_MAPS.length;
+        const item = DISTRICT_MAPS[curIdx];
+        sel.value = String(curIdx);
+        d.querySelector('#v12-dist-img').src = item.url;
+        d.querySelector('#v12-dist-title').textContent = item.title;
+        d.querySelector('#v12-dist-desc').textContent = item.desc;
+      }
+      sel.addEventListener('change', () => selectDistIdx(parseInt(sel.value, 10) || 0));
+      d.querySelector('#v14-dist-prev').addEventListener('click', () => selectDistIdx(curIdx - 1));
+      d.querySelector('#v14-dist-next').addEventListener('click', () => selectDistIdx(curIdx + 1));
+      selectDistIdx(0);
     }
 
     if (!document.getElementById('v12-guide-modal')) {
@@ -252,12 +285,12 @@
               <span style="color:#0369a1;font-size:12px;">提示：若想讓路線停靠剛買下的私鐵路段，只需直接點選該路段兩端城市即可連通！</span>
             </div>
             <div style="background:#fef3c7;padding:12px 14px;border-radius:12px;">
-              <strong>🗑️ 2. 建好的鐵路能拆除嗎？</strong><br>
-              目前核心引擎<strong>不設直接「拆除軌道」按鈕</strong>（避免誤刪導致營運中列車卡死）；但你隨時可以在「工程建路」選擇更高規格的軌道（單線 → 複線 → 高鐵 → 超導磁浮）點擊同一段兩端城市<strong>原地升級</strong>；如果是交路本身不再需要，可以在「交路調度」移除該交路。
+              <strong>🗑️ 2. 如何拆除已建鐵路？（V13 新增自動改道／退回列車）</strong><br>
+              在「工程建路」依序點擊既有自建路段的兩端城市，預覽卡下方就會出現紅色 <strong>「🗑️ 拆除軌道」</strong> 按鈕：拆除後可<strong>回收 50% 軌道造價</strong>；若路網尚有替代繞行路徑，受影響交路會<strong>自動改道</strong>，否則會保留剩餘連通路段，或將無法通行的列車<strong>自動退回機廠並退還 60% 購車費</strong>！你亦隨時可原地升級為高鐵或磁浮。
             </div>
             <div style="background:#d1fae5;padding:12px 14px;border-radius:12px;">
-              <strong>🏛️ 3. 欣賞建築大圖與街區街道圖</strong><br>
-              在「世界地標」分頁<strong>直接點擊任何建築縮圖</strong>，就會彈出大圖雜誌專文卡片！也可以點底部 Dock 的 <strong>「🗺️ 街區」</strong> 隨時欣賞香港、東京、巴黎與伊斯坦堡的手繪車站周邊街道圖。
+              <strong>🏛️ 3. 欣賞建築大圖與 8 大城市街區街道圖</strong><br>
+              在「世界地標」分頁<strong>直接點擊任何建築縮圖</strong>，就會彈出大圖雜誌專文卡片！也可以點底部 Dock 的 <strong>「🗺️ 街區」</strong> 隨時欣賞香港、東京、巴黎、伊斯坦堡、撒馬爾罕、佩特拉、紐約大中央與馬丘比丘 8 幅手繪車站周邊街道圖。
             </div>
           </div>
         </div>`;
@@ -296,7 +329,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     ensureModals();
 
-    // Intercept building thumbnail clicks to open our BIG Magazine Essay Modal!
+    // Intercept building thumbnail clicks to open BIG Magazine Essay Modal
     document.addEventListener('click', function (e) {
       const img = e.target.closest('[data-bzoom-id]');
       if (!img) return;
@@ -305,23 +338,92 @@
       openBuildingMonograph(img.getAttribute('data-bzoom-id'));
     }, true);
 
-    const header = document.querySelector('header');
-    if (header && !document.getElementById('v8-theme-bar')) {
-      const bar = document.createElement('div');
-      bar.id = 'v8-theme-bar';
-      bar.className = 'hidden xl:inline-flex shrink-0';
-      THEMES.forEach(t => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'v8-theme-btn' + (t.id === saved ? ' active' : '');
-        b.setAttribute('data-v8-theme', t.id); b.title = t.title; b.textContent = t.icon;
-        b.addEventListener('click', () => applyTheme(t.id));
-        bar.appendChild(b);
+    // 1. Replace cluttered #map-switcher buttons with ONE compact Continent Navigation & Unlock Dropdown
+    const mapSw = document.getElementById('map-switcher');
+    if (mapSw && !document.getElementById('v14-continent-select')) {
+      mapSw.innerHTML = '';
+      mapSw.style.cssText = 'display:inline-flex;align-items:center;gap:4px;background:transparent;border:none;padding:0;overflow:visible;';
+      const sel = document.createElement('select');
+      sel.id = 'v14-continent-select';
+      sel.className = 'v14-select';
+      sel.title = '切換洲際視角或解鎖新大洲';
+
+      const actBtn = document.createElement('button');
+      actBtn.type = 'button';
+      actBtn.id = 'v14-continent-action';
+      actBtn.className = 'v14-mini-action';
+      actBtn.textContent = '🔭 全圖';
+      actBtn.title = '顯示全球視角（LOD 一線樞紐）';
+      actBtn.addEventListener('click', () => {
+        if (window.__RAIL_API && window.__RAIL_API.focusGlobal) window.__RAIL_API.focusGlobal();
+        sel.value = '__global__';
       });
-      const rc = header.lastElementChild;
-      if (rc) rc.insertAdjacentElement('afterbegin', bar);
-      else header.appendChild(bar);
+
+      mapSw.appendChild(sel);
+      mapSw.appendChild(actBtn);
+
+      window.refreshV14ContinentMenu = function () {
+        const conts = window.WORLD_CONTINENTS || [];
+        const st = window.__RAIL_API ? window.__RAIL_API.getState() : null;
+        const unlocked = (st && st.unlockedContinents) ? st.unlockedContinents : ['east_asia'];
+        const isSandbox = st && st.mode === 'sandbox';
+        const prevVal = sel.value || '__global__';
+        sel.innerHTML = `<option value="__global__">🌍 全球總覽（縮放自動展開次級站）</option>`;
+        conts.forEach(c => {
+          const isOpen = isSandbox || unlocked.includes(c.id);
+          const opt = document.createElement('option');
+          opt.value = c.id;
+          opt.textContent = isOpen
+            ? `✅ ${c.short} ${c.name}`
+            : `🔒 ${c.short} ${c.name}（$${c.unlockCost}M / Era ${c.unlockEra}）`;
+          sel.appendChild(opt);
+        });
+        if ([...sel.options].some(o => o.value === prevVal)) sel.value = prevVal;
+      };
+
+      sel.addEventListener('change', () => {
+        const val = sel.value;
+        if (!window.__RAIL_API) return;
+        if (val === '__global__') {
+          window.__RAIL_API.focusGlobal();
+          return;
+        }
+        const st = window.__RAIL_API.getState();
+        const isSandbox = st && st.mode === 'sandbox';
+        const unlocked = (st && st.unlockedContinents) ? st.unlockedContinents : [];
+        if (isSandbox || unlocked.includes(val)) {
+          window.__RAIL_API.focusContinent(val);
+        } else {
+          window.__RAIL_API.unlockContinent(val, false);
+          window.refreshV14ContinentMenu();
+        }
+      });
+
+      window.refreshV14ContinentMenu();
+      setInterval(() => { if (window.refreshV14ContinentMenu) window.refreshV14ContinentMenu(); }, 2000);
     }
 
+    // 2. Compact Theme Dropdown in header (replaces 4 separate buttons)
+    const header = document.querySelector('header');
+    if (header && !document.getElementById('v14-theme-select')) {
+      const tSel = document.createElement('select');
+      tSel.id = 'v14-theme-select';
+      tSel.className = 'v14-select hidden xl:inline-block shrink-0';
+      tSel.title = '切換地圖與介面主題';
+      THEMES.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t.id;
+        opt.textContent = `${t.icon} ${t.label}`;
+        tSel.appendChild(opt);
+      });
+      tSel.value = saved;
+      tSel.addEventListener('change', () => applyTheme(tSel.value));
+      const rc = header.lastElementChild;
+      if (rc) rc.insertAdjacentElement('afterbegin', tSel);
+      else header.appendChild(tSel);
+    }
+
+    // 3. Compact Bottom Dock with Overflow "⋯ 更多 ▾" Dropdown + Minimize Button
     if (!document.getElementById('v8-bottom-dock')) {
       const dock = document.createElement('div');
       dock.id = 'v8-bottom-dock';
@@ -329,51 +431,74 @@
         { tab: 'build', icon: '🛤️', label: '建路' },
         { tab: 'lines', icon: '🚄', label: '調度' },
         { tab: 'cab', icon: '🪟', label: '駕駛室' },
-        { tab: 'buildings', icon: '🏛️', label: '地標專文' },
+        { tab: 'buildings', icon: '🏛️', label: '地標' },
         { tab: 'ops', icon: '🧭', label: '圖鑑' }
       ].forEach((it, idx) => {
         const b = document.createElement('button');
-        b.type = 'button'; b.className = 'v8-dock-btn' + (idx === 0 ? ' active' : '');
+        b.type = 'button'; b.className = 'v8-dock-btn v14-dock-item' + (idx === 0 ? ' active' : '');
         b.setAttribute('data-dock-tab', it.tab);
         b.innerHTML = `<span>${it.icon}</span><span>${it.label}</span>`;
         b.addEventListener('click', () => {
-          document.body.classList.remove('v8-drawer-collapsed'); updateCollapseBtn();
+          document.body.classList.remove('v8-drawer-collapsed');
           const rt = document.querySelector(`.tab-btn[data-tab="${it.tab}"]`); if (rt) rt.click();
           syncDockActive(it.tab);
         });
         dock.appendChild(b);
       });
 
-      const sep = document.createElement('div'); sep.className = 'v8-dock-sep'; dock.appendChild(sep);
+      const sep = document.createElement('div'); sep.className = 'v8-dock-sep v14-dock-item'; dock.appendChild(sep);
 
-      const distBtn = document.createElement('button');
-      distBtn.type = 'button'; distBtn.className = 'v8-dock-btn';
-      distBtn.innerHTML = '<span>🗺️</span><span>街區</span>';
-      distBtn.addEventListener('click', () => document.getElementById('v12-district-modal').classList.add('open'));
-      dock.appendChild(distBtn);
-
-      const helpBtn = document.createElement('button');
-      helpBtn.type = 'button'; helpBtn.className = 'v8-dock-btn';
-      helpBtn.innerHTML = '<span>❓</span><span>教學</span>';
-      helpBtn.addEventListener('click', () => document.getElementById('v12-guide-modal').classList.add('open'));
-      dock.appendChild(helpBtn);
-
-      const themeCycle = document.createElement('button');
-      themeCycle.type = 'button'; themeCycle.className = 'v8-dock-btn';
-      themeCycle.innerHTML = '<span>🎨</span><span id="v8-dock-theme-lbl">日光</span>';
-      themeCycle.addEventListener('click', () => {
-        const cur = document.documentElement.getAttribute('data-v8-theme') || 'daylight';
-        const next = THEMES[(THEMES.findIndex(t => t.id === cur) + 1) % THEMES.length];
-        applyTheme(next.id);
-        const lbl = document.getElementById('v8-dock-theme-lbl'); if (lbl) lbl.textContent = next.label;
+      const moreWrap = document.createElement('div');
+      moreWrap.className = 'v14-more-wrap v14-dock-item';
+      const moreBtn = document.createElement('button');
+      moreBtn.type = 'button'; moreBtn.className = 'v8-dock-btn';
+      moreBtn.innerHTML = '<span>⋯</span><span>更多 ▾</span>';
+      const moreMenu = document.createElement('div');
+      moreMenu.className = 'v14-more-menu';
+      moreMenu.innerHTML = `
+        <button type="button" class="v14-more-item" data-act="districts">🗺️ 車站街區圖 (8大城市)</button>
+        <button type="button" class="v14-more-item" data-act="guide">❓ 操作速查與拆除教學</button>
+        <button type="button" class="v14-more-item" data-act="theme">🎨 切換主題風格</button>
+        <button type="button" class="v14-more-item" data-act="toggle-drawer">👁️ 收起／展開右側面板</button>
+        <button type="button" class="v14-more-item" data-act="min-all">📦 全部浮動盒最小化</button>
+      `;
+      moreBtn.addEventListener('click', e => { e.stopPropagation(); moreMenu.classList.toggle('open'); });
+      document.addEventListener('click', () => moreMenu.classList.remove('open'));
+      moreMenu.addEventListener('click', e => {
+        const item = e.target.closest('[data-act]');
+        if (!item) return;
+        moreMenu.classList.remove('open');
+        const act = item.getAttribute('data-act');
+        if (act === 'districts') document.getElementById('v12-district-modal').classList.add('open');
+        else if (act === 'guide') document.getElementById('v12-guide-modal').classList.add('open');
+        else if (act === 'theme') {
+          const cur = document.documentElement.getAttribute('data-v8-theme') || 'daylight';
+          const next = THEMES[(THEMES.findIndex(t => t.id === cur) + 1) % THEMES.length];
+          applyTheme(next.id);
+          const tSel = document.getElementById('v14-theme-select'); if (tSel) tSel.value = next.id;
+        } else if (act === 'toggle-drawer') {
+          document.body.classList.toggle('v8-drawer-collapsed');
+        } else if (act === 'min-all') {
+          document.body.classList.add('v8-drawer-collapsed');
+          const pip = document.getElementById('v8-cab-pip'); if (pip) pip.classList.add('v8-pip-mini');
+          ['map-prompt-bar', 'incident-card', 'surge-card', 'v14-cam-box'].forEach(id => {
+            const el = document.getElementById(id); if (el) el.classList.add('v14-box-minimized');
+          });
+        }
       });
-      dock.appendChild(themeCycle);
+      moreWrap.appendChild(moreBtn);
+      moreWrap.appendChild(moreMenu);
+      dock.appendChild(moreWrap);
 
-      const colBtn = document.createElement('button');
-      colBtn.type = 'button'; colBtn.id = 'v8-btn-collapse'; colBtn.className = 'v8-dock-btn';
-      colBtn.innerHTML = '<span>👁️</span><span>收起</span>';
-      colBtn.addEventListener('click', () => { document.body.classList.toggle('v8-drawer-collapsed'); updateCollapseBtn(); });
-      dock.appendChild(colBtn);
+      const dockMin = document.createElement('button');
+      dockMin.type = 'button'; dockMin.className = 'v14-min-btn';
+      dockMin.title = '最小化／展開底部工具列';
+      dockMin.textContent = '−';
+      dockMin.addEventListener('click', () => {
+        const mini = dock.classList.toggle('v14-box-minimized');
+        dockMin.textContent = mini ? '🎛️ 選單' : '−';
+      });
+      dock.appendChild(dockMin);
 
       document.body.appendChild(dock);
       document.querySelectorAll('.tab-btn').forEach(tb => tb.addEventListener('click', () => syncDockActive(tb.getAttribute('data-tab'))));
@@ -382,11 +507,77 @@
     function syncDockActive(t) {
       document.querySelectorAll('.v8-dock-btn[data-dock-tab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-dock-tab') === t));
     }
-    function updateCollapseBtn() {
-      const btn = document.getElementById('v8-btn-collapse'); if (!btn) return;
-      btn.innerHTML = document.body.classList.contains('v8-drawer-collapsed') ? '<span>📋</span><span>展開</span>' : '<span>👁️</span><span>收起</span>';
+
+    // 4. Universal Minimize Buttons on ALL Floating Boxes!
+    const aside = document.querySelector('aside');
+    if (aside && !document.getElementById('v14-aside-min-bar')) {
+      const minBar = document.createElement('div');
+      minBar.id = 'v14-aside-min-bar';
+      minBar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:4px 10px;border-bottom:1px solid var(--v8-border);font-size:11px;font-weight:700;';
+      minBar.innerHTML = '<span>📋 調度控制面板</span><button type="button" id="v14-aside-min-btn" class="v14-min-btn" title="最小化側邊欄">− 最小化</button>';
+      aside.insertBefore(minBar, aside.firstChild);
+      document.getElementById('v14-aside-min-btn').addEventListener('click', () => document.body.classList.add('v8-drawer-collapsed'));
+
+      const restorePill = document.createElement('button');
+      restorePill.type = 'button';
+      restorePill.id = 'v14-aside-restore';
+      restorePill.innerHTML = '<span>📋</span><span>展開調度面板</span>';
+      restorePill.addEventListener('click', () => document.body.classList.remove('v8-drawer-collapsed'));
+      document.body.appendChild(restorePill);
     }
 
+    const promptBar = document.getElementById('map-prompt-bar');
+    if (promptBar && !promptBar.querySelector('.v14-min-btn')) {
+      promptBar.style.pointerEvents = 'auto';
+      const mb = document.createElement('button');
+      mb.type = 'button'; mb.className = 'v14-min-btn'; mb.textContent = '−'; mb.title = '最小化提示條';
+      mb.addEventListener('click', () => {
+        const mini = promptBar.classList.toggle('v14-box-minimized');
+        mb.textContent = mini ? '＋' : '−';
+      });
+      promptBar.appendChild(mb);
+    }
+
+    function addCardMinimizer(cardId) {
+      const card = document.getElementById(cardId);
+      if (!card || card.querySelector('.v14-min-btn')) return;
+      const children = [...card.children];
+      if (children.length < 2) return;
+      const head = children[0];
+      const bodyWrap = document.createElement('div');
+      bodyWrap.className = 'v14-min-body space-y-1.5';
+      children.slice(1).forEach(ch => bodyWrap.appendChild(ch));
+      card.appendChild(bodyWrap);
+      const mb = document.createElement('button');
+      mb.type = 'button'; mb.className = 'v14-min-btn'; mb.textContent = '−'; mb.title = '最小化卡片';
+      mb.addEventListener('click', () => {
+        const mini = card.classList.toggle('v14-box-minimized');
+        mb.textContent = mini ? '＋' : '−';
+      });
+      head.appendChild(mb);
+    }
+    addCardMinimizer('incident-card');
+    addCardMinimizer('surge-card');
+
+    const zoomInBtn = document.getElementById('btn-zoom-in');
+    const camBox = zoomInBtn ? zoomInBtn.closest('.bottom-3') : null;
+    if (camBox && !camBox.querySelector('.v14-min-btn')) {
+      camBox.id = 'v14-cam-box';
+      const row1 = camBox.children[0];
+      const row2 = camBox.children[1];
+      if (row2) row2.classList.add('v14-min-body');
+      if (row1) {
+        const mb = document.createElement('button');
+        mb.type = 'button'; mb.className = 'v14-min-btn'; mb.textContent = '−'; mb.title = '收合圖例';
+        mb.addEventListener('click', () => {
+          const mini = camBox.classList.toggle('v14-box-minimized');
+          mb.textContent = mini ? '＋' : '−';
+        });
+        row1.appendChild(mb);
+      }
+    }
+
+    // 5. Cab Ride PiP with Minimize Button
     if (!document.getElementById('v8-cab-pip')) {
       const pip = document.createElement('div');
       pip.id = 'v8-cab-pip';
@@ -394,8 +585,8 @@
         <div class="v8-pip-head">
           <span class="truncate">🪟 即時駕駛室 PiP</span>
           <div style="display:flex;gap:4px;">
-            <button type="button" id="v8-pip-expand" style="cursor:pointer;">⤢</button>
-            <button type="button" id="v8-pip-toggle" style="cursor:pointer;">—</button>
+            <button type="button" id="v8-pip-expand" class="v14-min-btn" title="放大至駕駛室">⤢</button>
+            <button type="button" id="v8-pip-toggle" class="v14-min-btn" title="最小化">−</button>
           </div>
         </div>
         <div class="v8-pip-body" id="v8-pip-body">
@@ -407,27 +598,36 @@
         </div>`;
       document.body.appendChild(pip);
       const openFullCab = () => {
-        document.body.classList.remove('v8-drawer-collapsed'); updateCollapseBtn();
+        document.body.classList.remove('v8-drawer-collapsed');
         const ct = document.querySelector('.tab-btn[data-tab="cab"]'); if (ct) ct.click();
       };
       document.getElementById('v8-pip-expand').addEventListener('click', openFullCab);
       document.getElementById('v8-pip-body').addEventListener('click', openFullCab);
-      document.getElementById('v8-pip-toggle').addEventListener('click', () => {
+      document.getElementById('v8-pip-toggle').addEventListener('click', e => {
         pip.classList.toggle('v8-pip-mini');
-        document.getElementById('v8-pip-toggle').textContent = pip.classList.contains('v8-pip-mini') ? '+' : '—';
+        e.target.textContent = pip.classList.contains('v8-pip-mini') ? '＋' : '−';
       });
-      const pc = document.getElementById('v8-pip-canvas'), px = pc.getContext('2d');
-      setInterval(() => {
-        if (document.hidden || pip.classList.contains('v8-pip-mini') || window.innerWidth < 1024) return;
-        const src = document.getElementById('cab-window-canvas');
-        if (src && src.width > 0 && src.height > 0) { try { px.drawImage(src, 0, 0, pc.width, pc.height); } catch (e) {} }
-        const s = document.getElementById('cab-speed-val') || document.getElementById('cab-speed');
-        if (s) document.getElementById('v8-pip-speed').textContent = s.textContent.trim();
-        const se = document.getElementById('sel-cab-train');
-        if (se && se.selectedOptions && se.selectedOptions[0]) document.getElementById('v8-pip-train').textContent = se.selectedOptions[0].textContent.slice(0, 14);
-      }, 125);
-    }
 
-    setTimeout(() => window.dispatchEvent(new Event('resize')), 180);
+      const pipCanvas = document.getElementById('v8-pip-canvas');
+      const pipCtx = pipCanvas.getContext('2d');
+      let lastDraw = 0;
+      function tickPip(ts) {
+        if (!pip.classList.contains('v8-pip-mini') && ts - lastDraw > 125) {
+          lastDraw = ts;
+          const src = document.getElementById('cab-canvas');
+          if (src && src.width > 0) {
+            try { pipCtx.drawImage(src, 0, 0, pipCanvas.width, pipCanvas.height); } catch (err) {}
+          }
+          const spdEl = document.getElementById('cab-speed-readout');
+          const trEl = document.getElementById('sel-cab-train');
+          if (spdEl) document.getElementById('v8-pip-speed').textContent = spdEl.textContent;
+          if (trEl && trEl.selectedOptions[0]) {
+            document.getElementById('v8-pip-train').textContent = trEl.selectedOptions[0].textContent.slice(0, 12);
+          }
+        }
+        requestAnimationFrame(tickPip);
+      }
+      requestAnimationFrame(tickPip);
+    }
   });
 })();

@@ -1,6 +1,6 @@
 /* ==========================================================================
-   歐亞鐵道調度局 V12 · Bright Daylight Default + Pure Parchment +
-   Magazine Landmark Monograph Modal + Illustrated Station District Maps
+   歐亞鐵道調度局 V14 · Bright Daylight Default + Pure Parchment +
+   Single Seamless World Map Dropdowns + Universal Box Minimize
    ========================================================================== */
 
 :root {
@@ -13,7 +13,7 @@
   --v8-radius: 16px;
 }
 
-/* ---------- THEME C (NOW DEFAULT): 日系清爽日光手冊（高對比明亮易讀） ---------- */
+/* ---------- THEME C (DEFAULT): 日系清爽日光手冊（高對比明亮易讀） ---------- */
 html[data-v8-theme="daylight"] {
   --v8-bg-panel: rgba(252, 251, 247, 0.96);
   --v8-bg-card: #eef2f6;
@@ -25,7 +25,9 @@ html[data-v8-theme="daylight"] {
 html[data-v8-theme="daylight"] header,
 html[data-v8-theme="daylight"] aside,
 html[data-v8-theme="daylight"] #v8-bottom-dock,
-html[data-v8-theme="daylight"] #v8-cab-pip { color: #0f172a !important; }
+html[data-v8-theme="daylight"] #v8-cab-pip,
+html[data-v8-theme="daylight"] #v14-aside-restore,
+html[data-v8-theme="daylight"] .v14-more-menu { color: #0f172a !important; }
 html[data-v8-theme="daylight"] header [class*="text-slate-1"],
 html[data-v8-theme="daylight"] header [class*="text-slate-2"],
 html[data-v8-theme="daylight"] header [class*="text-slate-3"],
@@ -46,7 +48,8 @@ html[data-v8-theme="daylight"] header [class*="bg-slate-800"] {
 }
 html[data-v8-theme="daylight"] aside select,
 html[data-v8-theme="daylight"] aside input,
-html[data-v8-theme="daylight"] aside textarea {
+html[data-v8-theme="daylight"] aside textarea,
+html[data-v8-theme="daylight"] .v14-select {
   background-color: #ffffff !important;
   color: #0f172a !important;
   border-color: #94a3b8 !important;
@@ -106,7 +109,7 @@ html[data-v8-theme="bridge"] {
 
 #map-canvas { position: relative; z-index: 2; display: block; }
 
-header, aside, #v8-bottom-dock, #v8-cab-pip {
+header, aside, #v8-bottom-dock, #v8-cab-pip, #v14-aside-restore, .v14-more-menu {
   background: var(--v8-bg-panel) !important;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -115,6 +118,59 @@ header, aside, #v8-bottom-dock, #v8-cab-pip {
   transform: translateZ(0);
 }
 aside { transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease; will-change: transform; }
+
+/* V14 Compact Dropdowns */
+.v14-select {
+  appearance: auto;
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid var(--v8-border);
+  background: rgba(15, 23, 42, 0.72);
+  color: #f8fafc;
+  cursor: pointer;
+  max-width: 195px;
+}
+.v14-mini-action {
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid var(--v8-border);
+  background: rgba(56, 189, 248, 0.16);
+  color: var(--v8-accent);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.v14-mini-action:hover { filter: brightness(1.1); }
+
+/* Universal Minimize Button for ALL floating boxes */
+.v14-min-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 22px; height: 22px; padding: 0 5px;
+  border-radius: 6px; font-size: 11px; font-weight: 800; line-height: 1;
+  background: rgba(148, 163, 184, 0.22);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: inherit; cursor: pointer; flex-shrink: 0;
+  transition: background 0.15s ease;
+}
+.v14-min-btn:hover { background: rgba(148, 163, 184, 0.38); }
+
+/* Universal minimized states */
+.v14-box-minimized .v14-min-body { display: none !important; }
+#map-prompt-bar.v14-box-minimized #map-prompt-text { display: none !important; }
+#v8-bottom-dock.v14-box-minimized .v14-dock-item { display: none !important; }
+#v8-bottom-dock.v14-box-minimized { padding: 4px 10px; }
+
+/* Floating restore pill when right drawer is minimized */
+#v14-aside-restore {
+  position: fixed; top: 68px; right: 14px; z-index: 30;
+  display: none; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 999px;
+  border: 1px solid var(--v8-border); font-size: 12px; font-weight: 700; cursor: pointer;
+}
+body.v8-drawer-collapsed #v14-aside-restore { display: inline-flex; }
 
 @media (min-width: 768px) {
   header {
@@ -157,6 +213,21 @@ aside { transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s
 }
 .v8-dock-sep { width: 1px; height: 20px; background: var(--v8-border); margin: 0 2px; }
 
+/* Bottom Dock Overflow Popover Dropdown */
+.v14-more-wrap { position: relative; display: inline-flex; }
+.v14-more-menu {
+  position: absolute; bottom: 42px; right: 0; min-width: 170px;
+  border: 1px solid var(--v8-border); border-radius: 14px; padding: 6px;
+  display: none; flex-direction: column; gap: 3px; z-index: 45;
+}
+.v14-more-menu.open { display: flex; }
+.v14-more-item {
+  display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+  padding: 7px 10px; border-radius: 9px; font-size: 12px; font-weight: 600;
+  border: none; background: transparent; color: inherit; cursor: pointer;
+}
+.v14-more-item:hover { background: rgba(100, 116, 139, 0.18); }
+
 #v8-cab-pip {
   position: fixed; left: 14px; bottom: 92px; width: 228px; z-index: 26;
   display: none; flex-direction: column;
@@ -177,21 +248,6 @@ aside { transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s
   text-shadow: 0 1px 4px rgba(0,0,0,0.9); pointer-events: none;
 }
 
-#v8-theme-bar {
-  display: inline-flex; align-items: center; gap: 2px; padding: 2px;
-  border-radius: 8px; background: rgba(148, 163, 184, 0.22); border: 1px solid var(--v8-border);
-}
-.v8-theme-btn {
-  padding: 2px 6px; border-radius: 6px; font-size: 11px; font-weight: 600;
-  cursor: pointer; border: 1px solid transparent; background: transparent; opacity: 0.78;
-}
-.v8-theme-btn:hover { opacity: 1; }
-.v8-theme-btn.active {
-  opacity: 1;
-  background: color-mix(in srgb, var(--v8-accent) 26%, transparent);
-  border-color: var(--v8-border-accent);
-}
-
 /* Bigger crisp building cards inside sidebar */
 #buildings-grid img {
   width: 96px !important;
@@ -203,7 +259,7 @@ aside { transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s
 #postcards-list img { width: 88px !important; height: 64px !important; border-radius: 8px !important; }
 #active-lines-list .h-20 { height: 6.5rem !important; }
 
-/* ---------- V12 Magazine Modal (Building Essay & Station District Street Maps) ---------- */
+/* ---------- Magazine Modal (Building Essay & Station District Street Maps) ---------- */
 .v12-modal-overlay {
   position: fixed; inset: 0; z-index: 60;
   background: rgba(15, 23, 42, 0.72);
@@ -219,20 +275,12 @@ aside { transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s
   display: flex; flex-direction: column;
 }
 .v12-modal-head {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 12px 18px; border-bottom: 1px solid #e2e8f0; background: #ffffff;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 14px 20px; border-bottom: 1px solid #e2e8f0; background: #f8fafc;
 }
-.v12-modal-body { overflow-y: auto; padding: 18px; }
+.v12-modal-body { overflow-y: auto; padding: 20px; }
 .v12-close-btn {
-  padding: 4px 10px; border-radius: 8px; background: #f1f5f9; border: 1px solid #cbd5e1;
-  color: #334155; font-weight: 700; cursor: pointer;
+  padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  background: #e2e8f0; color: #0f172a; border: none; cursor: pointer;
 }
-.v12-close-btn:hover { background: #e2e8f0; }
-
-/* Street map tab pills */
-.v12-dist-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-.v12-dist-tab {
-  padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
-  border: 1px solid #cbd5e1; background: #f1f5f9; color: #334155; cursor: pointer;
-}
-.v12-dist-tab.active { background: #0284c7; border-color: #0284c7; color: #ffffff; }
+.v12-close-btn:hover { background: #cbd5e1; }
