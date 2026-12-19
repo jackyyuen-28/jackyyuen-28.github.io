@@ -1,65 +1,102 @@
 /* ==========================================================================
-   歐亞鐵道調度局 V9.5 · Performance-Tuned Spatial UI + Map Alignment Tool
+   歐亞鐵道調度局 V12 · Bright Daylight Default + Pure Parchment +
+   Magazine Landmark Monograph Modal + Illustrated Station District Maps
    ========================================================================== */
 
 :root {
-  --v8-bg-panel: rgba(11, 18, 34, 0.88);
-  --v8-bg-card: rgba(18, 28, 48, 0.80);
-  --v8-border: rgba(148, 163, 184, 0.30);
-  --v8-border-accent: rgba(56, 189, 248, 0.70);
-  --v8-shadow: 0 14px 36px rgba(2, 6, 23, 0.50);
-  --v8-accent: #38bdf8;
+  --v8-bg-panel: rgba(252, 251, 247, 0.96);
+  --v8-bg-card: #f1f5f9;
+  --v8-border: rgba(100, 116, 139, 0.34);
+  --v8-border-accent: rgba(2, 132, 199, 0.72);
+  --v8-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
+  --v8-accent: #0284c7;
   --v8-radius: 16px;
 }
 
-html[data-v8-theme="brass"] {
-  --v8-bg-panel: rgba(15, 34, 29, 0.92);
-  --v8-bg-card: rgba(26, 51, 43, 0.86);
-  --v8-border: rgba(212, 175, 55, 0.54);
-  --v8-border-accent: rgba(245, 208, 108, 0.90);
-  --v8-shadow: 0 16px 38px rgba(10, 18, 14, 0.62), inset 0 0 0 1px rgba(212, 175, 55, 0.24);
-  --v8-accent: #e5b95c;
-  --v8-radius: 12px;
-}
-html[data-v8-theme="brass"] body { font-family: 'Noto Serif TC', 'Songti TC', Georgia, serif; }
-
+/* ---------- THEME C (NOW DEFAULT): 日系清爽日光手冊（高對比明亮易讀） ---------- */
 html[data-v8-theme="daylight"] {
-  --v8-bg-panel: rgba(252, 252, 250, 0.94);
-  --v8-bg-card: rgba(241, 245, 249, 0.94);
-  --v8-border: rgba(148, 163, 184, 0.44);
-  --v8-border-accent: rgba(14, 165, 233, 0.70);
-  --v8-shadow: 0 14px 34px rgba(15, 23, 42, 0.14);
+  --v8-bg-panel: rgba(252, 251, 247, 0.96);
+  --v8-bg-card: #eef2f6;
+  --v8-border: rgba(100, 116, 139, 0.34);
+  --v8-border-accent: rgba(2, 132, 199, 0.75);
+  --v8-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
   --v8-accent: #0284c7;
-  --v8-radius: 18px;
 }
 html[data-v8-theme="daylight"] header,
 html[data-v8-theme="daylight"] aside,
 html[data-v8-theme="daylight"] #v8-bottom-dock,
 html[data-v8-theme="daylight"] #v8-cab-pip { color: #0f172a !important; }
-html[data-v8-theme="daylight"] header .text-slate-100,
-html[data-v8-theme="daylight"] header .text-slate-200,
-html[data-v8-theme="daylight"] header .text-slate-300,
-html[data-v8-theme="daylight"] aside .text-slate-100,
-html[data-v8-theme="daylight"] aside .text-slate-200,
-html[data-v8-theme="daylight"] aside .text-slate-300 { color: #0f172a !important; }
-html[data-v8-theme="daylight"] header .text-slate-400,
-html[data-v8-theme="daylight"] aside .text-slate-400,
-html[data-v8-theme="daylight"] aside .text-slate-500 { color: #475569 !important; }
-html[data-v8-theme="daylight"] aside .bg-slate-950,
-html[data-v8-theme="daylight"] aside .bg-slate-900,
-html[data-v8-theme="daylight"] aside .bg-slate-800,
-html[data-v8-theme="daylight"] aside .bg-slate-800\/55,
-html[data-v8-theme="daylight"] aside .bg-slate-800\/60,
-html[data-v8-theme="daylight"] header .bg-slate-950,
-html[data-v8-theme="daylight"] header .bg-slate-800,
-html[data-v8-theme="daylight"] header .bg-slate-800\/80 {
-  background-color: rgba(241, 245, 249, 0.92) !important;
-  border-color: rgba(148, 163, 184, 0.42) !important;
+html[data-v8-theme="daylight"] header [class*="text-slate-1"],
+html[data-v8-theme="daylight"] header [class*="text-slate-2"],
+html[data-v8-theme="daylight"] header [class*="text-slate-3"],
+html[data-v8-theme="daylight"] aside [class*="text-slate-1"],
+html[data-v8-theme="daylight"] aside [class*="text-slate-2"],
+html[data-v8-theme="daylight"] aside [class*="text-slate-3"] { color: #0f172a !important; }
+html[data-v8-theme="daylight"] header [class*="text-slate-4"],
+html[data-v8-theme="daylight"] aside [class*="text-slate-4"],
+html[data-v8-theme="daylight"] aside [class*="text-slate-5"] { color: #334155 !important; }
+html[data-v8-theme="daylight"] aside [class*="bg-slate-950"],
+html[data-v8-theme="daylight"] aside [class*="bg-slate-900"],
+html[data-v8-theme="daylight"] aside [class*="bg-slate-800"],
+html[data-v8-theme="daylight"] header [class*="bg-slate-950"],
+html[data-v8-theme="daylight"] header [class*="bg-slate-900"],
+html[data-v8-theme="daylight"] header [class*="bg-slate-800"] {
+  background-color: #eef2f6 !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-v8-theme="daylight"] aside select,
+html[data-v8-theme="daylight"] aside input,
+html[data-v8-theme="daylight"] aside textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #94a3b8 !important;
+}
+html[data-v8-theme="daylight"] aside .text-sky-200,
+html[data-v8-theme="daylight"] aside .text-sky-300,
+html[data-v8-theme="daylight"] header .text-sky-300 { color: #0369a1 !important; }
+html[data-v8-theme="daylight"] aside .text-emerald-300,
+html[data-v8-theme="daylight"] header .text-emerald-400 { color: #047857 !important; }
+html[data-v8-theme="daylight"] aside .text-amber-200,
+html[data-v8-theme="daylight"] aside .text-amber-300 { color: #92400e !important; }
+html[data-v8-theme="daylight"] aside .text-indigo-200,
+html[data-v8-theme="daylight"] aside .text-indigo-300 { color: #3730a3 !important; }
+html[data-v8-theme="daylight"] aside .bg-amber-950\/30 { background-color: #fef3c7 !important; border-color: #f59e0b !important; }
+html[data-v8-theme="daylight"] aside .bg-cyan-950\/30 { background-color: #e0f2fe !important; border-color: #38bdf8 !important; }
+html[data-v8-theme="daylight"] aside .bg-indigo-950\/35 { background-color: #e0e7ff !important; border-color: #818cf8 !important; }
+html[data-v8-theme="daylight"] aside .bg-emerald-950\/20 { background-color: #d1fae5 !important; border-color: #10b981 !important; }
+html[data-v8-theme="daylight"] #map-container .bg-slate-900\/90,
+html[data-v8-theme="daylight"] #map-container .bg-slate-900\/85 {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-v8-theme="daylight"] #map-container .bg-slate-800 { background-color: #e2e8f0 !important; color: #0f172a !important; }
+
+/* ---------- THEME B: 復古黃銅與純羊皮紙 ---------- */
+html[data-v8-theme="brass"] {
+  --v8-bg-panel: rgba(20, 42, 35, 0.93);
+  --v8-bg-card: rgba(31, 58, 49, 0.88);
+  --v8-border: rgba(212, 175, 55, 0.54);
+  --v8-border-accent: rgba(245, 208, 108, 0.92);
+  --v8-shadow: 0 16px 38px rgba(10, 18, 14, 0.62);
+  --v8-accent: #e5b95c;
+  --v8-radius: 12px;
 }
 
+/* ---------- THEME A: 極簡玻璃 ---------- */
+html[data-v8-theme="glass"] {
+  --v8-bg-panel: rgba(11, 18, 34, 0.88);
+  --v8-bg-card: rgba(18, 28, 48, 0.82);
+  --v8-border: rgba(148, 163, 184, 0.30);
+  --v8-border-accent: rgba(56, 189, 248, 0.72);
+  --v8-shadow: 0 14px 36px rgba(2, 6, 23, 0.50);
+  --v8-accent: #38bdf8;
+}
+
+/* ---------- THEME D: 全息艦橋 ---------- */
 html[data-v8-theme="bridge"] {
   --v8-bg-panel: rgba(5, 11, 26, 0.90);
-  --v8-bg-card: rgba(10, 22, 48, 0.82);
+  --v8-bg-card: rgba(10, 22, 48, 0.84);
   --v8-border: rgba(34, 211, 238, 0.48);
   --v8-border-accent: rgba(232, 121, 249, 0.86);
   --v8-shadow: 0 0 24px rgba(6, 182, 212, 0.22), 0 14px 36px rgba(2, 6, 23, 0.68);
@@ -67,13 +104,8 @@ html[data-v8-theme="bridge"] {
   --v8-radius: 10px;
 }
 
-#map-canvas {
-  position: relative;
-  z-index: 2;
-  display: block;
-}
+#map-canvas { position: relative; z-index: 2; display: block; }
 
-/* Lighter GPU-friendly backdrop blur (huge FPS win over 60fps canvas!) */
 header, aside, #v8-bottom-dock, #v8-cab-pip {
   background: var(--v8-bg-panel) !important;
   backdrop-filter: blur(8px);
@@ -82,34 +114,25 @@ header, aside, #v8-bottom-dock, #v8-cab-pip {
   box-shadow: var(--v8-shadow);
   transform: translateZ(0);
 }
-aside {
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
-  will-change: transform;
-}
+aside { transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease; will-change: transform; }
 
 @media (min-width: 768px) {
   header {
-    position: fixed !important;
-    top: 10px; left: 14px; right: 14px;
-    height: 48px !important;
-    border: 1px solid var(--v8-border) !important;
-    border-radius: var(--v8-radius);
-    z-index: 35 !important;
+    position: fixed !important; top: 10px; left: 14px; right: 14px;
+    height: 48px !important; border: 1px solid var(--v8-border) !important;
+    border-radius: var(--v8-radius); z-index: 35 !important;
   }
   main { position: fixed !important; inset: 0 !important; display: block !important; }
   #map-container { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; }
   #map-container > div.top-2\.5 { top: 68px !important; z-index: 15 !important; }
   aside {
-    position: fixed !important;
-    top: 68px !important; right: 14px !important; bottom: 74px !important;
-    width: 396px !important; height: auto !important;
-    border: 1px solid var(--v8-border) !important;
-    border-radius: var(--v8-radius) !important;
-    overflow: hidden;
-    z-index: 28 !important;
+    position: fixed !important; top: 68px !important; right: 14px !important; bottom: 74px !important;
+    width: 410px !important; height: auto !important;
+    border: 1px solid var(--v8-border) !important; border-radius: var(--v8-radius) !important;
+    overflow: hidden; z-index: 28 !important;
   }
-  body.v8-drawer-collapsed aside { transform: translateX(430px); opacity: 0; pointer-events: none; }
-  #toast-container { bottom: 80px !important; right: 424px !important; z-index: 32 !important; }
+  body.v8-drawer-collapsed aside { transform: translateX(444px); opacity: 0; pointer-events: none; }
+  #toast-container { bottom: 80px !important; right: 438px !important; z-index: 32 !important; }
   body.v8-drawer-collapsed #toast-container { right: 20px !important; }
 }
 
@@ -120,22 +143,22 @@ aside {
 }
 @media (min-width: 768px) { #v8-bottom-dock { display: flex; } }
 .v8-dock-btn {
-  display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px;
+  display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px;
   border-radius: 999px; font-size: 11.5px; font-weight: 600;
-  color: inherit; opacity: 0.80; cursor: pointer;
+  color: inherit; opacity: 0.85; cursor: pointer;
   border: 1px solid transparent; background: transparent; transition: all 0.16s ease; white-space: nowrap;
 }
-.v8-dock-btn:hover { opacity: 1; background: rgba(148, 163, 184, 0.16); }
+.v8-dock-btn:hover { opacity: 1; background: rgba(100, 116, 139, 0.16); }
 .v8-dock-btn.active {
   opacity: 1;
-  background: color-mix(in srgb, var(--v8-accent) 24%, transparent);
+  background: color-mix(in srgb, var(--v8-accent) 20%, transparent);
   border-color: var(--v8-border-accent);
   color: var(--v8-accent);
 }
 .v8-dock-sep { width: 1px; height: 20px; background: var(--v8-border); margin: 0 2px; }
 
 #v8-cab-pip {
-  position: fixed; left: 14px; bottom: 92px; width: 230px; z-index: 26;
+  position: fixed; left: 14px; bottom: 92px; width: 228px; z-index: 26;
   display: none; flex-direction: column;
   border: 1px solid var(--v8-border); border-radius: 14px; overflow: hidden;
 }
@@ -156,11 +179,11 @@ aside {
 
 #v8-theme-bar {
   display: inline-flex; align-items: center; gap: 2px; padding: 2px;
-  border-radius: 8px; background: rgba(15, 23, 42, 0.55); border: 1px solid var(--v8-border);
+  border-radius: 8px; background: rgba(148, 163, 184, 0.22); border: 1px solid var(--v8-border);
 }
 .v8-theme-btn {
   padding: 2px 6px; border-radius: 6px; font-size: 11px; font-weight: 600;
-  cursor: pointer; border: 1px solid transparent; background: transparent; opacity: 0.72;
+  cursor: pointer; border: 1px solid transparent; background: transparent; opacity: 0.78;
 }
 .v8-theme-btn:hover { opacity: 1; }
 .v8-theme-btn.active {
@@ -169,37 +192,47 @@ aside {
   border-color: var(--v8-border-accent);
 }
 
-/* Interactive Map Alignment Calibrator Panel */
-#v9-align-panel {
-  position: fixed;
-  top: 72px;
-  left: 14px;
-  width: 268px;
-  z-index: 45;
-  background: rgba(8, 15, 30, 0.94);
-  border: 1px solid rgba(56, 189, 248, 0.55);
-  border-radius: 14px;
-  padding: 10px 12px;
-  color: #f1f5f9;
-  font-size: 11px;
-  box-shadow: 0 18px 42px rgba(0,0,0,0.65);
-  display: none;
+/* Bigger crisp building cards inside sidebar */
+#buildings-grid img {
+  width: 96px !important;
+  height: 96px !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.28);
+  cursor: zoom-in !important;
 }
-#v9-align-panel.open { display: block; }
-#v9-align-panel .al-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
-#v9-align-panel .al-row label { width: 58px; color: #94a3b8; font-size: 10.5px; }
-#v9-align-panel .al-row input[type="range"] { flex: 1; accent-color: #38bdf8; }
-#v9-align-panel .al-row input[type="number"] {
-  width: 58px; background: #0f172a; border: 1px solid #334155; border-radius: 5px;
-  color: #38bdf8; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; padding: 2px 4px;
-}
-#v9-align-panel .al-btn {
-  padding: 4px 7px; border-radius: 6px; background: #1e293b; border: 1px solid #334155;
-  color: #e2e8f0; cursor: pointer; font-size: 10.5px; font-weight: 600;
-}
-#v9-align-panel .al-btn:hover { background: #334155; }
-#v9-align-panel .al-btn.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+#postcards-list img { width: 88px !important; height: 64px !important; border-radius: 8px !important; }
+#active-lines-list .h-20 { height: 6.5rem !important; }
 
-#buildings-grid img { width: 82px !important; height: 82px !important; border-radius: 12px !important; box-shadow: 0 8px 22px rgba(2, 6, 23, 0.42); }
-#postcards-list img { width: 80px !important; height: 58px !important; border-radius: 8px !important; }
-#active-lines-list .h-20 { height: 6.25rem !important; }
+/* ---------- V12 Magazine Modal (Building Essay & Station District Street Maps) ---------- */
+.v12-modal-overlay {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.v12-modal-overlay.open { display: flex; }
+.v12-modal-card {
+  width: 100%; max-width: 920px; max-height: 88vh; overflow: hidden;
+  background: #fbfaf6; color: #0f172a;
+  border: 1px solid #cbd5e1; border-radius: 20px;
+  box-shadow: 0 28px 65px rgba(15, 23, 42, 0.42);
+  display: flex; flex-direction: column;
+}
+.v12-modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 18px; border-bottom: 1px solid #e2e8f0; background: #ffffff;
+}
+.v12-modal-body { overflow-y: auto; padding: 18px; }
+.v12-close-btn {
+  padding: 4px 10px; border-radius: 8px; background: #f1f5f9; border: 1px solid #cbd5e1;
+  color: #334155; font-weight: 700; cursor: pointer;
+}
+.v12-close-btn:hover { background: #e2e8f0; }
+
+/* Street map tab pills */
+.v12-dist-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.v12-dist-tab {
+  padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  border: 1px solid #cbd5e1; background: #f1f5f9; color: #334155; cursor: pointer;
+}
+.v12-dist-tab.active { background: #0284c7; border-color: #0284c7; color: #ffffff; }

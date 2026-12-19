@@ -1,84 +1,105 @@
 /**
- * 歐亞鐵道調度局 V11 · Geo-Exact Painted Texture Atlas (100% Pixel-Accurate!)
- * -------------------------------------------------------------------------
- * 徹底解決 AI 生成地圖與 D3 Mercator 經緯度無法完全貼齊的問題：
- * 將真實手繪材質（羊皮紙、夜光地形、水彩晴空、全息網格）直接裁切填充到
- * D3 TopoJSON 的精確海岸線與陸地多邊形內，並加上多層海岸線淺灘光暈、
- * 地形陰影與海洋深度漸層。
- * - 所有 7 張地圖（華南/日本/歐洲/絲路/美洲/印非澳/🌍全球）100% 精準對齊城市座標！
- * - 零手動校正、零重繪卡頓！
+ * 歐亞鐵道調度局 V12 · All-in-One Visual & UX Overhaul
+ * 1. 修復復古黃銅地圖貼圖：改用「純手工羊皮紙紋理 tex_brass_parchment.webp」，徹底消除迷你世界地圖重複平鋪問題！
+ * 2. 預設改用「☀️ 日系清爽明亮象牙白」高對比主題，文字與按鈕清晰易讀。
+ * 3. 新增「🏛️ 建築專文圖鑑」雜誌式大圖視窗：點擊任何一座建築縮圖即展開大圖＋文化建築導讀＋數據效益。
+ * 4. 新增「🗺️ 街區街道圖」：內建香港西九龍、東京丸之內、巴黎里昂車站、伊斯坦堡錫爾凱吉 4 張手繪等距街區圖。
+ * 5. 新增「🧭 操作速查」提示卡：清楚教學如何建路、開新交路與讓列車行經新路段。
  */
 (function () {
   const THEMES = [
     {
-      id: 'glass', icon: '🌌', label: '地形',
-      oceanInner: '#0c2340', oceanOuter: '#060f1d',
-      shelfGlow: 'rgba(56, 189, 248, 0.24)',
-      landBase: '#1b2c3e', landTex: 'assets/maps/theme_glass.webp', texAlpha: 0.42, texScale: 1.0,
-      coastStroke: 'rgba(125, 211, 252, 0.62)', coastWidth: 1.15,
-      gridColor: 'rgba(56, 189, 248, 0.08)',
-      title: '極簡夜光地形圖（100% 精準海岸線）'
+      id: 'daylight', icon: '☀️', label: '日光',
+      oceanInner: '#4db8d1', oceanOuter: '#227a9c',
+      shelfGlow: 'rgba(204, 249, 255, 0.56)',
+      landBase: '#c9e0ab', landTex: 'assets/maps/tex_brass_parchment.webp', texAlpha: 0.24,
+      coastStroke: 'rgba(42, 102, 74, 0.72)', coastWidth: 1.15,
+      title: '日系晴空水彩明亮介面（推薦）'
     },
     {
       id: 'brass', icon: '🧭', label: '古圖',
       oceanInner: '#365e5d', oceanOuter: '#1c3334',
-      shelfGlow: 'rgba(229, 185, 92, 0.22)',
-      landBase: '#d9c394', landTex: 'assets/maps/theme_brass.webp', texAlpha: 0.45, texScale: 1.0,
-      coastStroke: 'rgba(92, 62, 22, 0.85)', coastWidth: 1.35,
-      gridColor: 'rgba(229, 185, 92, 0.16)',
-      title: '復古羊皮紙銅版畫世界地圖（100% 精準海岸線）'
+      shelfGlow: 'rgba(229, 185, 92, 0.26)',
+      landBase: '#e3cfa2', landTex: 'assets/maps/tex_brass_parchment.webp', texAlpha: 0.82,
+      coastStroke: 'rgba(84, 54, 18, 0.88)', coastWidth: 1.35,
+      title: '復古羊皮紙銅版畫地圖（純紙紋，無重複世界圖）'
     },
     {
-      id: 'daylight', icon: '☀️', label: '日光',
-      oceanInner: '#48b2cc', oceanOuter: '#217596',
-      shelfGlow: 'rgba(186, 246, 255, 0.50)',
-      landBase: '#c6dda8', landTex: 'assets/maps/theme_daylight.webp', texAlpha: 0.52, texScale: 1.0,
-      coastStroke: 'rgba(42, 102, 74, 0.68)', coastWidth: 1.10,
-      gridColor: 'rgba(255, 255, 255, 0.20)',
-      title: '日系晴空水彩地形圖（100% 精準海岸線）'
+      id: 'glass', icon: '🌌', label: '夜光',
+      oceanInner: '#0c2340', oceanOuter: '#060f1d',
+      shelfGlow: 'rgba(56, 189, 248, 0.26)',
+      landBase: '#1b2c3e', landTex: null, texAlpha: 0,
+      coastStroke: 'rgba(125, 211, 252, 0.65)', coastWidth: 1.15,
+      title: '極簡深色夜光地形圖'
     },
     {
       id: 'bridge', icon: '🚀', label: '全息',
       oceanInner: '#071833', oceanOuter: '#020712',
-      shelfGlow: 'rgba(34, 211, 238, 0.34)',
-      landBase: '#0b1e38', landTex: 'assets/maps/theme_bridge.webp', texAlpha: 0.55, texScale: 1.0,
-      coastStroke: 'rgba(34, 211, 238, 0.88)', coastWidth: 1.25,
-      gridColor: 'rgba(34, 211, 238, 0.12)',
-      title: '近未來全息等高線戰術地圖（100% 精準海岸線）'
+      shelfGlow: 'rgba(34, 211, 238, 0.36)',
+      landBase: '#0b1e38', landTex: null, texAlpha: 0,
+      coastStroke: 'rgba(34, 211, 238, 0.90)', coastWidth: 1.25,
+      title: '近未來全息戰術地圖'
     }
   ];
 
-  // Preload seamless textures
+  const DISTRICT_MAPS = [
+    {
+      id: 'hk', label: '🇭🇰 香港西九龍', url: 'assets/districts/hk_west_kowloon.webp',
+      title: '香港西九龍高鐵站 · 維多利亞港海濱街區',
+      desc: '曲線玻璃天幕下是全球最大地底高速鐵路車站之一，屋頂綠化天空花園與天橋無縫串聯維港海濱長廊、碼頭渡輪與周邊金融塔樓，展現高密度城市軌道交通（TOD）的經典立體設計。'
+    },
+    {
+      id: 'tokyo', label: '🇯🇵 東京丸之內', url: 'assets/districts/tokyo_marunouchi.webp',
+      title: '東京站 · 丸之內紅磚廣場與銀杏大道',
+      desc: '大正時代復古紅磚圓頂站房與現代化白色新幹線高架月台並肩而立，寬闊的行幸通銀杏大道筆直通往皇居護城河與石垣，完美融合歷史文化與世界級通勤效率。'
+    },
+    {
+      id: 'paris', label: '🇫🇷 巴黎里昂車站', url: 'assets/districts/paris_gare_de_lyon.webp',
+      title: '巴黎里昂車站 · 奧斯曼林蔭大道與塞納河',
+      desc: '華麗的美好年代（Belle Époque）鐘樓與鐵骨玻璃拱棚面向熱鬧的露天咖啡廣場，周邊由米黃色奧斯曼街區、梧桐樹大道與塞納河石拱橋構成優雅的歐洲都會門戶。'
+    },
+    {
+      id: 'istanbul', label: '🇹🇷 伊斯坦堡錫爾凱吉', url: 'assets/districts/istanbul_sirkeci.webp',
+      title: '伊斯坦堡錫爾凱吉站 · 東方快車與博斯普魯斯',
+      desc: '作為昔日東方快車歐亞終點，奧斯曼藍瓷穹頂與磚石拱廊直通香料市集石板廣場，緊鄰博斯普魯斯海峽木構渡輪碼頭，讓陸路鐵道與跨海航線在此交會。'
+    }
+  ];
+
+  // Rich architectural essay generator for all 78 buildings
+  const CAT_ESSAYS = {
+    world_civ: '【世界文明車站專題】將人類歷史上最具代表性的建築語彙與當代高速鐵道工程融合——無論是自然採光、被動通風、山地抗震或海港聯運，皆化作能直接提升客流、票價溢價與地區聲望的文化地標。',
+    futuristic: '【未來鐵道建築】採用空氣動力學流線外殼、透明太陽能穹頂與無人智能調度系統，專為 350–600 km/h 超高速幹線與跨時代磁浮網路設計，大幅壓低營運能耗與維護成本。',
+    wonder: '【跨世紀工程奇觀】突破地理極限的旗艦級樞紐，結合跨海、穿山、生態共生或垂直立體都市理念，落成後可成為全網營收與企業名譽的超級引擎。',
+    heritage: '【文化遺產與古典總站】致敬百年鐵道黃金時代的磚石拱頂、鐘樓與宮殿式大廳，透過現代化無縫轉乘改造，為商務與觀光旅客創造無可取代的儀式感。',
+    engineering: '【骨幹工程與機務】涵蓋智能檢修庫、變電中心、除雪防風棚與多層立交軌道，是保障高密度列車群組維持 90% 以上準點率與低故障率的幕後基石。',
+    tod_commercial: '【TOD 站城一體商業】借鏡香港與東京模式，將高鐵月台與購物中心、酒店、寫字樓及公寓立體整合，讓鐵路公司不單靠車票，更能坐擁源源不絕的穩定物業月租收入。',
+    eco_extreme: '【生態與極地適應建築】針對高寒暴雪、熱帶暴雨或沙漠高溫環境開發的綠色車站，利用地熱除雪、雨水回收與光伏遮陽棚，在極端天氣下依然穩健運行。'
+  };
+
   const TEX_IMGS = {};
   const TEX_PATTERNS = {};
   THEMES.forEach(t => {
+    if (!t.landTex || TEX_IMGS[t.landTex]) return;
     const im = new Image();
     im.decoding = 'async';
     im.src = t.landTex;
-    TEX_IMGS[t.id] = im;
+    TEX_IMGS[t.landTex] = im;
   });
 
   function getActiveTheme() {
-    const tid = document.documentElement.getAttribute('data-v8-theme') || 'glass';
+    const tid = document.documentElement.getAttribute('data-v8-theme') || 'daylight';
     return THEMES.find(t => t.id === tid) || THEMES[0];
   }
 
-  /**
-   * Drop-in replacement for ocean background + TopoJSON coastline rendering!
-   * Clips the REAL painted art texture directly into exact D3 TopoJSON land geometry.
-   * Zero distortion, zero manual calibration, 100% exact city alignment!
-   */
+  // Geo-exact Atlas Renderer (pure paper grain texture ONLY — NO tiled world map!)
   window.drawV11GeoExactAtlas = function (ctx, baseProj, worldGeo, W, H, camScale) {
     const th = getActiveTheme();
-
-    // 1. Rich ocean depth gradient (screen space)
     const grad = ctx.createRadialGradient(W * 0.45, H * 0.48, Math.min(W, H) * 0.08, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
     grad.addColorStop(0, th.oceanInner);
     grad.addColorStop(1, th.oceanOuter);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
-    // Return helper to draw clipped world geometry inside map transform
     return {
       theme: th,
       drawLand: function () {
@@ -88,36 +109,33 @@
         ctx.beginPath();
         pathGen(worldGeo);
 
-        // Coastal shallow-water halo glow (under land edge)
+        // Coastal shallow-water halo
         ctx.strokeStyle = th.shelfGlow;
-        ctx.lineWidth = 7.5 / camScale;
+        ctx.lineWidth = 7 / camScale;
         ctx.lineJoin = 'round';
         ctx.stroke();
 
-        // Solid base land color
+        // Solid base land
         ctx.fillStyle = th.landBase;
         ctx.fill();
 
-        // Clip REAL painted artistic texture inside exact geographic land polygons!
-        const texImg = TEX_IMGS[th.id];
-        if (texImg && texImg.complete && texImg.naturalWidth > 0) {
+        // Clip PURE seamless paper texture (zero miniature continents!)
+        if (th.landTex && TEX_IMGS[th.landTex] && TEX_IMGS[th.landTex].complete && TEX_IMGS[th.landTex].naturalWidth > 0) {
           ctx.save();
           ctx.clip();
-          if (!TEX_PATTERNS[th.id]) {
-            TEX_PATTERNS[th.id] = ctx.createPattern(texImg, 'repeat');
+          if (!TEX_PATTERNS[th.landTex]) {
+            TEX_PATTERNS[th.landTex] = ctx.createPattern(TEX_IMGS[th.landTex], 'repeat');
           }
-          if (TEX_PATTERNS[th.id]) {
+          if (TEX_PATTERNS[th.landTex]) {
             ctx.globalAlpha = th.texAlpha;
-            const mat = new DOMMatrix().scale(0.55 / Math.max(0.4, camScale * 0.6));
-            TEX_PATTERNS[th.id].setTransform(mat);
-            ctx.fillStyle = TEX_PATTERNS[th.id];
-            // Fill generous projected bounds
+            TEX_PATTERNS[th.landTex].setTransform(new DOMMatrix().scale(0.8 / Math.max(0.5, camScale * 0.5)));
+            ctx.fillStyle = TEX_PATTERNS[th.landTex];
             ctx.fillRect(-5000, -5000, 10000, 10000);
           }
           ctx.restore();
         }
 
-        // Crisp geographic coastline border
+        // Crisp coastline stroke
         ctx.strokeStyle = th.coastStroke;
         ctx.lineWidth = th.coastWidth / camScale;
         ctx.stroke();
@@ -127,7 +145,6 @@
     };
   };
 
-  // Backwards-compatibility shim so older index.html hooks never throw errors
   window.drawV8ProjectedMap = function () { return false; };
   window.getV8MapThemeStyle = function () {
     const th = getActiveTheme();
@@ -135,19 +152,159 @@
   };
 
   function applyTheme(themeId) {
-    const valid = THEMES.some(t => t.id === themeId) ? themeId : 'glass';
+    const valid = THEMES.some(t => t.id === themeId) ? themeId : 'daylight';
     document.documentElement.setAttribute('data-v8-theme', valid);
-    try { localStorage.setItem('v8_rail_theme', valid); } catch (e) {}
+    try { localStorage.setItem('v12_rail_theme', valid); } catch (e) {}
     document.querySelectorAll('.v8-theme-btn').forEach(btn => {
       btn.classList.toggle('active', btn.getAttribute('data-v8-theme') === valid);
     });
   }
 
-  let saved = 'glass';
-  try { saved = localStorage.getItem('v8_rail_theme') || 'glass'; } catch (e) {}
+  let saved = 'daylight';
+  try { saved = localStorage.getItem('v12_rail_theme') || 'daylight'; } catch (e) {}
   applyTheme(saved);
 
+  // Build Magazine-Style Modals (1. Building Monograph, 2. District Street Maps, 3. How-To Guide)
+  function ensureModals() {
+    if (!document.getElementById('v12-bldg-modal')) {
+      const m = document.createElement('div');
+      m.id = 'v12-bldg-modal'; m.className = 'v12-modal-overlay';
+      m.innerHTML = `
+        <div class="v12-modal-card">
+          <div class="v12-modal-head">
+            <div>
+              <div id="v12-bm-cat" style="font-size:11px;font-weight:700;color:#0284c7;">建築專文圖鑑</div>
+              <div id="v12-bm-title" style="font-size:18px;font-weight:900;color:#0f172a;"></div>
+            </div>
+            <button type="button" class="v12-close-btn" data-close="v12-bldg-modal">✕ 關閉</button>
+          </div>
+          <div class="v12-modal-body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px;align-items:start;">
+            <div style="background:#0f172a;border-radius:16px;padding:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 30px rgba(15,23,42,0.22);">
+              <img id="v12-bm-img" src="" alt="" style="width:100%;max-height:380px;object-fit:contain;border-radius:10px;">
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div id="v12-bm-flavor" style="font-size:15px;font-weight:700;line-height:1.6;color:#1e293b;"></div>
+              <div id="v12-bm-essay" style="font-size:13px;line-height:1.75;color:#475569;background:#f1f5f9;padding:12px 14px;border-radius:12px;border-left:4px solid #0284c7;"></div>
+              <div id="v12-bm-stats" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+              <div id="v12-bm-cost" style="font-size:12.5px;font-family:'JetBrains Mono',monospace;color:#334155;"></div>
+              <button type="button" id="v12-bm-build-btn" style="margin-top:4px;padding:10px 16px;border-radius:10px;background:#0284c7;color:#fff;font-weight:800;border:none;cursor:pointer;font-size:13px;">🏗️ 前往「世界地標」建造此建築</button>
+            </div>
+          </div>
+        </div>`;
+      document.body.appendChild(m);
+      m.addEventListener('click', e => { if (e.target === m || e.target.getAttribute('data-close') === 'v12-bldg-modal') m.classList.remove('open'); });
+      document.getElementById('v12-bm-build-btn').addEventListener('click', () => {
+        m.classList.remove('open');
+        document.body.classList.remove('v8-drawer-collapsed');
+        const bt = document.querySelector('.tab-btn[data-tab="buildings"]'); if (bt) bt.click();
+      });
+    }
+
+    if (!document.getElementById('v12-district-modal')) {
+      const d = document.createElement('div');
+      d.id = 'v12-district-modal'; d.className = 'v12-modal-overlay';
+      d.innerHTML = `
+        <div class="v12-modal-card">
+          <div class="v12-modal-head">
+            <div style="font-size:17px;font-weight:900;color:#0f172a;">🗺️ 城市車站周邊街道圖鑑（手繪等距建築導覽）</div>
+            <button type="button" class="v12-close-btn" data-close="v12-district-modal">✕ 關閉</button>
+          </div>
+          <div class="v12-modal-body">
+            <div class="v12-dist-tabs" id="v12-dist-tabs"></div>
+            <img id="v12-dist-img" src="" alt="" style="width:100%;max-height:54vh;object-fit:contain;border-radius:14px;border:1px solid #cbd5e1;background:#f8fafc;">
+            <div style="margin-top:12px;">
+              <div id="v12-dist-title" style="font-size:16px;font-weight:800;color:#0f172a;"></div>
+              <div id="v12-dist-desc" style="font-size:13.5px;line-height:1.7;color:#475569;margin-top:4px;"></div>
+            </div>
+          </div>
+        </div>`;
+      document.body.appendChild(d);
+      d.addEventListener('click', e => { if (e.target === d || e.target.getAttribute('data-close') === 'v12-district-modal') d.classList.remove('open'); });
+      const tabsEl = document.getElementById('v12-dist-tabs');
+      const selectDist = (item) => {
+        document.getElementById('v12-dist-img').src = item.url;
+        document.getElementById('v12-dist-title').textContent = item.title;
+        document.getElementById('v12-dist-desc').textContent = item.desc;
+        tabsEl.querySelectorAll('.v12-dist-tab').forEach(b => b.classList.toggle('active', b.getAttribute('data-did') === item.id));
+      };
+      DISTRICT_MAPS.forEach(item => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'v12-dist-tab'; b.setAttribute('data-did', item.id); b.textContent = item.label;
+        b.addEventListener('click', () => selectDist(item));
+        tabsEl.appendChild(b);
+      });
+      selectDist(DISTRICT_MAPS[0]);
+    }
+
+    if (!document.getElementById('v12-guide-modal')) {
+      const g = document.createElement('div');
+      g.id = 'v12-guide-modal'; g.className = 'v12-modal-overlay';
+      g.innerHTML = `
+        <div class="v12-modal-card" style="max-width:680px;">
+          <div class="v12-modal-head">
+            <div style="font-size:17px;font-weight:900;color:#0f172a;">🧭 調度操作速查（建路・開新路線・拆除說明）</div>
+            <button type="button" class="v12-close-btn" data-close="v12-guide-modal">✕ 關閉</button>
+          </div>
+          <div class="v12-modal-body" style="font-size:13.5px;line-height:1.75;color:#1e293b;display:flex;flex-direction:column;gap:12px;">
+            <div style="background:#e0f2fe;padding:12px 14px;border-radius:12px;">
+              <strong>🚄 1. 如何安排火車走經新建的路段？</strong><br>
+              切到底部 <strong>「交路調度」</strong> → 點擊 <strong>「選站開新線」</strong> → 在地圖上依序點擊<strong>已鋪軌（相鄰）的城市</strong>（起點 → 中途站 → 新路段終點）→ 選擇車型、班次與編組 → 按 <strong>「儲存並開行交路」</strong>。<br>
+              <span style="color:#0369a1;font-size:12px;">提示：若想讓路線停靠剛買下的私鐵路段，只需直接點選該路段兩端城市即可連通！</span>
+            </div>
+            <div style="background:#fef3c7;padding:12px 14px;border-radius:12px;">
+              <strong>🗑️ 2. 建好的鐵路能拆除嗎？</strong><br>
+              目前核心引擎<strong>不設直接「拆除軌道」按鈕</strong>（避免誤刪導致營運中列車卡死）；但你隨時可以在「工程建路」選擇更高規格的軌道（單線 → 複線 → 高鐵 → 超導磁浮）點擊同一段兩端城市<strong>原地升級</strong>；如果是交路本身不再需要，可以在「交路調度」移除該交路。
+            </div>
+            <div style="background:#d1fae5;padding:12px 14px;border-radius:12px;">
+              <strong>🏛️ 3. 欣賞建築大圖與街區街道圖</strong><br>
+              在「世界地標」分頁<strong>直接點擊任何建築縮圖</strong>，就會彈出大圖雜誌專文卡片！也可以點底部 Dock 的 <strong>「🗺️ 街區」</strong> 隨時欣賞香港、東京、巴黎與伊斯坦堡的手繪車站周邊街道圖。
+            </div>
+          </div>
+        </div>`;
+      document.body.appendChild(g);
+      g.addEventListener('click', e => { if (e.target === g || e.target.getAttribute('data-close') === 'v12-guide-modal') g.classList.remove('open'); });
+    }
+  }
+
+  function openBuildingMonograph(bid) {
+    if (!window.RAIL_BUILDINGS_DATA) return;
+    const def = window.RAIL_BUILDINGS_DATA.find(x => x.id === bid);
+    if (!def) return;
+    ensureModals();
+    document.getElementById('v12-bm-title').textContent = `${def.name}（Tier ${def.tier}）`;
+    document.getElementById('v12-bm-cat').textContent = `分類：${def.category}`;
+    document.getElementById('v12-bm-img').src = def.path;
+    document.getElementById('v12-bm-flavor').textContent = def.flavor || '';
+    document.getElementById('v12-bm-essay').textContent = CAT_ESSAYS[def.category] || CAT_ESSAYS.world_civ;
+    const e = def.effects || {};
+    const pills = [];
+    if (e.monthlyRent) pills.push(`物業月租 +$${e.monthlyRent}M`);
+    if (e.paxGrowthPct) pills.push(`客流加成 +${e.paxGrowthPct}%`);
+    if (e.ticketPremiumPct) pills.push(`票價溢價 +${e.ticketPremiumPct}%`);
+    if (e.speedBonusPct) pills.push(`區間提速 +${e.speedBonusPct}%`);
+    if (e.maintenanceDiscountPct) pills.push(`維修節省 -${e.maintenanceDiscountPct}%`);
+    if (e.energySavePct) pills.push(`能耗降低 -${e.energySavePct}%`);
+    if (e.weatherResiliencePct) pills.push(`極端抗災 +${e.weatherResiliencePct}%`);
+    if (e.prestige) pills.push(`企業名譽 ⭐+${e.prestige}`);
+    document.getElementById('v12-bm-stats').innerHTML = pills.map(p =>
+      `<span style="padding:4px 9px;border-radius:8px;background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:700;">${p}</span>`
+    ).join('');
+    document.getElementById('v12-bm-cost').textContent = `造價：$${def.costM}M ｜ 每月維護：$${def.upkeepM}M`;
+    document.getElementById('v12-bldg-modal').classList.add('open');
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    ensureModals();
+
+    // Intercept building thumbnail clicks to open our BIG Magazine Essay Modal!
+    document.addEventListener('click', function (e) {
+      const img = e.target.closest('[data-bzoom-id]');
+      if (!img) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openBuildingMonograph(img.getAttribute('data-bzoom-id'));
+    }, true);
+
     const header = document.querySelector('header');
     if (header && !document.getElementById('v8-theme-bar')) {
       const bar = document.createElement('div');
@@ -155,11 +312,8 @@
       bar.className = 'hidden xl:inline-flex shrink-0';
       THEMES.forEach(t => {
         const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'v8-theme-btn' + (t.id === saved ? ' active' : '');
-        b.setAttribute('data-v8-theme', t.id);
-        b.title = t.title;
-        b.textContent = t.icon;
+        b.type = 'button'; b.className = 'v8-theme-btn' + (t.id === saved ? ' active' : '');
+        b.setAttribute('data-v8-theme', t.id); b.title = t.title; b.textContent = t.icon;
         b.addEventListener('click', () => applyTheme(t.id));
         bar.appendChild(b);
       });
@@ -172,15 +326,14 @@
       const dock = document.createElement('div');
       dock.id = 'v8-bottom-dock';
       [
-        { tab: 'build', icon: '🛤️', label: '工程建路' },
-        { tab: 'lines', icon: '🚄', label: '交路調度' },
+        { tab: 'build', icon: '🛤️', label: '建路' },
+        { tab: 'lines', icon: '🚄', label: '調度' },
         { tab: 'cab', icon: '🪟', label: '駕駛室' },
-        { tab: 'buildings', icon: '🏗️', label: '世界地標' },
-        { tab: 'ops', icon: '🧭', label: '策略圖鑑' }
+        { tab: 'buildings', icon: '🏛️', label: '地標專文' },
+        { tab: 'ops', icon: '🧭', label: '圖鑑' }
       ].forEach((it, idx) => {
         const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'v8-dock-btn' + (idx === 0 ? ' active' : '');
+        b.type = 'button'; b.className = 'v8-dock-btn' + (idx === 0 ? ' active' : '');
         b.setAttribute('data-dock-tab', it.tab);
         b.innerHTML = `<span>${it.icon}</span><span>${it.label}</span>`;
         b.addEventListener('click', () => {
@@ -193,11 +346,23 @@
 
       const sep = document.createElement('div'); sep.className = 'v8-dock-sep'; dock.appendChild(sep);
 
+      const distBtn = document.createElement('button');
+      distBtn.type = 'button'; distBtn.className = 'v8-dock-btn';
+      distBtn.innerHTML = '<span>🗺️</span><span>街區</span>';
+      distBtn.addEventListener('click', () => document.getElementById('v12-district-modal').classList.add('open'));
+      dock.appendChild(distBtn);
+
+      const helpBtn = document.createElement('button');
+      helpBtn.type = 'button'; helpBtn.className = 'v8-dock-btn';
+      helpBtn.innerHTML = '<span>❓</span><span>教學</span>';
+      helpBtn.addEventListener('click', () => document.getElementById('v12-guide-modal').classList.add('open'));
+      dock.appendChild(helpBtn);
+
       const themeCycle = document.createElement('button');
       themeCycle.type = 'button'; themeCycle.className = 'v8-dock-btn';
-      themeCycle.innerHTML = '<span>🎨</span><span id="v8-dock-theme-lbl">主題</span>';
+      themeCycle.innerHTML = '<span>🎨</span><span id="v8-dock-theme-lbl">日光</span>';
       themeCycle.addEventListener('click', () => {
-        const cur = document.documentElement.getAttribute('data-v8-theme') || 'glass';
+        const cur = document.documentElement.getAttribute('data-v8-theme') || 'daylight';
         const next = THEMES[(THEMES.findIndex(t => t.id === cur) + 1) % THEMES.length];
         applyTheme(next.id);
         const lbl = document.getElementById('v8-dock-theme-lbl'); if (lbl) lbl.textContent = next.label;
@@ -219,8 +384,7 @@
     }
     function updateCollapseBtn() {
       const btn = document.getElementById('v8-btn-collapse'); if (!btn) return;
-      btn.innerHTML = document.body.classList.contains('v8-drawer-collapsed')
-        ? '<span>📋</span><span>展開</span>' : '<span>👁️</span><span>收起</span>';
+      btn.innerHTML = document.body.classList.contains('v8-drawer-collapsed') ? '<span>📋</span><span>展開</span>' : '<span>👁️</span><span>收起</span>';
     }
 
     if (!document.getElementById('v8-cab-pip')) {
@@ -230,8 +394,8 @@
         <div class="v8-pip-head">
           <span class="truncate">🪟 即時駕駛室 PiP</span>
           <div style="display:flex;gap:4px;">
-            <button type="button" id="v8-pip-expand" title="進入完整駕駛室" style="cursor:pointer;">⤢</button>
-            <button type="button" id="v8-pip-toggle" title="收合/展開" style="cursor:pointer;">—</button>
+            <button type="button" id="v8-pip-expand" style="cursor:pointer;">⤢</button>
+            <button type="button" id="v8-pip-toggle" style="cursor:pointer;">—</button>
           </div>
         </div>
         <div class="v8-pip-body" id="v8-pip-body">
