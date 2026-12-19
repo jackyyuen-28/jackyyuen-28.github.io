@@ -4,352 +4,423 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AdipoLab | GPER Study</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;900&family=Noto+Sans+TC:wght@400;700;900&family=Space+Mono:wght@400;700&display=swap');
-
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0b1120;
+      --panel: #151f32;
+      --panel-dark: #0f172a;
+      --border: #334155;
+      --ink: #020617;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --pink: #ec4899;
+      --cyan: #06b6d4;
+      --amber: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --indigo: #6366f1;
+    }
     body {
-      font-family: 'Noto Sans TC', 'M PLUS Rounded 1c', sans-serif;
-      background-color: #0b1120;
-      background-image:
-        radial-gradient(rgba(236, 72, 153, 0.12) 1px, transparent 1px),
-        radial-gradient(rgba(6, 182, 212, 0.10) 1px, transparent 1px);
-      background-size: 24px 24px;
-      background-position: 0 0, 12px 12px;
-      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: var(--text);
       min-height: 100vh;
-      overflow-x: hidden;
+      padding: 12px 16px 28px;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1240px; margin: 0 auto; }
+    .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    /* Top Bar */
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 12px;
+    }
+    .brand-row { display: flex; align-items: center; gap: 10px; }
+    .badge-brand {
+      background: var(--pink); color: #fff; font-weight: 900; font-size: 12px;
+      padding: 4px 10px; border-radius: 6px; border: 2px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink); letter-spacing: 0.06em;
+    }
+    .tagline { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-top {
+      cursor: pointer; border: 2px solid var(--ink); border-radius: 8px;
+      padding: 6px 12px; font-size: 12px; font-weight: 800;
+      box-shadow: 2px 2px 0 var(--ink); transition: transform 0.08s;
+    }
+    .btn-top:active { transform: translateY(1px); }
+    .btn-amber { background: var(--amber); color: #020617; }
+    .btn-cyan { background: #22d3ee; color: #020617; }
+    .btn-slate { background: #1e293b; color: #f8fafc; }
+    .btn-pink { background: var(--pink); color: #fff; }
+    .btn-red { background: #e11d48; color: #fff; }
+
+    /* Panels & Cards */
+    .panel {
+      background: var(--panel); border: 2px solid var(--border);
+      border-radius: 12px; box-shadow: 4px 4px 0 var(--ink);
+    }
+    .card-click {
+      cursor: pointer; border: 2px solid var(--border); border-radius: 12px;
+      box-shadow: 4px 4px 0 var(--ink); padding: 18px;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .card-click:hover { transform: translateY(-2px); }
+    .card-pve { background: linear-gradient(135deg, rgba(131,24,67,0.45), #0f172a); }
+    .card-pve:hover { border-color: var(--pink); }
+    .card-pvp { background: linear-gradient(135deg, rgba(22,78,99,0.45), #0f172a); }
+    .card-pvp:hover { border-color: var(--cyan); }
+
+    /* Menu */
+    .hero { text-align: center; margin: 4px 0 18px; }
+    .hero h1 {
+      font-size: clamp(2.4rem, 5vw, 3.8rem); font-weight: 900; font-style: italic;
+      letter-spacing: -0.02em; text-shadow: 3px 3px 0 var(--ink);
+    }
+    .hero h1 span { color: var(--pink); }
+    .hero h2 { font-size: 15px; color: #67e8f9; letter-spacing: 0.14em; font-weight: 800; margin-top: 2px; }
+
+    .char-grid {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px; margin-bottom: 18px;
+    }
+    @media (max-width: 820px) { .char-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .char-card {
+      background: var(--panel-dark); border: 2px solid var(--border); border-radius: 10px;
+      overflow: hidden; box-shadow: 3px 3px 0 var(--ink); display: flex; flex-direction: column;
+    }
+    .char-card img { width: 100%; height: 128px; object-fit: cover; display: block; background: #0f172a; }
+    .char-info { padding: 8px 10px; border-top: 2px solid var(--ink); }
+    .char-name { font-size: 12px; font-weight: 900; }
+    .char-desc { font-size: 11px; color: #cbd5e1; margin-top: 2px; line-height: 1.3; }
+
+    .menu-grid { display: grid; grid-template-columns: 7fr 5fr; gap: 16px; }
+    @media (max-width: 900px) { .menu-grid { grid-template-columns: 1fr; } }
+    .sop-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-top: 12px; font-size: 13px; }
+    .sop-list li { display: flex; gap: 10px; align-items: flex-start; }
+    .pill {
+      font-size: 10px; font-weight: 900; padding: 3px 8px; border-radius: 5px;
+      border: 1.5px solid var(--ink); color: #fff; flex-shrink: 0; white-space: nowrap;
+    }
+    .tip-box {
+      margin-top: 14px; padding: 10px 12px; border-radius: 8px;
+      background: #0b1120; border: 1.5px solid rgba(6,182,212,0.45);
+      font-size: 12px; color: #a5f3fc;
+    }
+    .config-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      font-size: 12px; font-weight: 700; color: #cbd5e1;
+    }
+    .config-row select {
+      background: #0b1120; color: #fff; border: 1.5px solid #475569;
+      border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 700;
     }
 
-    .manga-panel {
-      border: 3px solid #020617;
-      box-shadow: 5px 5px 0px #020617;
-      background: #1e293b;
-      position: relative;
+    /* Game HUD */
+    .hud {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; padding: 10px 14px; margin-bottom: 10px;
+      position: sticky; top: 6px; z-index: 30;
+    }
+    .hud-group { display: flex; align-items: center; gap: 10px; }
+    .day-box {
+      background: #020617; border: 1.5px solid rgba(245,158,11,0.6); border-radius: 8px;
+      padding: 3px 14px; text-align: center;
+    }
+    .day-lbl { font-size: 9px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .day-val { font-size: 20px; font-weight: 900; color: #fbbf24; line-height: 1.1; }
+
+    /* Race Progress Bar */
+    .race-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+      padding: 8px 14px; margin-bottom: 10px; font-size: 11px; font-weight: 800;
+    }
+    .prog-track { height: 7px; background: #020617; border-radius: 99px; overflow: hidden; margin-top: 4px; border: 1px solid #334155; }
+    .prog-fill { height: 100%; width: 0%; transition: width 0.25s linear; }
+
+    /* Crisis Banner */
+    .crisis {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 8px 14px; margin-bottom: 10px; border-radius: 10px;
+      background: linear-gradient(90deg, #7f1d1d, #92400e, #7f1d1d);
+      border: 2px solid #fbbf24;
+    }
+    .crisis img { width: 56px; height: 38px; object-fit: cover; border-radius: 6px; border: 2px solid var(--ink); }
+
+    /* Speech Strip */
+    .speech-strip {
+      display: flex; align-items: center; gap: 14px; padding: 10px 12px; margin-bottom: 12px;
+    }
+    .speech-avatar {
+      width: 66px; height: 66px; border-radius: 10px; object-fit: cover;
+      border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); flex-shrink: 0;
+    }
+    .bubble {
+      position: relative; flex: 1; background: #fff; color: #0f172a;
+      border: 2px solid var(--ink); border-radius: 12px; padding: 8px 14px;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+    .bubble::before {
+      content: ''; position: absolute; left: -10px; top: 50%; transform: translateY(-50%);
+      border-width: 7px 10px 7px 0; border-style: solid;
+      border-color: transparent var(--ink) transparent transparent;
+    }
+    .bubble-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; gap: 8px; }
+    .bubble-name { font-size: 12px; font-weight: 900; color: #db2777; }
+    .bubble-tag { font-size: 10px; font-weight: 800; background: #0f172a; color: #fcd34d; padding: 1px 7px; border-radius: 4px; }
+    .bubble-text { font-size: 13px; font-weight: 700; color: #1e293b; }
+
+    /* Boards */
+    .boards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 860px) { .boards { grid-template-columns: 1fr; } }
+    .board { padding: 14px; border-top: 6px solid var(--pink); }
+    .board.p2 { border-top-color: var(--cyan); }
+    .board-hdr {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1.5px solid var(--border);
+    }
+    .obj-box {
+      background: #0b1120; border: 1.5px solid #1e293b; border-radius: 8px;
+      padding: 8px 10px; margin-bottom: 10px;
+    }
+    .obj-item { display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--muted); margin-bottom: 3px; }
+    .obj-item.active { color: #f8fafc; font-weight: 800; }
+    .obj-item.done { color: var(--green); text-decoration: line-through; }
+    .chk {
+      width: 14px; height: 14px; border: 1.5px solid currentColor; border-radius: 3px;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0;
+    }
+    .obj-item.done .chk::after { content: '✓'; font-weight: 900; }
+
+    /* Sync Induce CTA */
+    .sync-induce-btn {
+      width: 100%; margin-bottom: 10px; padding: 10px 12px; border-radius: 8px;
+      border: 2px solid var(--ink); background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      color: #020617; font-weight: 900; font-size: 13px; cursor: pointer;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+    .sync-induce-btn:hover { filter: brightness(1.06); }
+
+    /* Flask */
+    .flask {
+      background: var(--panel-dark); border: 2px solid var(--border); border-radius: 10px;
+      padding: 10px; margin-bottom: 10px; box-shadow: 3px 3px 0 var(--ink);
+    }
+    .flask.locked { filter: grayscale(1) brightness(0.45); opacity: 0.7; pointer-events: none; }
+    .flask-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .flask-name { font-size: 12px; font-weight: 900; color: #f8fafc; }
+    .flask-stat {
+      font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 4px;
+      background: #020617; border: 1px solid #475569;
+    }
+    .viewport-wrap {
+      width: 100%; height: 124px; border-radius: 8px; overflow: hidden;
+      border: 2px solid var(--ink); margin-bottom: 8px; background: #020617;
+    }
+    .viewport-canvas { width: 100%; height: 100%; display: block; }
+
+    .meters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+    .meter-lbl { display: flex; justify-content: space-between; font-size: 10px; font-weight: 800; color: #cbd5e1; }
+    .meter-bg { height: 8px; background: #020617; border-radius: 4px; overflow: hidden; border: 1px solid #334155; margin-top: 3px; }
+    .meter-fill { height: 100%; width: 0%; }
+
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .btn-act {
+      cursor: pointer; border: 2px solid var(--ink); border-radius: 7px;
+      padding: 7px 6px; color: #fff; font-weight: 900; font-size: 11px;
+      box-shadow: 0 2px 0 var(--ink); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; transition: transform 0.06s;
+    }
+    .btn-act:active:not(:disabled) { transform: translateY(1px); }
+    .btn-act:disabled { background: #334155 !important; color: #64748b; cursor: not-allowed; box-shadow: none; border-color: #1e293b; }
+    .btn-sub { font-size: 9px; font-weight: 600; opacity: 0.92; margin-top: 1px; }
+    .bg-feed { background: #059669; } .bg-feed:hover:not(:disabled) { background: #10b981; }
+    .bg-pass { background: #4f46e5; } .bg-pass:hover:not(:disabled) { background: #6366f1; }
+    .bg-induce { background: #d97706; } .bg-induce:hover:not(:disabled) { background: #f59e0b; }
+    .bg-stain { background: #e11d48; } .bg-stain:hover:not(:disabled) { background: #f43f5e; }
+
+    .hotkey-bar {
+      text-align: center; font-size: 11px; color: var(--muted); margin-top: 6px;
+    }
+    .kbd {
+      display: inline-block; padding: 1px 5px; border-radius: 4px;
+      background: #0f172a; border: 1px solid #475569; color: #e2e8f0;
+      font-family: monospace; font-size: 10px; font-weight: 800;
     }
 
-    .manga-card {
-      border: 3px solid #020617;
-      box-shadow: 4px 4px 0px #020617;
-      transition: transform 0.12s ease;
-    }
-    .manga-card:hover {
-      transform: translate(-2px, -2px);
-    }
-
-    .speech-bubble {
-      position: relative;
-      background: #ffffff;
-      color: #0f172a;
-      border: 3px solid #020617;
-      border-radius: 14px;
-      box-shadow: 4px 4px 0px #020617;
-    }
-    .speech-bubble::before {
-      content: '';
-      position: absolute;
-      left: -14px;
-      top: 50%;
-      transform: translateY(-50%);
-      border-width: 9px 14px 9px 0;
-      border-style: solid;
-      border-color: transparent #020617 transparent transparent;
-    }
-    .speech-bubble::after {
-      content: '';
-      position: absolute;
-      left: -9px;
-      top: 50%;
-      transform: translateY(-50%);
-      border-width: 6px 10px 6px 0;
-      border-style: solid;
-      border-color: transparent #ffffff transparent transparent;
+    /* Results */
+    .res-box { max-width: 960px; margin: 12px auto; padding: 24px; text-align: center; }
+    .res-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px; margin-bottom: 18px; }
+    .res-art { width: 104px; height: 104px; border-radius: 14px; object-fit: cover; border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+    @media (max-width: 720px) { .charts-grid { grid-template-columns: 1fr; } }
+    .chart-card { background: #0b1120; border: 1.5px solid #334155; border-radius: 10px; padding: 10px; }
+    .chart-canvas { width: 100%; height: 210px; display: block; }
+    .review-box {
+      background: #0b1120; border: 1.5px solid rgba(6,182,212,0.5); border-radius: 10px;
+      padding: 14px; text-align: left; margin-bottom: 16px; font-size: 13px;
     }
 
-    .title-manga {
-      text-shadow: 4px 4px 0px #020617, 0 0 18px rgba(236, 72, 153, 0.65);
+    /* Modals */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 60; background: rgba(2, 6, 23, 0.84);
+      display: flex; align-items: center; justify-content: center; padding: 12px;
+    }
+    .modal-card {
+      max-width: 780px; width: 100%; max-height: 90vh; overflow-y: auto;
+      padding: 20px; background: var(--panel); border: 2px solid var(--border);
+      border-radius: 14px; box-shadow: 6px 6px 0 var(--ink);
+    }
+    .opt-btn {
+      width: 100%; text-align: left; padding: 11px 14px; border-radius: 9px;
+      border: 2px solid #475569; background: #1e293b; color: #f8fafc;
+      font-size: 13px; font-weight: 700; cursor: pointer; margin-bottom: 8px;
+    }
+    .opt-btn:hover:not(:disabled) { background: #334155; }
+    .opt-ok { background: #065f46 !important; border-color: #34d399 !important; }
+    .opt-bad { background: #881337 !important; border-color: #fb7185 !important; }
+
+    .tab-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .tab-btn {
+      padding: 6px 10px; border-radius: 7px; border: 2px solid var(--ink);
+      background: #1e293b; color: #cbd5e1; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--pink); color: #fff; }
+    .comp-content {
+      display: flex; gap: 14px; align-items: flex-start; background: #0b1120;
+      padding: 14px; border-radius: 10px; border: 1.5px solid #334155; font-size: 13.5px;
+    }
+    @media (max-width: 640px) { .comp-content { flex-direction: column; } }
+    .comp-content img { width: 132px; height: 132px; object-fit: cover; border-radius: 10px; border: 2px solid var(--ink); flex-shrink: 0; }
+    .formula-box {
+      background: #020617; border: 1px solid rgba(56,189,248,0.45); border-radius: 7px;
+      padding: 8px 10px; margin: 8px 0; font-size: 12px; color: #bae6fd;
     }
 
-    .flask-box {
-      position: relative;
-      background: #0f172a;
-      border: 3px solid #334155;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 12px;
-      box-shadow: 4px 4px 0px #020617;
+    /* Toast */
+    .toast {
+      position: fixed; top: 18%; left: 50%; transform: translateX(-50%);
+      z-index: 90; pointer-events: none; padding: 8px 18px; border-radius: 10px;
+      border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+      font-weight: 900; font-size: 14px; animation: toastFade 1.15s ease-out forwards;
     }
-    .flask-locked {
-      filter: grayscale(1) brightness(0.45);
-      opacity: 0.72;
-      pointer-events: none;
+    @keyframes toastFade {
+      0% { opacity: 0; transform: translate(-50%, 8px) scale(0.92); }
+      18% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      80% { opacity: 1; transform: translate(-50%, -4px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -18px) scale(0.96); }
     }
-    .flask-view {
-      width: 100%;
-      height: 126px;
-      border-radius: 8px;
-      position: relative;
-      overflow: hidden;
-      border: 2px solid #020617;
-      margin-bottom: 8px;
-      background: #fda4af;
-      contain: strict;
-    }
-
-    .flask-layer-img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      pointer-events: none;
-      will-change: opacity;
-      transition: opacity 0.35s linear;
-    }
-    .flask-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
-    .flask-ph-tint {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      mix-blend-mode: color;
-      opacity: 0;
-      will-change: opacity, background-color;
-      transition: opacity 0.25s linear;
-    }
-    .flask-reticle {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background-image:
-        radial-gradient(circle at center, transparent 58%, rgba(2, 6, 23, 0.42) 100%),
-        linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px);
-      background-size: 100% 100%, 36px 36px, 36px 36px;
-    }
-
-    .danger-flash { animation: flashRed 0.75s infinite; }
-    @keyframes flashRed {
-      0%, 100% { box-shadow: inset 0 0 0px #ef4444; }
-      50% { box-shadow: inset 0 0 34px #ef4444; }
-    }
-
-    .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .btn-action {
-      padding: 8px 6px;
-      font-size: 11px;
-      font-weight: 900;
-      border-radius: 8px;
-      color: #fff;
-      text-transform: uppercase;
-      text-align: center;
-      cursor: pointer;
-      transition: transform 0.08s ease;
-      border: 2px solid #020617;
-      box-shadow: 0 3px 0 #020617;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-    .btn-action:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #020617; }
-    .btn-action:disabled {
-      background: #334155 !important;
-      color: #64748b;
-      cursor: not-allowed;
-      box-shadow: none;
-      border-color: #1e293b;
-    }
-    .btn-subtext {
-      font-size: 9px;
-      font-weight: 600;
-      font-family: 'Space Mono', 'Noto Sans TC', monospace;
-      opacity: 0.92;
-      margin-top: 2px;
-    }
-
-    .meter-bg {
-      background: #020617;
-      height: 10px;
-      border-radius: 5px;
-      overflow: hidden;
-      margin-top: 3px;
-      border: 1.5px solid #334155;
-    }
-    .meter-fill { height: 100%; will-change: width; transition: width 0.18s linear; }
-
-    .check-item { display: flex; align-items: center; gap: 7px; font-size: 12px; margin-bottom: 4px; color: #94a3b8; }
-    .check-item.done { color: #10b981; text-decoration: line-through; }
-    .check-item.active { color: #f8fafc; font-weight: 800; }
-    .check-box { width: 15px; height: 15px; border: 2px solid currentColor; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; }
-    .check-item.done .check-box::after { content: '✓'; font-weight: 900; }
-
-    #screen-game, #screen-results { display: none; }
-
-    @keyframes shoutPop {
-      0% { opacity: 0; transform: translate(-50%, -20%) scale(0.7) rotate(-5deg); }
-      20% { opacity: 1; transform: translate(-50%, -50%) scale(1.06) rotate(-1deg); }
-      80% { opacity: 1; transform: translate(-50%, -55%) scale(1) rotate(1deg); }
-      100% { opacity: 0; transform: translate(-50%, -78%) scale(0.95) rotate(2deg); }
-    }
-    .shout-banner {
-      position: fixed;
-      top: 22%;
-      left: 50%;
-      z-index: 90;
-      pointer-events: none;
-      animation: shoutPop 1.25s ease-out forwards;
-      border: 4px solid #020617;
-      box-shadow: 5px 5px 0 #020617;
-      padding: 10px 22px;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-    }
-
-    ::-webkit-scrollbar { width: 8px; }
-    ::-webkit-scrollbar-track { background: #0f172a; }
-    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
   </style>
 </head>
-<body class="p-2 md:p-5">
+<body>
+<div class="wrap">
 
-  <!-- GLOBAL TOP UTILITY BAR -->
-  <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2 mb-3">
-    <div class="flex items-center gap-2">
-      <span class="px-2.5 py-1 rounded bg-pink-600 border-2 border-black font-black text-xs tracking-wider shadow-[3px_3px_0_#000]">
-        ADIPOLAB
-      </span>
-      <span id="hdr-tagline" class="text-xs text-slate-400 font-bold hidden sm:inline"></span>
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="brand-row">
+      <span class="badge-brand">ADIPOLAB</span>
+      <span id="hdr-tagline" class="tagline"></span>
     </div>
-    <div class="flex items-center gap-2">
-      <button onclick="openEncyclopedia()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs border-2 border-black shadow-[3px_3px_0_#000] transition active:translate-y-0.5">
-        📚 <span data-i18n="btn_compendium">細胞學筆記</span>
-      </button>
-      <button id="btn-mute" onclick="toggleMute()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs border-2 border-black shadow-[3px_3px_0_#000]">
-        🔊 SFX
-      </button>
-      <button id="btn-lang" onclick="toggleLanguage()" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs border-2 border-black shadow-[3px_3px_0_#000] transition active:translate-y-0.5">
-        🌐 Switch to EN
-      </button>
+    <div class="top-actions">
+      <button onclick="openEncyclopedia()" class="btn-top btn-amber">📚 <span data-i18n="btn_compendium"></span></button>
+      <button id="btn-mute" onclick="toggleMute()" class="btn-top btn-slate">🔊 SFX</button>
+      <button id="btn-lang" onclick="toggleLanguage()" class="btn-top btn-cyan">🌐 Switch to EN</button>
     </div>
   </div>
 
-  <!-- ================= MAIN MENU ================= -->
-  <div id="screen-menu" class="max-w-6xl mx-auto flex flex-col items-center py-3">
-    <div class="text-center mb-5">
-      <h1 class="text-5xl md:text-7xl font-black italic tracking-tight title-manga">
-        ADIPO<span class="text-pink-500">LAB</span>
-      </h1>
-      <h2 class="text-base md:text-xl font-black text-cyan-300 tracking-widest mt-1" data-i18n="menu_subtitle">
-        GPER 脂肪細胞分化模擬
-      </h2>
+  <!-- ================= MENU SCREEN ================= -->
+  <div id="screen-menu">
+    <div class="hero">
+      <h1>ADIPO<span>LAB</span></h1>
+      <h2 data-i18n="menu_subtitle"></h2>
     </div>
 
-    <!-- Character Showcase Strip -->
-    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 w-full mb-6">
-      <div class="manga-card bg-slate-900 rounded-xl overflow-hidden flex flex-col">
-        <img data-art="preadipocyte" alt="3T3-L1 Preadipocyte" class="w-full h-32 sm:h-36 object-cover bg-pink-100" />
-        <div class="p-2 border-t-2 border-black">
-          <div class="text-xs font-black text-pink-400" data-i18n="char_pre_name">3T3-L1 前脂肪細胞</div>
-          <div class="text-[10px] text-slate-300 leading-tight mt-0.5" data-i18n="char_pre_desc">成纖維細胞小隊員！負責增殖達 100% 接觸抑制。</div>
+    <div class="char-grid">
+      <div class="char-card">
+        <img data-art="preadipocyte" alt="3T3-L1 Preadipocyte" />
+        <div class="char-info">
+          <div class="char-name" style="color:#f472b6" data-i18n="char_pre_name"></div>
+          <div class="char-desc" data-i18n="char_pre_desc"></div>
         </div>
       </div>
-      <div class="manga-card bg-slate-900 rounded-xl overflow-hidden flex flex-col">
-        <img data-art="adipocyte" alt="Mature Adipocyte" class="w-full h-32 sm:h-36 object-cover bg-amber-100" />
-        <div class="p-2 border-t-2 border-black">
-          <div class="text-xs font-black text-amber-400" data-i18n="char_mat_name">成熟脂肪細胞</div>
-          <div class="text-[10px] text-slate-300 leading-tight mt-0.5" data-i18n="char_mat_desc">經 PPARγ/C/EBPα 覺醒，滿載三酸甘油酯脂滴！</div>
+      <div class="char-card">
+        <img data-art="adipocyte" alt="Mature Adipocyte" />
+        <div class="char-info">
+          <div class="char-name" style="color:#fbbf24" data-i18n="char_mat_name"></div>
+          <div class="char-desc" data-i18n="char_mat_desc"></div>
         </div>
       </div>
-      <div class="manga-card bg-slate-900 rounded-xl overflow-hidden flex flex-col">
-        <img data-art="gper_commander" alt="Commander GPER" class="w-full h-32 sm:h-36 object-cover bg-cyan-950" />
-        <div class="p-2 border-t-2 border-black">
-          <div class="text-xs font-black text-cyan-400" data-i18n="char_gper_name">GPER 膜受體指揮官</div>
-          <div class="text-[10px] text-slate-300 leading-tight mt-0.5" data-i18n="char_gper_desc">七次跨膜 GPCR！被 G1 激活後築起抗脂化屏障。</div>
+      <div class="char-card">
+        <img data-art="gper_commander" alt="Commander GPER" />
+        <div class="char-info">
+          <div class="char-name" style="color:#22d3ee" data-i18n="char_gper_name"></div>
+          <div class="char-desc" data-i18n="char_gper_desc"></div>
         </div>
       </div>
-      <div class="manga-card bg-slate-900 rounded-xl overflow-hidden flex flex-col">
-        <img data-art="dr_cheng" alt="Dr. Cheng AI" class="w-full h-32 sm:h-36 object-cover bg-slate-950" />
-        <div class="p-2 border-t-2 border-black">
-          <div class="text-xs font-black text-sky-400" data-i18n="char_cheng_name">鄭博士 (勁敵 AI)</div>
-          <div class="text-[10px] text-slate-300 leading-tight mt-0.5" data-i18n="char_cheng_desc">內分泌研究對手，與你同步進行實驗。</div>
+      <div class="char-card">
+        <img data-art="dr_cheng" alt="Dr. Cheng AI" />
+        <div class="char-info">
+          <div class="char-name" style="color:#38bdf8" data-i18n="char_cheng_name"></div>
+          <div class="char-desc" data-i18n="char_cheng_desc"></div>
         </div>
       </div>
-      <div class="manga-card bg-slate-900 rounded-xl overflow-hidden flex flex-col col-span-2 sm:col-span-1">
-        <img data-art="acid_crisis" alt="Acidosis Crisis" class="w-full h-32 sm:h-36 object-cover bg-amber-900" />
-        <div class="p-2 border-t-2 border-black">
-          <div class="text-xs font-black text-rose-400" data-i18n="char_acid_name">乳酸酸化危機</div>
-          <div class="text-[10px] text-slate-300 leading-tight mt-0.5" data-i18n="char_acid_desc">酚紅變黃即警報！pH 崩潰將誘發細胞凋亡。</div>
+      <div class="char-card">
+        <img data-art="acid_crisis" alt="Acidosis Crisis" />
+        <div class="char-info">
+          <div class="char-name" style="color:#fb7185" data-i18n="char_acid_name"></div>
+          <div class="char-desc" data-i18n="char_acid_desc"></div>
         </div>
       </div>
     </div>
 
-    <!-- Protocol & Modes -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 w-full">
-      <div class="lg:col-span-7 manga-panel rounded-xl p-5 bg-slate-900/95">
-        <h3 class="text-lg font-black text-amber-400 mb-3 border-b-2 border-slate-700 pb-1 flex items-center gap-2">
-          <span>🧪</span> <span data-i18n="how_title">實驗流程</span>
+    <div class="menu-grid">
+      <div class="panel" style="padding:18px;">
+        <h3 style="font-size:16px;font-weight:900;color:#fbbf24;border-bottom:1.5px solid #334155;padding-bottom:6px;">
+          🧪 <span data-i18n="how_title"></span>
         </h3>
-        <ol class="space-y-2.5 text-sm text-slate-200">
-          <li class="flex gap-2">
-            <span class="px-2 py-0.5 h-fit rounded bg-indigo-600 border border-black font-black text-xs shrink-0">1. PASSAGE</span>
-            <span data-i18n="how_1"></span>
-          </li>
-          <li class="flex gap-2">
-            <span class="px-2 py-0.5 h-fit rounded bg-emerald-600 border border-black font-black text-xs shrink-0">2. FEED</span>
-            <span data-i18n="how_2"></span>
-          </li>
-          <li class="flex gap-2">
-            <span class="px-2 py-0.5 h-fit rounded bg-amber-600 border border-black font-black text-xs shrink-0">3. INDUCE</span>
-            <span data-i18n="how_3"></span>
-          </li>
-          <li class="flex gap-2">
-            <span class="px-2 py-0.5 h-fit rounded bg-rose-600 border border-black font-black text-xs shrink-0">4. STAIN</span>
-            <span data-i18n="how_4"></span>
-          </li>
+        <ol class="sop-list">
+          <li><span class="pill" style="background:#4f46e5">1. PASSAGE</span><span data-i18n="how_1"></span></li>
+          <li><span class="pill" style="background:#059669">2. FEED</span><span data-i18n="how_2"></span></li>
+          <li><span class="pill" style="background:#d97706">3. INDUCE</span><span data-i18n="how_3"></span></li>
+          <li><span class="pill" style="background:#e11d48">4. STAIN</span><span data-i18n="how_4"></span></li>
         </ol>
-        <div class="mt-4 p-3 rounded-lg bg-slate-950 border-2 border-cyan-500/40 text-xs text-cyan-200 flex items-start gap-2">
-          <span class="text-lg">⚡</span>
-          <div data-i18n="how_quiz_tip"></div>
-        </div>
+        <div class="tip-box" data-i18n="how_quiz_tip"></div>
       </div>
 
-      <!-- Mode Selection & Config -->
-      <div class="lg:col-span-5 flex flex-col gap-4">
-        <div class="manga-card rounded-xl p-5 bg-gradient-to-br from-pink-950/90 to-slate-900 hover:border-pink-400 cursor-pointer" onclick="startGame('pve')">
-          <div class="flex justify-between items-center">
-            <h3 class="text-2xl font-black text-pink-400" data-i18n="mode_pve_title"></h3>
-            <span class="text-xs font-black px-2 py-1 rounded bg-pink-500 text-black border border-black">SOLO + QUIZ</span>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card-click card-pve" onclick="startGame('pve')">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 style="font-size:21px;font-weight:900;color:#f472b6;" data-i18n="mode_pve_title"></h3>
+            <span class="pill" style="background:#ec4899;color:#020617;">SOLO + QUIZ</span>
           </div>
-          <p class="text-xs text-slate-300 mt-2" data-i18n="mode_pve_desc"></p>
+          <p style="font-size:12px;color:#cbd5e1;margin-top:6px;" data-i18n="mode_pve_desc"></p>
         </div>
 
-        <div class="manga-card rounded-xl p-5 bg-gradient-to-br from-cyan-950/90 to-slate-900 hover:border-cyan-400 cursor-pointer" onclick="startGame('pvp')">
-          <div class="flex justify-between items-center">
-            <h3 class="text-2xl font-black text-cyan-400" data-i18n="mode_pvp_title"></h3>
-            <span class="text-xs font-black px-2 py-1 rounded bg-cyan-400 text-black border border-black">2 PLAYERS</span>
+        <div class="card-click card-pvp" onclick="startGame('pvp')">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 style="font-size:21px;font-weight:900;color:#22d3ee;" data-i18n="mode_pvp_title"></h3>
+            <span class="pill" style="background:#22d3ee;color:#020617;">2 PLAYERS</span>
           </div>
-          <p class="text-xs text-slate-300 mt-2" data-i18n="mode_pvp_desc"></p>
+          <p style="font-size:12px;color:#cbd5e1;margin-top:6px;" data-i18n="mode_pvp_desc"></p>
         </div>
 
-        <div class="manga-panel rounded-xl p-4 bg-slate-900 flex flex-col gap-3">
-          <div class="flex items-center justify-between gap-2">
-            <label class="text-xs font-black uppercase text-slate-300" data-i18n="lbl_difficulty"></label>
-            <select id="diff-select" class="bg-slate-950 text-white text-xs font-bold px-3 py-1.5 rounded border-2 border-slate-600 outline-none">
+        <div class="panel" style="padding:14px;display:flex;flex-direction:column;gap:10px;">
+          <div class="config-row">
+            <label data-i18n="lbl_difficulty"></label>
+            <select id="diff-select">
               <option value="normal" data-i18n="diff_normal"></option>
               <option value="hard" data-i18n="diff_hard"></option>
             </select>
           </div>
-          <div class="flex items-center justify-between gap-2">
-            <label class="text-xs font-black uppercase text-slate-300" data-i18n="lbl_events"></label>
-            <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-amber-300">
-              <input id="events-toggle" type="checkbox" checked class="w-4 h-4 accent-amber-400" />
+          <div class="config-row">
+            <label data-i18n="lbl_events"></label>
+            <label style="display:flex;align-items:center;gap:6px;color:#fcd34d;cursor:pointer;">
+              <input id="events-toggle" type="checkbox" checked />
               <span data-i18n="events_on"></span>
             </label>
           </div>
@@ -359,128 +430,150 @@
   </div>
 
   <!-- ================= GAME SCREEN ================= -->
-  <div id="screen-game" class="max-w-7xl mx-auto flex flex-col gap-3">
-    <!-- Top HUD -->
-    <div class="manga-panel px-4 py-2.5 flex flex-wrap justify-between items-center gap-3 bg-slate-900 rounded-xl sticky top-1 z-40">
-      <div class="flex items-center gap-3">
-        <div class="text-pink-400 font-black text-lg md:text-xl italic">
-          P1 <span class="hidden sm:inline text-slate-400 text-xs not-italic" data-i18n="hud_p1"></span>
+  <div id="screen-game" class="hidden">
+    <div class="panel hud">
+      <div class="hud-group">
+        <div style="font-weight:900;font-size:18px;font-style:italic;color:#f472b6;">
+          P1 <span style="font-size:11px;font-style:normal;color:#94a3b8;" data-i18n="hud_p1"></span>
         </div>
-        <div class="px-2.5 py-1 rounded bg-slate-950 border border-pink-500/50 text-xs font-mono text-pink-300">
+        <div class="mono" style="background:#020617;border:1px solid rgba(236,72,153,0.5);padding:3px 9px;border-radius:6px;font-size:12px;color:#f9a8d4;">
           PTS: <span id="ui-score">0</span>
         </div>
       </div>
 
-      <div class="flex items-center gap-3">
-        <div class="flex flex-col items-center bg-slate-950 px-5 py-1 border-2 border-amber-500/60 rounded-lg">
-          <div class="text-[10px] uppercase font-black text-slate-400" data-i18n="hud_day"></div>
-          <div class="text-xl md:text-2xl font-black text-amber-400 font-mono leading-none">
-            <span id="ui-day">1</span><span class="text-slate-600 text-base">/25</span>
-          </div>
+      <div class="hud-group">
+        <div class="day-box">
+          <div class="day-lbl" data-i18n="hud_day"></div>
+          <div class="day-val mono"><span id="ui-day">1</span><span style="font-size:13px;color:#64748b;">/25</span></div>
         </div>
-        <button id="btn-quiz-boost" onclick="openQuizModal()" class="hidden px-3 py-2 rounded-lg bg-gradient-to-r from-amber-400 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-slate-950 font-black text-xs border-2 border-black shadow-[3px_3px_0_#000] transition active:translate-y-0.5">
+        <button id="btn-quiz-boost" onclick="openQuizModal()" class="btn-top btn-amber hidden">
           ⚡ <span id="quiz-btn-txt"></span>
         </button>
-        <button onclick="togglePause()" id="btn-pause" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-black text-xs border-2 border-black shadow-[3px_3px_0_#000]">
-          ⏸
-        </button>
+        <button id="btn-pause" onclick="togglePause()" class="btn-top btn-slate">⏸</button>
       </div>
 
-      <div class="text-cyan-400 font-black text-lg md:text-xl italic">
-        <span class="text-slate-400 text-xs not-italic mr-1" id="p2-name-label"></span>P2
+      <div style="font-weight:900;font-size:18px;font-style:italic;color:#22d3ee;">
+        <span id="p2-name-label" style="font-size:11px;font-style:normal;color:#94a3b8;margin-right:4px;"></span>P2
       </div>
     </div>
 
-    <!-- Active Crisis Banner -->
-    <div id="crisis-banner" class="hidden manga-panel rounded-xl px-4 py-2.5 bg-gradient-to-r from-rose-900 via-amber-900 to-rose-900 border-amber-400 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <img data-art="acid_crisis" alt="Crisis" class="w-14 h-10 object-cover rounded border-2 border-black shrink-0" />
+    <!-- Live Race Progress -->
+    <div class="panel race-bar">
+      <div>
+        <div style="display:flex;justify-content:space-between;color:#f472b6;">
+          <span data-i18n="race_p1"></span><span id="race-p1-pct" class="mono">0%</span>
+        </div>
+        <div class="prog-track"><div id="race-p1-fill" class="prog-fill" style="background:#ec4899;"></div></div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;color:#22d3ee;">
+          <span id="race-p2-lbl"></span><span id="race-p2-pct" class="mono">0%</span>
+        </div>
+        <div class="prog-track"><div id="race-p2-fill" class="prog-fill" style="background:#06b6d4;"></div></div>
+      </div>
+    </div>
+
+    <!-- Crisis Banner -->
+    <div id="crisis-banner" class="crisis hidden">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <img data-art="acid_crisis" alt="Crisis" />
         <div>
-          <div id="crisis-title" class="text-xs md:text-sm font-black text-yellow-300 uppercase"></div>
-          <div id="crisis-desc" class="text-[11px] text-rose-100"></div>
+          <div id="crisis-title" style="font-size:12.5px;font-weight:900;color:#fde047;"></div>
+          <div id="crisis-desc" style="font-size:11px;color:#ffe4e6;"></div>
         </div>
       </div>
-      <div id="crisis-timer" class="font-mono font-black text-lg text-yellow-300 shrink-0">6s</div>
+      <div id="crisis-timer" class="mono" style="font-size:17px;font-weight:900;color:#fde047;">6s</div>
     </div>
 
-    <!-- Live Lab Commentary Strip -->
-    <div class="manga-panel rounded-xl p-3 bg-slate-900/95 flex items-center gap-4">
-      <img id="manga-speaker-img" data-art="preadipocyte" alt="Speaker" class="w-16 h-16 md:w-20 md:h-20 rounded-xl object-cover border-3 border-black shadow-[3px_3px_0_#000] shrink-0 bg-pink-100" />
-      <div class="speech-bubble flex-1 px-4 py-2.5">
-        <div class="flex justify-between items-center mb-0.5">
-          <span id="manga-speaker-name" class="text-xs font-black text-pink-600 uppercase"></span>
-          <span id="manga-speaker-tag" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-900 text-amber-300">LAB LOG</span>
+    <!-- Live Speech Bubble -->
+    <div class="panel speech-strip">
+      <img id="manga-speaker-img" data-art="preadipocyte" alt="Speaker" class="speech-avatar" />
+      <div class="bubble">
+        <div class="bubble-top">
+          <span id="manga-speaker-name" class="bubble-name"></span>
+          <span id="manga-speaker-tag" class="bubble-tag mono">LAB LOG</span>
         </div>
-        <p id="manga-speaker-text" class="text-xs md:text-sm font-bold text-slate-900 leading-snug"></p>
+        <div id="manga-speaker-text" class="bubble-text"></div>
       </div>
     </div>
 
-    <!-- Split Lab Boards -->
-    <div class="flex flex-col md:flex-row gap-4 w-full">
-      <div class="flex-1 manga-panel p-3 md:p-4 rounded-xl bg-slate-900 border-t-8 border-t-pink-500">
-        <div class="flex justify-between items-center mb-2 border-b-2 border-slate-700 pb-1.5">
-          <h3 class="font-black text-pink-400 text-base" data-i18n="board_p1"></h3>
-          <span class="text-[10px] font-mono text-slate-400">3T3-L1 / DMEM 5% CO₂</span>
+    <!-- Lab Boards -->
+    <div class="boards">
+      <div class="panel board">
+        <div class="board-hdr">
+          <h3 style="font-weight:900;color:#f472b6;font-size:15px;" data-i18n="board_p1"></h3>
+          <span class="mono" style="font-size:10px;color:#94a3b8;">3T3-L1 · DMEM · 5% CO₂</span>
         </div>
-        <div class="bg-slate-950 p-3 rounded-lg border-2 border-slate-800 mb-3">
-          <div id="p1-obj-1" class="check-item active"><div class="check-box"></div><span data-i18n="obj_1"></span></div>
-          <div id="p1-obj-2" class="check-item"><div class="check-box"></div><span data-i18n="obj_2"></span></div>
-          <div id="p1-obj-3" class="check-item"><div class="check-box"></div><span data-i18n="obj_3"></span></div>
-          <div id="p1-obj-4" class="check-item"><div class="check-box"></div><span data-i18n="obj_4"></span></div>
+        <div class="obj-box">
+          <div id="p1-obj-1" class="obj-item active"><div class="chk"></div><span data-i18n="obj_1"></span></div>
+          <div id="p1-obj-2" class="obj-item"><div class="chk"></div><span data-i18n="obj_2"></span></div>
+          <div id="p1-obj-3" class="obj-item"><div class="chk"></div><span data-i18n="obj_3"></span></div>
+          <div id="p1-obj-4" class="obj-item"><div class="chk"></div><span data-i18n="obj_4"></span></div>
         </div>
-        <div id="p1-flasks" class="flex flex-col"></div>
+        <button id="p1-sync-induce" onclick="syncInduceAll('p1')" class="sync-induce-btn hidden">
+          🧪 <span data-i18n="btn_sync_induce"></span> [W]
+        </button>
+        <div id="p1-flasks"></div>
       </div>
 
-      <div class="flex-1 manga-panel p-3 md:p-4 rounded-xl bg-slate-900 border-t-8 border-t-cyan-500">
-        <div class="flex justify-between items-center mb-2 border-b-2 border-slate-700 pb-1.5">
-          <h3 id="p2-board-title" class="font-black text-cyan-400 text-base"></h3>
-          <span class="text-[10px] font-mono text-slate-400">3T3-L1 / DMEM 5% CO₂</span>
+      <div class="panel board p2">
+        <div class="board-hdr">
+          <h3 id="p2-board-title" style="font-weight:900;color:#22d3ee;font-size:15px;"></h3>
+          <span class="mono" style="font-size:10px;color:#94a3b8;">3T3-L1 · DMEM · 5% CO₂</span>
         </div>
-        <div class="bg-slate-950 p-3 rounded-lg border-2 border-slate-800 mb-3">
-          <div id="p2-obj-1" class="check-item active"><div class="check-box"></div><span data-i18n="obj_1"></span></div>
-          <div id="p2-obj-2" class="check-item"><div class="check-box"></div><span data-i18n="obj_2"></span></div>
-          <div id="p2-obj-3" class="check-item"><div class="check-box"></div><span data-i18n="obj_3"></span></div>
-          <div id="p2-obj-4" class="check-item"><div class="check-box"></div><span data-i18n="obj_4"></span></div>
+        <div class="obj-box">
+          <div id="p2-obj-1" class="obj-item active"><div class="chk"></div><span data-i18n="obj_1"></span></div>
+          <div id="p2-obj-2" class="obj-item"><div class="chk"></div><span data-i18n="obj_2"></span></div>
+          <div id="p2-obj-3" class="obj-item"><div class="chk"></div><span data-i18n="obj_3"></span></div>
+          <div id="p2-obj-4" class="obj-item"><div class="chk"></div><span data-i18n="obj_4"></span></div>
         </div>
-        <div id="p2-flasks" class="flex flex-col"></div>
+        <button id="p2-sync-induce" onclick="syncInduceAll('p2')" class="sync-induce-btn hidden">
+          🧪 <span data-i18n="btn_sync_induce"></span>
+        </button>
+        <div id="p2-flasks"></div>
       </div>
+    </div>
+
+    <div class="hotkey-bar">
+      <span data-i18n="hotkeys_hint"></span>
+      <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span> FEED ·
+      <span class="kbd">Q</span> PASSAGE ·
+      <span class="kbd">W</span> INDUCE ALL ·
+      <span class="kbd">E</span> STAIN ·
+      <span class="kbd">Space</span> PAUSE
     </div>
   </div>
 
   <!-- ================= RESULTS SCREEN ================= -->
-  <div id="screen-results" class="max-w-5xl mx-auto py-4">
-    <div class="manga-panel rounded-2xl p-6 md:p-8 bg-slate-900 text-center">
-      <div class="flex flex-col md:flex-row items-center justify-center gap-5 mb-5">
-        <img id="result-art" data-art="adipocyte" alt="Result" class="w-28 h-28 rounded-2xl object-cover border-4 border-black shadow-[5px_5px_0_#000]" />
-        <div class="text-center md:text-left">
-          <div class="inline-block px-3 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-xs border-2 border-black mb-1" id="result-rank-badge">RANK S</div>
-          <h1 id="result-title" class="text-4xl md:text-6xl font-black italic title-manga">VICTORY!</h1>
-          <h2 id="result-subtitle" class="text-sm md:text-base font-bold text-slate-300 mt-1"></h2>
+  <div id="screen-results" class="hidden">
+    <div class="panel res-box">
+      <div class="res-top">
+        <img id="result-art" data-art="adipocyte" alt="Result" class="res-art" />
+        <div style="text-align:left;">
+          <div id="result-rank-badge" class="pill" style="background:#fbbf24;color:#020617;display:inline-block;margin-bottom:4px;">RANK S</div>
+          <h1 id="result-title" style="font-size:clamp(2rem,5vw,3.2rem);font-weight:900;font-style:italic;text-shadow:3px 3px 0 #020617;"></h1>
+          <div id="result-subtitle" style="font-size:14px;font-weight:700;color:#cbd5e1;margin-top:2px;"></div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
-        <div class="bg-slate-950 p-3 rounded-xl border-2 border-slate-700 h-56">
-          <canvas id="chart-p1"></canvas>
-        </div>
-        <div class="bg-slate-950 p-3 rounded-xl border-2 border-slate-700 h-56">
-          <canvas id="chart-p2"></canvas>
-        </div>
+      <div class="charts-grid">
+        <div class="chart-card"><canvas id="chart-p1" class="chart-canvas" width="440" height="210"></canvas></div>
+        <div class="chart-card"><canvas id="chart-p2" class="chart-canvas" width="440" height="210"></canvas></div>
       </div>
 
-      <div class="p-4 bg-slate-950 rounded-xl border-2 border-cyan-500/50 text-left mb-6">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-black uppercase tracking-wider text-cyan-400" data-i18n="peer_review_hdr"></span>
-          <span id="result-quiz-stats" class="text-xs font-mono text-amber-300"></span>
+      <div class="review-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:12px;font-weight:900;color:#22d3ee;" data-i18n="peer_review_hdr"></span>
+          <span id="result-quiz-stats" class="mono" style="font-size:12px;color:#fcd34d;"></span>
         </div>
-        <p id="ai-conclusion" class="text-xs md:text-sm text-slate-200 leading-relaxed"></p>
+        <p id="ai-conclusion" style="color:#e2e8f0;line-height:1.55;"></p>
       </div>
 
-      <div class="flex flex-col sm:flex-row gap-3">
-        <button onclick="openEncyclopedia()" class="flex-1 py-3.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-base rounded-xl border-3 border-black shadow-[4px_4px_0_#000]">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button onclick="openEncyclopedia()" class="btn-top btn-amber" style="flex:1;padding:12px;font-size:14px;">
           📚 <span data-i18n="btn_review_science"></span>
         </button>
-        <button onclick="location.reload()" class="flex-1 py-3.5 bg-pink-600 hover:bg-pink-500 text-white font-black text-base rounded-xl border-3 border-black shadow-[4px_4px_0_#000]">
+        <button onclick="location.reload()" class="btn-top btn-pink" style="flex:1;padding:12px;font-size:14px;">
           🔄 <span data-i18n="btn_return_menu"></span>
         </button>
       </div>
@@ -488,76 +581,70 @@
   </div>
 
   <!-- ================= QUIZ MODAL ================= -->
-  <div id="modal-quiz" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3">
-    <div class="manga-panel max-w-2xl w-full rounded-2xl p-5 md:p-6 bg-slate-900 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b-2 border-slate-700 pb-3 mb-4">
-        <div class="flex items-center gap-3">
-          <img data-art="gper_commander" alt="Quiz" class="w-12 h-12 rounded-lg object-cover border-2 border-black" />
+  <div id="modal-quiz" class="modal-bg hidden">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #334155;padding-bottom:10px;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <img data-art="gper_commander" alt="Quiz" style="width:46px;height:46px;border-radius:8px;object-fit:cover;border:2px solid #020617;" />
           <div>
-            <div class="text-[10px] font-black uppercase text-amber-400 tracking-wider" data-i18n="quiz_tag"></div>
-            <h3 class="text-base md:text-lg font-black text-white" data-i18n="quiz_title"></h3>
+            <div style="font-size:10px;font-weight:800;color:#fbbf24;" data-i18n="quiz_tag"></div>
+            <h3 style="font-size:17px;font-weight:900;" data-i18n="quiz_title"></h3>
           </div>
         </div>
-        <span id="quiz-level-badge" class="px-2.5 py-1 rounded bg-cyan-500 text-slate-950 font-black text-xs border border-black">CELL BIO</span>
+        <span class="pill" style="background:#22d3ee;color:#020617;">CELL BIO</span>
       </div>
-
-      <p id="quiz-question" class="text-sm md:text-base font-bold text-white mb-4 leading-relaxed"></p>
-      <div id="quiz-options" class="flex flex-col gap-2.5 mb-4"></div>
-
-      <div id="quiz-feedback" class="hidden p-4 rounded-xl border-2 mb-4 text-xs md:text-sm leading-relaxed"></div>
-
-      <button id="quiz-continue-btn" onclick="closeQuizModal()" class="hidden w-full py-3 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-black text-sm border-2 border-black shadow-[3px_3px_0_#000]" data-i18n="quiz_continue"></button>
+      <p id="quiz-question" style="font-size:15px;font-weight:800;margin-bottom:14px;line-height:1.5;"></p>
+      <div id="quiz-options"></div>
+      <div id="quiz-feedback" class="hidden" style="padding:12px;border-radius:10px;border:2px solid;margin:10px 0 14px;font-size:13px;line-height:1.5;"></div>
+      <button id="quiz-continue-btn" onclick="closeQuizModal()" class="btn-top btn-pink hidden" style="width:100%;padding:11px;font-size:14px;" data-i18n="quiz_continue"></button>
     </div>
   </div>
 
   <!-- ================= COMPENDIUM MODAL ================= -->
-  <div id="modal-compendium" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3">
-    <div class="manga-panel max-w-4xl w-full rounded-2xl p-5 md:p-6 bg-slate-900 max-h-[92vh] flex flex-col">
-      <div class="flex justify-between items-center border-b-2 border-slate-700 pb-3 mb-3 shrink-0">
+  <div id="modal-compendium" class="modal-bg hidden">
+    <div class="modal-card" style="max-width:860px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #334155;padding-bottom:10px;margin-bottom:12px;">
         <div>
-          <span class="text-[10px] font-black uppercase text-amber-400 tracking-widest" data-i18n="comp_badge"></span>
-          <h3 class="text-xl md:text-2xl font-black text-white" data-i18n="comp_title"></h3>
+          <div style="font-size:10px;font-weight:800;color:#fbbf24;letter-spacing:0.08em;" data-i18n="comp_badge"></div>
+          <h3 style="font-size:19px;font-weight:900;" data-i18n="comp_title"></h3>
         </div>
-        <button onclick="closeEncyclopedia()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-xs border-2 border-black shadow-[2px_2px_0_#000]">✕</button>
+        <button onclick="closeEncyclopedia()" class="btn-top btn-red">✕</button>
       </div>
-
-      <div id="comp-tabs" class="flex flex-wrap gap-2 mb-4 shrink-0"></div>
-      <div id="comp-body" class="overflow-y-auto pr-1 space-y-3 text-sm text-slate-200 leading-relaxed"></div>
+      <div id="comp-tabs" class="tab-row"></div>
+      <div id="comp-body"></div>
     </div>
   </div>
 
+</div>
+
 <script>
 /* =========================================================
-   1. ARTWORK LOADER & PRELOADER (Zero flicker, auto-detects flask JPGs)
+   1. ASSET PRELOADER (Preloads all 9 JPGs into RAM for 0-lag Canvas)
    ========================================================= */
-const FLASK_IMG_STATUS = {
-  flask_growth: true,
-  flask_confluent: true,
-  flask_diff: true,
-  flask_stained: true
+const TEX = {
+  flask_growth: { img: new Image(), ok: false },
+  flask_confluent: { img: new Image(), ok: false },
+  flask_diff: { img: new Image(), ok: false },
+  flask_stained: { img: new Image(), ok: false }
 };
 
-function bindArtwork(imgEl, key) {
-  if (imgEl.dataset.boundKey === key) return;
-  imgEl.dataset.boundKey = key;
-  imgEl.onerror = function () {
-    if (!this.dataset.tryPng) {
-      this.dataset.tryPng = '1';
-      this.src = `images/${key}.png`;
-    }
-  };
-  delete imgEl.dataset.tryPng;
-  imgEl.src = `images/${key}.jpg`;
+function initAllArtworks() {
+  document.querySelectorAll('img[data-art]').forEach(el => {
+    const key = el.getAttribute('data-art');
+    el.dataset.boundKey = key;
+    el.src = `images/${key}.jpg`;
+  });
+  Object.keys(TEX).forEach(key => {
+    TEX[key].img.onload = () => { TEX[key].ok = true; };
+    TEX[key].img.onerror = () => { TEX[key].ok = false; };
+    TEX[key].img.src = `images/${key}.jpg`;
+  });
 }
 
-function initAllArtworks() {
-  document.querySelectorAll('img[data-art]').forEach(img => bindArtwork(img, img.dataset.art));
-  Object.keys(FLASK_IMG_STATUS).forEach(key => {
-    const probe = new Image();
-    probe.onload = () => { FLASK_IMG_STATUS[key] = true; };
-    probe.onerror = () => { FLASK_IMG_STATUS[key] = false; };
-    probe.src = `images/${key}.jpg`;
-  });
+function bindPortrait(imgEl, key) {
+  if (imgEl.dataset.boundKey === key) return;
+  imgEl.dataset.boundKey = key;
+  imgEl.src = `images/${key}.jpg`;
 }
 
 /* =========================================================
@@ -576,43 +663,36 @@ function playSfx(type) {
     const gain = audioCtx.createGain();
     osc.connect(gain);
     gain.connect(audioCtx.destination);
-
     if (type === 'feed') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(420, now);
-      osc.frequency.exponentialRampToValueAtTime(840, now + 0.14);
-      gain.gain.setValueAtTime(0.14, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-      osc.start(now); osc.stop(now + 0.16);
+      osc.type = 'sine'; osc.frequency.setValueAtTime(440, now);
+      osc.frequency.exponentialRampToValueAtTime(860, now + 0.12);
+      gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.start(now); osc.stop(now + 0.14);
+    } else if (type === 'optimal') {
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(587, now);
+      osc.frequency.setValueAtTime(880, now + 0.07);
+      gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.start(now); osc.stop(now + 0.22);
     } else if (type === 'pass') {
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(300, now);
-      osc.frequency.exponentialRampToValueAtTime(620, now + 0.18);
-      gain.gain.setValueAtTime(0.16, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-      osc.start(now); osc.stop(now + 0.2);
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(640, now + 0.16);
+      gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.start(now); osc.stop(now + 0.18);
     } else if (type === 'induce') {
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(260, now);
-      osc.frequency.exponentialRampToValueAtTime(780, now + 0.28);
-      gain.gain.setValueAtTime(0.11, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-      osc.start(now); osc.stop(now + 0.3);
-    } else if (type === 'stain' || type === 'correct') {
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(523, now);
-      osc.frequency.setValueAtTime(659, now + 0.08);
-      osc.frequency.setValueAtTime(784, now + 0.16);
-      gain.gain.setValueAtTime(0.16, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-      osc.start(now); osc.stop(now + 0.32);
-    } else if (type === 'wrong' || type === 'alarm') {
-      osc.type = 'square';
-      osc.frequency.setValueAtTime(220, now);
-      osc.frequency.setValueAtTime(165, now + 0.12);
-      gain.gain.setValueAtTime(0.1, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(280, now);
+      osc.frequency.exponentialRampToValueAtTime(760, now + 0.24);
+      gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
       osc.start(now); osc.stop(now + 0.26);
+    } else if (type === 'stain' || type === 'correct') {
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(523, now);
+      osc.frequency.setValueAtTime(659, now + 0.07); osc.frequency.setValueAtTime(784, now + 0.14);
+      gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.start(now); osc.stop(now + 0.28);
+    } else {
+      osc.type = 'square'; osc.frequency.setValueAtTime(210, now);
+      osc.frequency.setValueAtTime(160, now + 0.1);
+      gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.start(now); osc.stop(now + 0.22);
     }
   } catch (e) {}
 }
@@ -623,7 +703,7 @@ function toggleMute() {
 }
 
 /* =========================================================
-   3. COMPLETE BILINGUAL I18N DICTIONARY (TC / EN)
+   3. COMPLETE BILINGUAL I18N (Traditional Chinese / English)
    ========================================================= */
 let currentLang = 'tc';
 
@@ -644,14 +724,14 @@ const I18N = {
     char_acid_desc: '酚紅變黃即警報！pH 崩潰將誘發細胞凋亡。',
     how_title: '實驗流程',
     how_1: '當融合度 ≥ 60%，以胰蛋白酶傳代擴張至 3 個平行實驗瓶（0 / 20 / 100 nM G1）。',
-    how_2: '糖解產乳酸使 DMEM 酚紅由粉紅變黃！及時換液恢復 pH 7.4，防止全滅。',
-    how_3: '嚴格控制變量：必須 3 瓶同時達 100% 接觸抑制，方可加入 MDI + G1 誘導分化。',
-    how_4: '分化滿 10 天後以油紅 O (ORO) 染色定量！率先完成 3 瓶染色並發表論文者勝出。',
-    how_quiz_tip: '<strong>細胞學問答：</strong>PvE 模式中可觸發細胞生物學題目，答對可獲得增殖或緩衝液加成。',
+    how_2: '糖解產乳酸使 DMEM 酚紅由粉紅變黃！在 pH 6.75–7.05 間換液還可獲得「最佳時機加分」。',
+    how_3: '嚴格控制變量：必須 3 瓶同時達 100% 接觸抑制，方可一鍵同步加入 MDI + G1 誘導分化。',
+    how_4: '分化滿 10 天後以油紅 O (ORO) 染色定量！率先完成 3 瓶染色者勝出。',
+    how_quiz_tip: '⚡ <strong>細胞學問答：</strong>PvE 模式中可觸發細胞生物學題目，答對立即獲得增殖與 pH 緩衝加成。',
     mode_pve_title: 'PvE 單人對戰',
-    mode_pve_desc: '單人對戰鄭博士 AI，含突發事件與細胞學問答。',
+    mode_pve_desc: '單人對戰鄭博士 AI，含突發實驗事件與細胞學問答。',
     mode_pvp_title: 'PvP 雙人對戰',
-    mode_pvp_desc: 'Player 1 vs Player 2 同場較勁，搶先在 25 天內完成三組油紅 O 染色！',
+    mode_pvp_desc: 'Player 1 vs Player 2 同屏競速，25 天內率先完成三組油紅 O 染色！',
     lbl_difficulty: '酸化難度 Difficulty',
     diff_normal: 'Normal 標準代謝 (1.0x)',
     diff_hard: 'Hard 劇烈酸化 (1.4x)',
@@ -661,16 +741,20 @@ const I18N = {
     hud_p2_ai: '鄭博士 (AI)',
     hud_p2_human: '玩家 2',
     hud_day: '實驗日數 DAY',
+    race_p1: 'P1 實驗進度',
+    race_p2_ai: '鄭博士 AI 進度',
+    race_p2_human: 'P2 實驗進度',
     board_p1: 'PLAYER 1 實驗台',
     board_p2_ai: '鄭博士 AI 實驗台',
     board_p2_human: 'PLAYER 2 實驗台',
     obj_1: '1. 傳代擴張至 3 個培養瓶 (≥60% 融合度)',
     obj_2: '2. 全部 3 瓶同步達 100% 接觸抑制',
-    obj_3: '3. 誘導分化 (加入 MDI + 各濃度 G1)',
+    obj_3: '3. 同步誘導分化 (加入 MDI + 各濃度 G1)',
     obj_4: '4. 分化滿 10 天後完成油紅 O 染色',
+    btn_sync_induce: '三瓶已 100%！一鍵同步誘導分化 (MDI + G1)',
     flask_names: ['Control 對照組 (0 nM G1)', 'Low G1 低劑量 (20 nM)', 'High G1 高劑量 (100 nM)'],
     btn_feed: 'FEED 換液',
-    btn_feed_sub: '恢復 pH 7.4',
+    btn_feed_sub: '恢復 pH 7.40',
     btn_pass: 'PASSAGE 傳代',
     btn_induce: 'INDUCE 誘導',
     btn_stain: 'STAIN 染色',
@@ -685,20 +769,21 @@ const I18N = {
     stat_finish: '成熟 FINISH!',
     stat_day: '分化 DAY',
     lbl_confl: '融合度 CONFL',
-    lbl_ph: '酸鹼度 pH',
+    lbl_ph: '培養基 pH',
+    hotkeys_hint: '快捷鍵：',
     quiz_ready: '細胞學問答',
     quiz_charging: '充能中',
     quiz_tag: '細胞學問答 (遊戲已暫停)',
     quiz_title: '⚡ 細胞學問答',
     quiz_continue: '返回實驗室！',
     quiz_correct_hdr: '✅ 回答正確 (+150 PTS + 實驗室加成)：',
-    quiz_wrong_hdr: '❌ 答案有誤 (-5% pH 擾動)，立刻掌握關鍵分子機制：',
+    quiz_wrong_hdr: '❌ 答案有誤 (-5% pH 擾動)，掌握關鍵分子機制：',
     comp_badge: 'CELL BIOLOGY NOTES',
     comp_title: '📚 細胞學筆記',
     peer_review_hdr: '📝 期刊同行評審報告 (Endocrinology Peer Review)',
     btn_review_science: '查看細胞學筆記',
     btn_return_menu: '返回主選單',
-    res_win: '學術完勝！VICTORY',
+    res_win: '實驗完勝！VICTORY',
     res_lose: '競爭落敗 DEFEAT',
     res_draw: '雙方失敗 DRAW',
     res_timeup: '實驗超時 TIME UP',
@@ -707,15 +792,18 @@ const I18N = {
     msg_p1_win: '你搶在鄭博士之前成功發表 GPER 激動劑 G1 抑制脂肪分化的關鍵數據！',
     msg_pvp_p1_win: 'Player 1 率先完成三組油紅 O 染色並發表數據！',
     msg_pvp_p2_win: 'Player 2 率先完成三組油紅 O 染色並發表數據！',
-    msg_ai_win: '鄭博士搶先完成油紅 O 定量並投稿成功，下次記得在 60% 融合度立刻傳代！',
-    msg_p1_fail: '培養基嚴重酸化 (pH < 5%) 導致細胞全面凋亡，鄭博士奪得發表權。',
+    msg_ai_win: '鄭博士搶先完成油紅 O 定量，下次記得在 60% 融合度立刻傳代！',
+    msg_p1_fail: '培養基嚴重酸化 (pH < 6.45) 導致細胞全面凋亡，鄭博士奪得發表權。',
     msg_ai_fail: '鄭博士的培養瓶發生嚴重乳酸酸化崩潰！你憑藉穩定操作獲勝！',
     msg_timeup: '超過 25 天研究期限，未能取得完整平行對照數據。',
-    shout_pass: 'TRYPSIN SPLIT! 胰蛋白酶傳代成功！',
-    shout_induce: 'MDI + G1 INDUCTION! 啟動脂肪分化！',
-    shout_stain: 'OIL RED O STAIN! 油紅 O 脂質定量！',
+    shout_pass: 'TRYPSIN SPLIT! 傳代成功！',
+    shout_induce: 'SYNC MDI + G1! 同步誘導分化！',
+    shout_stain: 'OIL RED O STAIN! 脂質定量完成！',
     shout_boost: 'LAB BOOST! 實驗加成！',
-    chart_label: '油紅 O 分化率 (%)'
+    shout_optimal: 'OPTIMAL FEED! 精準換液 +30',
+    chart_title_p1: 'Player 1 — 油紅 O 分化率 (%)',
+    chart_title_ai: 'Dr. Cheng AI — 油紅 O 分化率 (%)',
+    chart_title_p2: 'Player 2 — 油紅 O 分化率 (%)'
   },
   en: {
     hdr_tagline: '3T3-L1 Adipogenesis × Non-Genomic GPER Signaling Sim',
@@ -733,14 +821,14 @@ const I18N = {
     char_acid_desc: 'Yellow phenol red = danger! pH collapse causes apoptosis.',
     how_title: 'Protocol',
     how_1: 'At ≥ 60% confluency, trypsin-PASSAGE to expand into 3 parallel flasks (0 / 20 / 100 nM G1).',
-    how_2: 'Glycolytic lactate turns phenol red yellow! FEED fresh DMEM to restore pH 7.4.',
-    how_3: 'Controlled Variables: ALL 3 flasks must hit 100% contact inhibition before MDI + G1 INDUCTION.',
-    how_4: 'After 10 days of differentiation, apply Oil Red O STAIN. First to stain all 3 flasks publishes & wins!',
-    how_quiz_tip: '<strong>Cell Biology Quiz:</strong> In PvE, answer cell biology questions when charged for a growth or pH buffer boost.',
+    how_2: 'Glycolytic lactate turns phenol red yellow! Feeding between pH 6.75–7.05 grants an Optimal Feed bonus.',
+    how_3: 'Controlled Variables: ALL 3 flasks must hit 100% contact inhibition before synchronized MDI + G1 induction.',
+    how_4: 'After 10 days of differentiation, apply Oil Red O STAIN. First to stain all 3 flasks wins!',
+    how_quiz_tip: '⚡ <strong>Cell Biology Quiz:</strong> In PvE, answer cell biology questions when charged for an instant growth and pH buffer boost.',
     mode_pve_title: 'PvE Mode',
     mode_pve_desc: 'Solo vs Dr. Cheng AI with lab events and cell biology quizzes.',
     mode_pvp_title: 'PvP Mode',
-    mode_pvp_desc: 'Player 1 vs Player 2 head-to-head race to finish all 3 ORO stains before Day 25!',
+    mode_pvp_desc: 'Player 1 vs Player 2 split-screen race to finish all 3 ORO stains before Day 25!',
     lbl_difficulty: 'Acidification Rate',
     diff_normal: 'Normal Metabolism (1.0x)',
     diff_hard: 'Hard Acidification (1.4x)',
@@ -750,16 +838,20 @@ const I18N = {
     hud_p2_ai: 'DR. CHENG (AI)',
     hud_p2_human: 'PLAYER 2',
     hud_day: 'DAY COUNTER',
+    race_p1: 'P1 Lab Progress',
+    race_p2_ai: 'Dr. Cheng AI Progress',
+    race_p2_human: 'P2 Lab Progress',
     board_p1: 'PLAYER 1 LAB BENCH',
     board_p2_ai: 'DR. CHENG AI LAB',
     board_p2_human: 'PLAYER 2 LAB BENCH',
     obj_1: '1. Passage to expand into 3 flasks (≥60% confl.)',
     obj_2: '2. Synchronize all 3 flasks at 100% contact inhibition',
-    obj_3: '3. Induce differentiation (MDI + G1 doses)',
+    obj_3: '3. Synchronize differentiation (MDI + G1 doses)',
     obj_4: '4. Complete Oil Red O staining on Day 10',
+    btn_sync_induce: 'ALL 3 AT 100%! SYNC INDUCE ALL (MDI + G1)',
     flask_names: ['Control (0 nM G1)', 'Low G1 (20 nM)', 'High G1 (100 nM)'],
     btn_feed: 'FEED',
-    btn_feed_sub: 'Restore pH 7.4',
+    btn_feed_sub: 'Restore pH 7.40',
     btn_pass: 'PASSAGE',
     btn_induce: 'INDUCE',
     btn_stain: 'STAIN',
@@ -774,7 +866,8 @@ const I18N = {
     stat_finish: 'FINISH!',
     stat_day: 'DAY',
     lbl_confl: 'CONFL',
-    lbl_ph: 'pH LEVEL',
+    lbl_ph: 'MEDIUM pH',
+    hotkeys_hint: 'Hotkeys: ',
     quiz_ready: 'Cell Bio Quiz',
     quiz_charging: 'Charging',
     quiz_tag: 'CELL BIOLOGY QUIZ (PAUSED)',
@@ -796,19 +889,22 @@ const I18N = {
     msg_p1_win: 'You published the G1 dose-dependent GPER inhibition dataset ahead of Dr. Cheng!',
     msg_pvp_p1_win: 'Player 1 completed all three Oil Red O stains first!',
     msg_pvp_p2_win: 'Player 2 completed all three Oil Red O stains first!',
-    msg_ai_win: 'Dr. Cheng scooped the publication! Pro tip: Passage right at 60% confluency for tempo.',
-    msg_p1_fail: 'Complete pH collapse (<5%) induced apoptosis across your flasks. Dr. Cheng claims the paper.',
+    msg_ai_win: 'Dr. Cheng scooped the publication! Tip: Passage right at 60% confluency for tempo.',
+    msg_p1_fail: 'Severe acidosis (pH < 6.45) induced apoptosis across your flasks. Dr. Cheng claims the paper.',
     msg_ai_fail: 'Dr. Cheng suffered catastrophic lactic acidosis! You win by superior culture homeostasis!',
     msg_timeup: 'Exceeded the 25-day protocol limit without complete parallel ORO staining.',
     shout_pass: 'TRYPSIN SPLIT! PASSAGE COMPLETE!',
-    shout_induce: 'MDI + G1 INDUCTION TRIGGERED!',
+    shout_induce: 'SYNC MDI + G1 INDUCTION!',
     shout_stain: 'OIL RED O STAIN QUANTIFIED!',
     shout_boost: 'LAB BOOST ACTIVATED!',
-    chart_label: 'ORO Differentiation (%)'
+    shout_optimal: 'OPTIMAL FEED! +30 PTS',
+    chart_title_p1: 'Player 1 — ORO Differentiation (%)',
+    chart_title_ai: 'Dr. Cheng AI — ORO Differentiation (%)',
+    chart_title_p2: 'Player 2 — ORO Differentiation (%)'
   }
 };
 
-function t(key) { return I18N[currentLang][key] || key; }
+function t(k) { return I18N[currentLang][k] || k; }
 
 function applyI18n() {
   document.documentElement.lang = currentLang === 'tc' ? 'zh-Hant' : 'en';
@@ -825,15 +921,13 @@ function applyI18n() {
   renderCurrentSpeech();
   renderCurrentCrisis();
 
-  if (!document.getElementById('modal-quiz').classList.contains('hidden') && activeQuizState) {
-    renderQuizModal();
-  }
-  if (!document.getElementById('modal-compendium').classList.contains('hidden')) {
-    renderCompendium(activeCompTab);
-  }
-  if (document.getElementById('screen-game').style.display === 'flex') {
+  if (!document.getElementById('modal-quiz').classList.contains('hidden') && activeQuizState) renderQuizModal();
+  if (!document.getElementById('modal-compendium').classList.contains('hidden')) renderCompendium(activeCompTab);
+
+  if (!document.getElementById('screen-game').classList.contains('hidden')) {
     document.getElementById('p2-name-label').innerText = (gameState.mode === 'pve' ? t('hud_p2_ai') : t('hud_p2_human')) + ' ';
     document.getElementById('p2-board-title').innerText = gameState.mode === 'pve' ? t('board_p2_ai') : t('board_p2_human');
+    document.getElementById('race-p2-lbl').innerText = gameState.mode === 'pve' ? t('race_p2_ai') : t('race_p2_human');
     ['p1', 'p2'].forEach(pKey => {
       if (!uiCache[pKey]) return;
       for (let i = 0; i < 3; i++) {
@@ -841,9 +935,9 @@ function applyI18n() {
         uiCache[pKey].flasks[i].lastKey = '';
       }
     });
-    updateUI(true);
+    updateDOM(true);
   }
-  if (document.getElementById('screen-results').style.display === 'block' && gameState.lastOutcome) {
+  if (!document.getElementById('screen-results').classList.contains('hidden') && gameState.lastOutcome) {
     renderResultsScreen(gameState.lastOutcome);
   }
 }
@@ -858,149 +952,98 @@ function toggleLanguage() {
    ========================================================= */
 const COMPENDIUM = [
   {
-    id: 'mce',
-    art: 'preadipocyte',
+    id: 'mce', art: 'preadipocyte',
     tab: { tc: '1. 接觸抑制與 MCE', en: '1. Contact Inhibition & MCE' },
     title: { tc: '3T3-L1 前脂肪細胞、接觸抑制與有絲分裂純系擴張 (MCE)', en: '3T3-L1 Preadipocytes, Contact Inhibition & Mitotic Clonal Expansion (MCE)' },
     body: {
-      tc: `<p><strong>3T3-L1</strong> 是從 Swiss 小鼠胚胎成纖維細胞株選殖出的前脂肪細胞模型。在增殖期 (GROWTH)，細胞呈梭形，仰賴高糖 DMEM 與 10% FBS 進行指數增長。</p>
-      <div class="p-3 rounded-lg bg-slate-950 border border-pink-500/40 font-mono text-xs text-pink-200">
-        100% Confluency → 細胞間接觸抑制 → p27<sup>Kip1</sup> 上調 → Rb 去磷酸化 → 同步停滯於 G<sub>0</sub>/G<sub>1</sub> 期
-      </div>
-      <p><strong>為什麼強制 3 瓶都必須達到 100% 融合度才能誘導？</strong>因為只有當所有平行組皆同步進入 <strong>G<sub>0</sub>/G<sub>1</sub> 靜止期</strong>，加入 MDI 誘導劑後才會同步啟動 1–2 輪<strong>有絲分裂純系擴張 (Mitotic Clonal Expansion, MCE)</strong>。DNA 複製伴隨染色質重塑，讓脂肪生成轉錄因子得以結合至增強子區域。</p>
-      <p>同時，<strong>RhoA/ROCK</strong> 活性下降，原本的肌動蛋白應力纖維 (Actin stress fibers) 解聚為圓形皮質肌動蛋白環，使細胞從梭形變為圓球形。</p>`,
-      en: `<p><strong>3T3-L1</strong> is a clonal murine embryonic fibroblast line serving as the gold standard for adipogenesis research. During GROWTH, spindle-shaped preadipocytes proliferate exponentially in high-glucose DMEM + 10% FBS.</p>
-      <div class="p-3 rounded-lg bg-slate-950 border border-pink-500/40 font-mono text-xs text-pink-200">
-        100% Confluency → Contact Inhibition → ↑ p27<sup>Kip1</sup> → Hypophosphorylated Rb → Synchronous G<sub>0</sub>/G<sub>1</sub> Arrest
-      </div>
-      <p><strong>Why must ALL 3 flasks reach 100% confluency before induction?</strong> Synchronizing all experimental groups in post-confluent G<sub>0</sub>/G<sub>1</sub> arrest is essential so that MDI triggers 1–2 synchronous rounds of <strong>Mitotic Clonal Expansion (MCE)</strong>. DNA replication during MCE unwinds chromatin, exposing adipogenic enhancers for transcription factor binding.</p>
-      <p>Simultaneously, downregulation of <strong>RhoA/ROCK</strong> signaling depolymerizes filamentous actin stress fibers into cortical actin rings, converting elongated fibroblasts into spherical adipocytes.</p>`
+      tc: `<p><strong>3T3-L1</strong> 是源自小鼠胚胎成纖維細胞株的前脂肪細胞模型。增殖期 (GROWTH) 呈梭形，仰賴高糖 DMEM 與 10% FBS 指數增長。</p>
+      <div class="formula-box mono">100% Confluency → 接觸抑制 → ↑ p27<sup>Kip1</sup> → Rb 去磷酸化 → 同步停滯於 G<sub>0</sub>/G<sub>1</sub> 期</div>
+      <p><strong>為什麼必須 3 瓶同時達 100% 融合度才能誘導？</strong>只有當所有平行組皆同步進入 G<sub>0</sub>/G<sub>1</sub> 靜止期，加入 MDI 後才會同步進行 1–2 輪<strong>有絲分裂純系擴張 (MCE)</strong> 並打開染色質，讓後續轉錄因子得以結合。同時 <strong>RhoA/ROCK</strong> 活性下降，肌動蛋白應力纖維解聚為皮質肌動蛋白環，使細胞轉為圓球形。</p>`,
+      en: `<p><strong>3T3-L1</strong> is a clonal murine embryonic fibroblast line serving as the gold standard for adipogenesis. During GROWTH, spindle-shaped preadipocytes proliferate exponentially in high-glucose DMEM + 10% FBS.</p>
+      <div class="formula-box mono">100% Confluency → Contact Inhibition → ↑ p27<sup>Kip1</sup> → Hypophosphorylated Rb → Synchronous G<sub>0</sub>/G<sub>1</sub> Arrest</div>
+      <p><strong>Why synchronize all 3 flasks at 100% confluency?</strong> Arresting all parallel groups in G<sub>0</sub>/G<sub>1</sub> ensures MDI triggers synchronous <strong>Mitotic Clonal Expansion (MCE)</strong> and chromatin remodeling. Downregulation of <strong>RhoA/ROCK</strong> depolymerizes actin stress fibers into cortical actin rings, rounding cells into spherical adipocytes.</p>`
     }
   },
   {
-    id: 'mdi',
-    art: 'adipocyte',
+    id: 'mdi', art: 'adipocyte',
     tab: { tc: '2. MDI 誘導與轉錄級聯', en: '2. MDI Cocktail & Cascade' },
-    title: { tc: 'MDI 荷爾蒙雞尾酒與 PPARγ / C/EBPα 主控轉錄正回饋迴路', en: 'MDI Hormonal Cocktail & The PPARγ / C/EBPα Transcriptional Loop' },
+    title: { tc: 'MDI 荷爾蒙雞尾酒與 PPARγ / C/EBPα 主控轉錄迴路', en: 'MDI Hormonal Cocktail & The PPARγ / C/EBPα Master Loop' },
     body: {
-      tc: `<p>標準 <strong>MDI 分化誘導劑</strong>由三種協同訊號組成：</p>
-      <ul class="list-disc pl-5 space-y-1.5">
-        <li><strong>IBMX (0.5 mM，異丁基甲基黃嘌呤)：</strong>非選擇性磷酸二酯酶 (PDE) 抑制劑 → 阻斷 cAMP 水解 → 活化 <strong>PKA / Epac</strong> → 磷酸化 CREB → 迅速誘導早期轉錄因子 <strong>C/EBPβ</strong>。</li>
-        <li><strong>Dexamethasone (1 μM，地塞米松)：</strong>合成糖皮質激素 → 結合糖皮質激素受體 (GR) → 誘導 <strong>C/EBPδ</strong> 並抑制抗脂肪分化膜蛋白 <strong>Pref-1 (DLK1)</strong>。</li>
-        <li><strong>Insulin (1–10 μg/mL，胰島素)：</strong>高濃度下同時活化 <strong>IGF-1R</strong> 與胰島素受體 → 啟動 <strong>PI3K/Akt</strong> → 磷酸化並將抑制因子 <strong>FOXO1</strong> 逐出細胞核，同時活化 mTORC1 / SREBP-1c 促進脂肪酸合成。</li>
+      tc: `<ul style="padding-left:18px;display:flex;flex-direction:column;gap:6px;">
+        <li><strong>IBMX (0.5 mM)：</strong>非選擇性磷酸二酯酶 (PDE) 抑制劑 → 提高 cAMP → 活化 <strong>PKA / Epac</strong> → 磷酸化 CREB → 誘導 <strong>C/EBPβ</strong>。</li>
+        <li><strong>Dexamethasone (1 μM)：</strong>合成糖皮質激素 → 結合 GR → 誘導 <strong>C/EBPδ</strong> 並抑制抗分化蛋白 <strong>Pref-1 (DLK1)</strong>。</li>
+        <li><strong>Insulin (1–10 μg/mL)：</strong>活化 <strong>IGF-1R / IR → PI3K/Akt</strong> → 磷酸化並將 <strong>FOXO1</strong> 逐出細胞核，同時經 mTORC1 / SREBP-1c 促進脂肪酸合成。</li>
       </ul>
-      <div class="p-3 rounded-lg bg-slate-950 border border-amber-500/40 font-mono text-xs text-amber-200">
-        C/EBPβ + C/EBPδ ──▶ PPARγ2 (與 RXRα 形成異二聚體) ⇄ C/EBPα ──▶ FABP4 (aP2), GLUT4, LPL, FAS, PLIN1, Adiponectin
-      </div>`,
-      en: `<p>The classic <strong>MDI differentiation cocktail</strong> orchestrates three synergistic signaling arms:</p>
-      <ul class="list-disc pl-5 space-y-1.5">
-        <li><strong>IBMX (0.5 mM):</strong> Non-selective phosphodiesterase (PDE) inhibitor → elevates intracellular cAMP → activates <strong>PKA &amp; Epac</strong> → phosphorylates CREB → rapidly induces <strong>C/EBPβ</strong>.</li>
-        <li><strong>Dexamethasone (1 μM):</strong> Synthetic glucocorticoid → binds Glucocorticoid Receptor (GR) → induces <strong>C/EBPδ</strong> while repressing the anti-adipogenic inhibitor <strong>Pref-1 (DLK1)</strong>.</li>
-        <li><strong>Insulin (1–10 μg/mL):</strong> At supraphysiological doses activates <strong>IGF-1R</strong> &amp; IR → triggers <strong>PI3K/Akt</strong> → phosphorylates &amp; exports <strong>FOXO1</strong> from the nucleus and activates mTORC1/SREBP-1c for <em>de novo</em> lipogenesis.</li>
+      <div class="formula-box mono">C/EBPβ + C/EBPδ ──▶ PPARγ2 (+ RXRα) ⇄ C/EBPα ──▶ FABP4, GLUT4, LPL, FAS, PLIN1, Adiponectin</div>`,
+      en: `<ul style="padding-left:18px;display:flex;flex-direction:column;gap:6px;">
+        <li><strong>IBMX (0.5 mM):</strong> Non-selective PDE inhibitor → elevates cAMP → activates <strong>PKA/Epac</strong> → phosphorylates CREB → induces <strong>C/EBPβ</strong>.</li>
+        <li><strong>Dexamethasone (1 μM):</strong> Synthetic glucocorticoid → binds GR → induces <strong>C/EBPδ</strong> while repressing anti-adipogenic <strong>Pref-1 (DLK1)</strong>.</li>
+        <li><strong>Insulin (1–10 μg/mL):</strong> Activates <strong>IGF-1R / IR → PI3K/Akt</strong> → nuclear-exports <strong>FOXO1</strong> and drives mTORC1/SREBP-1c lipogenesis.</li>
       </ul>
-      <div class="p-3 rounded-lg bg-slate-950 border border-amber-500/40 font-mono text-xs text-amber-200">
-        C/EBPβ + C/EBPδ ──▶ PPARγ2 (+ RXRα) ⇄ C/EBPα ──▶ FABP4 (aP2), GLUT4, LPL, FAS, PLIN1 (Perilipin-1), ADIPOQ
-      </div>`
+      <div class="formula-box mono">C/EBPβ + C/EBPδ ──▶ PPARγ2 (+ RXRα) ⇄ C/EBPα ──▶ FABP4, GLUT4, LPL, FAS, PLIN1, ADIPOQ</div>`
     }
   },
   {
-    id: 'gper',
-    art: 'gper_commander',
+    id: 'gper', art: 'gper_commander',
     tab: { tc: '3. GPER 與激動劑 G1', en: '3. GPER & Agonist G1' },
-    title: { tc: 'GPER (GPR30) 七次跨膜非經典雌激素通路與 G1 劑量抑制模型', en: 'GPER (GPR30) 7-TM Non-Genomic Signaling & G1 Dose-Response Model' },
+    title: { tc: 'GPER (GPR30) 七次跨膜非經典雌激素通路與 G1 抑制模型', en: 'GPER (GPR30) 7-TM Non-Genomic Signaling & G1 Model' },
     body: {
-      tc: `<p>不同於緩慢調控核內 ERE 基因轉錄的經典核雌激素受體 (ERα / ERβ)，<strong>GPER (G Protein-Coupled Estrogen Receptor / GPR30)</strong> 是位於細胞膜與內質網上的<strong>七次跨膜 G 蛋白偶聯受體 (7-TM GPCR)</strong>，負責快速非基因組 (Non-genomic) 信號傳導。</p>
-      <p><strong>特異性激動劑 G1</strong> 對 GPER 具有高度選擇性（幾乎不結合 ERα/ERβ）。當 G1 結合 GPER 後：</p>
-      <ul class="list-disc pl-5 space-y-1">
-        <li>活化 <strong>Gα<sub>s</sub> → 腺苷酸環化酶 (AC) → cAMP</strong> 動態微區訊號與胞內 <strong>Ca<sup>2+</sup></strong> 釋放。</li>
-        <li>經由 <strong>Gβγ → Src → MMP</strong> 切割膜上 pro-HB-EGF，引發 <strong>EGFR 交叉活化 (Transactivation)</strong>，下游調控 <strong>MAPK/ERK1/2</strong> 與 <strong>Hippo/YAP-TAZ</strong>。</li>
-        <li>ERK1/2 磷酸化並抑制 <strong>PPARγ</strong> 轉錄活性，大幅下調 <em>C/EBPα</em> 與脂滴包被蛋白 <em>PLIN1</em>，以劑量依賴性方式阻斷脂肪生成。</li>
-      </ul>
-      <div class="p-3 rounded-lg bg-slate-950 border border-cyan-500/40 font-mono text-xs text-cyan-200">
-        定量抑制公式：Final ORO Result (%) = Oil × (1 − G1 / 250) &nbsp;|&nbsp; 0 nM (對照) vs 20 nM (中度) vs 100 nM (強效抑制)
-      </div>`,
-      en: `<p>Unlike classical nuclear estrogen receptors (ERα/ERβ) that slowly regulate ERE-driven transcription, <strong>GPER (GPR30)</strong> is a <strong>7-transmembrane GPCR</strong> localized to the plasma membrane and ER mediating rapid non-genomic signaling.</p>
-      <p><strong>G1</strong> is a highly selective GPER agonist with negligible affinity for ERα/ERβ. Upon G1 binding:</p>
-      <ul class="list-disc pl-5 space-y-1">
-        <li>Couples to <strong>Gα<sub>s</sub> → Adenylyl Cyclase → cAMP</strong> compartmentalized signaling and intracellular <strong>Ca<sup>2+</sup></strong> mobilization.</li>
-        <li>Triggers <strong>Gβγ → Src → MMP</strong> cleavage of pro-HB-EGF, driving <strong>EGFR transactivation</strong> and downstream <strong>MAPK/ERK1/2</strong> and <strong>Hippo/YAP-TAZ</strong> modulation.</li>
-        <li>ERK-mediated phosphorylation attenuates <strong>PPARγ</strong> transcriptional activity and downregulates lipogenic enzymes, suppressing lipid accumulation in a strict dose-dependent manner.</li>
-      </ul>
-      <div class="p-3 rounded-lg bg-slate-950 border border-cyan-500/40 font-mono text-xs text-cyan-200">
-        Quantitative Model: Final ORO Result (%) = Oil × (1 − G1 / 250) &nbsp;|&nbsp; 0 nM (Control) vs 20 nM (Moderate) vs 100 nM (Strong Inhibition)
-      </div>`
+      tc: `<p>不同於核受體 ERα/ERβ，<strong>GPER (GPR30)</strong> 是位於細胞膜與內質網的<strong>七次跨膜 G 蛋白偶聯受體 (7-TM GPCR)</strong>，介導快速非基因組信號。</p>
+      <p>特異性激動劑 <strong>G1</strong> 結合 GPER 後活化 <strong>Gα<sub>s</sub>/cAMP</strong>、胞內 <strong>Ca<sup>2+</sup></strong>，並經 <strong>Gβγ → Src → MMP</strong> 切割 pro-HB-EGF 觸發 <strong>EGFR 交叉活化 → MAPK/ERK1/2</strong>，磷酸化抑制 PPARγ 活性並下調脂質生成。</p>
+      <div class="formula-box mono">Final ORO Result (%) = Oil × (1 − G1 / 250) &nbsp;|&nbsp; 0 nM vs 20 nM vs 100 nM</div>`,
+      en: `<p>Unlike nuclear ERα/ERβ, <strong>GPER (GPR30)</strong> is a <strong>7-transmembrane GPCR</strong> on the plasma membrane and ER mediating rapid non-genomic signaling.</p>
+      <p>Selective agonist <strong>G1</strong> activates <strong>Gα<sub>s</sub>/cAMP</strong>, <strong>Ca<sup>2+</sup></strong>, and <strong>Gβγ → Src → MMP</strong> shedding of pro-HB-EGF for <strong>EGFR transactivation → MAPK/ERK1/2</strong>, attenuating PPARγ and lipogenesis in a dose-dependent manner.</p>
+      <div class="formula-box mono">Final ORO Result (%) = Oil × (1 − G1 / 250) &nbsp;|&nbsp; 0 nM vs 20 nM vs 100 nM</div>`
     }
   },
   {
-    id: 'ph',
-    art: 'acid_crisis',
+    id: 'ph', art: 'acid_crisis',
     tab: { tc: '4. 酚紅緩衝與乳酸酸化', en: '4. Phenol Red & Acidosis' },
-    title: { tc: 'DMEM 碳酸氫鈉緩衝系統、有氧糖解與乳酸酸化凋亡機制', en: 'DMEM Bicarbonate Buffering, Aerobic Glycolysis & Acidosis Apoptosis' },
+    title: { tc: 'DMEM 碳酸氫鈉緩衝系統、有氧糖解與乳酸酸化凋亡', en: 'DMEM Bicarbonate Buffering, Glycolysis & Acidosis' },
     body: {
-      tc: `<p>哺乳類細胞培養依賴 <strong>NaHCO<sub>3</sub> / 5% CO<sub>2</sub></strong> 平衡系統維持生理酸鹼值 (pH 7.2–7.4)，遵循 Henderson–Hasselbalch 方程：</p>
-      <div class="p-3 rounded-lg bg-slate-950 border border-rose-500/40 font-mono text-xs text-rose-200">
-        pH = 6.1 + log₁₀( [HCO₃⁻] / (0.03 × pCO₂) )
-      </div>
-      <p>高速增殖的 3T3-L1 細胞進行旺盛的<strong>有氧糖解 (Aerobic Glycolysis)</strong>，透過單羧酸轉運蛋白 <strong>MCT1 / MCT4</strong> 將大量<strong>乳酸 + H<sup>+</sup></strong> 排出胞外。培養基中的指示劑<strong>酚紅 (Phenol Red)</strong> 在 pH 7.4 呈粉紅色，一旦 pH 跌破 6.8 即轉為黃色。</p>
-      <p>若未及時點擊 <strong>FEED</strong> 更換新鮮培養液，胞外酸化將破壞跨膜質子梯度、抑制 Na<sup>+</sup>/K<sup>+</sup>-ATPase 並啟動 <strong>Caspase-3</strong> 依賴性細胞凋亡。</p>`,
-      en: `<p>Mammalian cell culture relies on the <strong>NaHCO<sub>3</sub> / 5% CO<sub>2</sub></strong> buffer system to maintain physiological pH 7.2–7.4 via the Henderson–Hasselbalch equation:</p>
-      <div class="p-3 rounded-lg bg-slate-950 border border-rose-500/40 font-mono text-xs text-rose-200">
-        pH = 6.1 + log₁₀( [HCO₃⁻] / (0.03 × pCO₂) )
-      </div>
-      <p>Rapidly proliferating 3T3-L1 cells run high-flux <strong>aerobic glycolysis</strong>, exporting <strong>lactate + H<sup>+</sup></strong> via <strong>MCT1/MCT4</strong> symporters. <strong>Phenol Red</strong> shifts from healthy pink-red (pH 7.4) to bright yellow below pH 6.8.</p>
-      <p>Failure to <strong>FEED</strong> fresh medium causes severe extracellular acidosis, collapsing membrane potential, arresting Na<sup>+</sup>/K<sup>+</sup>-ATPase, and triggering <strong>Caspase-3</strong> mediated apoptosis.</p>`
+      tc: `<div class="formula-box mono">pH = 6.1 + log₁₀( [HCO₃⁻] / (0.03 × pCO₂) )</div>
+      <p>高速增殖的 3T3-L1 細胞進行旺盛<strong>有氧糖解</strong>，經 <strong>MCT1/MCT4</strong> 排出大量乳酸與 H<sup>+</sup>。<strong>酚紅 (Phenol Red)</strong> 在 pH 7.40 呈粉紅，低於 pH 6.80 轉為黃色；若跌破 pH 6.45 將啟動 <strong>Caspase-3</strong> 依賴性凋亡。</p>`,
+      en: `<div class="formula-box mono">pH = 6.1 + log₁₀( [HCO₃⁻] / (0.03 × pCO₂) )</div>
+      <p>Proliferating 3T3-L1 cells run high-flux <strong>aerobic glycolysis</strong>, exporting lactate + H<sup>+</sup> via <strong>MCT1/MCT4</strong>. <strong>Phenol Red</strong> shifts from pink (pH 7.40) to yellow below pH 6.80; dropping below pH 6.45 triggers <strong>Caspase-3</strong> apoptosis.</p>`
     }
   },
   {
-    id: 'oro',
-    art: 'dr_cheng',
-    tab: { tc: '5. 油紅 O 染色與控制變量', en: '5. Oil Red O & Rigor' },
-    title: { tc: '油紅 O (ORO) 親脂性偶氮染料定量原理與平行實驗設計', en: 'Oil Red O (ORO) Lysochrome Assay & Controlled-Variable Rigor' },
+    id: 'oro', art: 'dr_cheng',
+    tab: { tc: '5. 油紅 O 染色與策略', en: '5. Oil Red O & Strategy' },
+    title: { tc: '油紅 O (ORO) 親脂性重氮染料定量原理與對戰策略', en: 'Oil Red O (ORO) Lysochrome Assay & Strategy' },
     body: {
-      tc: `<p><strong>油紅 O (Oil Red O, ORO)</strong> 是一種強疏水性的重氮脂溶性染料 (Lysochrome diazo dye)。當溶於 60% 異丙醇水溶液中與固定後的成熟脂肪細胞接觸時，染料分子優先進入由 <strong>Perilipin-1 (PLIN1)</strong> 包覆的中性脂滴核心（富含<strong>三酸甘油酯 TG</strong> 與膽固醇酯），使其染成深紅色，而不染細胞膜磷脂。</p>
-      <p><strong>定量分析：</strong>實務中常以 100% 異丙醇將胞內油紅 O 萃取洗脫，於分光光度計 <strong>490–510 nm</strong> 波長測吸光值 (OD)，繪製 G1 濃度—效應柱狀圖。</p>
-      <p><strong>對戰策略：</strong>鄭博士 AI 在融合度 > 80% 才傳代、pH < 35% 才換液。在 Flask 0 剛達 <strong>60% 融合度</strong>時立即傳代並在誘導前補滿 pH，即可在嚴守控制變量的同時取得領先。</p>`,
-      en: `<p><strong>Oil Red O (ORO)</strong> is a hydrophobic lysochrome diazo dye. Applied in 60% isopropanol to fixed adipocytes, ORO partitions thermodynamically into neutral lipid cores (<strong>triacylglycerols &amp; cholesteryl esters</strong>) coated by <strong>Perilipin-1 (PLIN1)</strong>, staining lipid droplets vivid crimson without staining polar membrane phospholipids.</p>
-      <p><strong>Spectrophotometric Quantification:</strong> Bound ORO is eluted with 100% isopropanol and measured at <strong>490–510 nm</strong> to plot dose-response inhibition across 0, 20, and 100 nM G1.</p>
-      <p><strong>Strategy:</strong> Dr. Cheng waits until >80% confluency to passage. Passaging immediately at the <strong>60% threshold</strong> and using quizzes gives you a decisive tempo lead while maintaining strict synchronization.</p>`
+      tc: `<p><strong>油紅 O (ORO)</strong> 為疏水性重氮染料，優先分配進入由 <strong>Perilipin-1 (PLIN1)</strong> 包覆的中性三酸甘油酯脂滴核心而不染細胞膜磷脂；以 100% 異丙醇洗脫後於 <strong>490–510 nm</strong> 測吸光值定量。</p>
+      <p><strong>策略提示：</strong>鄭博士 AI 在融合度 > 80% 才傳代。只要在 <strong>60% 融合度</strong>立刻按 <span class="kbd">Q</span> 傳代、在 pH 6.75–7.05 間精準換液並善用三瓶一鍵同步誘導 <span class="kbd">W</span>，就能穩操勝券。</p>`,
+      en: `<p><strong>Oil Red O (ORO)</strong> is a hydrophobic diazo lysochrome that partitions into neutral triglyceride cores coated by <strong>Perilipin-1 (PLIN1)</strong> without staining membrane phospholipids; eluted in 100% isopropanol for <strong>490–510 nm</strong> OD reading.</p>
+      <p><strong>Strategy:</strong> Dr. Cheng waits until >80% confluency to passage. Hit <span class="kbd">Q</span> right at <strong>60%</strong>, feed in the pH 6.75–7.05 optimal zone, and use <span class="kbd">W</span> to sync-induce all 3 flasks at once.</p>`
     }
   }
 ];
 
 let activeCompTab = 'mce';
-
 function openEncyclopedia() {
   if (gameState.running) gameState.pausedByModal = true;
   document.getElementById('modal-compendium').classList.remove('hidden');
   renderCompendium(activeCompTab);
 }
-
 function closeEncyclopedia() {
   document.getElementById('modal-compendium').classList.add('hidden');
   gameState.pausedByModal = false;
 }
-
 function renderCompendium(tabId) {
   activeCompTab = tabId;
-  const tabsEl = document.getElementById('comp-tabs');
-  tabsEl.innerHTML = COMPENDIUM.map(m => `
-    <button onclick="renderCompendium('${m.id}')" class="px-3 py-1.5 rounded-lg text-xs font-black border-2 border-black transition ${
-      m.id === tabId ? 'bg-pink-500 text-white shadow-[2px_2px_0_#000]' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-    }">${m.tab[currentLang]}</button>
-  `).join('');
-
+  document.getElementById('comp-tabs').innerHTML = COMPENDIUM.map(m =>
+    `<button onclick="renderCompendium('${m.id}')" class="tab-btn ${m.id === tabId ? 'active' : ''}">${m.tab[currentLang]}</button>`
+  ).join('');
   const mod = COMPENDIUM.find(m => m.id === tabId) || COMPENDIUM[0];
-  const bodyEl = document.getElementById('comp-body');
-  bodyEl.innerHTML = `
-    <div class="flex flex-col sm:flex-row gap-4 items-start bg-slate-950/70 p-4 rounded-xl border-2 border-slate-700">
-      <img id="comp-art-img" alt="${mod.id}" class="w-full sm:w-36 h-36 object-cover rounded-xl border-3 border-black shadow-[4px_4px_0_#000] shrink-0" />
-      <div class="space-y-3">
-        <h4 class="text-base md:text-lg font-black text-amber-300">${mod.title[currentLang]}</h4>
+  document.getElementById('comp-body').innerHTML = `
+    <div class="comp-content">
+      <img src="images/${mod.art}.jpg" alt="${mod.id}" />
+      <div>
+        <h4 style="font-size:16px;font-weight:900;color:#fcd34d;margin-bottom:8px;">${mod.title[currentLang]}</h4>
         ${mod.body[currentLang]}
       </div>
-    </div>
-  `;
-  bindArtwork(document.getElementById('comp-art-img'), mod.art);
+    </div>`;
 }
 
 /* =========================================================
@@ -1017,13 +1060,13 @@ const QUIZ_BANK = [
     exp: { tc: '接觸抑制上調 p27^Kip1 並維持 Rb 去磷酸化，使全體細胞同步停於 G0/G1 期；加入 MDI 後才能同步進行 MCE 與染色質重塑，確保 0/20/100 nM G1 組間具備嚴謹可比性。', en: 'Contact inhibition upregulates p27^Kip1 and hypophosphorylated Rb, arresting cells in G0/G1 so MDI triggers synchronous MCE and chromatin remodeling across all dose groups.' }
   },
   {
-    q: { tc: 'MDI 分化雞尾酒中的 IBMX (異丁基甲基黃嘌呤) 是透過抑制哪一種酵素來提高胞內 cAMP 並誘導 C/EBPβ 表達？', en: 'IBMX in the MDI cocktail elevates intracellular cAMP to induce C/EBPβ by inhibiting which enzyme?' },
+    q: { tc: 'MDI 分化雞尾酒中的 IBMX 是透過抑制哪一種酵素來提高胞內 cAMP 並誘導 C/EBPβ 表達？', en: 'IBMX in the MDI cocktail elevates intracellular cAMP to induce C/EBPβ by inhibiting which enzyme?' },
     opts: {
       tc: ['磷酸二酯酶 (Phosphodiesterase, PDE)', '腺苷酸環化酶 (Adenylyl Cyclase)', '脂肪酸合酶 (Fatty Acid Synthase)', '乳酸脫氫酶 (LDH)'],
       en: ['Phosphodiesterase (PDE)', 'Adenylyl Cyclase', 'Fatty Acid Synthase (FAS)', 'Lactate Dehydrogenase (LDH)']
     },
     ans: 0,
-    exp: { tc: 'IBMX 是非選擇性 PDE 抑制劑，阻止 cAMP 被水解為 5\'-AMP，進而活化 PKA/Epac → CREB 磷酸化，開啟早期脂肪分化轉錄因子 C/EBPβ 的轉錄。', en: 'IBMX inhibits PDE, preventing cAMP hydrolysis into 5\'-AMP. Sustained cAMP activates PKA/Epac and phosphorylates CREB to drive C/EBPβ transcription.' }
+    exp: { tc: 'IBMX 是非選擇性 PDE 抑制劑，阻止 cAMP 被水解，進而活化 PKA/Epac → CREB 磷酸化，開啟早期轉錄因子 C/EBPβ 的轉錄。', en: 'IBMX inhibits PDE, preventing cAMP hydrolysis. Sustained cAMP activates PKA/Epac and phosphorylates CREB to drive C/EBPβ transcription.' }
   },
   {
     q: { tc: '下列哪一對轉錄因子構成成熟脂肪細胞分化的核心「主控正回饋迴路」，並與 RXRα 協同驅動 FABP4、GLUT4 與 PLIN1 表達？', en: 'Which transcription factor pair forms the core positive-feedback master switch (heterodimerizing with RXRα) driving FABP4, GLUT4, and PLIN1?' },
@@ -1032,7 +1075,7 @@ const QUIZ_BANK = [
       en: ['PPARγ2 and C/EBPα', 'p53 and Rb', 'NF-κB and STAT3', 'HIF-1α and c-Myc']
     },
     ans: 0,
-    exp: { tc: 'PPARγ2（與 RXRα 形成異二聚體）是脂肪生成的必要主控核受體，與 C/EBPα 互相促進轉錄，鎖定成熟脂肪細胞表型並建立胰島素敏感性。', en: 'PPARγ2 (heterodimerizing with RXRα) and C/EBPα mutually reinforce each other to lock in mature adipocyte identity, lipid storage, and insulin sensitivity.' }
+    exp: { tc: 'PPARγ2（與 RXRα 形成異二聚體）與 C/EBPα 互相促進轉錄，鎖定成熟脂肪細胞表型並建立胰島素敏感性。', en: 'PPARγ2 (with RXRα) and C/EBPα mutually reinforce each other to lock in mature adipocyte identity, lipid storage, and insulin sensitivity.' }
   },
   {
     q: { tc: 'GPER (GPR30) 與經典雌激素受體 ERα / ERβ 最根本的結構與信號傳導差異為何？', en: 'What is the fundamental structural and signaling difference between GPER (GPR30) and classical ERα/ERβ?' },
@@ -1041,16 +1084,16 @@ const QUIZ_BANK = [
       en: ['GPER is a 7-transmembrane GPCR mediating rapid non-genomic signaling', 'GPER is strictly a nuclear DNA-binding transcription factor', 'GPER is a cytosolic triglyceride synthase', 'GPER cannot be activated by selective agonist G1']
     },
     ans: 0,
-    exp: { tc: 'GPER 屬於七次跨膜 G 蛋白偶聯受體，結合 G1 後可在數秒至數分鐘內調控 cAMP、Ca²⁺ 與 EGFR/ERK1/2 交叉活化，不同於 ERα/ERβ 的核內慢速轉錄機制。', en: 'GPER is a 7-TM GPCR that rapidly modulates cAMP, Ca²⁺, and EGFR/ERK1/2 transactivation within seconds to minutes, distinct from classical nuclear ERα/ERβ.' }
+    exp: { tc: 'GPER 屬於七次跨膜 G 蛋白偶聯受體，結合 G1 後可在數秒至數分鐘內調控 cAMP、Ca²⁺ 與 EGFR/ERK1/2 交叉活化。', en: 'GPER is a 7-TM GPCR that rapidly modulates cAMP, Ca²⁺, and EGFR/ERK1/2 transactivation within seconds to minutes.' }
   },
   {
-    q: { tc: 'GPER 活化後常透過 Gβγ 誘發 EGFR 交叉活化 (Transactivation)，此過程仰賴哪類蛋白酶切割膜上 pro-HB-EGF？', en: 'GPER-induced EGFR transactivation via Gβγ relies on which protease family cleaving membrane-bound pro-HB-EGF?' },
+    q: { tc: 'GPER 活化後常透過 Gβγ 誘發 EGFR 交叉活化，此過程仰賴哪類蛋白酶切割膜上 pro-HB-EGF？', en: 'GPER-induced EGFR transactivation via Gβγ relies on which protease family cleaving membrane-bound pro-HB-EGF?' },
     opts: {
       tc: ['基質金屬蛋白酶 (MMPs / ADAMs)', '胰蛋白酶 (Trypsin)', '半胱天冬酶 (Caspase-8)', '蛋白酶體 (26S Proteasome)'],
       en: ['Matrix Metalloproteinases (MMPs / ADAMs)', 'Trypsin', 'Caspase-8', '26S Proteasome']
     },
     ans: 0,
-    exp: { tc: 'GPER 透過 Gβγ → Src 活化 MMP/ADAM，釋放成熟 HB-EGF 結合 EGFR，進而啟動 MAPK/ERK1/2 通路並磷酸化抑制 PPARγ 活性。', en: 'GPER activates Src → MMPs/ADAMs to shed mature HB-EGF, activating EGFR → MAPK/ERK1/2, which can phosphorylate and attenuate PPARγ.' }
+    exp: { tc: 'GPER 透過 Gβγ → Src 活化 MMP/ADAM，釋放成熟 HB-EGF 結合 EGFR，進而啟動 MAPK/ERK1/2 並抑制 PPARγ。', en: 'GPER activates Src → MMPs/ADAMs to shed mature HB-EGF, activating EGFR → MAPK/ERK1/2 to attenuate PPARγ.' }
   },
   {
     q: { tc: '細胞培養基 DMEM 中的「酚紅 (Phenol Red)」由粉紅轉為鮮黃色時，代表培養液內發生了什麼變化？', en: 'When Phenol Red in DMEM shifts from pink-red to bright yellow, what biochemical change has occurred?' },
@@ -1059,61 +1102,49 @@ const QUIZ_BANK = [
       en: ['Glycolytic lactic acid + H⁺ efflux dropped medium pH below 6.8 (acidosis)', 'Medium became strongly alkaline (pH > 8.2)', 'Cells finished differentiating into mature adipocytes', 'Oil Red O dye permeated the plasma membrane']
     },
     ans: 0,
-    exp: { tc: '高密度細胞進行有氧糖解，經 MCT1/MCT4 排出乳酸與質子，消耗 NaHCO₃ 緩衝容量，使酚紅呈酸性黃色，需立即 FEED 換液。', en: 'Dense cells export glycolytic lactate and H⁺ via MCT1/4, exhausting NaHCO₃ buffering capacity and shifting phenol red to acidic yellow.' }
+    exp: { tc: '高密度細胞經 MCT1/MCT4 排出乳酸與質子，消耗 NaHCO₃ 緩衝容量，使酚紅呈酸性黃色。', en: 'Dense cells export glycolytic lactate and H⁺ via MCT1/4, exhausting NaHCO₃ buffering capacity and turning phenol red yellow.' }
   },
   {
-    q: { tc: '在 MDI 誘導劑中，高濃度胰島素 (Insulin) 透過 PI3K/Akt 通路磷酸化哪一個轉錄抑制因子，將其逐出細胞核以解除對 PPARγ 的壓抑？', en: 'In MDI induction, insulin signals via PI3K/Akt to phosphorylate and nuclear-export which repressor of PPARγ?' },
-    opts: {
-      tc: ['FOXO1', 'CREB', 'RXRα', 'C/EBPδ'],
-      en: ['FOXO1', 'CREB', 'RXRα', 'C/EBPδ']
-    },
+    q: { tc: '在 MDI 誘導劑中，高濃度胰島素透過 PI3K/Akt 通路磷酸化哪一個轉錄抑制因子，將其逐出細胞核以解除對 PPARγ 的壓抑？', en: 'In MDI induction, insulin signals via PI3K/Akt to phosphorylate and nuclear-export which repressor of PPARγ?' },
+    opts: { tc: ['FOXO1', 'CREB', 'RXRα', 'C/EBPδ'], en: ['FOXO1', 'CREB', 'RXRα', 'C/EBPδ'] },
     ans: 0,
-    exp: { tc: '未磷酸化的 FOXO1 在核內會直接結合並抑制 PPARγ 啟動子活性；Akt 磷酸化 FOXO1 後促使其與 14-3-3 結合並移出細胞核，加速脂肪生成。', en: 'Unphosphorylated nuclear FOXO1 directly represses PPARγ. Akt phosphorylates FOXO1, triggering 14-3-3 binding and nuclear exclusion to permit adipogenesis.' }
+    exp: { tc: 'Akt 磷酸化 FOXO1 後促使其與 14-3-3 結合並移出細胞核，解除其對 PPARγ 啟動子的壓抑。', en: 'Akt phosphorylates FOXO1, triggering 14-3-3 binding and nuclear exclusion to permit PPARγ transcription.' }
   },
   {
-    q: { tc: '油紅 O (Oil Red O) 染色法之所以能特異性染紅成熟脂肪細胞內的脂滴，而不染極性細胞膜磷脂，其物理化學原理為？', en: 'Why does Oil Red O selectively stain adipocyte lipid droplets crimson without staining polar membrane phospholipids?' },
+    q: { tc: '油紅 O (Oil Red O) 染色法之所以能特異性染紅成熟脂肪細胞內的脂滴，而不染極性細胞膜磷脂，其原理為？', en: 'Why does Oil Red O selectively stain adipocyte lipid droplets crimson without staining polar membrane phospholipids?' },
     opts: {
       tc: ['ORO 為強疏水性偶氮染料，熱力學上優先分配進入中性三酸甘油酯核心', 'ORO 與磷脂雙層形成共價雙硫鍵', 'ORO 特異性結合細胞核 DNA 溝槽', 'ORO 僅在酸性 pH < 5.0 才會顯色'],
       en: ['ORO is a hydrophobic diazo lysochrome partitioning into neutral triglyceride cores', 'ORO forms covalent disulfide bonds with phospholipids', 'ORO intercalates specifically into nuclear DNA', 'ORO only develops color below pH 5.0']
     },
     ans: 0,
-    exp: { tc: '油紅 O 屬於親脂性重氮染料 (Lysochrome)，從 60% 異丙醇極性環境優先分配至疏水中性脂（三酸甘油酯與膽固醇酯），隨後可用 100% 異丙醇洗脫於 ~500 nm 定量。', en: 'As a hydrophobic lysochrome, ORO partitions out of 60% isopropanol into neutral triglycerides and cholesteryl esters, later eluted in 100% isopropanol for ~500 nm OD reading.' }
+    exp: { tc: '油紅 O 從 60% 異丙醇極性環境優先分配至疏水中性脂，隨後可用 100% 異丙醇洗脫於 ~500 nm 定量。', en: 'As a hydrophobic lysochrome, ORO partitions out of 60% isopropanol into neutral triglycerides, eluted in 100% isopropanol for ~500 nm OD.' }
   },
   {
     q: { tc: '成熟脂肪細胞脂滴表面高度表達哪一種包被蛋白，作為脂解酵素 (HSL / ATGL) 的守門員？', en: 'Which lipid droplet-coating protein is highly expressed in mature adipocytes to gate lipases (HSL / ATGL)?' },
-    opts: {
-      tc: ['Perilipin-1 (PLIN1)', 'Clathrin', 'Tubulin-α', 'Lamin B1'],
-      en: ['Perilipin-1 (PLIN1)', 'Clathrin', 'α-Tubulin', 'Lamin B1']
-    },
+    opts: { tc: ['Perilipin-1 (PLIN1)', 'Clathrin', 'Tubulin-α', 'Lamin B1'], en: ['Perilipin-1 (PLIN1)', 'Clathrin', 'α-Tubulin', 'Lamin B1'] },
     ans: 0,
-    exp: { tc: 'PLIN1 是 PPARγ 的經典下游靶基因，在基礎狀態下包覆脂滴防止無謂脂解；PKA 磷酸化 PLIN1 後才會招募 HSL 進行脂解。', en: 'PLIN1 is a canonical PPARγ target that shields lipid droplets from basal lipolysis until PKA phosphorylation recruits hormone-sensitive lipase (HSL).' }
+    exp: { tc: 'PLIN1 是 PPARγ 的下游靶基因，基礎狀態下保護脂滴免受無謂脂解；PKA 磷酸化後才招募 HSL。', en: 'PLIN1 is a canonical PPARγ target shielding lipid droplets from basal lipolysis until PKA phosphorylation recruits HSL.' }
   },
   {
-    q: { tc: '根據本實驗的定量抑制公式 Result = Oil × (1 − G1 / 250)，當 Oil = 80 且加入 High G1 (100 nM) 時，理論終局分化率為？', en: 'Using Result = Oil × (1 − G1 / 250), if Oil = 80 in the High G1 (100 nM) flask, what is the final differentiation result?' },
-    opts: {
-      tc: ['48%', '80%', '20%', '64%'],
-      en: ['48%', '80%', '20%', '64%']
-    },
+    q: { tc: '根據定量抑制公式 Result = Oil × (1 − G1 / 250)，當 Oil = 80 且加入 High G1 (100 nM) 時，理論終局分化率為？', en: 'Using Result = Oil × (1 − G1 / 250), if Oil = 80 in the High G1 (100 nM) flask, what is the final differentiation result?' },
+    opts: { tc: ['48%', '80%', '20%', '64%'], en: ['48%', '80%', '20%', '64%'] },
     ans: 0,
-    exp: { tc: '計算：80 × (1 − 100/250) = 80 × (1 − 0.4) = 80 × 0.6 = 48%，呈現清晰的 G1 劑量依賴性抑制梯度。', en: 'Calculation: 80 × (1 − 100/250) = 80 × 0.6 = 48%, demonstrating clear dose-dependent G1 inhibition.' }
+    exp: { tc: '80 × (1 − 100/250) = 80 × 0.6 = 48%，呈現清晰的 G1 劑量依賴性抑制梯度。', en: '80 × (1 − 100/250) = 80 × 0.6 = 48%, showing clear dose-dependent G1 inhibition.' }
   },
   {
-    q: { tc: '3T3-L1 由梭形前脂肪細胞轉變為圓球形成熟脂肪細胞時，細胞骨架重塑主要伴隨哪一條訊號軸活性「下降」？', en: 'Morphological rounding from spindle 3T3-L1 fibroblasts to spherical adipocytes requires DOWNREGULATION of which signaling axis?' },
+    q: { tc: '3T3-L1 由梭形前脂肪細胞轉變為圓球形成熟脂肪細胞時，細胞骨架重塑主要伴隨哪一條訊號軸活性「下降」？', en: 'Morphological rounding from spindle 3T3-L1 fibroblasts to spherical adipocytes requires DOWNREGULATION of which axis?' },
     opts: {
       tc: ['RhoA / ROCK 訊號軸', 'PI3K / Akt 訊號軸', 'cAMP / PKA 訊號軸', 'PPARγ / RXRα 訊號軸'],
       en: ['RhoA / ROCK pathway', 'PI3K / Akt pathway', 'cAMP / PKA pathway', 'PPARγ / RXRα pathway']
     },
     ans: 0,
-    exp: { tc: '高 RhoA/ROCK 活性維持肌動蛋白應力纖維與張力；抑制 RhoA/ROCK 使應力纖維解聚為皮質肌動蛋白，促使細胞變圓並啟動脂肪生成。', en: 'Suppressing RhoA/ROCK depolymerizes actin stress fibers into cortical actin, enabling spherical morphology and permissive adipogenic gene expression.' }
+    exp: { tc: '抑制 RhoA/ROCK 使肌動蛋白應力纖維解聚為皮質肌動蛋白環，促使細胞變圓並啟動脂肪生成。', en: 'Suppressing RhoA/ROCK depolymerizes actin stress fibers into cortical actin, enabling spherical adipocyte morphology.' }
   },
   {
-    q: { tc: 'MDI 中的 Dexamethasone (地塞米松) 除了誘導 C/EBPδ，還透過抑制哪一種已知的「抗脂肪分化」細胞表面蛋白來促進成熟？', en: 'Besides inducing C/EBPδ, Dexamethasone promotes adipogenesis by suppressing which well-known anti-adipogenic surface protein?' },
-    opts: {
-      tc: ['Pref-1 (DLK1)', 'GLUT4', 'Adiponectin', 'CD36'],
-      en: ['Pref-1 (DLK1)', 'GLUT4', 'Adiponectin', 'CD36']
-    },
+    q: { tc: 'MDI 中的 Dexamethasone 除了誘導 C/EBPδ，還透過抑制哪一種「抗脂肪分化」細胞表面蛋白來促進成熟？', en: 'Besides inducing C/EBPδ, Dexamethasone promotes adipogenesis by suppressing which anti-adipogenic surface protein?' },
+    opts: { tc: ['Pref-1 (DLK1)', 'GLUT4', 'Adiponectin', 'CD36'], en: ['Pref-1 (DLK1)', 'GLUT4', 'Adiponectin', 'CD36'] },
     ans: 0,
-    exp: { tc: 'Pref-1 (Preadipocyte factor-1 / DLK1) 高表達於未分化前脂肪細胞，會透過 Sox9 阻斷分化；地塞米松能顯著下調 Pref-1，打開分化大門。', en: 'Pref-1 (DLK1) maintains the preadipocyte state via Sox9; dexamethasone strongly downregulates Pref-1 to unlock differentiation.' }
+    exp: { tc: 'Pref-1 (DLK1) 透過 Sox9 阻斷分化；地塞米松能顯著下調 Pref-1，打開分化大門。', en: 'Pref-1 (DLK1) maintains the preadipocyte state via Sox9; dexamethasone strongly downregulates Pref-1.' }
   },
   {
     q: { tc: '在細胞傳代 (PASSAGE) 操作中，為何需使用 Trypsin-EDTA 溶液處理貼壁生長的 3T3-L1 細胞？', en: 'Why is Trypsin-EDTA used during PASSAGE of adherent 3T3-L1 preadipocytes?' },
@@ -1122,316 +1153,358 @@ const QUIZ_BANK = [
       en: ['EDTA chelates Ca²⁺/Mg²⁺ while trypsin cleaves adhesion proteins to detach cells', 'Lyses nuclei to extract genomic DNA', 'Stains neutral triglycerides red', 'Lowers CO₂ concentration inside the incubator']
     },
     ans: 0,
-    exp: { tc: 'Ca²⁺ 與 Mg²⁺ 是鈣黏蛋白 (Cadherin) 與整合素 (Integrin) 維持貼壁所需的二價陽離子，EDTA 螯合之並配合胰蛋白酶溫和消化，即可安全分瓶。', en: 'EDTA chelates divalent cations required by cadherins/integrins, allowing trypsin to gently cleave adhesion complexes for subculturing.' }
+    exp: { tc: 'EDTA 螯合鈣黏蛋白與整合素所需的二價陽離子，配合胰蛋白酶溫和消化即可安全分瓶。', en: 'EDTA chelates divalent cations needed by cadherins/integrins, allowing trypsin to gently detach cells.' }
   },
   {
-    q: { tc: '若實驗者誤將 100 nM G1 培養瓶在「60% 融合度」就提前誘導，而對照組在「100% 融合度」誘導，這會違反哪一項實驗設計鐵律？', en: 'If a researcher induces the 100 nM G1 flask at 60% confluency while inducing Control at 100%, what scientific principle is violated?' },
+    q: { tc: '若實驗者誤將 100 nM G1 培養瓶在 60% 融合度就提前誘導，而對照組在 100% 融合度誘導，這會違反哪一項實驗設計鐵律？', en: 'If a researcher induces the 100 nM G1 flask at 60% confluency while inducing Control at 100%, what principle is violated?' },
     opts: {
       tc: ['控制變量法與細胞週期同步化，導致劑量效應數據受密度混淆變項干擾', '熱力學第二定律', '米氏酵素動力學飽和假設', '巴斯德滅菌原則'],
       en: ['Controlled variables & cell-cycle synchronization, confounding dose-response data with density bias', 'Second Law of Thermodynamics', 'Michaelis-Menten saturation assumption', 'Pasteurization principle']
     },
     ans: 0,
-    exp: { tc: '低融合度細胞尚未進入接觸抑制，分化效率天生偏低，會造成假陽性的高抑制假象，使 G1 劑量曲線失去可信度。', en: 'Subconfluent cells fail to undergo proper contact inhibition and MCE, artificially lowering differentiation and creating false-positive drug inhibition.' }
+    exp: { tc: '低融合度細胞尚未接觸抑制，分化效率天生偏低，會造成假陽性高抑制假象。', en: 'Subconfluent cells fail to undergo proper contact inhibition and MCE, creating false-positive drug inhibition.' }
   }
 ];
 
 /* =========================================================
-   6. GAME STATE, CACHED DOM & SMOOTH CANVAS FALLBACK
+   6. UNIFIED ENGINE: DELTA-TIME PHYSICS + SINGLE-CANVAS HYBRID RENDERER
    ========================================================= */
 const MAX_DAYS = 25;
-let gameLoopInterval, dayLoopInterval, aiLoopInterval, secondLoopInterval;
-let chartP1Inst = null, chartP2Inst = null;
+let rafId = null;
+let lastFrameTime = 0;
+let lastCanvasDraw = 0;
+let dayAccum = 0;
+let secAccum = 0;
+let aiAccum = 0;
 let uiCache = {};
 let lastSpeech = null;
 let activeQuizState = null;
 
 let gameState = {
-  mode: 'pve',
-  difficulty: 'normal',
-  eventsEnabled: true,
-  day: 1,
-  running: false,
-  paused: false,
-  pausedByModal: false,
-  score: 0,
-  quizCooldown: 0,
-  quizTotal: 0,
-  quizCorrect: 0,
-  usedQuizIdx: [],
-  activeCrisis: null,
-  lastOutcome: null,
-  players: {
-    p1: createPlayerState('p1'),
-    p2: createPlayerState('p2')
-  }
+  mode: 'pve', difficulty: 'normal', eventsEnabled: true,
+  day: 1, running: false, paused: false, pausedByModal: false,
+  score: 0, quizCooldown: 0, quizTotal: 0, quizCorrect: 0,
+  usedQuizIdx: [], activeCrisis: null, lastOutcome: null,
+  players: { p1: createPlayerState('p1'), p2: createPlayerState('p2') }
 };
 
 function createPlayerState(id) {
   return {
-    id,
-    failed: false,
-    finished: false,
+    id, failed: false, finished: false,
     flasks: [
-      { id: 0, active: true, confl: 20, ph: 100, phase: 'growth', g1: 0, oil: 0, stained: false, result: 0, diffDays: 0, growthRate: 1.2 },
-      { id: 1, active: false, confl: 0, ph: 100, phase: 'growth', g1: 20, oil: 0, stained: false, result: 0, diffDays: 0, growthRate: 1.2 },
-      { id: 2, active: false, confl: 0, ph: 100, phase: 'growth', g1: 100, oil: 0, stained: false, result: 0, diffDays: 0, growthRate: 1.2 }
+      { id: 0, active: true, confl: 20, ph: 100, phase: 'growth', g1: 0, oil: 0, stained: false, result: 0, diffDays: 0 },
+      { id: 1, active: false, confl: 0, ph: 100, phase: 'growth', g1: 20, oil: 0, stained: false, result: 0, diffDays: 0 },
+      { id: 2, active: false, confl: 0, ph: 100, phase: 'growth', g1: 100, oil: 0, stained: false, result: 0, diffDays: 0 }
     ],
-    seeds: Array.from({ length: 3 }, () =>
-      Array.from({ length: 55 }, () => ({
-        x: 0.06 + Math.random() * 0.88,
-        y: 0.12 + Math.random() * 0.76,
+    // Procedural living cells + bubbles for hybrid overlay on top of JPG
+    cells: Array.from({ length: 3 }, () =>
+      Array.from({ length: 32 }, (_, idx) => ({
+        x: 0.07 + ((idx * 37) % 86) / 100 + (Math.random() - 0.5) * 0.05,
+        y: 0.14 + ((idx * 53) % 72) / 100 + (Math.random() - 0.5) * 0.05,
         ang: (Math.random() - 0.5) * 1.4,
-        scale: 0.8 + Math.random() * 0.45
+        phase: Math.random() * Math.PI * 2,
+        scale: 0.78 + Math.random() * 0.42
+      }))
+    ),
+    bubbles: Array.from({ length: 3 }, () =>
+      Array.from({ length: 10 }, () => ({
+        x: Math.random(), y: Math.random(), r: 1.8 + Math.random() * 2.8, vy: 0.018 + Math.random() * 0.025
       }))
     )
   };
+}
+
+// Convert internal 0-100 pH% to authentic physiological pH (6.40 to 7.40)
+function toPhysPH(pct) { return (6.40 + (pct / 100) * 1.00).toFixed(2); }
+
+function calcProgress(p) {
+  let pts = 0;
+  for (let i = 0; i < 3; i++) {
+    const f = p.flasks[i];
+    if (!f.active) continue;
+    pts += 10; // unlocked
+    pts += (f.confl / 100) * 20; // up to 20
+    if (f.phase === 'differentiation') pts += 10 + (f.diffDays / 10) * 40;
+    else if (f.phase === 'finish') pts += 50;
+    if (f.stained) pts += 20;
+  }
+  return Math.min(100, Math.round(pts / 3));
 }
 
 function setMangaSpeech(artKey, nameTC, nameEN, textTC, textEN, tagTC = 'LAB LOG', tagEN = null) {
   lastSpeech = { artKey, nameTC, nameEN, textTC, textEN, tagTC, tagEN: tagEN || tagTC };
   renderCurrentSpeech();
 }
-
 function renderCurrentSpeech() {
   if (!lastSpeech) return;
-  bindArtwork(document.getElementById('manga-speaker-img'), lastSpeech.artKey);
+  bindPortrait(document.getElementById('manga-speaker-img'), lastSpeech.artKey);
   document.getElementById('manga-speaker-name').innerText = currentLang === 'tc' ? lastSpeech.nameTC : lastSpeech.nameEN;
   document.getElementById('manga-speaker-text').innerText = currentLang === 'tc' ? lastSpeech.textTC : lastSpeech.textEN;
   document.getElementById('manga-speaker-tag').innerText = currentLang === 'tc' ? lastSpeech.tagTC : lastSpeech.tagEN;
 }
-
 function renderCurrentCrisis() {
-  const banner = document.getElementById('crisis-banner');
-  if (!gameState.activeCrisis) {
-    banner.classList.add('hidden');
-    return;
-  }
-  banner.classList.remove('hidden');
+  const b = document.getElementById('crisis-banner');
+  if (!gameState.activeCrisis) { b.classList.add('hidden'); return; }
+  b.classList.remove('hidden');
   document.getElementById('crisis-title').innerText = currentLang === 'tc' ? gameState.activeCrisis.titleTC : gameState.activeCrisis.titleEN;
   document.getElementById('crisis-desc').innerText = currentLang === 'tc' ? gameState.activeCrisis.descTC : gameState.activeCrisis.descEN;
   document.getElementById('crisis-timer').innerText = `${gameState.activeCrisis.leftSec}s`;
 }
-
-function triggerShout(text, bgClass = 'bg-yellow-400 text-slate-950') {
+function showToast(text, bg = '#fbbf24', fg = '#020617') {
   const el = document.createElement('div');
-  el.className = `shout-banner rounded-xl text-sm md:text-lg ${bgClass}`;
+  el.className = 'toast';
+  el.style.background = bg;
+  el.style.color = fg;
   el.innerText = text;
   document.body.appendChild(el);
-  setTimeout(() => el.remove(), 1300);
+  setTimeout(() => el.remove(), 1180);
 }
 
 /* =========================================================
-   7. BOARD RENDERING (Zero DOM-Cell Thrashing + Cached Refs)
+   7. HYBRID JPG + LIVE HTML5 CANVAS MICROSCOPE RENDERER
    ========================================================= */
-function createFlaskHTML(pKey, fIndex) {
-  const f = gameState.players[pKey].flasks[fIndex];
-  const lockClass = f.active ? '' : 'flask-locked';
-  const accent = pKey === 'p1' ? 'pink' : 'cyan';
+function drawHybridFlask(ctx, w, h, f, cells, bubbles, nowSec) {
+  ctx.clearRect(0, 0, w, h);
 
+  // 1) Base Layer: Anime JPG microscopy texture (or smooth phase-contrast fallback)
+  const useImg = TEX.flask_growth.ok && TEX.flask_confluent.ok && TEX.flask_diff.ok && TEX.flask_stained.ok;
+  if (useImg) {
+    if (f.stained) {
+      ctx.globalAlpha = 1;
+      ctx.drawImage(TEX.flask_stained.img, 0, 0, w, h);
+    } else if (f.phase === 'differentiation' || f.phase === 'finish') {
+      ctx.globalAlpha = 1;
+      ctx.drawImage(TEX.flask_confluent.img, 0, 0, w, h);
+      const dAlpha = Math.min(1, 0.25 + (f.oil / 100) * 0.75 * (1 - (f.g1 / 250) * 0.45));
+      ctx.globalAlpha = dAlpha;
+      ctx.drawImage(TEX.flask_diff.img, 0, 0, w, h);
+      ctx.globalAlpha = 1;
+    } else {
+      ctx.globalAlpha = 1;
+      ctx.drawImage(TEX.flask_growth.img, 0, 0, w, h);
+      const cAlpha = Math.max(0, Math.min(1, (f.confl - 25) / 70));
+      if (cAlpha > 0.02) {
+        ctx.globalAlpha = cAlpha;
+        ctx.drawImage(TEX.flask_confluent.img, 0, 0, w, h);
+        ctx.globalAlpha = 1;
+      }
+    }
+  } else {
+    // Clean phase-contrast fallback if offline/missing JPG
+    const grd = ctx.createRadialGradient(w * 0.5, h * 0.5, 12, w * 0.5, h * 0.5, w * 0.65);
+    grd.addColorStop(0, f.stained ? '#f8fafc' : '#fbcfe8');
+    grd.addColorStop(1, f.stained ? '#cbd5e1' : '#be185d');
+    ctx.fillStyle = grd;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  // 2) Clean Scientific Phenol-Red Acidification Wash (Zero mix-blend-mode GPU stall!)
+  if (!f.stained && f.active) {
+    const acid = Math.max(0, 1 - f.ph / 100);
+    if (acid > 0.06) {
+      ctx.fillStyle = `rgba(250, 204, 21, ${(acid * 0.52).toFixed(3)})`;
+      ctx.fillRect(0, 0, w, h);
+    }
+  }
+
+  // 3) Live Animated Canvas Cells & Floating Micro-Bubbles ON TOP of JPG
+  if (f.active) {
+    // Soft drifting bubbles
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+    for (let b = 0; b < bubbles.length; b++) {
+      const bb = bubbles[b];
+      const by = ((bb.y - nowSec * bb.vy) % 1 + 1) % 1;
+      const bx = bb.x + Math.sin(nowSec * 1.4 + b) * 0.008;
+      ctx.beginPath();
+      ctx.arc(bx * w, by * h, bb.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const visibleCount = Math.max(3, Math.floor((f.confl / 100) * cells.length));
+    const isMature = (f.phase === 'differentiation' || f.phase === 'finish' || f.stained);
+
+    for (let i = 0; i < visibleCount; i++) {
+      const c = cells[i];
+      const pulse = 1 + Math.sin(nowSec * 2.2 + c.phase) * 0.04;
+      const cx = c.x * w;
+      const cy = c.y * h;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      if (!isMature) {
+        // Living translucent fibroblast overlay
+        ctx.rotate(c.ang);
+        const rx = 18 * c.scale * pulse;
+        const ry = 5.5 * c.scale * pulse;
+        ctx.beginPath();
+        ctx.moveTo(-rx, 0);
+        ctx.quadraticCurveTo(0, -ry * 1.5, rx, 0);
+        ctx.quadraticCurveTo(0, ry * 1.5, -rx, 0);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(255, 245, 250, 0.36)';
+        ctx.fill();
+        ctx.lineWidth = 1.1;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.stroke();
+
+        // Subtle glowing nucleus
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 4.2 * c.scale, 2.8 * c.scale, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(186, 230, 253, 0.68)';
+        ctx.fill();
+      } else {
+        // Living spherical adipocyte with expanding lipid droplets (reflects real G1 dose!)
+        const r = 10.5 * c.scale * pulse;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fillStyle = f.stained ? 'rgba(255,255,255,0.28)' : 'rgba(254, 243, 199, 0.28)';
+        ctx.fill();
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = f.stained ? 'rgba(185, 28, 28, 0.7)' : 'rgba(217, 119, 6, 0.72)';
+        ctx.stroke();
+
+        const oilScale = (f.oil / 100) * (1 - (f.g1 / 250) * 0.72);
+        if (oilScale > 0.08) {
+          const dr = r * 0.44 * oilScale;
+          ctx.fillStyle = f.stained ? 'rgba(220, 38, 38, 0.85)' : 'rgba(245, 158, 11, 0.85)';
+          ctx.beginPath(); ctx.arc(-r * 0.24, -r * 0.12, dr, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(r * 0.24, r * 0.16, dr * 0.82, 0, Math.PI * 2); ctx.fill();
+          // Specular highlight
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+          ctx.beginPath(); ctx.arc(-r * 0.24 - dr * 0.28, -r * 0.12 - dr * 0.28, Math.max(1, dr * 0.28), 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+  }
+
+  // 4) Critical pH Red Pulse Border (drawn on Canvas — zero CSS repaint!)
+  if (f.active && f.ph < 22) {
+    const a = 0.35 + 0.45 * Math.abs(Math.sin(nowSec * 6));
+    ctx.strokeStyle = `rgba(239, 68, 68, ${a.toFixed(2)})`;
+    ctx.lineWidth = 7;
+    ctx.strokeRect(3.5, 3.5, w - 7, h - 7);
+  }
+
+  // 5) Professional Microscope Reticle & Telemetry HUD
+  // Subtle corner vignette
+  ctx.fillStyle = 'rgba(2, 6, 23, 0.56)';
+  ctx.fillRect(6, 6, 76, 17);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = 'bold 9.5px monospace';
+  ctx.fillText(f.stained ? '200x ORO' : '200x PHASE', 11, 18);
+
+  // 50 um Scale bar (bottom-left)
+  ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
+  ctx.fillRect(6, h - 22, 62, 16);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(11, h - 10, 26, 2);
+  ctx.font = 'bold 9px monospace';
+  ctx.fillText('50μm', 40, h - 9);
+
+  // Live pH + Metric badge (bottom-right)
+  const phVal = toPhysPH(f.ph);
+  const metricTxt = f.stained
+    ? `ORO ${f.result.toFixed(0)}%`
+    : (f.phase === 'differentiation' || f.phase === 'finish')
+      ? `LIPID ${Math.floor(f.oil)}%`
+      : `pH ${phVal}`;
+  ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+  ctx.fillRect(w - 78, h - 22, 72, 16);
+  ctx.fillStyle = (!f.stained && f.ph < 25) ? '#fca5a5' : (!f.stained && f.ph < 55) ? '#fde047' : '#a7f3d0';
+  ctx.font = 'bold 10px monospace';
+  ctx.fillText(metricTxt, w - 72, h - 10);
+}
+
+/* =========================================================
+   8. BOARD CREATION & GAME LOOP
+   ========================================================= */
+function createFlaskHTML(pKey, i) {
+  const f = gameState.players[pKey].flasks[i];
+  const color = pKey === 'p1' ? '#f472b6' : '#22d3ee';
   return `
-    <div id="${pKey}-f${fIndex}" class="flask-box ${lockClass}">
-      <div class="flex justify-between items-center mb-1.5">
-        <span id="${pKey}-f${fIndex}-name" class="text-xs font-black text-white">${I18N[currentLang].flask_names[fIndex]}</span>
-        <span class="text-[10px] font-mono font-black px-2 py-0.5 rounded bg-slate-950 border border-${accent}-500/50 text-${accent}-400" id="${pKey}-f${fIndex}-stat">${t('stat_growth')}</span>
+    <div id="${pKey}-f${i}" class="flask ${f.active ? '' : 'locked'}">
+      <div class="flask-top">
+        <span id="${pKey}-f${i}-name" class="flask-name">${I18N[currentLang].flask_names[i]}</span>
+        <span id="${pKey}-f${i}-stat" class="flask-stat mono" style="color:${color}">${t('stat_growth')}</span>
       </div>
-
-      <div class="flask-view" id="${pKey}-f${fIndex}-view">
-        <canvas id="${pKey}-f${fIndex}-canvas" class="flask-canvas" width="380" height="126"></canvas>
-        <img id="${pKey}-f${fIndex}-img-growth" src="images/flask_growth.jpg" class="flask-layer-img" style="opacity:0" alt="" />
-        <img id="${pKey}-f${fIndex}-img-confl" src="images/flask_confluent.jpg" class="flask-layer-img" style="opacity:0" alt="" />
-        <img id="${pKey}-f${fIndex}-img-diff" src="images/flask_diff.jpg" class="flask-layer-img" style="opacity:0" alt="" />
-        <img id="${pKey}-f${fIndex}-img-stain" src="images/flask_stained.jpg" class="flask-layer-img" style="opacity:0" alt="" />
-        <div id="${pKey}-f${fIndex}-tint" class="flask-ph-tint"></div>
-        <div class="flask-reticle"></div>
-        <div id="${pKey}-f${fIndex}-badge" class="absolute bottom-1.5 right-2 px-2 py-0.5 rounded bg-black/70 text-[10px] font-mono font-bold text-white border border-white/20">20%</div>
+      <div class="viewport-wrap">
+        <canvas id="${pKey}-f${i}-canvas" class="viewport-canvas" width="360" height="124"></canvas>
       </div>
-
-      <div class="flex gap-3 items-center mb-2.5">
-        <div class="flex-1">
-          <div class="flex justify-between text-[10px] text-slate-300 font-bold">
-            <span data-i18n="lbl_confl">${t('lbl_confl')}</span>
-            <span id="${pKey}-f${fIndex}-confl-txt" class="font-mono">0%</span>
-          </div>
-          <div class="meter-bg"><div id="${pKey}-f${fIndex}-confl-bar" class="meter-fill bg-sky-400" style="width:0%"></div></div>
+      <div class="meters">
+        <div>
+          <div class="meter-lbl"><span data-i18n="lbl_confl">${t('lbl_confl')}</span><span id="${pKey}-f${i}-confl-txt" class="mono">0%</span></div>
+          <div class="meter-bg"><div id="${pKey}-f${i}-confl-bar" class="meter-fill" style="background:#38bdf8;"></div></div>
         </div>
-        <div class="flex-1">
-          <div class="flex justify-between text-[10px] text-slate-300 font-bold">
-            <span data-i18n="lbl_ph">${t('lbl_ph')}</span>
-            <span id="${pKey}-f${fIndex}-ph-txt" class="font-mono">100%</span>
-          </div>
-          <div class="meter-bg"><div id="${pKey}-f${fIndex}-ph-bar" class="meter-fill bg-rose-500" style="width:100%"></div></div>
+        <div>
+          <div class="meter-lbl"><span data-i18n="lbl_ph">${t('lbl_ph')}</span><span id="${pKey}-f${i}-ph-txt" class="mono">pH 7.40</span></div>
+          <div class="meter-bg"><div id="${pKey}-f${i}-ph-bar" class="meter-fill" style="background:#f43f5e;"></div></div>
         </div>
       </div>
-
-      <div class="action-grid">
-        <button id="${pKey}-f${fIndex}-btn-feed" class="btn-action bg-emerald-600 hover:bg-emerald-500" onclick="handleAction('${pKey}', ${fIndex}, 'FEED')">
+      <div class="actions">
+        <button id="${pKey}-f${i}-btn-feed" class="btn-act bg-feed" onclick="handleAction('${pKey}', ${i}, 'FEED')">
           <span data-i18n="btn_feed">${t('btn_feed')}</span>
-          <span class="btn-subtext" data-i18n="btn_feed_sub">${t('btn_feed_sub')}</span>
+          <span class="btn-sub mono" data-i18n="btn_feed_sub">${t('btn_feed_sub')}</span>
         </button>
-        <button id="${pKey}-f${fIndex}-btn-pass" class="btn-action bg-indigo-600 hover:bg-indigo-500" onclick="handleAction('${pKey}', ${fIndex}, 'PASS')">
+        <button id="${pKey}-f${i}-btn-pass" class="btn-act bg-pass" onclick="handleAction('${pKey}', ${i}, 'PASS')">
           <span data-i18n="btn_pass">${t('btn_pass')}</span>
-          <span class="btn-subtext">...</span>
+          <span class="btn-sub mono">...</span>
         </button>
-        <button id="${pKey}-f${fIndex}-btn-induce" class="btn-action bg-amber-600 hover:bg-amber-500" onclick="handleAction('${pKey}', ${fIndex}, 'INDUCE')">
+        <button id="${pKey}-f${i}-btn-induce" class="btn-act bg-induce" onclick="handleAction('${pKey}', ${i}, 'INDUCE')">
           <span data-i18n="btn_induce">${t('btn_induce')}</span>
-          <span class="btn-subtext">...</span>
+          <span class="btn-sub mono">...</span>
         </button>
-        <button id="${pKey}-f${fIndex}-btn-stain" class="btn-action bg-rose-600 hover:bg-rose-500" onclick="handleAction('${pKey}', ${fIndex}, 'STAIN')">
+        <button id="${pKey}-f${i}-btn-stain" class="btn-act bg-stain" onclick="handleAction('${pKey}', ${i}, 'STAIN')">
           <span data-i18n="btn_stain">${t('btn_stain')}</span>
-          <span class="btn-subtext">...</span>
+          <span class="btn-sub mono">...</span>
         </button>
       </div>
-    </div>
-  `;
+    </div>`;
 }
 
 function renderBoards() {
   uiCache = {
     day: document.getElementById('ui-day'),
     score: document.getElementById('ui-score'),
-    lastDay: -1,
-    lastScore: -1
+    raceP1Pct: document.getElementById('race-p1-pct'),
+    raceP1Fill: document.getElementById('race-p1-fill'),
+    raceP2Pct: document.getElementById('race-p2-pct'),
+    raceP2Fill: document.getElementById('race-p2-fill'),
+    lastDay: -1, lastScore: -1, lastR1: -1, lastR2: -1
   };
-
   ['p1', 'p2'].forEach(pKey => {
     const container = document.getElementById(`${pKey}-flasks`);
-    let html = '';
-    for (let i = 0; i < 3; i++) html += createFlaskHTML(pKey, i);
-    container.innerHTML = html;
-
+    container.innerHTML = createFlaskHTML(pKey, 0) + createFlaskHTML(pKey, 1) + createFlaskHTML(pKey, 2);
     uiCache[pKey] = {
       container,
+      syncBtn: document.getElementById(`${pKey}-sync-induce`),
       objs: [1, 2, 3, 4].map(n => document.getElementById(`${pKey}-obj-${n}`)),
       flasks: [0, 1, 2].map(i => {
-        const imgGrowth = document.getElementById(`${pKey}-f${i}-img-growth`);
-        const imgConfl = document.getElementById(`${pKey}-f${i}-img-confl`);
-        const imgDiff = document.getElementById(`${pKey}-f${i}-img-diff`);
-        const imgStain = document.getElementById(`${pKey}-f${i}-img-stain`);
-        if (FLASK_IMG_STATUS.flask_growth) imgGrowth.src = 'images/flask_growth.jpg';
-        if (FLASK_IMG_STATUS.flask_confluent) imgConfl.src = 'images/flask_confluent.jpg';
-        if (FLASK_IMG_STATUS.flask_diff) imgDiff.src = 'images/flask_diff.jpg';
-        if (FLASK_IMG_STATUS.flask_stained) imgStain.src = 'images/flask_stained.jpg';
-
-        const canvas = document.getElementById(`${pKey}-f${i}-canvas`);
+        const c = document.getElementById(`${pKey}-f${i}-canvas`);
         return {
           box: document.getElementById(`${pKey}-f${i}`),
           name: document.getElementById(`${pKey}-f${i}-name`),
           stat: document.getElementById(`${pKey}-f${i}-stat`),
-          view: document.getElementById(`${pKey}-f${i}-view`),
-          canvas,
-          ctx: canvas.getContext('2d'),
-          imgGrowth, imgConfl, imgDiff, imgStain,
-          tint: document.getElementById(`${pKey}-f${i}-tint`),
-          badge: document.getElementById(`${pKey}-f${i}-badge`),
+          ctx: c.getContext('2d', { alpha: false }),
+          w: c.width, h: c.height,
           conflTxt: document.getElementById(`${pKey}-f${i}-confl-txt`),
           conflBar: document.getElementById(`${pKey}-f${i}-confl-bar`),
           phTxt: document.getElementById(`${pKey}-f${i}-ph-txt`),
           phBar: document.getElementById(`${pKey}-f${i}-ph-bar`),
           btnFeed: document.getElementById(`${pKey}-f${i}-btn-feed`),
           btnPass: document.getElementById(`${pKey}-f${i}-btn-pass`),
-          btnPassSub: document.getElementById(`${pKey}-f${i}-btn-pass`).querySelector('.btn-subtext'),
+          btnPassSub: document.getElementById(`${pKey}-f${i}-btn-pass`).querySelector('.btn-sub'),
           btnInduce: document.getElementById(`${pKey}-f${i}-btn-induce`),
-          btnInduceSub: document.getElementById(`${pKey}-f${i}-btn-induce`).querySelector('.btn-subtext'),
+          btnInduceSub: document.getElementById(`${pKey}-f${i}-btn-induce`).querySelector('.btn-sub'),
           btnStain: document.getElementById(`${pKey}-f${i}-btn-stain`),
-          btnStainSub: document.getElementById(`${pKey}-f${i}-btn-stain`).querySelector('.btn-subtext'),
-          lastKey: '',
-          lastVisualBucket: ''
+          btnStainSub: document.getElementById(`${pKey}-f${i}-btn-stain`).querySelector('.btn-sub'),
+          lastKey: ''
         };
       })
     };
   });
 }
 
-function drawFlaskCanvas(ctx, w, h, f, seeds) {
-  const shift = Math.pow(1 - f.ph / 100, 0.72);
-  const gVal = Math.round(115 + 135 * shift);
-  const bVal = Math.round(165 * (f.ph / 100));
-
-  const bg = ctx.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, w * 0.65);
-  if (f.stained) {
-    bg.addColorStop(0, '#f8fafc');
-    bg.addColorStop(1, '#cbd5e1');
-  } else {
-    bg.addColorStop(0, `rgb(255, ${Math.min(255, gVal + 35)}, ${Math.min(255, bVal + 35)})`);
-    bg.addColorStop(1, `rgb(235, ${Math.max(40, gVal - 25)}, ${Math.max(20, bVal - 20)})`);
-  }
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, w, h);
-
-  if (!f.active) return;
-
-  const count = Math.max(4, Math.floor((f.confl / 100) * seeds.length));
-  const isMature = (f.phase === 'differentiation' || f.phase === 'finish' || f.stained);
-
-  for (let i = 0; i < count; i++) {
-    const s = seeds[i];
-    const cx = s.x * w;
-    const cy = s.y * h;
-
-    ctx.save();
-    ctx.translate(cx, cy);
-    if (!isMature) {
-      ctx.rotate(s.ang);
-      const rx = 24 * s.scale;
-      const ry = 7.5 * s.scale;
-      ctx.beginPath();
-      ctx.moveTo(-rx, 0);
-      ctx.quadraticCurveTo(0, -ry * 1.4, rx, 0);
-      ctx.quadraticCurveTo(0, ry * 1.4, -rx, 0);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(255, 240, 246, 0.72)';
-      ctx.fill();
-      ctx.lineWidth = 1.3;
-      ctx.strokeStyle = 'rgba(131, 24, 67, 0.55)';
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 5.5 * s.scale, 3.6 * s.scale, 0, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(147, 197, 253, 0.78)';
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(30, 58, 138, 0.5)';
-      ctx.lineWidth = 0.8;
-      ctx.stroke();
-    } else {
-      const r = 13 * s.scale;
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.fillStyle = f.stained ? 'rgba(254, 242, 242, 0.92)' : 'rgba(255, 251, 235, 0.88)';
-      ctx.fill();
-      ctx.lineWidth = 1.6;
-      ctx.strokeStyle = f.stained ? '#991b1b' : '#b45309';
-      ctx.stroke();
-
-      const oilFactor = (f.oil / 100) * (1 - (f.g1 / 250) * 0.65);
-      if (oilFactor > 0.08) {
-        const dropColor = f.stained ? '#dc2626' : '#f59e0b';
-        const hiColor = f.stained ? '#fca5a5' : '#fef08a';
-        const drops = [
-          [-r * 0.28, -r * 0.15, r * 0.42 * oilFactor],
-          [r * 0.25, -r * 0.12, r * 0.36 * oilFactor],
-          [0, r * 0.28, r * 0.34 * oilFactor]
-        ];
-        for (let d = 0; d < drops.length; d++) {
-          const [dx, dy, dr] = drops[d];
-          if (dr < 1.2) continue;
-          ctx.beginPath();
-          ctx.arc(dx, dy, dr, 0, Math.PI * 2);
-          ctx.fillStyle = dropColor;
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(dx - dr * 0.3, dy - dr * 0.3, dr * 0.28, 0, Math.PI * 2);
-          ctx.fillStyle = hiColor;
-          ctx.fill();
-        }
-      }
-    }
-    ctx.restore();
-  }
-}
-
-/* =========================================================
-   8. GAME LOOP, CRISIS EVENTS & AI (200ms smooth tick)
-   ========================================================= */
 function startGame(mode) {
   gameState.mode = mode;
   gameState.difficulty = document.getElementById('diff-select').value;
@@ -1449,18 +1522,20 @@ function startGame(mode) {
   gameState.lastOutcome = null;
   gameState.players = { p1: createPlayerState('p1'), p2: createPlayerState('p2') };
 
-  document.getElementById('screen-menu').style.display = 'none';
-  document.getElementById('screen-results').style.display = 'none';
-  document.getElementById('screen-game').style.display = 'flex';
+  document.getElementById('screen-menu').classList.add('hidden');
+  document.getElementById('screen-results').classList.add('hidden');
+  document.getElementById('screen-game').classList.remove('hidden');
   document.getElementById('btn-pause').innerText = '⏸';
 
   if (mode === 'pve') {
     document.getElementById('p2-name-label').innerText = t('hud_p2_ai') + ' ';
     document.getElementById('p2-board-title').innerText = t('board_p2_ai');
+    document.getElementById('race-p2-lbl').innerText = t('race_p2_ai');
     document.getElementById('btn-quiz-boost').classList.remove('hidden');
   } else {
     document.getElementById('p2-name-label').innerText = t('hud_p2_human') + ' ';
     document.getElementById('p2-board-title').innerText = t('board_p2_human');
+    document.getElementById('race-p2-lbl').innerText = t('race_p2_human');
     document.getElementById('btn-quiz-boost').classList.add('hidden');
   }
 
@@ -1469,90 +1544,68 @@ function startGame(mode) {
   setMangaSpeech(
     'preadipocyte',
     '3T3-L1 前脂肪細胞小隊員', '3T3-L1 Preadipocyte Rookie',
-    '早安研究員！今天也要在 5% CO₂ 培養箱裡努力增殖喔！融合度一到 60% 就立刻點擊 PASSAGE 分瓶吧！',
-    'Good morning Researcher! Let\'s proliferate in our 5% CO₂ incubator! Hit PASSAGE right at 60% confluency!',
+    '早安研究員！今天也要在 5% CO₂ 培養箱裡努力增殖喔！融合度一到 60% 就立刻按 PASSAGE 或 [Q] 分瓶吧！',
+    'Good morning Researcher! Let\'s proliferate in our 5% CO₂ incubator! Hit PASSAGE or [Q] right at 60% confluency!',
     'DAY 1 START!'
   );
 
-  clearInterval(gameLoopInterval);
-  clearInterval(dayLoopInterval);
-  clearInterval(aiLoopInterval);
-  clearInterval(secondLoopInterval);
-
-  gameLoopInterval = setInterval(gameTick, 200);
-  dayLoopInterval = setInterval(dayTick, 4000);
-  secondLoopInterval = setInterval(secondTick, 1000);
-  if (mode === 'pve') aiLoopInterval = setInterval(aiTick, 950);
-
-  updateUI(true);
-}
-
-function togglePause() {
-  if (!gameState.running) return;
-  gameState.paused = !gameState.paused;
-  document.getElementById('btn-pause').innerText = gameState.paused ? '▶' : '⏸';
+  dayAccum = 0; secAccum = 0; aiAccum = 0;
+  lastFrameTime = performance.now();
+  lastCanvasDraw = 0;
+  if (rafId) cancelAnimationFrame(rafId);
+  updateDOM(true);
+  rafId = requestAnimationFrame(mainLoop);
 }
 
 function isFrozen() {
   return !gameState.running || gameState.paused || gameState.pausedByModal;
 }
 
-function secondTick() {
-  if (isFrozen()) return;
-
-  if (gameState.quizCooldown > 0) gameState.quizCooldown--;
-
-  if (gameState.activeCrisis) {
-    gameState.activeCrisis.leftSec--;
-    if (gameState.activeCrisis.leftSec <= 0) {
-      gameState.activeCrisis = null;
-    }
-    renderCurrentCrisis();
-  } else if (gameState.eventsEnabled && gameState.day >= 3 && gameState.day <= 21 && Math.random() < 0.085) {
-    triggerLabCrisis();
-  }
-  updateQuizButton();
+function togglePause() {
+  if (!gameState.running) return;
+  gameState.paused = !gameState.paused;
+  document.getElementById('btn-pause').innerText = gameState.paused ? '▶' : '⏸';
+  if (!gameState.paused) lastFrameTime = performance.now();
 }
 
-function triggerLabCrisis() {
-  if (Math.random() < 0.65) {
-    gameState.activeCrisis = {
-      type: 'co2', mult: 1.55, leftSec: 6,
-      titleTC: '⚠️ 突發危機：CO₂ 培養箱氣壓漂移 (Henderson-Hasselbalch 失衡)！',
-      titleEN: '⚠️ LAB CRISIS: CO₂ Incubator Drift (Bicarbonate Buffer Imbalance)!',
-      descTC: '乳酸酸化速度暫時提升 1.55x！盯緊酚紅顏色並及時點擊 FEED！',
-      descEN: 'Acidification rate temporarily surged 1.55x! Watch phenol red & FEED promptly!'
-    };
-    playSfx('alarm');
-    setMangaSpeech(
-      'acid_crisis',
-      '乳酸酸化警報！', 'Lactic Acidosis Alert!',
-      '嗚哇哇！CO₂ 濃度飄移，乳酸和 H⁺ 湧出來了！快換新鮮 DMEM 救救我們啊！',
-      'Whoa!! CO₂ drifted and glycolytic H⁺ is flooding the flask! FEED fresh DMEM now!',
-      'CRISIS!'
-    );
-  } else {
-    gameState.activeCrisis = {
-      type: 'igf', mult: 0.75, growthBoost: 1.45, leftSec: 6,
-      titleTC: '✨ 實驗室增益：新鮮批次 FBS 富含 IGF-1 生長因子！',
-      titleEN: '✨ LAB BONUS: High-Potency FBS Lot Rich in IGF-1!',
-      descTC: '細胞增殖速度暫時加速 1.45x，酸化減緩 25%！把握黃金窗口！',
-      descEN: 'Cell proliferation boosted 1.45x with 25% slower acidification! Seize the lead!'
-    };
-    playSfx('correct');
-    setMangaSpeech(
-      'preadipocyte',
-      '3T3-L1 前脂肪細胞小隊員', '3T3-L1 Preadipocyte Rookie',
-      '太棒了！這批胎牛血清 (FBS) 滿滿都是生長因子，我們正在全速分裂中！',
-      'Awesome! This FBS batch is loaded with growth factors — mitosis at full speed!',
-      'IGF-1 BUFF!'
-    );
+// Single unified requestAnimationFrame loop — ZERO setInterval pile-ups!
+function mainLoop(now) {
+  if (!gameState.running) return;
+  const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
+  lastFrameTime = now;
+
+  if (!isFrozen()) {
+    stepPhysics(dt);
+    dayAccum += dt;
+    secAccum += dt;
+    if (gameState.mode === 'pve') aiAccum += dt;
+
+    if (secAccum >= 1.0) { secAccum -= 1.0; onSecondTick(); }
+    if (dayAccum >= 4.0) { dayAccum -= 4.0; onDayTick(); }
+    if (gameState.mode === 'pve' && aiAccum >= 0.95) { aiAccum -= 0.95; onAiTick(); }
+
+    updateDOM(false);
   }
-  renderCurrentCrisis();
+
+  // Smooth ~24 FPS Canvas rendering (plenty smooth for cell microscopy, ultra-low CPU/GPU load)
+  if (now - lastCanvasDraw >= 42) {
+    lastCanvasDraw = now;
+    const nowSec = now * 0.001;
+    ['p1', 'p2'].forEach(pKey => {
+      const p = gameState.players[pKey];
+      const cache = uiCache[pKey];
+      if (!cache) return;
+      for (let i = 0; i < 3; i++) {
+        const fc = cache.flasks[i];
+        drawHybridFlask(fc.ctx, fc.w, fc.h, p.flasks[i], p.cells[i], p.bubbles[i], nowSec);
+      }
+    });
+  }
+
+  rafId = requestAnimationFrame(mainLoop);
 }
 
-function gameTick() {
-  if (isFrozen()) return;
+function stepPhysics(dt) {
   const diffMult = gameState.difficulty === 'hard' ? 1.4 : 1.0;
   const crisisPhMult = (gameState.activeCrisis && gameState.activeCrisis.mult) ? gameState.activeCrisis.mult : 1.0;
   const crisisGrowthMult = (gameState.activeCrisis && gameState.activeCrisis.growthBoost) ? gameState.activeCrisis.growthBoost : 1.0;
@@ -1560,292 +1613,103 @@ function gameTick() {
   ['p1', 'p2'].forEach(pKey => {
     const p = gameState.players[pKey];
     if (p.failed || p.finished) return;
+    let allDead = true, anyActive = false;
 
-    let allDead = true;
-    let anyActive = false;
-
-    p.flasks.forEach(f => {
-      if (!f.active) return;
+    for (let i = 0; i < 3; i++) {
+      const f = p.flasks[i];
+      if (!f.active) continue;
       anyActive = true;
 
+      // Exact kinetic equivalence to original (150ms tick -> per-second rate)
       const phMult = pKey === 'p1' ? diffMult * crisisPhMult : diffMult;
-      const baseDrop = (f.confl / 800 + 0.08) * phMult * 1.333;
-      f.ph = Math.max(0, f.ph - baseDrop);
+      const dropPerSec = ((f.confl / 800) + 0.08) * phMult / 0.15;
+      f.ph = Math.max(0, f.ph - dropPerSec * dt);
 
       if (f.phase === 'growth') {
         const gMult = pKey === 'p1' ? crisisGrowthMult : 1.0;
-        f.confl = Math.min(100, f.confl + f.growthRate * gMult);
-      }
-
-      if (f.phase === 'differentiation') {
+        f.confl = Math.min(100, f.confl + (0.9 / 0.15) * gMult * dt);
+      } else if (f.phase === 'differentiation') {
         const inhibition = (f.g1 / 100) * 0.75;
-        f.oil = Math.min(100, f.oil + (1.2 - inhibition) * 0.4);
+        f.oil = Math.min(100, f.oil + ((1.2 - inhibition) * 0.3 / 0.15) * dt);
       }
 
       if (f.ph >= 5) allDead = false;
-    });
+    }
 
     if (anyActive && allDead) failPlayer(pKey);
   });
+}
+
+function onSecondTick() {
+  if (gameState.quizCooldown > 0) gameState.quizCooldown--;
+  if (gameState.activeCrisis) {
+    gameState.activeCrisis.leftSec--;
+    if (gameState.activeCrisis.leftSec <= 0) gameState.activeCrisis = null;
+    renderCurrentCrisis();
+  } else if (gameState.eventsEnabled && gameState.day >= 3 && gameState.day <= 21 && Math.random() < 0.085) {
+    triggerLabCrisis();
+  }
 
   const p1Low = gameState.players.p1.flasks.some(f => f.active && f.ph < 22);
-  if (p1Low && Math.random() < 0.09) {
+  if (p1Low && Math.random() < 0.45) {
     setMangaSpeech(
-      'acid_crisis',
-      '乳酸酸化警報！', 'Lactic Acidosis Alert!',
-      '酚紅變黃了 (pH < 6.8)！再不點擊 FEED 更換新鮮培養基，Caspase-3 凋亡就要啟動啦！',
-      'Phenol red turned yellow (pH < 6.8)! Click FEED now before Caspase-3 apoptosis triggers!',
+      'acid_crisis', '乳酸酸化警報！', 'Lactic Acidosis Alert!',
+      '酚紅變黃了 (pH < 6.65)！快點擊 FEED 更換新鮮 DMEM，否則細胞將發生凋亡！',
+      'Phenol red turned yellow (pH < 6.65)! Click FEED now before apoptosis triggers!',
       'pH DANGER!'
     );
   }
-
-  updateUI(false);
 }
 
-function dayTick() {
-  if (isFrozen()) return;
+function onDayTick() {
   gameState.day++;
-
   ['p1', 'p2'].forEach(pKey => {
-    const p = gameState.players[pKey];
-    p.flasks.forEach(f => {
+    gameState.players[pKey].flasks.forEach(f => {
       if (f.phase === 'differentiation') {
         f.diffDays++;
         if (f.diffDays >= 10) f.phase = 'finish';
       }
     });
   });
-
   if (gameState.day > MAX_DAYS) endGame('timeup');
 }
 
-window.handleAction = function (pKey, fIndex, action) {
-  if (isFrozen()) return;
-  const p = gameState.players[pKey];
-  if (p.failed || p.finished) return;
-  const f = p.flasks[fIndex];
-
-  if (action === 'FEED') {
-    f.ph = 100;
-    if (pKey === 'p1') {
-      gameState.score += 15;
-      playSfx('feed');
-      setMangaSpeech(
-        'preadipocyte',
-        '3T3-L1 前脂肪細胞小隊員', '3T3-L1 Preadipocyte Rookie',
-        '呼～新鮮的高糖 DMEM + NaHCO₃ 緩衝液進來了！pH 回到健康的粉紅色 7.4！',
-        'Phew! Fresh high-glucose DMEM + NaHCO₃ restored healthy pink pH 7.4!',
-        'pH RESTORED'
-      );
-    }
-  } else if (action === 'PASS') {
-    const next = p.flasks.find(fl => !fl.active);
-    if (next) {
-      next.active = true;
-      next.confl = 20;
-      next.ph = 100;
-      f.confl = 20;
-      if (pKey === 'p1') {
-        gameState.score += 60;
-        playSfx('pass');
-        triggerShout(t('shout_pass'), 'bg-indigo-500 text-white');
-        setMangaSpeech(
-          'preadipocyte',
-          '3T3-L1 前脂肪細胞小隊員', '3T3-L1 Preadipocyte Rookie',
-          'Trypsin-EDTA 消化分瓶完成！成功擴張出新實驗組，繼續朝三瓶 100% 接觸抑制邁進！',
-          'Trypsin-EDTA subculture complete! New experimental flask unlocked — push for 100% confluency!',
-          'PASSAGE!'
-        );
-      }
-    }
-  } else if (action === 'INDUCE') {
-    f.phase = 'differentiation';
-    f.diffDays = 0;
-    f.ph = 100;
-    if (pKey === 'p1') {
-      gameState.score += 80;
-      playSfx('induce');
-      triggerShout(t('shout_induce'), 'bg-amber-400 text-slate-950');
-      if (f.g1 > 0) {
-        setMangaSpeech(
-          'gper_commander',
-          'GPER 膜受體指揮官', 'Commander GPER',
-          `偵測到 ${f.g1} nM 特異性激動劑 G1！啟動七次跨膜 GPCR 非基因組護盾，經 ERK1/2 壓制 PPARγ 脂質合成！`,
-          `${f.g1} nM selective agonist G1 detected! Deploying 7-TM GPCR barrier via ERK1/2 to suppress PPARγ lipogenesis!`,
-          `G1 ${f.g1} nM`
-        );
-      } else {
-        setMangaSpeech(
-          'adipocyte',
-          '成熟脂肪細胞 (對照組)', 'Mature Adipocyte (Control)',
-          'MDI 誘導成功！IBMX、地塞米松與胰島素聯手喚醒 PPARγ 與 C/EBPα，準備合成金色三酸甘油酯脂滴！',
-          'MDI induction live! IBMX, Dex & Insulin awakened PPARγ/C/EBPα — synthesizing golden triglyceride droplets!',
-          'PPARγ ON!'
-        );
-      }
-    }
-  } else if (action === 'STAIN') {
-    f.stained = true;
-    f.result = f.oil * (1 - f.g1 / 250);
-    if (pKey === 'p1') {
-      gameState.score += 120;
-      playSfx('stain');
-      triggerShout(t('shout_stain'), 'bg-rose-500 text-white');
-      setMangaSpeech(
-        'adipocyte',
-        '成熟脂肪細胞', 'Mature Adipocyte',
-        `油紅 O (ORO) 染色完成！親脂性重氮染料精準標定中性脂滴，此組定量結果為 ${f.result.toFixed(1)}%！`,
-        `Oil Red O stain complete! Lysochrome dye quantified neutral lipids at ${f.result.toFixed(1)}%!`,
-        'ORO 500nm'
-      );
-    }
-    checkWinCondition(pKey);
+function triggerLabCrisis() {
+  if (Math.random() < 0.65) {
+    gameState.activeCrisis = {
+      type: 'co2', mult: 1.55, leftSec: 6,
+      titleTC: '⚠️ 突發危機：CO₂ 培養箱氣壓漂移！',
+      titleEN: '⚠️ LAB CRISIS: CO₂ Incubator Drift!',
+      descTC: '乳酸酸化速度暫時提升 1.55x！盯緊酚紅顏色並及時換液！',
+      descEN: 'Acidification surged 1.55x! Watch phenol red & FEED promptly!'
+    };
+    playSfx('alarm');
+    setMangaSpeech(
+      'acid_crisis', '乳酸酸化警報！', 'Lactic Acidosis Alert!',
+      'CO₂ 濃度飄移，乳酸和 H⁺ 正在湧出！快換新鮮 DMEM 穩住 pH！',
+      'CO₂ drifted and glycolytic H⁺ is surging! FEED fresh DMEM now!', 'CRISIS!'
+    );
+  } else {
+    gameState.activeCrisis = {
+      type: 'igf', mult: 0.75, growthBoost: 1.45, leftSec: 6,
+      titleTC: '✨ 實驗室增益：高活性 FBS 富含 IGF-1！',
+      titleEN: '✨ LAB BONUS: High-Potency FBS Rich in IGF-1!',
+      descTC: '細胞增殖加速 1.45x，酸化減緩 25%！把握機會！',
+      descEN: 'Proliferation boosted 1.45x with 25% slower acidification!'
+    };
+    playSfx('correct');
+    setMangaSpeech(
+      'preadipocyte', '3T3-L1 前脂肪細胞小隊員', '3T3-L1 Preadipocyte Rookie',
+      '太棒了！這批胎牛血清富含生長因子，我們正在全速分裂！',
+      'Awesome! This FBS lot is rich in growth factors — dividing at full speed!', 'IGF-1 BUFF!'
+    );
   }
-  updateUI(true);
-};
-
-function updateUI(forceAll = false) {
-  if (!uiCache.day) return;
-  if (uiCache.lastDay !== gameState.day) {
-    uiCache.day.innerText = gameState.day;
-    uiCache.lastDay = gameState.day;
-  }
-  if (uiCache.lastScore !== gameState.score) {
-    uiCache.score.innerText = gameState.score;
-    uiCache.lastScore = gameState.score;
-  }
-  updateQuizButton();
-
-  const hasAnimeFlaskArt = FLASK_IMG_STATUS.flask_growth && FLASK_IMG_STATUS.flask_confluent && FLASK_IMG_STATUS.flask_diff && FLASK_IMG_STATUS.flask_stained;
-
-  ['p1', 'p2'].forEach(pKey => {
-    const p = gameState.players[pKey];
-    const cache = uiCache[pKey];
-    if (!cache) return;
-    if (p.failed) {
-      cache.container.style.filter = 'grayscale(1) brightness(0.35)';
-      return;
-    }
-
-    const numActive = p.flasks.filter(f => f.active).length;
-    const all100 = numActive === 3 && p.flasks.every(f => f.confl >= 98);
-    const allInduced = numActive === 3 && p.flasks.every(f => f.phase === 'differentiation' || f.phase === 'finish');
-    const allStained = p.flasks.every(f => f.stained);
-
-    setObj(cache.objs[0], numActive === 3, true);
-    setObj(cache.objs[1], all100, numActive === 3);
-    setObj(cache.objs[2], allInduced, all100);
-    setObj(cache.objs[3], allStained, allInduced);
-
-    const isAiLocked = (gameState.mode === 'pve' && pKey === 'p2');
-
-    for (let i = 0; i < 3; i++) {
-      const f = p.flasks[i];
-      const fc = cache.flasks[i];
-      const conflInt = Math.floor(f.confl);
-      const phInt = Math.floor(f.ph);
-      const oilInt = Math.floor(f.oil);
-
-      const stateKey = `${f.active}|${conflInt}|${phInt}|${f.phase}|${f.diffDays}|${f.stained}|${numActive}|${all100}|${currentLang}`;
-      if (!forceAll && fc.lastKey === stateKey) continue;
-      fc.lastKey = stateKey;
-
-      fc.box.className = f.active ? 'flask-box' : 'flask-box flask-locked';
-      fc.conflTxt.innerText = `${conflInt}%`;
-      fc.conflBar.style.width = `${conflInt}%`;
-      fc.phTxt.innerText = `${phInt}%`;
-      fc.phBar.style.width = `${phInt}%`;
-
-      if (f.ph < 20 && f.active) fc.view.classList.add('danger-flash');
-      else fc.view.classList.remove('danger-flash');
-
-      fc.btnFeed.disabled = !f.active || isAiLocked;
-
-      if (numActive >= 3) {
-        fc.btnPass.disabled = true; fc.btnPassSub.innerText = t('sub_max');
-      } else if (f.confl < 60) {
-        fc.btnPass.disabled = true; fc.btnPassSub.innerText = t('sub_need60');
-      } else {
-        fc.btnPass.disabled = isAiLocked; fc.btnPassSub.innerText = t('sub_ready');
-      }
-
-      if (f.phase !== 'growth') {
-        fc.btnInduce.disabled = true; fc.btnInduceSub.innerText = t('sub_done');
-      } else if (!all100) {
-        fc.btnInduce.disabled = true; fc.btnInduceSub.innerText = t('sub_need100');
-      } else {
-        fc.btnInduce.disabled = isAiLocked; fc.btnInduceSub.innerText = t('sub_ready');
-      }
-
-      if (f.stained) {
-        fc.btnStain.disabled = true; fc.btnStainSub.innerText = t('sub_done');
-      } else if (f.phase !== 'finish') {
-        fc.btnStain.disabled = true; fc.btnStainSub.innerText = t('sub_wait10');
-      } else {
-        fc.btnStain.disabled = isAiLocked; fc.btnStainSub.innerText = t('sub_ready');
-      }
-
-      let statText = f.stained ? t('stat_stained') : (f.phase === 'finish' ? t('stat_finish') : t('stat_growth'));
-      if (f.phase === 'differentiation') statText = `${t('stat_day')} ${f.diffDays}/10`;
-      fc.stat.innerText = statText;
-
-      fc.badge.innerText = f.stained
-        ? `ORO: ${f.result.toFixed(0)}%`
-        : (f.phase === 'differentiation' || f.phase === 'finish')
-          ? `LIPID: ${oilInt}%`
-          : `CONFL: ${conflInt}%`;
-
-      const visBucket = `${f.active}|${Math.floor(conflInt/4)}|${Math.floor(phInt/4)}|${Math.floor(oilInt/5)}|${f.phase}|${f.stained}|${hasAnimeFlaskArt}`;
-      if (forceAll || fc.lastVisualBucket !== visBucket) {
-        fc.lastVisualBucket = visBucket;
-
-        if (hasAnimeFlaskArt) {
-          fc.canvas.style.display = 'none';
-          if (f.stained) {
-            fc.imgGrowth.style.opacity = '0';
-            fc.imgConfl.style.opacity = '0';
-            fc.imgDiff.style.opacity = '0';
-            fc.imgStain.style.opacity = '1';
-            fc.tint.style.opacity = '0';
-          } else if (f.phase === 'differentiation' || f.phase === 'finish') {
-            const diffRatio = Math.min(1, 0.25 + (f.oil / 100) * 0.75 * (1 - (f.g1 / 250) * 0.45));
-            fc.imgGrowth.style.opacity = '0';
-            fc.imgConfl.style.opacity = '1';
-            fc.imgDiff.style.opacity = diffRatio.toFixed(2);
-            fc.imgStain.style.opacity = '0';
-            const acid = Math.max(0, 1 - f.ph / 100);
-            fc.tint.style.backgroundColor = '#facc15';
-            fc.tint.style.opacity = (acid * 0.72).toFixed(2);
-          } else {
-            const conflRatio = Math.max(0, Math.min(1, (f.confl - 25) / 70));
-            fc.imgGrowth.style.opacity = '1';
-            fc.imgConfl.style.opacity = conflRatio.toFixed(2);
-            fc.imgDiff.style.opacity = '0';
-            fc.imgStain.style.opacity = '0';
-            const acid = Math.max(0, 1 - f.ph / 100);
-            fc.tint.style.backgroundColor = '#facc15';
-            fc.tint.style.opacity = (acid * 0.78).toFixed(2);
-          }
-        } else {
-          fc.canvas.style.display = 'block';
-          drawFlaskCanvas(fc.ctx, fc.canvas.width, fc.canvas.height, f, p.seeds[i]);
-        }
-      }
-    }
-  });
+  renderCurrentCrisis();
 }
 
-function setObj(el, isDone, isActive) {
-  if (!el) return;
-  const cls = `check-item ${isDone ? 'done' : ''} ${isActive && !isDone ? 'active' : ''}`;
-  if (el.className !== cls) el.className = cls;
-}
-
-function aiTick() {
-  if (isFrozen() || gameState.mode !== 'pve') return;
+function onAiTick() {
   const ai = gameState.players.p2;
   if (ai.failed || ai.finished) return;
-
   const numActive = ai.flasks.filter(f => f.active).length;
   const all100 = numActive === 3 && ai.flasks.every(f => f.confl >= 98);
 
@@ -1858,149 +1722,294 @@ function aiTick() {
   if (all100 && ai.flasks[0].phase === 'growth') {
     for (let i = 0; i < 3; i++) handleAction('p2', i, 'INDUCE');
     setMangaSpeech(
-      'dr_cheng',
-      '鄭博士 (勁敵 AI)', 'Dr. Cheng (Rival AI)',
-      '哼，我的三個平行組已經同步進入 MDI + G1 分化期了。你的數據趕得上截稿日嗎？',
-      'Hmph. All three of my flasks have entered synchronized MDI + G1 differentiation. Can you keep up?',
-      'RIVAL LEAD!'
+      'dr_cheng', '鄭博士 (勁敵 AI)', 'Dr. Cheng (Rival AI)',
+      '我的三個平行組已經同步進入 MDI + G1 分化期了。你跟得上進度嗎？',
+      'All three of my flasks entered synchronized MDI + G1 differentiation. Can you keep up?', 'RIVAL LEAD!'
     );
     return;
   }
   if (numActive < 3) {
-    const source = ai.flasks.find(f => f.active && f.confl > 80);
-    if (source) { handleAction('p2', source.id, 'PASS'); return; }
+    const src = ai.flasks.find(f => f.active && f.confl > 80);
+    if (src) { handleAction('p2', src.id, 'PASS'); return; }
   }
 }
+
+window.syncInduceAll = function (pKey) {
+  if (isFrozen()) return;
+  const p = gameState.players[pKey];
+  const ready = p.flasks.every(f => f.active && f.confl >= 98 && f.phase === 'growth');
+  if (!ready) return;
+  for (let i = 0; i < 3; i++) handleAction(pKey, i, 'INDUCE', i === 2);
+};
+
+window.handleAction = function (pKey, fIndex, action, silentBatch = false) {
+  if (isFrozen()) return;
+  const p = gameState.players[pKey];
+  if (p.failed || p.finished) return;
+  const f = p.flasks[fIndex];
+
+  if (action === 'FEED') {
+    const wasOptimal = (f.ph >= 35 && f.ph <= 65); // pH 6.75 - 7.05
+    f.ph = 100;
+    if (pKey === 'p1') {
+      if (wasOptimal) {
+        gameState.score += 30;
+        playSfx('optimal');
+        showToast(t('shout_optimal'), '#10b981', '#020617');
+      } else {
+        gameState.score += 10;
+        playSfx('feed');
+      }
+      setMangaSpeech(
+        'preadipocyte', '3T3-L1 前脂肪細胞小隊員', '3T3-L1 Preadipocyte Rookie',
+        '新鮮的高糖 DMEM + NaHCO₃ 緩衝液進來了！pH 回到健康的 7.40！',
+        'Fresh high-glucose DMEM + NaHCO₃ restored healthy pink pH 7.40!', 'pH 7.40'
+      );
+    }
+  } else if (action === 'PASS') {
+    const next = p.flasks.find(fl => !fl.active);
+    if (next && f.confl >= 60) {
+      next.active = true; next.confl = 20; next.ph = 100; f.confl = 20;
+      if (pKey === 'p1') {
+        gameState.score += 60;
+        playSfx('pass');
+        showToast(t('shout_pass'), '#6366f1', '#ffffff');
+        setMangaSpeech(
+          'preadipocyte', '3T3-L1 前脂肪細胞小隊員', '3T3-L1 Preadipocyte Rookie',
+          'Trypsin-EDTA 消化分瓶完成！成功擴張出新實驗組，繼續朝三瓶 100% 接觸抑制邁進！',
+          'Trypsin-EDTA subculture complete! New flask unlocked — push for 100% confluency!', 'PASSAGE!'
+        );
+      }
+    }
+  } else if (action === 'INDUCE') {
+    const all100 = p.flasks.every(fl => fl.active && fl.confl >= 98);
+    if (f.phase === 'growth' && all100) {
+      f.phase = 'differentiation'; f.diffDays = 0; f.ph = 100;
+      if (pKey === 'p1' && !silentBatch) {
+        gameState.score += 80;
+        playSfx('induce');
+        showToast(t('shout_induce'), '#f59e0b', '#020617');
+        if (f.g1 > 0) {
+          setMangaSpeech(
+            'gper_commander', 'GPER 膜受體指揮官', 'Commander GPER',
+            `偵測到 ${f.g1} nM 特異性激動劑 G1！啟動七次跨膜 GPCR 非基因組護盾，經 ERK1/2 壓制 PPARγ 脂質合成！`,
+            `${f.g1} nM selective agonist G1 detected! Deploying 7-TM GPCR barrier via ERK1/2 to suppress PPARγ lipogenesis!`,
+            `G1 ${f.g1} nM`
+          );
+        } else {
+          setMangaSpeech(
+            'adipocyte', '成熟脂肪細胞 (對照組)', 'Mature Adipocyte (Control)',
+            'MDI 誘導成功！IBMX、地塞米松與胰島素聯手喚醒 PPARγ 與 C/EBPα，開始合成金色脂滴！',
+            'MDI induction live! IBMX, Dex & Insulin awakened PPARγ/C/EBPα — synthesizing golden lipid droplets!', 'PPARγ ON!'
+          );
+        }
+      }
+    }
+  } else if (action === 'STAIN') {
+    if (f.phase === 'finish' && !f.stained) {
+      f.stained = true;
+      f.result = f.oil * (1 - f.g1 / 250);
+      if (pKey === 'p1') {
+        gameState.score += 120;
+        playSfx('stain');
+        showToast(t('shout_stain'), '#e11d48', '#ffffff');
+        setMangaSpeech(
+          'adipocyte', '成熟脂肪細胞', 'Mature Adipocyte',
+          `油紅 O (ORO) 染色完成！此組中性脂滴定量結果為 ${f.result.toFixed(1)}%！`,
+          `Oil Red O stain complete! Neutral lipid quantification: ${f.result.toFixed(1)}%!`, 'ORO 500nm'
+        );
+      }
+      checkWinCondition(pKey);
+    }
+  }
+  updateDOM(true);
+};
+
+function updateDOM(forceAll = false) {
+  if (!uiCache.day) return;
+  if (uiCache.lastDay !== gameState.day) { uiCache.day.innerText = gameState.day; uiCache.lastDay = gameState.day; }
+  if (uiCache.lastScore !== gameState.score) { uiCache.score.innerText = gameState.score; uiCache.lastScore = gameState.score; }
+
+  const r1 = calcProgress(gameState.players.p1);
+  const r2 = calcProgress(gameState.players.p2);
+  if (uiCache.lastR1 !== r1) { uiCache.raceP1Pct.innerText = `${r1}%`; uiCache.raceP1Fill.style.width = `${r1}%`; uiCache.lastR1 = r1; }
+  if (uiCache.lastR2 !== r2) { uiCache.raceP2Pct.innerText = `${r2}%`; uiCache.raceP2Fill.style.width = `${r2}%`; uiCache.lastR2 = r2; }
+
+  // Quiz button
+  if (gameState.mode === 'pve') {
+    const btn = document.getElementById('btn-quiz-boost');
+    const txt = document.getElementById('quiz-btn-txt');
+    btn.disabled = gameState.quizCooldown > 0;
+    btn.style.opacity = gameState.quizCooldown > 0 ? '0.55' : '1';
+    txt.innerText = gameState.quizCooldown <= 0 ? t('quiz_ready') : `${t('quiz_charging')} (${gameState.quizCooldown}s)`;
+  }
+
+  ['p1', 'p2'].forEach(pKey => {
+    const p = gameState.players[pKey];
+    const cache = uiCache[pKey];
+    if (!cache) return;
+    if (p.failed) { cache.container.style.filter = 'grayscale(1) brightness(0.35)'; return; }
+
+    const numActive = p.flasks.filter(f => f.active).length;
+    const all100 = numActive === 3 && p.flasks.every(f => f.confl >= 98);
+    const allGrowth100 = all100 && p.flasks.every(f => f.phase === 'growth');
+    const allInduced = numActive === 3 && p.flasks.every(f => f.phase === 'differentiation' || f.phase === 'finish');
+    const allStained = p.flasks.every(f => f.stained);
+    const isAiLocked = (gameState.mode === 'pve' && pKey === 'p2');
+
+    // Sync Induce All CTA
+    if (allGrowth100 && !isAiLocked) cache.syncBtn.classList.remove('hidden');
+    else cache.syncBtn.classList.add('hidden');
+
+    setObj(cache.objs[0], numActive === 3, true);
+    setObj(cache.objs[1], all100, numActive === 3);
+    setObj(cache.objs[2], allInduced, all100);
+    setObj(cache.objs[3], allStained, allInduced);
+
+    for (let i = 0; i < 3; i++) {
+      const f = p.flasks[i];
+      const fc = cache.flasks[i];
+      const conflInt = Math.floor(f.confl);
+      const phInt = Math.floor(f.ph);
+
+      const key = `${f.active}|${conflInt}|${phInt}|${f.phase}|${f.diffDays}|${f.stained}|${numActive}|${all100}|${currentLang}`;
+      if (!forceAll && fc.lastKey === key) continue;
+      fc.lastKey = key;
+
+      fc.box.className = f.active ? 'flask' : 'flask locked';
+      fc.conflTxt.innerText = `${conflInt}%`;
+      fc.conflBar.style.width = `${conflInt}%`;
+      fc.phTxt.innerText = `pH ${toPhysPH(f.ph)}`;
+      fc.phBar.style.width = `${phInt}%`;
+      fc.phBar.style.background = phInt < 25 ? '#ef4444' : phInt < 55 ? '#f59e0b' : '#f43f5e';
+
+      fc.btnFeed.disabled = !f.active || isAiLocked;
+
+      if (numActive >= 3) { fc.btnPass.disabled = true; fc.btnPassSub.innerText = t('sub_max'); }
+      else if (f.confl < 60) { fc.btnPass.disabled = true; fc.btnPassSub.innerText = t('sub_need60'); }
+      else { fc.btnPass.disabled = isAiLocked; fc.btnPassSub.innerText = t('sub_ready'); }
+
+      if (f.phase !== 'growth') { fc.btnInduce.disabled = true; fc.btnInduceSub.innerText = t('sub_done'); }
+      else if (!all100) { fc.btnInduce.disabled = true; fc.btnInduceSub.innerText = t('sub_need100'); }
+      else { fc.btnInduce.disabled = isAiLocked; fc.btnInduceSub.innerText = t('sub_ready'); }
+
+      if (f.stained) { fc.btnStain.disabled = true; fc.btnStainSub.innerText = t('sub_done'); }
+      else if (f.phase !== 'finish') { fc.btnStain.disabled = true; fc.btnStainSub.innerText = t('sub_wait10'); }
+      else { fc.btnStain.disabled = isAiLocked; fc.btnStainSub.innerText = t('sub_ready'); }
+
+      let st = f.stained ? t('stat_stained') : (f.phase === 'finish' ? t('stat_finish') : t('stat_growth'));
+      if (f.phase === 'differentiation') st = `${t('stat_day')} ${f.diffDays}/10`;
+      fc.stat.innerText = st;
+    }
+  });
+}
+
+function setObj(el, done, active) {
+  const cls = `obj-item ${done ? 'done' : ''} ${active && !done ? 'active' : ''}`;
+  if (el.className !== cls) el.className = cls;
+}
+
+// Keyboard Shortcuts (P1)
+document.addEventListener('keydown', e => {
+  if (!gameState.running || gameState.pausedByModal) return;
+  if (e.code === 'Space') { e.preventDefault(); togglePause(); return; }
+  if (gameState.paused) return;
+  const k = e.key.toLowerCase();
+  if (k === '1') handleAction('p1', 0, 'FEED');
+  else if (k === '2') handleAction('p1', 1, 'FEED');
+  else if (k === '3') handleAction('p1', 2, 'FEED');
+  else if (k === 'q') {
+    const src = gameState.players.p1.flasks.find(f => f.active && f.confl >= 60);
+    if (src) handleAction('p1', src.id, 'PASS');
+  } else if (k === 'w') {
+    syncInduceAll('p1');
+  } else if (k === 'e') {
+    const fin = gameState.players.p1.flasks.find(f => f.phase === 'finish' && !f.stained);
+    if (fin) handleAction('p1', fin.id, 'STAIN');
+  }
+});
 
 /* =========================================================
    9. QUIZ MODAL (Fully Reactive Bilingual)
    ========================================================= */
-function updateQuizButton() {
-  const btn = document.getElementById('btn-quiz-boost');
-  const txt = document.getElementById('quiz-btn-txt');
-  if (gameState.mode !== 'pve') return;
-  if (gameState.quizCooldown <= 0) {
-    btn.disabled = false;
-    btn.classList.remove('opacity-50', 'cursor-not-allowed');
-    txt.innerText = t('quiz_ready');
-  } else {
-    btn.disabled = true;
-    btn.classList.add('opacity-50', 'cursor-not-allowed');
-    txt.innerText = `${t('quiz_charging')} (${gameState.quizCooldown}s)`;
-  }
-}
-
 function openQuizModal() {
   if (!gameState.running || gameState.quizCooldown > 0) return;
   gameState.pausedByModal = true;
-
   if (gameState.usedQuizIdx.length >= QUIZ_BANK.length) gameState.usedQuizIdx = [];
-  const pool = QUIZ_BANK.map((_, idx) => idx).filter(idx => !gameState.usedQuizIdx.includes(idx));
+  const pool = QUIZ_BANK.map((_, i) => i).filter(i => !gameState.usedQuizIdx.includes(i));
   const pick = pool[Math.floor(Math.random() * pool.length)];
   gameState.usedQuizIdx.push(pick);
-
-  const order = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
-  activeQuizState = { qIdx: pick, order, answered: false, chosenPos: -1, isCorrect: false };
-
+  activeQuizState = { qIdx: pick, order: [0, 1, 2, 3].sort(() => Math.random() - 0.5), answered: false, chosenPos: -1, isCorrect: false };
   renderQuizModal();
   document.getElementById('modal-quiz').classList.remove('hidden');
 }
 
 function renderQuizModal() {
-  if (!activeQuizState) return;
   const qObj = QUIZ_BANK[activeQuizState.qIdx];
   document.getElementById('quiz-question').innerText = qObj.q[currentLang];
-
   const optsEl = document.getElementById('quiz-options');
   optsEl.innerHTML = '';
   activeQuizState.order.forEach((origIdx, pos) => {
     const b = document.createElement('button');
-    let cls = 'w-full text-left px-4 py-3 rounded-xl border-2 text-xs md:text-sm font-bold text-slate-100 transition ';
-    if (!activeQuizState.answered) {
-      cls += 'bg-slate-800 hover:bg-slate-700 border-slate-600';
-    } else if (pos === activeQuizState.chosenPos) {
-      cls += activeQuizState.isCorrect ? 'bg-emerald-700 border-emerald-300' : 'bg-rose-800 border-rose-400';
-    } else {
-      cls += 'bg-slate-800/60 border-slate-700 opacity-70';
-    }
-    b.className = cls;
+    b.className = 'opt-btn' + (activeQuizState.answered && pos === activeQuizState.chosenPos ? (activeQuizState.isCorrect ? ' opt-ok' : ' opt-bad') : '');
     b.disabled = activeQuizState.answered;
     b.innerText = `${String.fromCharCode(65 + pos)}. ${qObj.opts[currentLang][origIdx]}`;
     b.onclick = () => answerQuiz(origIdx === qObj.ans, pos);
     optsEl.appendChild(b);
   });
-
   const fb = document.getElementById('quiz-feedback');
-  const contBtn = document.getElementById('quiz-continue-btn');
+  const cb = document.getElementById('quiz-continue-btn');
   if (activeQuizState.answered) {
-    fb.classList.remove('hidden');
-    contBtn.classList.remove('hidden');
-    if (activeQuizState.isCorrect) {
-      fb.className = 'p-4 rounded-xl border-2 border-emerald-400 bg-emerald-950/80 text-emerald-100 text-xs md:text-sm leading-relaxed mb-4';
-      fb.innerHTML = `<div class="font-black text-emerald-300 mb-1">${t('quiz_correct_hdr')}</div>${qObj.exp[currentLang]}`;
-    } else {
-      fb.className = 'p-4 rounded-xl border-2 border-rose-400 bg-rose-950/80 text-rose-100 text-xs md:text-sm leading-relaxed mb-4';
-      fb.innerHTML = `<div class="font-black text-rose-300 mb-1">${t('quiz_wrong_hdr')}</div>${qObj.exp[currentLang]}`;
-    }
+    fb.classList.remove('hidden'); cb.classList.remove('hidden');
+    fb.style.borderColor = activeQuizState.isCorrect ? '#34d399' : '#fb7185';
+    fb.style.background = activeQuizState.isCorrect ? 'rgba(6,78,59,0.7)' : 'rgba(136,19,55,0.7)';
+    fb.innerHTML = `<div style="font-weight:900;margin-bottom:4px;">${activeQuizState.isCorrect ? t('quiz_correct_hdr') : t('quiz_wrong_hdr')}</div>${qObj.exp[currentLang]}`;
   } else {
-    fb.classList.add('hidden');
-    contBtn.classList.add('hidden');
+    fb.classList.add('hidden'); cb.classList.add('hidden');
   }
 }
 
-function answerQuiz(isCorrect, chosenPos) {
-  if (!activeQuizState || activeQuizState.answered) return;
-  activeQuizState.answered = true;
-  activeQuizState.chosenPos = chosenPos;
-  activeQuizState.isCorrect = isCorrect;
-
-  gameState.quizTotal++;
-  gameState.quizCooldown = 12;
-
+function answerQuiz(isCorrect, pos) {
+  if (activeQuizState.answered) return;
+  activeQuizState.answered = true; activeQuizState.chosenPos = pos; activeQuizState.isCorrect = isCorrect;
+  gameState.quizTotal++; gameState.quizCooldown = 12;
   if (isCorrect) {
-    gameState.quizCorrect++;
-    gameState.score += 150;
-    playSfx('correct');
+    gameState.quizCorrect++; gameState.score += 150; playSfx('correct');
     gameState.players.p1.flasks.forEach(f => {
       if (!f.active) return;
       f.ph = 100;
       if (f.phase === 'growth') f.confl = Math.min(100, f.confl + 12);
       if (f.phase === 'differentiation') f.oil = Math.min(100, f.oil + 8);
     });
-    triggerShout(t('shout_boost'), 'bg-emerald-400 text-slate-950');
+    showToast(t('shout_boost'), '#10b981', '#020617');
   } else {
     playSfx('wrong');
-    gameState.players.p1.flasks.forEach(f => {
-      if (f.active) f.ph = Math.max(10, f.ph - 5);
-    });
+    gameState.players.p1.flasks.forEach(f => { if (f.active) f.ph = Math.max(10, f.ph - 5); });
   }
-
   renderQuizModal();
-  updateUI(true);
+  updateDOM(true);
 }
 
 function closeQuizModal() {
   document.getElementById('modal-quiz').classList.add('hidden');
   activeQuizState = null;
   gameState.pausedByModal = false;
+  lastFrameTime = performance.now();
 }
 
 /* =========================================================
-   10. END GAME, CHARTS & PEER REVIEW (Fully Reactive Bilingual)
+   10. END GAME & SELF-CONTAINED CANVAS BAR CHARTS (Zero CDN lag)
    ========================================================= */
 function failPlayer(pKey) {
-  const p = gameState.players[pKey];
-  p.failed = true;
+  gameState.players[pKey].failed = true;
   const other = pKey === 'p1' ? 'p2' : 'p1';
   if (gameState.players[other].failed) endGame('draw');
-  else if (pKey === 'p1') endGame('p1_fail');
-  else endGame('p2_fail');
+  else endGame(pKey === 'p1' ? 'p1_fail' : 'p2_fail');
 }
 
 function checkWinCondition(pKey) {
-  const p = gameState.players[pKey];
-  if (p.flasks.every(f => f.stained)) {
-    p.finished = true;
+  if (gameState.players[pKey].flasks.every(f => f.stained)) {
+    gameState.players[pKey].finished = true;
     endGame(pKey === 'p1' ? 'p1_win' : 'p2_win');
   }
 }
@@ -2009,14 +2018,69 @@ function endGame(outcome) {
   if (!gameState.running) return;
   gameState.running = false;
   gameState.lastOutcome = outcome;
-  clearInterval(gameLoopInterval);
-  clearInterval(dayLoopInterval);
-  clearInterval(aiLoopInterval);
-  clearInterval(secondLoopInterval);
-
-  document.getElementById('screen-game').style.display = 'none';
-  document.getElementById('screen-results').style.display = 'block';
+  if (rafId) cancelAnimationFrame(rafId);
+  document.getElementById('screen-game').classList.add('hidden');
+  document.getElementById('screen-results').classList.remove('hidden');
   renderResultsScreen(outcome);
+}
+
+function drawBarChart(canvasId, title, values, colorHex) {
+  const c = document.getElementById(canvasId);
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  ctx.clearRect(0, 0, w, h);
+
+  ctx.fillStyle = '#0b1120';
+  ctx.fillRect(0, 0, w, h);
+
+  // Title
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(title, w / 2, 20);
+
+  const padL = 42, padR = 20, padT = 36, padB = 34;
+  const gw = w - padL - padR, gh = h - padT - padB;
+
+  // Gridlines & Y-axis
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = 1;
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '10px monospace';
+  ctx.textAlign = 'right';
+  for (let v = 0; v <= 100; v += 25) {
+    const y = padT + gh - (v / 100) * gh;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+    ctx.fillText(`${v}%`, padL - 6, y + 3);
+  }
+
+  // Bars
+  const labels = ['Control (0 nM)', 'Low G1 (20 nM)', 'High G1 (100 nM)'];
+  const alphas = ['ff', 'bb', '80'];
+  const bw = gw / 5.2;
+  const gap = gw / 3;
+
+  ctx.textAlign = 'center';
+  values.forEach((val, idx) => {
+    const cx = padL + gap * idx + gap / 2;
+    const bh = Math.max(2, (val / 100) * gh);
+    const y = padT + gh - bh;
+    ctx.fillStyle = colorHex + alphas[idx];
+    ctx.fillRect(cx - bw / 2, y, bw, bh);
+    ctx.strokeStyle = '#020617';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(cx - bw / 2, y, bw, bh);
+
+    // Value label
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText(`${val.toFixed(1)}%`, cx, y - 5);
+
+    // X label
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '10px sans-serif';
+    ctx.fillText(labels[idx], cx, h - 12);
+  });
 }
 
 function renderResultsScreen(outcome) {
@@ -2024,7 +2088,6 @@ function renderResultsScreen(outcome) {
   if (outcome === 'p1_win') {
     title = gameState.mode === 'pvp' ? t('res_p1_wins') : t('res_win');
     sub = gameState.mode === 'pvp' ? t('msg_pvp_p1_win') : t('msg_p1_win');
-    isWin = true; art = 'adipocyte';
   } else if (outcome === 'p2_win') {
     title = gameState.mode === 'pvp' ? t('res_p2_wins') : t('res_lose');
     sub = gameState.mode === 'pvp' ? t('msg_pvp_p2_win') : t('msg_ai_win');
@@ -2032,93 +2095,44 @@ function renderResultsScreen(outcome) {
   } else if (outcome === 'p1_fail') {
     title = t('res_lose'); sub = t('msg_p1_fail'); isWin = false; art = 'acid_crisis';
   } else if (outcome === 'p2_fail') {
-    title = t('res_win'); sub = t('msg_ai_fail'); isWin = true; art = 'gper_commander';
+    title = t('res_win'); sub = t('msg_ai_fail'); art = 'gper_commander';
   } else if (outcome === 'draw') {
     title = t('res_draw'); sub = t('msg_p1_fail'); isWin = false; art = 'acid_crisis';
   } else {
     title = t('res_timeup'); sub = t('msg_timeup'); isWin = false; art = 'dr_cheng';
   }
 
-  bindArtwork(document.getElementById('result-art'), art);
+  bindPortrait(document.getElementById('result-art'), art);
   const titleEl = document.getElementById('result-title');
   titleEl.innerText = title;
-  titleEl.className = `text-4xl md:text-6xl font-black italic title-manga ${isWin ? 'text-emerald-400' : 'text-rose-500'}`;
+  titleEl.style.color = isWin ? '#34d399' : '#f43f5e';
   document.getElementById('result-subtitle').innerText = sub;
 
-  const rank = isWin && gameState.score >= 550 ? 'RANK S'
-    : isWin ? 'RANK A'
-    : gameState.score >= 300 ? 'RANK B'
-    : 'RANK C';
+  const rank = isWin && gameState.score >= 550 ? 'RANK S' : isWin ? 'RANK A' : gameState.score >= 300 ? 'RANK B' : 'RANK C';
   document.getElementById('result-rank-badge').innerText = `${rank} (${gameState.score} PTS)`;
-
   document.getElementById('result-quiz-stats').innerText = gameState.mode === 'pve'
     ? `Quiz: ${gameState.quizCorrect}/${gameState.quizTotal} | Day ${gameState.day}/25`
     : `Day ${gameState.day}/25`;
 
-  drawCharts();
-  generatePeerReview(outcome);
-}
+  drawBarChart('chart-p1', t('chart_title_p1'), gameState.players.p1.flasks.map(f => f.result), '#ec4899');
+  drawBarChart('chart-p2', gameState.mode === 'pve' ? t('chart_title_ai') : t('chart_title_p2'), gameState.players.p2.flasks.map(f => f.result), '#06b6d4');
 
-function drawCharts() {
-  if (chartP1Inst) chartP1Inst.destroy();
-  if (chartP2Inst) chartP2Inst.destroy();
-
-  const renderBar = (id, pKey, color, labelPrefix) => {
-    const vals = gameState.players[pKey].flasks.map(f => Number(f.result.toFixed(1)));
-    return new Chart(document.getElementById(id), {
-      type: 'bar',
-      data: {
-        labels: ['Control (0 nM)', 'Low G1 (20 nM)', 'High G1 (100 nM)'],
-        datasets: [{
-          label: `${labelPrefix} — ${t('chart_label')}`,
-          data: vals,
-          backgroundColor: [color, color + 'bb', color + '77'],
-          borderColor: '#020617',
-          borderWidth: 2
-        }]
-      },
-      options: {
-        animation: false,
-        maintainAspectRatio: false,
-        scales: {
-          y: { beginAtZero: true, max: 100, ticks: { color: '#cbd5e1' }, grid: { color: '#1e293b' } },
-          x: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { display: false } }
-        },
-        plugins: { legend: { labels: { color: '#f8fafc', font: { weight: 'bold' } } } }
-      }
-    });
-  };
-
-  chartP1Inst = renderBar('chart-p1', 'p1', '#ec4899', 'P1');
-  chartP2Inst = renderBar('chart-p2', 'p2', '#06b6d4', gameState.mode === 'pve' ? 'Dr. Cheng AI' : 'P2');
-}
-
-function generatePeerReview(outcome) {
   const f = gameState.players.p1.flasks;
   const r0 = f[0].result.toFixed(1), r1 = f[1].result.toFixed(1), r2 = f[2].result.toFixed(1);
   const el = document.getElementById('ai-conclusion');
-
   if (currentLang === 'tc') {
-    if (outcome === 'p1_win' || outcome === 'p2_fail') {
-      el.innerHTML = `<strong>審稿人意見 (Reviewer #1)：</strong>本稿件於第 ${gameState.day} 天完成 3T3-L1 三組同步接觸抑制誘導與油紅 O (ORO) 脂質定量，呈現清晰的 GPER 激動劑 G1 劑量依賴性抑制梯度（Control: <strong>${r0}%</strong> → 20 nM: <strong>${r1}%</strong> → 100 nM: <strong>${r2}%</strong>），充分支持 GPER 非基因組信號軸下調 PPARγ/C/EBPα 脂肪生成之假說。建議直接接受發表！`;
-    } else {
-      el.innerHTML = `<strong>審稿人意見 (Reviewer #2)：</strong>研究人員在培養基酸鹼恆定（NaHCO₃ / 5% CO₂ 緩衝）或平行組時間線調度上出現延遲，未能於對手前完成全部三組 ORO 定量（目前讀值：${r0}% / ${r1}% / ${r2}%）。建議檢視 60% 融合度即時傳代策略，並複習筆記中之乳酸酸化與 MCE 同步化機制後重新投稿。`;
-    }
+    el.innerHTML = (outcome === 'p1_win' || outcome === 'p2_fail')
+      ? `<strong>Reviewer #1：</strong>本稿件於第 ${gameState.day} 天完成 3T3-L1 三組同步接觸抑制誘導與油紅 O (ORO) 脂質定量，呈現清晰的 GPER 激動劑 G1 劑量依賴性抑制梯度（Control: <strong>${r0}%</strong> → 20 nM: <strong>${r1}%</strong> → 100 nM: <strong>${r2}%</strong>），充分支持 GPER 非基因組信號軸下調 PPARγ/C/EBPα 脂肪生成之假說。建議接受發表。`
+      : `<strong>Reviewer #2：</strong>培養基酸鹼恆定（NaHCO₃ / 5% CO₂ 緩衝）或平行組節奏控制不足，未能領先完成三組 ORO 定量（目前讀值：${r0}% / ${r1}% / ${r2}%）。建議在 60% 融合度即時傳代，並善用一鍵同步誘導與細胞學筆記後重新投稿。`;
   } else {
-    if (outcome === 'p1_win' || outcome === 'p2_fail') {
-      el.innerHTML = `<strong>Reviewer #1:</strong> Completed by Day ${gameState.day}, this manuscript demonstrates strict contact-inhibition synchronization across all 3T3-L1 groups and a robust G1 dose-dependent reduction in Oil Red O lipid accumulation (Control: <strong>${r0}%</strong> → 20 nM: <strong>${r1}%</strong> → 100 nM: <strong>${r2}%</strong>), strongly supporting non-genomic GPER suppression of PPARγ/C/EBPα adipogenesis. Recommended for immediate acceptance.`;
-    } else {
-      el.innerHTML = `<strong>Reviewer #2:</strong> Culture homeostasis (NaHCO₃/CO₂ buffering) or experimental tempo fell short of publishing a complete synchronized ORO dataset (current values: ${r0}% / ${r1}% / ${r2}%). We recommend passaging immediately at 60% confluency and reviewing the Cell Biology Notes on lactic acidosis and MCE synchronization prior to resubmission.`;
-    }
+    el.innerHTML = (outcome === 'p1_win' || outcome === 'p2_fail')
+      ? `<strong>Reviewer #1:</strong> Completed by Day ${gameState.day}, this manuscript demonstrates strict contact-inhibition synchronization and a clear G1 dose-dependent reduction in ORO lipid accumulation (Control: <strong>${r0}%</strong> → 20 nM: <strong>${r1}%</strong> → 100 nM: <strong>${r2}%</strong>), supporting non-genomic GPER suppression of PPARγ/C/EBPα adipogenesis. Recommended for acceptance.`
+      : `<strong>Reviewer #2:</strong> Culture homeostasis (NaHCO₃/CO₂ buffering) or tempo fell short of publishing a complete synchronized ORO dataset (${r0}% / ${r1}% / ${r2}%). Passage immediately at 60% confluency and use synchronized induction on resubmission.`;
   }
 }
 
-/* =========================================================
-   11. INITIALIZATION
-   ========================================================= */
 initAllArtworks();
 applyI18n();
-document.getElementById('screen-menu').style.display = 'flex';
 </script>
 </body>
 </html>
