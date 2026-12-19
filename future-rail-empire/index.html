@@ -643,6 +643,7 @@
   <script src="assets/rail_asset_slots.js"></script>
   <script src="assets/rail_buildings_data.js"></script>
   <script src="packs/world_civilizations_pack.js"></script>
+  <script src="packs/world_global_map_pack.js"></script>
   <script src="assets/v8_spatial_ui.js"></script>
   <!-- 如需擴充全球新大區，只需在此加入一行，例如： <script src="packs/region_middle_east.js"></script> -->
 
@@ -1986,14 +1987,12 @@
       const W = rect.width, H = rect.height;
       const cfg = MAPS_CONFIG[currentMapId];
       mapCtx.clearRect(0, 0, W, H);
-      mapCtx.fillStyle = '#07111e';
-      mapCtx.fillRect(0, 0, W, H);
+      const v11Atlas = window.drawV11GeoExactAtlas ? window.drawV11GeoExactAtlas(mapCtx, baseProj, worldGeo, W, H, mapCamera.scale) : null;
+      if (!v11Atlas) { mapCtx.fillStyle = '#07111e'; mapCtx.fillRect(0, 0, W, H); }
 
       mapCtx.save();
       mapCtx.translate(mapCamera.tx, mapCamera.ty);
       mapCtx.scale(mapCamera.scale, mapCamera.scale);
-      const v8Th = window.getV8MapThemeStyle ? window.getV8MapThemeStyle() : null;
-      const hasPaintedMap = window.drawV8ProjectedMap ? window.drawV8ProjectedMap(mapCtx, baseProj, currentMapId, mapCamera.scale) : false;
 
       // Subtle lat/lng grid
       mapCtx.strokeStyle = 'rgba(56, 189, 248, 0.06)';
@@ -2010,10 +2009,12 @@
 
       // Real TopoJSON Coastline
       if (worldGeo) {
-        const pathGen = d3.geoPath(baseProj, mapCtx);
-        mapCtx.beginPath(); pathGen(worldGeo);
-        if (!hasPaintedMap) { mapCtx.fillStyle = '#162840'; mapCtx.fill(); }
-        mapCtx.strokeStyle = (hasPaintedMap && v8Th && v8Th.coastStroke) ? v8Th.coastStroke : '#3b6796'; mapCtx.lineWidth = 1.4 / mapCamera.scale; mapCtx.stroke();
+        if (!(v11Atlas && v11Atlas.drawLand())) {
+          const pathGen = d3.geoPath(baseProj, mapCtx);
+          mapCtx.beginPath(); pathGen(worldGeo);
+          mapCtx.fillStyle = '#162840'; mapCtx.fill();
+          mapCtx.strokeStyle = '#3b6796'; mapCtx.lineWidth = 1.4 / mapCamera.scale; mapCtx.stroke();
+        }
       }
 
       // Terrain Hazard Zones
