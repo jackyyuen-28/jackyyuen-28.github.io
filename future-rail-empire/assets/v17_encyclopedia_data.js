@@ -1,5 +1,5 @@
 /* ==========================================================================
-   V17 Authentic Railway Encyclopedia Data & Full-Screen Pop-up Viewer
+   V18 Authentic Railway Encyclopedia Data & Full-Screen Pop-up Viewer
    assets/v17_encyclopedia_data.js
    ========================================================================== */
 (function () {
@@ -129,6 +129,38 @@
       craft: '1981 年法國首條 TGV 高速鐵路即由本站開出前往里昂，將巴黎至地中海沿岸的距離大幅縮短。',
       story: '車站二樓的「藍火車餐廳（Le Train Bleu）」建於 1901 年，以極致華麗的巴洛克鍍金壁畫聞名，香奈兒女士與多位文豪都曾是座上賓。'
     },
+    w_lon: {
+      title: '倫敦聖潘克拉斯國際車站（London St Pancras International）',
+      subtitle: '1868 年維多利亞哥德復興傑作 · 歐洲之星英吉利海峽門戶',
+      img: 'assets/enc/enc_london_stpancras.webp',
+      history: '1868 年啟用，由工程師 William Henry Barlow 打造當時世界最大單跨鍛鐵玻璃拱頂（跨度 73 米），前方則由 George Gilbert Scott 設計紅磚哥德復興式米德蘭大飯店。1960 年代在詩人 John Betjeman 奔走下免於拆除。',
+      craft: '2007 年耗資 8 億英鎊完成歷史修復並接入英國 1 號高速鐵路（HS1），上層延伸出長達 400 米的歐洲之星國際月台，同時於拱頂下設全歐洲最長香檳吧。',
+      story: '大廳中豎立著高達 9 米的青銅雕像《The Meeting Place》，紀念無數旅人在倫敦與巴黎、布魯塞爾之間重逢與道別的鐵道浪漫。'
+    },
+    w_vce: {
+      title: '威尼斯聖露西亞車站（Venezia Santa Lucia）',
+      subtitle: '走出站門即見大運河 · 水上之城的唯一鐵路總站',
+      img: 'assets/enc/enc_venice_santalucia.webp',
+      history: '1861 年隨跨海鐵路橋（現自由橋）通車啟用，因選址原聖露西亞修道院而得名。現今理性主義現代派伊斯特拉白石立面於 1952 年竣工，巧妙與大運河對岸巴洛克教堂相望。',
+      craft: '車站直接建於潟湖島嶼邊緣，設有 22 條盡頭式股道，無縫承接義大利「紅箭號（Frecciarossa）」高鐵與奧地利夜車，站前石階就是水上巴士（Vaporetto）與貢多拉碼頭。',
+      story: '它是全世界極少數一推開車站大門便沒有任何汽車、只有運河波光與鐘樓倒影的火車站，這份瞬間墜入水都的視覺震撼令每位旅人難忘。'
+    },
+    w_bjs: {
+      title: '北京南站（Beijing South Railway Station）',
+      subtitle: '2008 年亞洲高鐵新紀元地標 · 祈年殿意象橢圓穹頂',
+      img: 'assets/enc/enc_beijing_south.webp',
+      history: '原址為 1897 年清末馬家堡車站，2008 年 8 月 1 日為迎接京津城際鐵路（中國首條 350 km/h 客運專線）與北京奧運重建啟用，由英國建築師 Terry Farrell 與中國設計團隊聯手打造。',
+      craft: '巨型流線橢圓屋頂靈感取自天壇祈年殿三重檐，鋪設超過 3,200 塊太陽能光電板；站內採五層立體分流設計，設 13 座月台 24 條股道，是京滬高鐵的北方起點。',
+      story: '北京南站開創了當代中國「空港式」高鐵大廳的建築範式，站內寬闊明亮的高架候車層常被旅人形容為「停滿高鐵的陸地航站樓」。'
+    },
+    w_zur: {
+      title: '蘇黎世中央車站（Zürich Hauptbahnhof / Zürich HB）',
+      subtitle: '1871 年瑞士鐵道心臟 · 每日近三千班次準點奇蹟',
+      img: 'assets/enc/enc_zurich_hb.webp',
+      history: '1847 年瑞士首條鐵路「西班牙麵包火車」即從此處發車，現存新文藝復興砂岩主樓於 1871 年落成。經多次地下擴建，現已成為歐洲最繁忙的鐵路樞紐之一。',
+      craft: '車站結合地面歷史盡頭月台與兩座深層地下貫通車站（含 2014 年啟用的 Löwenstrasse 地下站），配合瑞士聯邦鐵路「整點脈衝時刻表」，每小時於 :00 與 :30 實現全國四面八方精準換乘。',
+      story: '挑高的砂岩主大廳懸掛著藝術家 Niki de Saint Phalle 色彩斑斕的《守護天使》雕塑，每年冬季更會在此舉辦歐洲規模最大的室內聖誕市集。'
+    },
     w_ist: {
       title: '伊斯坦堡錫爾凱吉車站（Sirkeci Terminal）',
       subtitle: '1890 年東方快車終點站 · 歐亞文明交會口',
@@ -175,7 +207,8 @@
     yokohama_shumai: {
       title: '橫濱崎陽軒「燒賣便當」（シウマイ弁当）',
       subtitle: '1954 年誕生 · 日本銷量第一的傳奇駅弁',
-      img: 'assets/operator/cabin_dining.webp',
+      badge: '🍱 真實鐵道名物 · 橫濱',
+      img: 'assets/enc/food_yokohama_shumai.webp',
       history: '橫濱崎陽軒創於 1908 年，1928 年研發出冷食依然鮮美彈牙的豬肉干貝燒賣，並於 1954 年推出「燒賣便當」，至今已累計售出數億盒。',
       craft: '便當刻意採用未塗漆的天然薄木片（經木）便當盒，能自然吸收多餘水氣，讓米飯粒粒分明；配菜除了 5 顆招牌燒賣，還有筍乾、照燒鮪魚、玉子燒與一顆杏脯乾。',
       story: '日本人常爭論「最後一口應該留給燒賣還是杏脯乾」，這盒便當幾乎成為乘東海道新幹線離開橫濱或東京的國民記憶。'
@@ -183,22 +216,34 @@
     akashi_tako: {
       title: '明石「ひっぱりだこ飯」（章魚陶壺飯）',
       subtitle: '1998 年明石海峽大橋通車紀念名作',
-      img: 'assets/operator/cabin_dining.webp',
+      badge: '🍱 真實鐵道名物 · 兵庫明石／神戶',
+      img: 'assets/enc/food_akashi_tako.webp',
       history: '由神戶老字號便當商「淡路屋」於 1998 年為慶祝明石海峽大橋落成而設計，靈感來自明石漁民捕撈真章魚的傳統陶製章魚壺。',
       craft: '打開紙蓋，醬油高湯炊飯上鋪滿燉得軟嫩入味的明石真章魚、星鰻與菜花，飯底還藏著一顆鮮甜章魚丸，吃完後真實陶壺可帶回家當茶杯或筆筒。',
       story: '明石海峽水流湍急，孕育出肉質緊實的明石章魚，這款結合工藝陶壺與海味的名物常在西明石與新神戶站午後即售罄。'
     },
     taiwan_pork: {
-      title: '台鐵經典滷排骨便當',
+      title: '台鐵經典八角木片滷排骨便當',
       subtitle: '1949 年起飄香七十載 · 台灣人的共同鐵道記憶',
-      img: 'assets/operator/cabin_dining.webp',
+      badge: '🍱 真實鐵道名物 · 台灣',
+      img: 'assets/enc/food_taiwan_pork.webp',
       history: '早年台灣鐵路局餐旅服務總所於台北、台中、高雄與花蓮鐵路餐廳現做現賣，早期使用不鏽鋼圓盒，列車長還會逐節車廂回收清洗。',
       craft: '精選帶骨里肌肉先拍鬆薄炸再入老滷汁浸漬，配上一顆滷蛋、豆干、酸菜與高麗菜，鋪在熱騰騰的蓬萊米飯上，鹹香樸實卻令人回味無窮。',
       story: '即便高鐵大幅縮短南北車程，許多台灣旅客仍會特意走去台鐵便當本舖買一盒八角木片排骨便當帶上車享用。'
     },
+    samarkand_plov: {
+      title: '撒馬爾罕烏茲別克手抓飯（Osh / Plov）',
+      subtitle: '聯合國非物質文化遺產 · 絲路款待最高禮儀',
+      badge: '🍱 真實絲路名物 · 撒馬爾罕',
+      img: 'assets/enc/food_samarkand_plov.webp',
+      history: '2016 年獲聯合國教科文組織列入人類非物質文化遺產。在烏茲別克，手抓飯不僅是日常主食，更是婚喪節慶與款待遠客不可或缺的靈魂料理。',
+      craft: '撒馬爾罕流派講究「分層烹煮不翻炒」：大鐵鍋底以羊肉與胡麻油爆香，鋪上切絲黃胡蘿蔔、鷹嘴豆、葡萄乾與孜然，最上層蓋滿長粒米慢燜，上桌時才層層裝盤。',
+      story: '當地流傳一句諺語：「有錢人天天吃抓飯，窮人也只吃抓飯。」搭乘中亞高鐵穿越絲路綠洲時，一盤金黃油亮的抓飯配熱綠茶最能慰藉旅途。'
+    },
     sendai_gyutan: {
       title: '仙台炭烤牛舌加熱便當（網焼き牛たん弁当）',
       subtitle: '拉繩即熱黑科技 · 東北新幹線必吃名物',
+      badge: '🍱 真實鐵道名物 · 仙台',
       img: 'assets/operator/cabin_dining.webp',
       history: '二戰後仙台料理人佐野啟四郎將美軍基地剩餘食材化腐朽為神奇，創作出厚切炭烤牛舌配麥飯的仙台名菜，後由「こばやし」開發出加熱駅弁。',
       craft: '便當底部內藏生石灰發熱包，只要輕輕拉出黃色細繩，5 分鐘內便會冒出陣陣白煙，在高速列車上也能品嚐到滾燙多汁、炭香四溢的厚切牛舌。',
@@ -207,18 +252,11 @@
     hk_roast: {
       title: '港式明爐叉燒與點心餐盒',
       subtitle: '嶺南燒味工藝 · 西九龍出發的港味儀式',
+      badge: '🍱 嶺南鐵道風味 · 香港',
       img: 'assets/operator/cabin_dining.webp',
       history: '香港茶樓「一盅兩件」與明爐燒味文化源於嶺南飲食傳統，融合百餘年商埠演變，發展出講究火候、蜜汁焦香與手工摺紋的精緻工藝。',
       craft: '半肥瘦梅頭肉以玫瑰露酒、麥芽糖與南乳醃製，明爐炙烤出微焦燶邊；配搭晶瑩蝦餃與蟹籽燒賣，佐以一壺陳年普洱解膩。',
       story: '從香港西九龍乘高鐵北上，點一客剛出爐的叉燒飯配港式奶茶，是許多大灣區商務客與旅人最療癒的起程片刻。'
-    },
-    samarkand_plov: {
-      title: '撒馬爾罕烏茲別克手抓飯（Osh / Plov）',
-      subtitle: '聯合國非物質文化遺產 · 絲路款待最高禮儀',
-      img: 'assets/operator/cabin_dining.webp',
-      history: '2016 年獲聯合國教科文組織列入人類非物質文化遺產。在烏茲別克，手抓飯不僅是日常主食，更是婚喪節慶與款待遠客不可或缺的靈魂料理。',
-      craft: '撒馬爾罕流派講究「分層烹煮不翻炒」：大鐵鍋底以羊肉與胡麻油爆香，鋪上切絲黃胡蘿蔔、鷹嘴豆、葡萄乾與孜然，最上層蓋滿長粒米慢燜，上桌時才層層裝盤。',
-      story: '當地流傳一句諺語：「有錢人天天吃抓飯，窮人也只吃抓飯。」搭乘中亞高鐵穿越絲路綠洲時，一盤金黃油亮的抓飯配熱綠茶最能慰藉旅途。'
     }
   };
 
@@ -303,7 +341,7 @@
     if (!city) return REAL_EKIBEN.hk_roast;
     const n = (city.ekiben || '') + ' ' + (city.name || '');
     if (n.includes('燒賣便當') || city.id === 'w_yok') return REAL_EKIBEN.yokohama_shumai;
-    if (n.includes('章魚') || city.id === 'w_ukb') return REAL_EKIBEN.akashi_tako;
+    if (n.includes('章魚') || city.id === 'w_ukb' || city.id === 'w_osa') return REAL_EKIBEN.akashi_tako;
     if (n.includes('滷排骨') || city.id === 'w_tpe') return REAL_EKIBEN.taiwan_pork;
     if (n.includes('牛舌') || city.id === 'w_sdj') return REAL_EKIBEN.sendai_gyutan;
     if (n.includes('手抓飯') || city.id === 'w_skd' || city.id === 'w_bhk') return REAL_EKIBEN.samarkand_plov;

@@ -977,6 +977,23 @@
     sc.src = src;
     document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
   };
-  injectJs('v17-encyclopedia-js', 'assets/v17_encyclopedia_data.js?v=17');
+  injectJs('v17-encyclopedia-js', 'assets/v17_encyclopedia_data.js?v=18');
   injectJs('v17-empire-exp-js', 'assets/v17_empire_exp.js?v=17');
+})();
+
+/* V18_STATION_ARCHITECT_AUTOLOADER */
+(function loadV18StationArchitectAssets() {
+  if (!document.getElementById('v18-station-architect-css')) {
+    const lk = document.createElement('link');
+    lk.id = 'v18-station-architect-css';
+    lk.rel = 'stylesheet';
+    lk.href = 'assets/v18_station_architect.css?v=18';
+    document.head.appendChild(lk);
+  }
+  if (!document.getElementById('v18-station-architect-js')) {
+    const sc = document.createElement('script');
+    sc.id = 'v18-station-architect-js';
+    sc.src = 'assets/v18_station_architect.js?v=18';
+    document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
+  }
 })();
