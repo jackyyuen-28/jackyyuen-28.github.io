@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLOIDY: The Great Divide — 倍性分裂・日漫細胞學戰術卡牌</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fira+Code:wght@400;600;700&family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #020617;
+        }
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            overscroll-behavior: none;
+            background-color: #050914;
+            background-image:
+                radial-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+                radial-gradient(rgba(16, 185, 129, 0.06) 1px, transparent 1px);
+            background-size: 16px 16px;
+            background-position: 0 0, 8px 8px;
+        }
+        .font-manga {
+            font-family: 'Bangers', 'Noto Sans TC', sans-serif;
+            letter-spacing: 0.06em;
+        }
+        .code-font {
+            font-family: 'Fira Code', monospace;
+        }
+        /* Manga halftone & bold ink framing */
+        .manga-panel {
+            border: 2px solid #1e293b;
+            box-shadow: 3px 3px 0px rgba(2, 6, 23, 0.9);
+        }
+        .manga-panel-active {
+            border: 2px solid #10b981;
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.28), 3px 3px 0px rgba(2, 6, 23, 0.95);
+        }
+        .manga-card {
+            border-width: 2px;
+            box-shadow: 2px 2px 0px rgba(2, 6, 23, 0.85);
+            transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+        }
+        .manga-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 4px 4px 0px rgba(2, 6, 23, 0.95);
+        }
+        .manga-badge {
+            transform: skewX(-8deg);
+        }
+        .manga-badge > span {
+            display: inline-block;
+            transform: skewX(8deg);
+        }
+        /* Cut-in Animation */
+        @keyframes cutInSlide {
+            0% { opacity: 0; transform: translateX(-40px) scale(1.04); }
+            14% { opacity: 1; transform: translateX(0) scale(1); }
+            84% { opacity: 1; transform: translateX(0) scale(1); }
+            100% { opacity: 0; transform: translateX(40px) scale(0.98); }
+        }
+        .cutin-animate {
+            animation: cutInSlide 1.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .speedlines {
+            background: repeating-conic-gradient(from 0deg, rgba(255,255,255,0.06) 0deg 3deg, transparent 3deg 12deg);
+        }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 4px; }
+    </style>
+</head>
+<body class="text-slate-100 h-screen w-screen flex flex-col overflow-hidden selection:bg-emerald-500/30">
+
+<div id="game-app" class="flex flex-col h-full w-full overflow-hidden relative">
+
+    <!-- Top Navigation & Title Bar -->
+    <header class="border-b-2 border-slate-800 bg-slate-950/95 backdrop-blur-md z-40 px-3 py-1.5 shrink-0">
+        <div class="flex items-center justify-between gap-2 h-full max-w-[1650px] mx-auto">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="bg-gradient-to-tr from-cyan-400 via-teal-400 to-emerald-400 p-1 rounded-lg border-2 border-slate-950 shadow-md shadow-cyan-500/20 shrink-0">
+                    <img src="assets/host_cell.jpg" alt="PLOIDY" class="w-6 h-6 rounded object-cover">
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-baseline gap-2">
+                        <h1 class="font-manga text-xl tracking-wider bg-gradient-to-r from-cyan-300 via-teal-300 to-emerald-300 bg-clip-text text-transparent leading-none">PLOIDY</h1>
+                        <span id="hdr-subtitle" class="text-[10px] text-slate-300 font-bold tracking-wide truncate hidden sm:inline">倍性分裂：真核細胞戰術卡牌</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center gap-1.5 ml-2 pl-2 border-l border-slate-800 text-[10px] font-mono">
+                    <span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300" id="deck-counter">DECK 101</span>
+                    <span class="px-1.5 py-0.5 rounded bg-amber-950/60 border border-amber-700/50 text-amber-300" id="xp-counter">XP 0</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="toggleLanguage()" id="lang-btn" class="px-2 py-1 rounded bg-indigo-950/80 border border-indigo-500/60 hover:bg-indigo-900 text-indigo-200 text-[10px] font-bold transition-colors">
+                    EN / 中
+                </button>
+                <button onclick="toggleAudio()" id="audio-btn" class="p-1.5 rounded bg-slate-800 border border-slate-700 hover:bg-slate-700 text-slate-300 transition-colors" title="Sound">
+                    <svg id="audio-icon-on" class="w-3.5 h-3.5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" /></svg>
+                    <svg id="audio-icon-off" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" /></svg>
+                </button>
+                <button onclick="openRules()" id="btn-rules" class="px-2 py-1 rounded bg-slate-800 border border-slate-700 hover:bg-slate-700 text-slate-200 text-[10px] font-bold transition-colors">規則</button>
+                <button onclick="openEncyclopedia('mitosis')" id="btn-codex" class="px-2 py-1 rounded bg-cyan-950/70 border border-cyan-600/60 hover:bg-cyan-900/80 text-cyan-200 text-[10px] font-bold transition-colors">細胞學圖鑑</button>
+                <button onclick="restartGame()" id="btn-restart" class="px-2 py-1 rounded bg-rose-950/60 border border-rose-700/60 hover:bg-rose-900/70 text-rose-200 text-[10px] font-bold transition-colors">重開</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Single-Screen Arena -->
+    <main class="flex-1 min-h-0 w-full p-2 flex flex-col lg:flex-row gap-2 overflow-hidden max-w-[1650px] mx-auto">
+
+        <!-- Left Side (64%): Battle Arena + Cytoplasm Market + Log -->
+        <section class="flex flex-col gap-2 w-full lg:w-[64%] h-full min-h-0">
+            <!-- Arena Status Bar -->
+            <div class="flex justify-between items-center border-b border-slate-800/80 pb-1 shrink-0 px-1">
+                <div class="flex items-center gap-2">
+                    <span class="manga-badge bg-cyan-500/20 border border-cyan-400/50 px-2 py-0.5 text-[10px] font-black text-cyan-300 uppercase">
+                        <span id="lbl-arena">真核細胞分裂戰場</span>
+                    </span>
+                    <span id="turn-counter" class="text-[10px] font-mono text-slate-400">CYCLE #1</span>
+                </div>
+                <span id="turn-indicator" class="text-[10px] font-mono px-2.5 py-0.5 rounded bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 font-bold"></span>
+            </div>
+
+            <!-- 3 Players Arena -->
+            <div class="flex-1 min-h-0 grid grid-cols-3 gap-2" id="players-arena">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Cytoplasm Market -->
+            <div class="shrink-0 manga-panel bg-slate-900/85 rounded-xl p-2 flex flex-col relative overflow-hidden">
+                <img src="assets/scene_market.jpg" alt="" class="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none">
+                <div class="relative z-10 flex flex-col">
+                <div class="flex justify-between items-center mb-1.5 px-1 gap-2">
+                    <h3 class="text-[10px] font-black tracking-wider flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-sm bg-fuchsia-400 animate-pulse"></span>
+                        <span id="lbl-market" class="text-fuchsia-300 uppercase">細胞質公開市場</span>
+                    </h3>
+                    <div class="flex gap-2 items-center">
+                        <span id="lbl-market-hint" class="text-[9px] text-slate-400 font-mono hidden sm:inline">選秀：1 行動點</span>
+                        <button onclick="flushMarket()" id="btn-flush" class="text-[9px] font-bold bg-fuchsia-950/70 hover:bg-fuchsia-900 text-fuchsia-200 px-2 py-0.5 rounded border border-fuchsia-500/60 transition-colors">
+                            ⚡ 刷新市場 (1 ATP)
+                        </button>
+                    </div>
+                </div>
+                <div id="market-cards" class="grid grid-cols-4 gap-2">
+                    <!-- Market cards -->
+                </div>
+                </div>
+            </div>
+
+            <!-- Cellular Log Ticker -->
+            <div class="shrink-0 h-[84px] manga-panel bg-slate-950/90 rounded-xl p-2 flex flex-col">
+                <div class="flex items-center justify-between mb-0.5 shrink-0">
+                    <h3 class="text-[9px] font-black text-slate-400 tracking-wider flex items-center gap-1.5 uppercase">
+                        <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping"></span>
+                        <span id="lbl-log">細胞戰報與分子日誌</span>
+                    </h3>
+                    <span id="lbl-tip-hint" class="text-[8px] text-slate-500 font-mono">點擊卡牌 ⓘ 查看細胞學原理</span>
+                </div>
+                <div id="log-feed" class="flex-1 overflow-hidden space-y-0.5 text-[10px] font-mono text-slate-300 flex flex-col justify-end">
+                    <!-- Real-time logs -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Side (36%): Command Laboratory & Hand Nucleus -->
+        <section class="flex flex-col gap-2 w-full lg:w-[36%] h-full min-h-0 manga-panel bg-slate-900/75 rounded-xl p-2">
+            <!-- Lab Header + Action Bubbles -->
+            <div class="flex justify-between items-center shrink-0 border-b border-slate-800 pb-1.5 px-1">
+                <div class="flex items-center gap-1.5">
+                    <span id="lbl-lab" class="text-[11px] font-black tracking-wider text-slate-100 uppercase">細胞核指揮部</span>
+                    <span id="hand-count-badge" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-cyan-300">0 / 8</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span id="lbl-actions" class="text-[9px] font-bold text-slate-400 uppercase">行動點</span>
+                    <div id="action-bubbles" class="flex gap-1"></div>
+                </div>
+            </div>
+
+            <!-- Cycle Mode Banner (shown only when picking a card to discard) -->
+            <div id="cycle-banner" class="hidden shrink-0 bg-amber-950/90 border border-amber-400 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
+                <span id="lbl-cycle-mode" class="text-[10px] font-bold text-amber-200">🔄 點選下方 1 張手牌進行基因循環棄置並抽 1 張新卡</span>
+                <button onclick="cancelCycleMode()" id="btn-cancel-cycle" class="text-[9px] font-bold px-2 py-0.5 rounded bg-slate-900 border border-amber-500/60 text-amber-300 hover:bg-slate-800">取消</button>
+            </div>
+
+            <!-- Hand Nucleus -->
+            <div class="flex-1 min-h-0 bg-slate-950/70 border border-slate-800/90 rounded-lg p-2 overflow-hidden flex flex-col">
+                <div id="player-hand" class="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 content-start pr-0.5">
+                    <!-- Player hand cards -->
+                </div>
+            </div>
+
+            <!-- Command Bar: Quiz Overdrive + Cycle Gene + End Phase -->
+            <div class="shrink-0 grid grid-cols-3 gap-1.5 mt-auto">
+                <button onclick="openQuizModal()" id="quiz-btn" class="group px-2 py-2 rounded-lg bg-gradient-to-br from-amber-950/80 to-slate-900 border-2 border-amber-500/60 hover:border-amber-400 transition-all flex flex-col items-center justify-center gap-0.5">
+                    <span id="lbl-quiz-btn" class="text-[10px] font-black text-amber-300 leading-tight">🔬 細胞學挑戰</span>
+                    <span id="lbl-quiz-sub" class="text-[8px] text-amber-200/80 font-medium leading-tight">答對 +1 ATP (免費)</span>
+                </button>
+                <button onclick="toggleCycleMode()" id="cycle-btn" class="group px-2 py-2 rounded-lg bg-slate-800/80 border-2 border-slate-600/70 hover:border-cyan-400 transition-all flex flex-col items-center justify-center gap-0.5">
+                    <span id="lbl-cycle-btn" class="text-[10px] font-black text-slate-100 group-hover:text-cyan-300 leading-tight">🔄 基因循環</span>
+                    <span id="lbl-cycle-sub" class="text-[8px] text-slate-400 font-medium leading-tight">自選棄1抽1 (1行動)</span>
+                </button>
+                <button onclick="endTurnAction()" id="end-turn-btn" class="px-2 py-2 rounded-lg bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 border-2 border-slate-950 shadow-md shadow-emerald-500/20 text-slate-950 font-black text-[11px] tracking-wide transition-all uppercase flex items-center justify-center text-center leading-tight">
+                    結束回合
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Manga Dramatic Action Cut-In Overlay -->
+    <div id="manga-cutin" class="fixed inset-0 z-50 pointer-events-none hidden flex items-center justify-center">
+        <div id="cutin-box" class="w-full max-w-3xl mx-4 h-44 sm:h-52 rounded-2xl overflow-hidden border-4 border-slate-950 shadow-2xl relative flex items-center bg-slate-950">
+            <img id="cutin-img" src="" alt="" class="absolute inset-0 w-full h-full object-cover opacity-80">
+            <div class="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/55 to-transparent"></div>
+            <div class="absolute inset-0 speedlines"></div>
+            <div class="relative z-10 px-6 py-4 max-w-lg">
+                <span id="cutin-tag" class="inline-block manga-badge bg-amber-400 text-slate-950 font-black text-[10px] px-2.5 py-0.5 mb-1.5 uppercase"><span>CYTOLOGY TRIGGER</span></span>
+                <h2 id="cutin-title" class="font-manga text-3xl sm:text-4xl text-white drop-shadow-[0_3px_0_#020617] leading-tight"></h2>
+                <p id="cutin-sub" class="text-xs sm:text-sm font-bold text-cyan-200 mt-1 drop-shadow"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Start / Language Selection Splash Modal -->
+    <div id="modal-start" class="fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-4">
+        <div class="manga-panel bg-slate-900 border-cyan-500/60 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl">
+            <div class="relative h-44 sm:h-52 w-full overflow-hidden border-b-2 border-slate-800">
+                <img src="assets/meiosis_art.jpg" alt="PLOIDY Manga Art" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/45 to-transparent"></div>
+                <div class="absolute bottom-3 left-5 right-5 flex items-end justify-between gap-3">
+                    <div>
+                        <span class="manga-badge inline-block bg-emerald-400 text-slate-950 font-black text-[10px] px-2 py-0.5 mb-1"><span>MANGA CYTOLOGY EDITION</span></span>
+                        <h1 class="font-manga text-4xl sm:text-5xl text-white tracking-wider drop-shadow-[0_3px_0_#020617] leading-none">PLOIDY: THE GREAT DIVIDE</h1>
+                    </div>
+                    <img src="assets/host_cell.jpg" alt="Host Cell" class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl border-2 border-cyan-400 object-cover shadow-lg hidden sm:block">
+                </div>
+            </div>
+            <div class="p-5 space-y-4">
+                <p id="start-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    化身為真核細胞指揮官！管理 ATP 能量、姊妹染色單體與紡錘絲，在「有絲分裂衝刺 (2n→2n)」與「減數分裂馬拉松 (2n→1n)」之間做出演化抉擇，透過 G2 檢查點攔截病理突襲，並挑戰細胞學問答贏取額外 ATP！
+                </p>
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="startWithLanguage('zh')" class="manga-card p-3 rounded-xl bg-gradient-to-br from-cyan-950 to-slate-900 border-cyan-400 hover:bg-cyan-900/60 text-left">
+                        <div class="text-base font-black text-cyan-300">繁體中文版</div>
+                        <div class="text-[10px] text-slate-300 mt-0.5">日漫細胞戰報・完整細胞學圖鑑・20 題挑戰</div>
+                    </button>
+                    <button onclick="startWithLanguage('en')" class="manga-card p-3 rounded-xl bg-gradient-to-br from-emerald-950 to-slate-900 border-emerald-400 hover:bg-emerald-900/60 text-left">
+                        <div class="text-base font-black text-emerald-300">English Edition</div>
+                        <div class="text-[10px] text-slate-300 mt-0.5">Manga Cut-Ins • Cytology Codex • 20 Bio-Quizzes</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Mitosis or Meiosis Pathway Decision -->
+    <div id="modal-track-decision" class="fixed inset-0 bg-slate-950/92 z-50 flex items-center justify-center p-4 hidden">
+        <div class="manga-panel bg-slate-900 border-cyan-500 rounded-2xl p-4 max-w-2xl w-full shadow-2xl">
+            <h2 id="trk-title" class="font-manga text-2xl sm:text-3xl text-center text-cyan-300 tracking-wide">THE GREAT FORK — 演化路徑抉擇</h2>
+            <p id="trk-sub" class="text-[11px] text-slate-400 text-center mb-3">你已啟動 S 期 DNA 合成（Interphase）。請為本局細胞鎖定不可逆的分裂軌跡：</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button onclick="chooseDivisionPathway('mitosis')" class="manga-card group rounded-xl overflow-hidden bg-slate-950 border-indigo-500/70 hover:border-indigo-400 text-left flex flex-col">
+                    <div class="h-28 w-full relative overflow-hidden border-b border-indigo-500/40">
+                        <img src="assets/mitosis_art.jpg" alt="Mitosis" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        <span class="absolute top-2 left-2 manga-badge bg-indigo-500 text-white text-[9px] font-black px-2 py-0.5"><span>2n ➔ 2n</span></span>
+                    </div>
+                    <div class="p-3 space-y-1">
+                        <h3 id="trk-mito-h" class="text-sm font-black text-indigo-300">有絲分裂衝刺 (Mitosis Sprint)</h3>
+                        <p id="trk-mito-d" class="text-[10px] text-slate-300 leading-snug">5 階段極速體細胞克隆（總成本：6 ATP + 1 染色單體 + 2 紡錘絲）。速度最快，但無內置突變防禦。</p>
+                    </div>
+                </button>
+                <button onclick="chooseDivisionPathway('meiosis')" class="manga-card group rounded-xl overflow-hidden bg-slate-950 border-emerald-500/70 hover:border-emerald-400 text-left flex flex-col">
+                    <div class="h-28 w-full relative overflow-hidden border-b border-emerald-500/40">
+                        <img src="assets/meiosis_art.jpg" alt="Meiosis" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        <span class="absolute top-2 left-2 manga-badge bg-emerald-500 text-slate-950 text-[9px] font-black px-2 py-0.5"><span>2n ➔ 1n</span></span>
+                    </div>
+                    <div class="p-3 space-y-1">
+                        <h3 id="trk-meio-h" class="text-sm font-black text-emerald-300">減數分裂馬拉松 (Meiosis Marathon)</h3>
+                        <p id="trk-meio-d" class="text-[10px] text-slate-300 leading-snug">9 階段雙重分裂配子線（總成本：11 ATP + 1 染色單體 + 4 紡錘絲）。解鎖「聯會互換偷牌」+ 永久 33% 突變免疫！</p>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Attack Target Selector -->
+    <div id="modal-target" class="fixed inset-0 bg-slate-950/90 z-50 flex items-center justify-center p-4 hidden">
+        <div class="manga-panel bg-slate-900 border-red-500/70 rounded-2xl p-5 max-w-sm w-full text-center">
+            <img id="target-art" src="assets/pathology_art.jpg" alt="Pathology" class="w-32 h-32 mx-auto object-cover rounded-xl border-2 border-red-500/70 shadow-lg mb-3">
+            <h2 id="target-title" class="text-base font-black text-red-400 tracking-wider uppercase mb-1"></h2>
+            <p id="target-desc" class="text-[11px] text-slate-300 mb-3"></p>
+            <div class="flex flex-col gap-2" id="target-options"></div>
+            <button onclick="closeTargetModal()" id="btn-target-cancel" class="mt-3 text-[10px] font-mono text-slate-400 hover:text-slate-200 underline">取消施放</button>
+        </div>
+    </div>
+
+    <!-- Modal: Cytology Quiz Overdrive -->
+    <div id="modal-quiz" class="fixed inset-0 bg-slate-950/92 z-50 flex items-center justify-center p-4 hidden">
+        <div class="manga-panel bg-slate-900 border-amber-500/70 rounded-2xl overflow-hidden max-w-lg w-full shadow-2xl">
+            <div class="h-28 w-full relative overflow-hidden border-b border-amber-500/40">
+                <img src="assets/scene_quiz_lab.jpg" alt="Cytology Lab" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/35 to-transparent"></div>
+                <button onclick="closeQuizModal()" class="absolute top-2 right-3 text-slate-200 hover:text-white font-bold text-xl bg-slate-950/60 w-7 h-7 rounded-full">&times;</button>
+            </div>
+            <div class="p-5 pt-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
+                <span id="quiz-badge" class="manga-badge bg-amber-400 text-slate-950 font-black text-[10px] px-2 py-0.5"><span>🔬 細胞學檢查點挑戰 (+1 ATP)</span></span>
+                <button onclick="closeQuizModal()" class="text-slate-400 hover:text-white font-bold text-lg leading-none">&times;</button>
+            </div>
+            <div id="quiz-topic" class="text-[10px] font-mono text-cyan-400 mb-1 uppercase"></div>
+            <h3 id="quiz-question" class="text-sm font-bold text-slate-100 mb-3 leading-snug"></h3>
+            <div id="quiz-options" class="space-y-2 mb-3"></div>
+            <div id="quiz-feedback" class="hidden p-3 rounded-lg border text-xs leading-relaxed mb-3"></div>
+            <button onclick="closeQuizModal()" id="quiz-close-btn" class="hidden w-full py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs uppercase">繼續對戰</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Card Scientific Inspector -->
+    <div id="modal-card-info" class="fixed inset-0 bg-slate-950/90 z-50 flex items-center justify-center p-4 hidden" onclick="if(event.target===this) closeCardInfo()">
+        <div class="manga-panel bg-slate-900 border-cyan-500/70 rounded-2xl p-5 max-w-md w-full shadow-2xl">
+            <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                    <span id="ci-emoji" class="text-2xl"></span>
+                    <div>
+                        <h3 id="ci-name" class="text-base font-black text-cyan-300 leading-tight"></h3>
+                        <span id="ci-type" class="text-[10px] font-mono text-slate-400 uppercase"></span>
+                    </div>
+                </div>
+                <button onclick="closeCardInfo()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
+            </div>
+            <div class="flex justify-center mb-3">
+                <img id="ci-art" src="" alt="" class="w-44 h-44 rounded-xl object-cover border-2 border-cyan-400/70 shadow-lg shadow-cyan-500/15">
+            </div>
+            <div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5 mb-2.5">
+                <div id="ci-effect-lbl" class="text-[9px] font-bold text-emerald-400 uppercase mb-0.5">遊戲效果</div>
+                <p id="ci-effect" class="text-xs text-slate-200"></p>
+            </div>
+            <div class="bg-cyan-950/30 border border-cyan-800/50 rounded-lg p-3">
+                <div id="ci-sci-lbl" class="text-[9px] font-bold text-cyan-300 uppercase mb-1">🔬 分子細胞生物學原理</div>
+                <p id="ci-science" class="text-xs text-slate-200 leading-relaxed"></p>
+            </div>
+            <button onclick="closeCardInfo()" id="ci-close-btn" class="mt-3 w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">關閉</button>
+        </div>
+    </div>
+
+    <!-- Modal: Game Rules -->
+    <div id="modal-rules" class="fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-4 hidden" onclick="if(event.target===this) closeRules()">
+        <div class="manga-panel bg-slate-900 border-slate-700 rounded-2xl p-5 max-w-2xl w-full max-h-[86vh] overflow-y-auto relative flex flex-col">
+            <button onclick="closeRules()" class="absolute top-3 right-4 text-slate-400 hover:text-white font-bold text-xl">&times;</button>
+            <h2 id="rules-title" class="text-lg font-black text-cyan-300 mb-3">🧬 遊戲規則與戰術指南</h2>
+            <div id="rules-body" class="text-slate-300 text-xs space-y-3 leading-relaxed"></div>
+            <button onclick="closeRules()" id="rules-close-btn" class="mt-4 w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-slate-200 text-xs">關閉</button>
+        </div>
+    </div>
+
+    <!-- Modal: Comprehensive Cytology Codex -->
+    <div id="modal-encyclopedia" class="fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-4 hidden" onclick="if(event.target===this) closeEncyclopedia()">
+        <div class="manga-panel bg-slate-900 border-cyan-600/60 rounded-2xl p-5 max-w-4xl w-full max-h-[88vh] overflow-hidden relative flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3 shrink-0">
+                <h2 id="codex-title" class="text-lg font-black text-cyan-300">🔬 細胞學圖鑑與分子原理手冊</h2>
+                <button onclick="closeEncyclopedia()" class="text-slate-400 hover:text-white font-bold text-xl">&times;</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mb-3 shrink-0" id="codex-tabs"></div>
+            <div id="codex-content" class="flex-1 overflow-y-auto pr-1 text-xs text-slate-300 space-y-3"></div>
+            <button onclick="closeEncyclopedia()" id="codex-close-btn" class="mt-3 shrink-0 w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-slate-200 text-xs">關閉圖鑑</button>
+        </div>
+    </div>
+
+    <!-- Modal: Victory / Defeat Report -->
+    <div id="modal-victory" class="fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-4 hidden">
+        <div class="manga-panel bg-slate-900 border-emerald-500/70 rounded-2xl overflow-hidden max-w-md w-full text-center shadow-2xl">
+            <div class="h-36 w-full relative overflow-hidden border-b border-slate-800">
+                <img id="v-art" src="assets/mitosis_art.jpg" alt="Victory" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/35 to-transparent"></div>
+                <div id="v-icon" class="absolute bottom-2 left-1/2 -translate-x-1/2 w-12 h-12 rounded-full flex items-center justify-center text-2xl shadow-lg"></div>
+            </div>
+            <div class="p-5">
+                <h2 id="v-title" class="font-manga text-3xl mb-1 tracking-wide"></h2>
+                <p id="v-message" class="text-xs text-slate-300 mb-3"></p>
+                <div id="v-stats" class="grid grid-cols-3 gap-1.5 mb-3 text-center"></div>
+                <div class="bg-slate-950/80 p-3 rounded-lg border border-cyan-900/60 mb-4 text-left">
+                    <span id="v-fact-lbl" class="text-[9px] font-black text-cyan-400 uppercase tracking-widest block mb-0.5">🔬 細胞學筆記</span>
+                    <p id="v-fact" class="text-[11px] text-slate-300 leading-relaxed"></p>
+                </div>
+                <button onclick="restartGame()" id="v-restart-btn" class="w-full py-2.5 rounded-lg bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-black tracking-wider hover:opacity-95 transition-all uppercase text-xs">
+                    開啟新細胞週期
+                </button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+// ===================== BILINGUAL I18N DICTIONARY =====================
+let currentLang = 'zh';
+
+const UI_TEXT = {
+    zh: {
+        subtitle: '倍性分裂・日漫細胞學戰術卡牌',
+        rules: '規則',
+        codex: '細胞學圖鑑',
+        restart: '重開',
+        arena: '真核細胞分裂戰場',
+        market: '細胞質公開市場',
+        marketHint: '選秀：1 行動點（上限 8 張）',
+        flushBtn: '⚡ 刷新市場 (1 ATP)',
+        logTitle: '細胞戰報與分子日誌',
+        tipHint: '點擊卡牌 ⓘ 查看細胞學原理',
+        lab: '細胞核指揮部',
+        actions: '行動點',
+        cycleMode: '🔄 點選下方 1 張手牌進行基因循環（棄 1 抽 1）',
+        cancel: '取消',
+        quizBtn: '🔬 細胞學挑戰',
+        quizSub: '答對 +1 ATP (免費)',
+        quizDone: '本回合已答題',
+        cycleBtn: '🔄 基因循環',
+        cycleSub: '自選棄1抽1 (1行動)',
+        endTurn: '結束回合',
+        handEmpty: '細胞核手牌為空，等待下回合複製或使用基因循環！',
+        free: '免費',
+        dormant: '休眠期 (G0)',
+        inactive: '未進入週期',
+        mitosisLbl: '有絲分裂 (2n→2n)',
+        meiosisLbl: '減數分裂 (2n→1n)',
+        turnSuffix: ' 的回合',
+        trkTitle: 'THE GREAT FORK — 演化路徑抉擇',
+        trkSub: '你已啟動 S 期 DNA 合成（Interphase）。請為本局細胞鎖定不可逆的分裂軌跡：',
+        trkMitoH: '有絲分裂衝刺 (Mitosis Sprint)',
+        trkMitoD: '5 階段極速體細胞克隆（總成本：6 ATP + 1 染色單體 + 2 紡錘絲）。速度最快，但無內置突變防禦。',
+        trkMeioH: '減數分裂馬拉松 (Meiosis Marathon)',
+        trkMeioD: '9 階段雙重分裂配子線（總成本：11 ATP + 1 染色單體 + 4 紡錘絲）。解鎖「聯會互換偷牌」+ 永久 33% 突變免疫！',
+        targetDesc: '選擇一名競爭對手細胞發動分子病理突襲：',
+        targetCancel: '取消施放',
+        quizBadge: '🔬 細胞學檢查點挑戰 (+1 ATP)',
+        quizContinue: '繼續對戰',
+        quizCorrect: '✅ 正確！檢查點能量超載，獲得 +1 ATP 與 +100 科學熟練度！',
+        quizWrong: '❌ 答錯了，但你掌握了這項關鍵細胞學知識：',
+        ciEffect: '遊戲效果',
+        ciSci: '🔬 分子細胞生物學原理',
+        close: '關閉',
+        rulesTitle: '🧬 遊戲規則與戰術指南',
+        codexTitle: '🔬 細胞學圖鑑與分子原理手冊',
+        codexClose: '關閉圖鑑',
+        vFactLbl: '🔬 細胞學筆記',
+        vRestart: '開啟新細胞週期',
+        vWinTitle: '細胞分裂大成功！',
+        vLoseTitle: '演化競速落敗',
+        statTurns: '經歷週期',
+        statQuiz: '問答命中',
+        statBlocks: '攔截突襲',
+        typeNames: { resource: '細胞資源卡', phase: '細胞週期階段卡', action: '催化酶 / 病理 / 檢查點卡' },
+        players: ['你（宿主細胞）', '有絲機兵 Mito-Tron', '減數軍師 Cell-Bot']
+    },
+    en: {
+        subtitle: 'Tactical Cytology Manga Card Game',
+        rules: 'Rules',
+        codex: 'Cytology Codex',
+        restart: 'Restart',
+        arena: 'Eukaryotic Division Arena',
+        market: 'Cytoplasm Market',
+        marketHint: 'Draft: 1 Action (Max 8 Hand)',
+        flushBtn: '⚡ Flush (1 ATP)',
+        logTitle: 'Cellular Battle & Molecular Log',
+        tipHint: 'Tap ⓘ on any card for cytology science',
+        lab: 'Nucleus Command',
+        actions: 'Actions',
+        cycleMode: '🔄 Click any card in your Hand to discard & draw 1',
+        cancel: 'Cancel',
+        quizBtn: '🔬 Bio-Quiz',
+        quizSub: 'Correct = +1 ATP (Free)',
+        quizDone: 'Used This Turn',
+        cycleBtn: '🔄 Cycle Gene',
+        cycleSub: 'Pick 1 Discard (1 Act)',
+        endTurn: 'End Turn',
+        handEmpty: 'Hand Nucleus empty. End turn to replicate!',
+        free: 'FREE',
+        dormant: 'Dormant (G0)',
+        inactive: 'Inactive',
+        mitosisLbl: 'Mitosis (2n→2n)',
+        meiosisLbl: 'Meiosis (2n→1n)',
+        turnSuffix: "'S TURN",
+        trkTitle: 'THE GREAT FORK — CHOOSE PATHWAY',
+        trkSub: 'You activated S-Phase DNA Synthesis (Interphase). Lock your irreversible division track:',
+        trkMitoH: 'Mitosis Sprint (Somatic Cloning)',
+        trkMitoD: '5-stage rapid equational division (Total: 6 ATP + 1 Chromatid + 2 Spindle). Fastest, but 0% passive mutation defense.',
+        trkMeioH: 'Meiosis Marathon (Gametogenesis)',
+        trkMeioD: '9-stage reductional division (Total: 11 ATP + 1 Chromatid + 4 Spindle). Unlocks Crossing Over steal + permanent 33% mutation immunity!',
+        targetDesc: 'Select a rival cell line to strike with molecular pathology:',
+        targetCancel: 'Abort Attack',
+        quizBadge: '🔬 Cytology Checkpoint Quiz (+1 ATP)',
+        quizContinue: 'Back to Battle',
+        quizCorrect: '✅ Correct! Checkpoint overdrive grants +1 ATP & +100 Science XP!',
+        quizWrong: '❌ Not quite—here is the real molecular mechanism:',
+        ciEffect: 'Gameplay Effect',
+        ciSci: '🔬 Molecular Cytology Mechanism',
+        close: 'Close',
+        rulesTitle: '🧬 Rules & Tactical Field Guide',
+        codexTitle: '🔬 Cytology Codex & Molecular Companion',
+        codexClose: 'Close Codex',
+        vFactLbl: '🔬 Cytology Field Note',
+        vRestart: 'Start New Cell Cycle',
+        vWinTitle: 'DIVISION VICTORY!',
+        vLoseTitle: 'LINEAGE OUTPACED',
+        statTurns: 'Cycles',
+        statQuiz: 'Quiz Hits',
+        statBlocks: 'Blocked',
+        typeNames: { resource: 'Cellular Resource', phase: 'Cell Cycle Phase', action: 'Enzyme / Pathology / Checkpoint' },
+        players: ['You (Host Cell)', 'Mito-Tron (AI)', 'Cell-Bot (AI)']
+    }
+};
+
+// ===================== 97-CARD BILINGUAL LIBRARY WITH DEEP CYTOLOGY =====================
+const CARD_LIBRARY = {
+    ATP: {
+        id: 'ATP', img: 'assets/card_atp.jpg', type: 'resource', resource: 'atp', val: 1, emoji: '⚡', qty: 16,
+        name: { zh: 'ATP 能量', en: 'ATP Energy' },
+        desc: { zh: '+1 ATP 存入細胞資源池。', en: '+1 ATP to Cell Pool.' },
+        science: {
+            zh: '三磷酸腺苷（ATP）是細胞的熱力學通用貨幣。在細胞分裂中，驅動蛋白（Kinesin）、動力蛋白（Dynein）與 DNA 解旋酶皆需水解 ATP 釋放自由能（ΔG°′ ≈ -30.5 kJ/mol），才能完成 DNA 複製與染色體牽引。',
+            en: 'Adenosine triphosphate (ATP) is the thermodynamic currency of the cell. Helicases, kinesins, and dyneins hydrolyze ATP (ΔG°′ ≈ -30.5 kJ/mol) to power DNA replication and chromosome traction.'
+        },
+        style: 'border-amber-500/60 hover:border-amber-300 bg-amber-950/35 text-amber-100'
+    },
+    CHROMATID: {
+        id: 'CHROMATID', img: 'assets/card_chromatid.jpg', type: 'resource', resource: 'chromatid', val: 1, emoji: '🧬', qty: 14,
+        name: { zh: '雙染色單體', en: 'Chromatid Duplet' },
+        desc: { zh: '+1 染色單體存入資源池。', en: '+1 Chromatid to Cell Pool.' },
+        science: {
+            zh: 'S 期半保留複製後，每條染色體由兩條基因完全相同的姊妹染色單體（Sister Chromatids）組成，並在著絲粒處由黏連蛋白（Cohesin）環緊緊扣合，直到後期才被分離酶（Separase）切斷。',
+            en: 'After semiconservative DNA replication in S-phase, each chromosome consists of two identical sister chromatids held together by ring-shaped Cohesin complexes until Anaphase.'
+        },
+        style: 'border-cyan-500/60 hover:border-cyan-300 bg-cyan-950/35 text-cyan-100'
+    },
+    SPINDLE: {
+        id: 'SPINDLE', img: 'assets/card_spindle.jpg', type: 'resource', resource: 'spindle', val: 1, emoji: '🕸️', qty: 12,
+        name: { zh: '微管紡錘絲', en: 'Spindle Fibers' },
+        desc: { zh: '+1 紡錘絲存入資源池。', en: '+1 Spindle Fiber to Pool.' },
+        science: {
+            zh: '由 α/β-微管蛋白二聚體聚合而成的動態微管纜線，自中心體（微管組織中心 MTOC）放射而出。動粒微管附著於染色體動粒（Kinetochore），產生雙極張力以精準排列與拉開染色體。',
+            en: 'Dynamic microtubules polymerized from α/β-tubulin dimers radiating from centrosomes (MTOCs). Kinetochore microtubules attach to chromosomes to generate bipolar tension for alignment and segregation.'
+        },
+        style: 'border-emerald-500/60 hover:border-emerald-300 bg-emerald-950/35 text-emerald-100'
+    },
+    INTERPHASE: {
+        id: 'INTERPHASE', img: 'assets/card_interphase.jpg', type: 'phase', phase: 'Interphase', cost: { atp: 1 }, emoji: '⚪', qty: 6,
+        name: { zh: '間期 (S期)', en: 'Interphase (S)' },
+        desc: { zh: '啟動週期，抉擇有絲/減數分裂。', en: 'Start cycle. Pick Mitosis/Meiosis.' },
+        science: {
+            zh: '合成期（S-Phase）中，解旋酶與 DNA 聚合酶消耗龐大 ATP 複製人類約 30 億對鹼基對，使 DNA 含量由 2C 倍增至 4C（染色體數維持 2n=46，但每條變為雙染色單體結構）。',
+            en: 'During Synthesis (S) phase, helicases and DNA polymerases duplicate ~3 billion base pairs of human DNA, doubling DNA content from 2C to 4C while chromosome number stays 2n=46.'
+        },
+        style: 'border-violet-500/70 hover:border-violet-300 bg-violet-950/40 text-violet-100'
+    },
+    PROPHASE: {
+        id: 'PROPHASE', img: 'assets/card_prophase.jpg', type: 'phase', track: 'mitosis', phase: 'Prophase', cost: { atp: 1, chromatid: 1 }, emoji: '🟡', qty: 4,
+        name: { zh: '有絲前期', en: 'Prophase' },
+        desc: { zh: '染色質濃縮，核膜解體。', en: 'Chromatin condenses; envelope breaks.' },
+        science: {
+            zh: '由 Cyclin B-Cdk1（促成熟因子 MPF）磷酸化啟動：凝縮蛋白（Condensin）將鬆散染色質壓縮成緻密 X 型染色體，核纖層（Nuclear Lamina）磷酸化解體，中心體移向細胞兩極。',
+            en: 'Triggered by Cyclin B-Cdk1 (MPF) phosphorylation: Condensin compacts chromatin into visible X-shaped chromosomes, nuclear lamina disassembles, and centrosomes migrate to opposite poles.'
+        },
+        style: 'border-indigo-500/60 hover:border-indigo-300 bg-indigo-950/35 text-indigo-100'
+    },
+    METAPHASE: {
+        id: 'METAPHASE', img: 'assets/card_metaphase.jpg', type: 'phase', track: 'mitosis', phase: 'Metaphase', cost: { atp: 1, spindle: 1 }, emoji: '🟢', qty: 3,
+        name: { zh: '有絲中期', en: 'Metaphase' },
+        desc: { zh: '染色體整齊排列於赤道板。', en: 'Chromosomes align at metaphase plate.' },
+        science: {
+            zh: '所有染色體整齊排列於赤道板。紡錘體組裝檢查點（SAC）嚴密監控每條染色體是否達成雙向附著與張力平衡，確認無誤後才解除對後期促進複合物（APC/C）的抑制。',
+            en: 'Chromosomes align at the equatorial plate. The Spindle Assembly Checkpoint (SAC) verifies amphitelic kinetochore attachment and tension before releasing APC/C inhibition.'
+        },
+        style: 'border-teal-500/60 hover:border-teal-300 bg-teal-950/35 text-teal-100'
+    },
+    ANAPHASE: {
+        id: 'ANAPHASE', img: 'assets/card_anaphase.jpg', type: 'phase', track: 'mitosis', phase: 'Anaphase', cost: { atp: 2, spindle: 1 }, emoji: '🔵', qty: 3,
+        name: { zh: '有絲後期', en: 'Anaphase' },
+        desc: { zh: '高耗能拉扯！姊妹染色單體分離。', en: 'High-ATP traction! Chromatids split.' },
+        science: {
+            zh: 'APC/C-Cdc20 泛素化降解保全蛋白（Securin），釋放分離酶（Separase）切斷黏連蛋白環。微管解聚與馬達蛋白消耗大量 ATP，同步將姊妹染色單體拉向兩極（後期 A 與後期 B）。',
+            en: 'APC/C-Cdc20 degrades Securin, unleashing Separase to cleave Cohesin rings. Microtubule depolymerization and motor proteins pull sister chromatids to opposite poles.'
+        },
+        style: 'border-pink-500/60 hover:border-pink-300 bg-pink-950/35 text-pink-100'
+    },
+    TELOPHASE: {
+        id: 'TELOPHASE', img: 'assets/card_telophase.jpg', type: 'phase', track: 'mitosis', phase: 'Telophase', cost: { atp: 1 }, emoji: '👑', qty: 3,
+        name: { zh: '有絲末期', en: 'Telophase' },
+        desc: { zh: '誕生 2 個二倍體克隆！立即獲勝！', en: '2 identical diploid cells! WIN!' },
+        science: {
+            zh: '核膜在兩極重新組裝，染色體去濃縮回染色質。動物細胞藉由肌動蛋白與肌球蛋白 II 構成的收縮環（Contractile Ring）內陷完成胞質分裂，產生 2 個基因完全一致的 2n/2C 子細胞。',
+            en: 'Nuclear envelopes reform and chromosomes decondense. In animal cells, an actin-myosin II contractile ring pinches the membrane to yield 2 genetically identical diploid (2n/2C) daughter cells.'
+        },
+        style: 'border-rose-500/70 hover:border-rose-300 bg-rose-950/40 text-rose-100'
+    },
+    PROPHASE_I: {
+        id: 'PROPHASE_I', img: 'assets/card_prophase_i.jpg', type: 'phase', track: 'meiosis', phase: 'Prophase I', cost: { atp: 1, chromatid: 1 }, emoji: '🧬', qty: 3,
+        name: { zh: '減數前期 I', en: 'Prophase I' },
+        desc: { zh: '聯會互換！隨機偷取對手 1 張手牌。', en: 'Crossing Over! Steal 1 rival card.' },
+        science: {
+            zh: '減數分裂最漫長且關鍵的階段（細線期→偶線期→粗線期→雙線期→終變期）。同源染色體形成聯會複合體與四分體，非姊妹染色單體在交叉點（Chiasmata）互換片段，創造全新等位基因組合！',
+            en: 'The longest meiotic phase (Leptotene to Diakinesis). Homologs synapse into tetrads via the synaptonemal complex, swapping segments at chiasmata via Crossing Over to create novel allele combinations.'
+        },
+        style: 'border-indigo-500/60 hover:border-indigo-300 bg-indigo-950/35 text-indigo-100'
+    },
+    METAPHASE_I: {
+        id: 'METAPHASE_I', img: 'assets/card_metaphase_i.jpg', type: 'phase', track: 'meiosis', phase: 'Metaphase I', cost: { atp: 1, spindle: 1 }, emoji: '🟢', qty: 2,
+        name: { zh: '減數中期 I', en: 'Metaphase I' },
+        desc: { zh: '同源四分體成對排列於赤道板。', en: 'Homologous tetrads align at plate.' },
+        science: {
+            zh: '同源染色體對（四分體）以隨機方向成對排列於赤道板兩側。僅人類 23 對染色體的隨機排列（獨立分配律），即可產生 2^23（超過 838 萬種）不同的配子基因組合！',
+            en: 'Homologous tetrads align randomly along the metaphase plate. Independent assortment across 23 human chromosome pairs alone generates 2^23 (>8.38 million) possible gamete combinations.'
+        },
+        style: 'border-teal-500/60 hover:border-teal-300 bg-teal-950/35 text-teal-100'
+    },
+    ANAPHASE_I: {
+        id: 'ANAPHASE_I', img: 'assets/card_anaphase_i.jpg', type: 'phase', track: 'meiosis', phase: 'Anaphase I', cost: { atp: 2, spindle: 1 }, emoji: '🔵', qty: 2,
+        name: { zh: '減數後期 I', en: 'Anaphase I' },
+        desc: { zh: '同源染色體分離（減數關鍵）。', en: 'Homologs separate (Reductional).' },
+        science: {
+            zh: '染色體臂上的黏連蛋白被切斷，使同源染色體分離並移向兩極；但著絲粒處的黏連蛋白受守護蛋白（Shugoshin）保護而不分離，姊妹染色單體仍相連。此步決定了 2n→1n 的倍性減半！',
+            en: 'Cohesin along chromosome arms is cleaved so homologous chromosomes separate, while Shugoshin protects centromeric cohesin so sister chromatids remain joined—halving ploidy from 2n to 1n.'
+        },
+        style: 'border-pink-500/60 hover:border-pink-300 bg-pink-950/35 text-pink-100'
+    },
+    TELOPHASE_I: {
+        id: 'TELOPHASE_I', img: 'assets/card_telophase_i.jpg', type: 'phase', track: 'meiosis', phase: 'Telophase I', cost: { atp: 1 }, emoji: '🟣', qty: 2,
+        name: { zh: '減數末期 I', en: 'Telophase I' },
+        desc: { zh: '第一次減數分裂完成 (1n/2C)。', en: 'First reductional division done.' },
+        science: {
+            zh: '完成第一次減數分裂，形成兩個單倍體次級生殖細胞（1n，但每條染色體仍含兩條染色單體，故 DNA 含量為 2C）。兩次分裂之間的間裂期（Interkinesis）不進行 DNA 複製！',
+            en: 'Completes Meiosis I, forming two haploid secondary cells (1n, 2C DNA content). Crucially, NO DNA replication occurs during interkinesis between Meiosis I and II.'
+        },
+        style: 'border-purple-500/60 hover:border-purple-300 bg-purple-950/35 text-purple-100'
+    },
+    PROPHASE_II: {
+        id: 'PROPHASE_II', img: 'assets/card_prophase_ii.jpg', type: 'phase', track: 'meiosis', phase: 'Prophase II', cost: { atp: 1 }, emoji: '🟡', qty: 2,
+        name: { zh: '減數前期 II', en: 'Prophase II' },
+        desc: { zh: '無需再複製 DNA，雙細胞濃縮。', en: 'No DNA copy; condense in 2 cells.' },
+        science: {
+            zh: '正因間裂期無 DNA 複製，本階段在遊戲中無需消耗雙染色單體！兩個次級細胞各自重建紡錘體，準備執行類似有絲分裂的均等分離程序。',
+            en: 'Because no S-phase occurs before Meiosis II, this stage requires no Chromatid Duplet! Both haploid secondary cells form new spindles for equational chromatid separation.'
+        },
+        style: 'border-indigo-500/60 hover:border-indigo-300 bg-indigo-950/40 text-indigo-200'
+    },
+    METAPHASE_II: {
+        id: 'METAPHASE_II', img: 'assets/card_metaphase_ii.jpg', type: 'phase', track: 'meiosis', phase: 'Metaphase II', cost: { atp: 1, spindle: 1 }, emoji: '🟢', qty: 2,
+        name: { zh: '減數中期 II', en: 'Metaphase II' },
+        desc: { zh: '單倍體染色體獨立排上赤道板。', en: 'Haploid chromosomes align singly.' },
+        science: {
+            zh: '兩個次級細胞內的單倍體染色體各自獨立排列於中期板上。由於前期 I 曾發生互換，此時同一條染色體上的兩條姊妹染色單體在基因序列上其實已不再完全相同！',
+            en: 'Individual chromosomes line up on the metaphase plate in both cells. Because of Prophase I crossing over, the two sister chromatids are now genetically non-identical.'
+        },
+        style: 'border-teal-500/60 hover:border-teal-300 bg-teal-950/40 text-teal-200'
+    },
+    ANAPHASE_II: {
+        id: 'ANAPHASE_II', img: 'assets/card_anaphase_ii.jpg', type: 'phase', track: 'meiosis', phase: 'Anaphase II', cost: { atp: 2, spindle: 1 }, emoji: '🔵', qty: 2,
+        name: { zh: '減數後期 II', en: 'Anaphase II' },
+        desc: { zh: '著絲粒分裂，姊妹單體終分離。', en: 'Centromeres split; chromatids pull.' },
+        science: {
+            zh: '守護蛋白解除保護，分離酶切斷著絲粒處最後的黏連蛋白環。姊妹染色單體正式分離成為獨立的單倍體染色體，拉向四個細胞極點。',
+            en: 'Centromeric cohesin is finally cleaved by Separase. Sister chromatids separate into individual haploid chromosomes and migrate toward four poles.'
+        },
+        style: 'border-pink-500/60 hover:border-pink-300 bg-pink-950/40 text-pink-200'
+    },
+    TELOPHASE_II: {
+        id: 'TELOPHASE_II', img: 'assets/card_telophase_ii.jpg', type: 'phase', track: 'meiosis', phase: 'Telophase II', cost: { atp: 1 }, emoji: '👑', qty: 2,
+        name: { zh: '減數末期 II', en: 'Telophase II' },
+        desc: { zh: '誕生 4 個獨特單倍體配子！獲勝！', en: '4 unique haploid gametes! WIN!' },
+        science: {
+            zh: '核膜重建並完成胞質分裂，最終誕生 4 個基因各異的單倍體配子（1n/1C，如精子或卵子），為有性生殖提供龐大的演化韌性與遺傳多樣性。',
+            en: 'Nuclear membranes reform and cytokinesis completes, yielding 4 genetically distinct haploid (1n/1C) gametes—the foundation of sexual reproduction and evolutionary resilience.'
+        },
+        style: 'border-rose-500/70 hover:border-rose-300 bg-rose-950/45 text-rose-100'
+    },
+    POLYMERASE: {
+        id: 'POLYMERASE', img: 'assets/card_polymerase.jpg', type: 'action', action: 'draw', emoji: '🧪', qty: 5,
+        name: { zh: 'DNA 聚合酶', en: 'DNA Polymerase' },
+        desc: { zh: '催化酶加速：立即抽 2 張牌。', en: 'Enzyme boost: Instantly draw 2.' },
+        science: {
+            zh: 'DNA 聚合酶（如真核的 Pol δ / Pol ε）以 5′→3′ 方向高速合成新鏈，同時具備 3′→5′ 外切酶校對功能，將複製錯誤率壓低至約十億分之一（10^-9）。',
+            en: 'Eukaryotic DNA polymerases (Pol δ / ε) synthesize DNA in the 5′→3′ direction with 3′→5′ exonuclease proofreading, achieving fidelity near 1 error per 10^9 base pairs.'
+        },
+        style: 'border-sky-400/70 hover:border-sky-300 bg-sky-950/45 text-sky-100'
+    },
+    NONDISJUNCTION: {
+        id: 'NONDISJUNCTION', img: 'assets/card_nondisjunction.jpg', type: 'action', action: 'attack_phase', emoji: '⚠️', qty: 4,
+        name: { zh: '染色體不分離', en: 'Nondisjunction' },
+        desc: { zh: '病理突襲：對手強制退回 1 階段！', en: 'Attack: Rival loses top phase stage!' },
+        science: {
+            zh: '後期 I 同源染色體或後期 II 姊妹染色單體未能正常拉開，導致子細胞出現非整倍體異常（Aneuploidy），例如唐氏症（21 號染色體三體症）、透納氏症（45, X）或克萊費爾特氏症（47, XXY）。',
+            en: 'Failure of homologous chromosomes (Anaphase I) or sister chromatids (Anaphase II) to separate properly, causing Aneuploidy such as Trisomy 21 (Down syndrome) or Turner syndrome (45, X).'
+        },
+        style: 'border-red-500/70 hover:border-red-300 bg-red-950/45 text-red-100'
+    },
+    SPINDLE_TOXIN: {
+        id: 'SPINDLE_TOXIN', img: 'assets/card_spindle_toxin.jpg', type: 'action', action: 'attack_spindle', emoji: '☣️', qty: 4,
+        name: { zh: '紡錘體毒素', en: 'Spindle Toxin' },
+        desc: { zh: '秋水仙素效應：清空對手全數紡錘絲！', en: 'Colchicine: Wipes all rival Spindles!' },
+        science: {
+            zh: '模擬秋水仙素（Colchicine）或長春花鹼（Vinblastine）結合游離微管蛋白二聚體，阻斷紡錘絲聚合；或紫杉醇（Paclitaxel）過度穩定微管使其無法解聚，皆使細胞癱瘓停滯於中期。',
+            en: 'Models Colchicine and Vinblastine binding tubulin dimers to block microtubule polymerization (or Paclitaxel hyper-stabilizing them), arresting dividing cells in Metaphase.'
+        },
+        style: 'border-orange-500/70 hover:border-orange-300 bg-orange-950/45 text-orange-100'
+    },
+    CARCINOGEN: {
+        id: 'CARCINOGEN', img: 'assets/card_carcinogen.jpg', type: 'action', action: 'attack_resources', emoji: '💀', qty: 4,
+        name: { zh: '致癌物誘變', en: 'Carcinogen Mutate' },
+        desc: { zh: '突變破壞：扣除對手 1 染色單體與 1 ATP。', en: 'Mutagen: Rival loses 1 Chromatid & 1 ATP.' },
+        science: {
+            zh: '化學致癌物（如苯並芘）或紫外線誘發 DNA 雙鏈斷裂、胸腺嘧啶二聚體與氧化壓力，耗損細胞修復能量（ATP）並損毀染色體結構；若原癌基因或抑癌基因（如 TP53）受損，將導致失控增殖。',
+            en: 'Mutagens (UV, benzo[a]pyrene) inflict DNA adducts, thymine dimers, and double-strand breaks, draining cellular ATP for DNA repair and damaging chromatin integrity.'
+        },
+        style: 'border-rose-500/70 hover:border-rose-300 bg-rose-950/45 text-rose-100'
+    },
+    CHECKPOINT: {
+        id: 'CHECKPOINT', img: 'assets/card_checkpoint.jpg', type: 'action', action: 'defend', emoji: '🛡️', qty: 6,
+        name: { zh: 'G2 檢查點守衛', en: 'G2 Checkpoint Guard' },
+        desc: { zh: '留手牌自動觸發：100% 攔截病理攻擊！', en: 'Passive in hand: Auto-blocks attacks!' },
+        science: {
+            zh: 'G2/M 檢查點由 ATM/ATR 激酶偵測 DNA 損傷，活化 Chk1/Chk2 與抑癌蛋白 p53，誘導 p21 抑制 Cyclin B-Cdk1 活性，暫停分裂以進行修復；若損傷無法修復則啟動細胞凋亡（Apoptosis）。',
+            en: 'At the G2/M checkpoint, ATM/ATR kinases sense DNA damage and activate Chk1/2 and p53, halting Cyclin B-Cdk1 so the cell can repair DNA—or trigger Apoptosis if irreparable.'
+        },
+        style: 'border-lime-500/70 hover:border-lime-300 bg-lime-950/45 text-lime-100'
+    }
+};
+
+const PATH_MITOSIS = ['Interphase', 'Prophase', 'Metaphase', 'Anaphase', 'Telophase'];
+const PATH_MEIOSIS = ['Interphase', 'Prophase I', 'Metaphase I', 'Anaphase I', 'Telophase I', 'Prophase II', 'Metaphase II', 'Anaphase II', 'Telophase II'];
+
+const PHASE_NAMES_ZH = {
+    'Interphase': '間期 (S期)',
+    'Prophase': '有絲前期',
+    'Metaphase': '有絲中期',
+    'Anaphase': '有絲後期',
+    'Telophase': '有絲末期',
+    'Prophase I': '減數前期 I',
+    'Metaphase I': '減數中期 I',
+    'Anaphase I': '減數後期 I',
+    'Telophase I': '減數末期 I',
+    'Prophase II': '減數前期 II',
+    'Metaphase II': '減數中期 II',
+    'Anaphase II': '減數後期 II',
+    'Telophase II': '減數末期 II'
+};
+
+// Exact Ploidy & C-Value DNA Content tracker for authentic cytology education
+function getPloidyBadge(phaseIndex, track) {
+    if (phaseIndex === -1) return '2n / 2C';
+    if (phaseIndex === 0) return '2n / 4C (S)';
+    if (track === 'mitosis') {
+        return phaseIndex === 4 ? '2 × (2n/2C)' : '2n / 4C';
+    } else {
+        if (phaseIndex <= 3) return '2n / 4C';
+        if (phaseIndex <= 7) return '2 × (1n/2C)';
+        return '4 × (1n/1C)';
+    }
+}
+
+// ===================== 20 CURATED BILINGUAL CYTOLOGY QUIZZES =====================
+const CYTOLOGY_QUIZZES = [
+    {
+        topic: { zh: 'S 期與 DNA 含量', en: 'S-Phase & C-Value' },
+        q: { zh: '人類體細胞（2n=46）完成 S 期 DNA 複製後，細胞內的染色體數目與 DNA 含量（C 值）為何？', en: 'After a human somatic cell (2n=46) finishes S-phase DNA replication, what are its chromosome count and DNA content?' },
+        opts: {
+            zh: ['46 條染色體、4C（92 條染色單體）', '92 條染色體、4C', '23 條染色體、2C', '46 條染色體、2C'],
+            en: ['46 chromosomes, 4C (92 chromatids)', '92 chromosomes, 4C', '23 chromosomes, 2C', '46 chromosomes, 2C']
+        },
+        ans: 0,
+        exp: {
+            zh: 'S 期後每條染色體由兩條相連的姊妹染色單體構成，著絲粒數仍為 46，因此染色體數維持 2n=46，但 DNA 總量倍增為 4C。',
+            en: 'Centromere count stays 46 (2n), so chromosome number remains 46, while DNA content doubles from 2C to 4C as 92 sister chromatids.'
+        }
+    },
+    {
+        topic: { zh: '同源互換機制', en: 'Crossing Over' },
+        q: { zh: '減數分裂中，同源染色體形成聯會複合體並發生非姊妹染色單體片段互換（Crossing Over）是在哪一個階段？', en: 'In which stage of Meiosis do homologous chromosomes synapse and undergo Crossing Over at chiasmata?' },
+        opts: {
+            zh: ['前期 I（Prophase I）', '中期 I（Metaphase I）', '前期 II（Prophase II）', '後期 I（Anaphase I）'],
+            en: ['Prophase I', 'Metaphase I', 'Prophase II', 'Anaphase I']
+        },
+        ans: 0,
+        exp: {
+            zh: '前期 I 的偶線期與粗線期發生聯會與基因重組，形成四分體與交叉點（Chiasmata），是遺傳多樣性的關鍵來源。',
+            en: 'During zygotene and pachytene of Prophase I, synapsis forms tetrads and non-sister chromatids exchange DNA segments at chiasmata.'
+        }
+    },
+    {
+        topic: { zh: '細胞週期調控', en: 'Cell Cycle Control' },
+        q: { zh: '推動真核細胞跨越 G2/M 檢查點、啟動核膜解體與染色質濃縮的「促成熟因子（MPF）」是由哪兩者組成？', en: 'Maturation-Promoting Factor (MPF), which drives entry past the G2/M checkpoint into mitosis, consists of which complex?' },
+        opts: {
+            zh: ['Cyclin B 與 Cdk1', 'DNA 聚合酶與解旋酶', '肌動蛋白與肌球蛋白', '微管蛋白與驅動蛋白'],
+            en: ['Cyclin B and Cdk1', 'DNA Polymerase and Helicase', 'Actin and Myosin II', 'Tubulin and Kinesin']
+        },
+        ans: 0,
+        exp: {
+            zh: 'Cyclin B 在 G2 期累積並結合 Cdk1 形成活性 MPF，磷酸化核纖層蛋白與凝縮蛋白以啟動有絲分裂。',
+            en: 'Cyclin B accumulates in G2 and binds Cdk1 to form active MPF, phosphorylating nuclear lamins and condensins to initiate M-phase.'
+        }
+    },
+    {
+        topic: { zh: '微管毒理學', en: 'Microtubule Pharmacology' },
+        q: { zh: '秋水仙素（Colchicine）能將分裂中的細胞停滯於中期（常用于製作核型分析圖），其分子作用機制為何？', en: 'Colchicine arrests dividing cells in Metaphase (used for karyotyping). What is its molecular mechanism?' },
+        opts: {
+            zh: ['結合游離微管蛋白二聚體，阻止紡錘絲聚合', '切斷 DNA 雙鏈磷酸二酯鍵', '破壞粒線體 ATP 合成酶', '抑制核糖體轉譯蛋白質'],
+            en: ['Binds tubulin dimers, blocking spindle polymerization', 'Cleaves DNA phosphodiester backbones', 'Inhibits mitochondrial ATP synthase', 'Blocks ribosomal translation']
+        },
+        ans: 0,
+        exp: {
+            zh: '秋水仙素與長春花鹼會結合 α/β-微管蛋白二聚體並阻止微管延長，導致紡錘體瓦解、細胞無法通過紡錘體檢查點。',
+            en: 'Colchicine binds soluble α/β-tubulin dimers, preventing polymerization into functional mitotic spindle fibers.'
+        }
+    },
+    {
+        topic: { zh: '演化生物學', en: 'Evolutionary Genetics' },
+        q: { zh: '無性生殖（純有絲分裂克隆）族群若缺乏基因重組，有害突變會隨世代不可逆地累積，此現象稱為？', en: 'The irreversible accumulation of deleterious mutations in asexual clonal lineages lacking recombination is known as:' },
+        opts: {
+            zh: ['穆勒氏棘輪（Muller’s Ratchet）', '哈溫平衡（Hardy-Weinberg）', '中心法則（Central Dogma）', '內共生理論（Endosymbiosis）'],
+            en: ["Muller's Ratchet", 'Hardy-Weinberg Equilibrium', 'Central Dogma', 'Endosymbiotic Theory']
+        },
+        ans: 0,
+        exp: {
+            zh: '有性減數分裂透過互換與獨立分配重新洗牌基因，讓後代有機會擺脫有害突變，打破穆勒氏棘輪。',
+            en: "Sexual meiosis reshuffles alleles via recombination, allowing offspring to purge deleterious mutations and escape Muller's Ratchet."
+        }
+    },
+    {
+        topic: { zh: '後期分離機制', en: 'Anaphase Separation' },
+        q: { zh: '有絲分裂後期啟動時，負責切斷扣住姊妹染色單體之「黏連蛋白（Cohesin）」環的蛋白酶是？', en: 'At the onset of Anaphase, which protease cleaves the Cohesin rings holding sister chromatids together?' },
+        opts: {
+            zh: ['分離酶（Separase）', '解旋酶（Helicase）', '端粒酶（Telomerase）', '連接酶（Ligase）'],
+            en: ['Separase', 'Helicase', 'Telomerase', 'DNA Ligase']
+        },
+        ans: 0,
+        exp: {
+            zh: 'APC/C 降解抑制蛋白 Securin 後，分離酶（Separase）被活化並切開 Cohesin，讓姊妹染色單體瞬間分離。',
+            en: 'APC/C targets Securin for degradation, freeing Separase to cleave Cohesin rings and trigger synchronous chromatid separation.'
+        }
+    },
+    {
+        topic: { zh: '減數分裂倍性', en: 'Meiosis Ploidy' },
+        q: { zh: '為何在減數後期 I（Anaphase I）中，同源染色體會分離，但姊妹染色單體仍保持相連？', en: 'Why do homologous chromosomes separate in Anaphase I while sister chromatids remain attached at their centromeres?' },
+        opts: {
+            zh: ['守護蛋白（Shugoshin）保護了著絲粒處的黏連蛋白', '減數分裂 I 沒有紡錘絲附著', 'DNA 尚未完成複製', '核膜尚未解體'],
+            en: ['Shugoshin protects centromeric cohesin from cleavage', 'No spindle fibers form in Meiosis I', 'DNA has not replicated yet', 'The nuclear envelope stays intact']
+        },
+        ans: 0,
+        exp: {
+            zh: '後期 I 僅切斷染色體臂上的 Cohesin；著絲粒處的 Cohesin 受 Shugoshin 保護，直到減數後期 II 才被切斷。',
+            en: 'Shugoshin recruits PP2A phosphatase to shield centromeric cohesin during Anaphase I, preserving sister chromatid cohesion until Anaphase II.'
+        }
+    },
+    {
+        topic: { zh: '染色體異常', en: 'Aneuploidy' },
+        q: { zh: '人類唐氏症（21 號染色體三體症，Trisomy 21）最常見的細胞學成因為何？', en: 'What is the most common cytological cause of Down syndrome (Trisomy 21)?' },
+        opts: {
+            zh: ['減數分裂期間 21 號染色體發生不分離（Nondisjunction）', 'S 期未合成紡錘絲', '端粒過度延長', '粒線體 DNA 缺失'],
+            en: ['Chromosomal Nondisjunction of chromosome 21 in Meiosis', 'Missing spindle synthesis in S-phase', 'Excessive telomere elongation', 'Mitochondrial DNA deletion']
+        },
+        ans: 0,
+        exp: {
+            zh: '染色體不分離會產生含 n+1 與 n-1 條染色體的異常配子；含兩條 21 號染色體的配子受精後即形成三體症。',
+            en: 'Nondisjunction produces n+1 and n-1 gametes; fertilization of a gamete carrying an extra chromosome 21 yields Trisomy 21.'
+        }
+    },
+    {
+        topic: { zh: '間裂期特性', en: 'Interkinesis' },
+        q: { zh: '在減數分裂 I 結束與減數分裂 II 開始之間的「間裂期（Interkinesis）」，細胞內最關鍵的生化特徵為何？', en: 'What is the defining biochemical feature of Interkinesis between Meiosis I and Meiosis II?' },
+        opts: {
+            zh: ['不進行 DNA 複製（無 S 期）', 'DNA 再次倍增至 8C', '同源染色體再次聯會互換', '細胞立即退化回 G0 期'],
+            en: ['No DNA replication (no S-phase)', 'DNA doubles again to 8C', 'Homologs synapse a second time', 'Cells permanently arrest in G0']
+        },
+        ans: 0,
+        exp: {
+            zh: '正因間裂期不複製 DNA，兩次連續分裂才能將倍性與 DNA 含量精準減半至 1n/1C 配子。',
+            en: 'Skipping S-phase between Meiosis I and II is essential so that two sequential divisions reduce the genome to haploid 1n/1C gametes.'
+        }
+    },
+    {
+        topic: { zh: '抑癌蛋白與檢查點', en: 'p53 & Checkpoints' },
+        q: { zh: '被譽為「基因組守護者」，在 DNA 受損時可誘導 p21 暫停細胞週期或啟動細胞凋亡的關鍵抑癌蛋白是？', en: 'Known as the "Guardian of the Genome," which tumor suppressor halts the cell cycle via p21 or triggers apoptosis upon DNA damage?' },
+        opts: {
+            zh: ['p53 蛋白', '血紅蛋白（Hemoglobin）', '膠原蛋白（Collagen）', '角蛋白（Keratin）'],
+            en: ['p53 protein', 'Hemoglobin', 'Collagen', 'Keratin']
+        },
+        ans: 0,
+        exp: {
+            zh: 'DNA 斷裂活化 ATM/ATR 激酶並穩定 p53，進而轉錄 Cdk 抑制因子 p21 以爭取修復時間。',
+            en: 'ATM/ATR kinases stabilize p53 upon DNA damage, inducing the Cdk inhibitor p21 to pause the cycle for repair.'
+        }
+    },
+    {
+        topic: { zh: '獨立分配律', en: 'Independent Assortment' },
+        q: { zh: '僅考慮減數中期 I 同源染色體的隨機排列（不計互換），人類（n=23）單一親本可產生多少種染色體組合的配子？', en: 'Considering only Independent Assortment in Metaphase I (excluding crossing over), how many chromosome combinations can one human (n=23) produce?' },
+        opts: {
+            zh: ['2^23（約 838 萬種）', '23 × 2 = 46 種', '23^2 = 529 種', '2^46 種'],
+            en: ['2^23 (~8.38 million)', '23 × 2 = 46', '23^2 = 529', '2^46']
+        },
+        ans: 0,
+        exp: {
+            zh: '每一對同源染色體各有 2 種朝向選擇，23 對獨立排列即為 2^23 = 8,388,608 種，加上互換後近乎無限！',
+            en: 'Each of the 23 homologous pairs orients independently in 2 ways, giving 2^23 = 8,388,608 combinations even before crossing over.'
+        }
+    },
+    {
+        topic: { zh: '抗癌藥物機制', en: 'Anticancer Microtubule Drugs' },
+        q: { zh: '紫杉醇（Paclitaxel / Taxol）與秋水仙素相反，但同樣能阻斷癌細胞有絲分裂，其作用方式為？', en: 'Unlike colchicine, Paclitaxel (Taxol) still arrests cancer mitosis by doing what to microtubules?' },
+        opts: {
+            zh: ['過度穩定微管並阻止其解聚，凍結紡錘體動態', '直接溶解細胞核膜', '抑制葡萄糖進入糖解作用', '破壞高基氏體分泌'],
+            en: ['Hyper-stabilizing microtubules so they cannot depolymerize', 'Dissolving the nuclear envelope', 'Blocking glucose glycolysis', 'Disrupting Golgi secretion']
+        },
+        ans: 0,
+        exp: {
+            zh: '紡錘體必須具備「動態不穩定性」（聚合與解聚）才能拉扯染色體；紫杉醇鎖死微管使其無法縮短，觸發細胞凋亡。',
+            en: 'Spindles require dynamic instability (polymerization and depolymerization). Paclitaxel locks microtubules, halting anaphase and triggering apoptosis.'
+        }
+    },
+    {
+        topic: { zh: '動粒與紡錘體檢查點', en: 'Kinetochore & SAC' },
+        q: { zh: '紡錘絲微管是直接附著在染色體著絲粒上的哪一種大型蛋白質複合體？', en: 'Spindle microtubules attach directly to which multiprotein structure assembled on the centromere?' },
+        opts: {
+            zh: ['動粒（Kinetochore）', '核小體（Nucleosome）', '核糖體（Ribosome）', '蛋白酶體（Proteasome）'],
+            en: ['Kinetochore', 'Nucleosome', 'Ribosome', 'Proteasome']
+        },
+        ans: 0,
+        exp: {
+            zh: '動粒是連接染色體著絲粒與微管正端的分子橋樑，同時也是紡錘體組裝檢查點（SAC）的訊號感測站。',
+            en: 'The kinetochore links centromeric chromatin to microtubule plus-ends and acts as the signaling hub for the Spindle Assembly Checkpoint.'
+        }
+    },
+    {
+        topic: { zh: '胞質分裂比較', en: 'Cytokinesis Comparison' },
+        q: { zh: '動物細胞與植物細胞在末期完成胞質分裂（Cytokinesis）的主要差異在於？', en: 'How does cytokinesis differ between animal cells and plant cells at Telophase?' },
+        opts: {
+            zh: ['動物形成肌動蛋白收縮環（分裂溝）；植物由高基氏體囊泡融合形成細胞板', '動物形成細胞板；植物形成分裂溝', '兩者皆只靠滲透壓漲破細胞膜', '植物不進行胞質分裂'],
+            en: ['Animals form an actin cleavage furrow; plants build a Golgi-derived cell plate', 'Animals build a cell plate; plants form a furrow', 'Both split purely by osmotic pressure', 'Plants never undergo cytokinesis']
+        },
+        ans: 0,
+        exp: {
+            zh: '植物細胞具堅硬細胞壁無法內陷，因此由高基氏體囊泡在赤道板融合形成細胞板（Cell Plate），發育成新細胞壁。',
+            en: 'Because rigid plant cell walls cannot pinch inward, Golgi vesicles fuse at the equator to form a cell plate.'
+        }
+    },
+    {
+        topic: { zh: '端粒與複製極限', en: 'Telomeres & Hayflick Limit' },
+        q: { zh: '為何大多數體細胞分裂次數有限（海弗里克極限），但生殖細胞與幹細胞卻能維持染色體末端長度？', en: 'Why can germ cells and stem cells maintain chromosome ends across divisions while most somatic cells shorten?' },
+        opts: {
+            zh: ['生殖細胞表現高活性端粒酶（Telomerase），可延長端粒重複序列', '體細胞沒有 DNA 聚合酶', '生殖細胞的 DNA 呈環狀無末端', '體細胞不進行間期'],
+            en: ['Germ cells express Telomerase to extend telomeric repeats', 'Somatic cells lack DNA polymerase', 'Germ cell DNA is circular', 'Somatic cells skip Interphase']
+        },
+        ans: 0,
+        exp: {
+            zh: '端粒酶是一種自帶 RNA 模板的反轉錄酶，可補回線性染色體滯後鏈複製時的末端縮短（TTAGGG 重複序列）。',
+            en: 'Telomerase is a ribonucleoprotein reverse transcriptase that adds TTAGGG repeats to prevent end-replication shortening.'
+        }
+    },
+    {
+        topic: { zh: 'DNA 聚合酶校對', en: 'DNA Polymerase Proofreading' },
+        q: { zh: 'DNA 聚合酶在複製新鏈時，如何即時修正配對錯誤的核苷酸？', en: 'How does DNA Polymerase immediately correct mispaired nucleotides during S-phase replication?' },
+        opts: {
+            zh: ['利用自身的 3′→5′ 外切酶（Exonuclease）活性切除錯誤鹼基', '將整條染色體直接銷毀重做', '交由核糖體重新折疊', '把錯誤鹼基轉換為 RNA'],
+            en: ['Using its 3′→5′ exonuclease proofreading activity', 'Destroying the entire chromosome', 'Refolding the strand via ribosomes', 'Converting mismatched bases to RNA']
+        },
+        ans: 0,
+        exp: {
+            zh: '聚合酶以 5′→3′ 方向合成，發現錯配時立即倒退以 3′→5′ 外切酶切除，使複製精準度提升百倍以上。',
+            en: 'Polymerases synthesize 5′→3′ and backtrack with 3′→5′ exonuclease activity to excise misincorporated bases.'
+        }
+    },
+    {
+        topic: { zh: '有絲 vs 減數本質', en: 'Equational vs Reductional' },
+        q: { zh: '在細胞遺傳學中，有絲分裂與減數分裂 I 分別被稱為哪兩種類型的分裂？', en: 'In cytogenetics, Mitosis and Meiosis I are respectively classified as:' },
+        opts: {
+            zh: ['均等分裂（Equational）與減數分裂（Reductional）', '減數分裂與均等分裂', '兩者皆為無絲分裂', '兩者皆為二分裂'],
+            en: ['Equational division and Reductional division', 'Reductional and Equational division', 'Both are Amitosis', 'Both are Binary Fission']
+        },
+        ans: 0,
+        exp: {
+            zh: '有絲分裂維持倍性不變（2n→2n，均等分裂）；減數分裂 I 則分離同源染色體使倍性減半（2n→1n，減數分裂）。',
+            en: 'Mitosis preserves ploidy (2n→2n, equational), whereas Meiosis I separates homologs to halve ploidy (2n→1n, reductional).'
+        }
+    },
+    {
+        topic: { zh: '細胞週期靜止期', en: 'G0 Quiescence' },
+        q: { zh: '成熟的神經元與心肌細胞通常會離開細胞週期，長期停留在哪一個生理狀態？', en: 'Mature neurons and cardiomyocytes typically exit the active cell cycle into which state?' },
+        opts: {
+            zh: ['G0 期（靜止期 / Quiescence）', 'M 期（分裂期）', 'S 期（合成期）', '後期 II（Anaphase II）'],
+            en: ['G0 phase (Quiescence)', 'M phase', 'S phase', 'Anaphase II']
+        },
+        ans: 0,
+        exp: {
+            zh: '高度分化的體細胞在 G1 限制點（Restriction Point）未收到生長因子訊號時，會進入代謝活躍但不分裂的 G0 期。',
+            en: 'Terminally differentiated cells exit G1 before the Restriction Point into G0—metabolically active but non-dividing.'
+        }
+    },
+    {
+        topic: { zh: '減數分裂四分體', en: 'Meiotic Tetrads' },
+        q: { zh: '一個人類初級精母細胞在減數前期 I 聯會時，總共會形成幾個「四分體（Tetrads / Bivalents）」？', en: 'How many tetrads (bivalents) form during Prophase I in a human primary spermatocyte (2n=46)?' },
+        opts: {
+            zh: ['23 個四分體（共含 92 條染色單體）', '46 個四分體', '92 個四分體', '4 個四分體'],
+            en: ['23 tetrads (92 chromatids total)', '46 tetrads', '92 tetrads', '4 tetrads']
+        },
+        ans: 0,
+        exp: {
+            zh: '人類有 23 對同源染色體，每對（2 條染色體、4 條染色單體）配對形成 1 個四分體，故共 23 個四分體。',
+            en: 'Humans have 23 homologous pairs; each paired homolog set contains 4 chromatids (1 tetrad), yielding 23 tetrads.'
+        }
+    },
+    {
+        topic: { zh: '程序性細胞死亡', en: 'Apoptosis' },
+        q: { zh: '當 G2 檢查點偵測到無法修復的嚴重 DNA 損傷時，細胞為防止癌變會啟動哪一種受控自我毀滅機制？', en: 'When the G2 checkpoint detects irreparable DNA damage, which programmed self-destruction pathway prevents tumorigenesis?' },
+        opts: {
+            zh: ['細胞凋亡（Apoptosis，由 Caspase 蛋白酶家族執行）', '細胞壞死（Necrosis，隨機破裂發炎）', '有絲分裂加速', '同源聯會'],
+            en: ['Apoptosis (executed by Caspase proteases)', 'Uncontrolled Necrosis', 'Accelerated Mitosis', 'Homologous Synapsis']
+        },
+        ans: 0,
+        exp: {
+            zh: '凋亡會經由粒線體釋放細胞色素 c 並活化 Caspase 級聯反應，乾淨打包細胞碎片而不引起周圍組織發炎。',
+            en: 'Apoptosis activates the mitochondrial cytochrome c / Caspase cascade, dismantling damaged cells cleanly without inflammation.'
+        }
+    }
+];
+
+const CELL_FACTS = {
+    zh: [
+        '人類每次體細胞分裂，S 期都必須精準複製高達 30 億對鹼基對，總長度拉直可達約 2 公尺！',
+        '減數前期 I 的交叉互換（Crossing Over）會物理性切斷並交換非姊妹染色單體片段，讓每個配子都獨一無二。',
+        '染色體不分離（Nondisjunction）會導致非整倍體（如 21 號染色體三體症），這正是紡錘體檢查點（SAC）嚴密防範的災難。',
+        '秋水仙素（Colchicine）結合微管蛋白二聚體並瓦解紡錘絲，植物學家也常用它來人工誘導多倍體（如無籽西瓜）。',
+        '當 G2 檢查點發現嚴重 DNA 損傷無法修復時，p53 會啟動細胞凋亡（Apoptosis），犧牲單一細胞以保全整個生物體。'
+    ],
+    en: [
+        'Every human somatic division replicates 3 billion base pairs of DNA—nearly 2 meters of DNA packed into a microscopic nucleus!',
+        'Crossing Over in Prophase I physically slices and swaps non-sister chromatid segments at chiasmata, ensuring unique gametes.',
+        'Nondisjunction leads to Aneuploidy such as Trisomy 21—the exact catastrophe the Spindle Assembly Checkpoint (SAC) prevents.',
+        'Colchicine dissolves mitotic spindles by binding tubulin dimers; botanists also use it to induce polyploidy in seedless crops.',
+        'When the G2 checkpoint detects irreparable DNA damage, p53 triggers Apoptosis—sacrificing one cell to protect the organism.'
+    ]
+};
+
+// ===================== AUDIO ENGINE =====================
+let audioCtx = null;
+let soundEnabled = false;
+
+function initAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+
+function playSound(type) {
+    if (!soundEnabled) return;
+    initAudio();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    try {
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+
+        if (type === 'draw') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(260, now);
+            osc.frequency.exponentialRampToValueAtTime(780, now + 0.12);
+            gainNode.gain.setValueAtTime(0.14, now);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+            osc.start(now); osc.stop(now + 0.12);
+        } else if (type === 'play_resource') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(380, now);
+            osc.frequency.exponentialRampToValueAtTime(620, now + 0.15);
+            gainNode.gain.setValueAtTime(0.16, now);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+            osc.start(now); osc.stop(now + 0.15);
+        } else if (type === 'play_phase' || type === 'quiz_ok') {
+            [523.25, 659.25, 783.99].forEach((f, i) => {
+                const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+                o.connect(g); g.connect(audioCtx.destination);
+                o.type = 'triangle'; o.frequency.setValueAtTime(f, now + i * 0.07);
+                g.gain.setValueAtTime(0.14, now + i * 0.07);
+                g.gain.exponentialRampToValueAtTime(0.008, now + i * 0.07 + 0.22);
+                o.start(now + i * 0.07); o.stop(now + i * 0.07 + 0.22);
+            });
+        } else if (type === 'attack') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.linearRampToValueAtTime(95, now + 0.35);
+            gainNode.gain.setValueAtTime(0.13, now);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+            osc.start(now); osc.stop(now + 0.35);
+        } else if (type === 'block') {
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(980, now);
+            osc.frequency.exponentialRampToValueAtTime(320, now + 0.16);
+            gainNode.gain.setValueAtTime(0.12, now);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
+            osc.start(now); osc.stop(now + 0.16);
+        } else if (type === 'victory') {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+                const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+                o.connect(g); g.connect(audioCtx.destination);
+                o.type = 'sine'; o.frequency.setValueAtTime(f, now + i * 0.1);
+                g.gain.setValueAtTime(0.14, now + i * 0.1);
+                g.gain.exponentialRampToValueAtTime(0.005, now + 0.65);
+                o.start(now + i * 0.1); o.stop(now + 0.65);
+            });
+        } else if (type === 'defeat') {
+            [392, 311, 261, 196].forEach((f, i) => {
+                const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+                o.connect(g); g.connect(audioCtx.destination);
+                o.type = 'sawtooth'; o.frequency.setValueAtTime(f, now + i * 0.09);
+                g.gain.setValueAtTime(0.09, now + i * 0.09);
+                g.gain.exponentialRampToValueAtTime(0.005, now + 0.65);
+                o.start(now + i * 0.09); o.stop(now + 0.65);
+            });
+        }
+    } catch (e) {}
+}
+
+function toggleAudio() {
+    initAudio();
+    soundEnabled = !soundEnabled;
+    document.getElementById('audio-icon-on').classList.toggle('hidden', !soundEnabled);
+    document.getElementById('audio-icon-off').classList.toggle('hidden', soundEnabled);
+    const btn = document.getElementById('audio-btn');
+    btn.classList.toggle('border-cyan-400', soundEnabled);
+    btn.classList.toggle('text-cyan-300', soundEnabled);
+    if (soundEnabled) playSound('draw');
+}
+
+// ===================== GAME STATE =====================
+let state = {
+    players: [],
+    deck: [],
+    discard: [],
+    market: [],
+    turnIndex: 0,
+    cycleCount: 1,
+    actionsLeft: 2,
+    attackTargetPendingCard: null,
+    cycleMode: false,
+    quizUsedThisTurn: false,
+    usedQuizIndices: [],
+    gameOver: false,
+    xp: 0,
+    stats: { quizCorrect: 0, quizTotal: 0, blocks: 0 }
+};
+
+const AVATARS = ['assets/host_cell.jpg', 'assets/rival_mitotron.jpg', 'assets/rival_cellbot.jpg'];
+
+function buildDeck() {
+    let deck = [];
+    Object.values(CARD_LIBRARY).forEach(card => {
+        for (let i = 0; i < card.qty; i++) {
+            deck.push({ ...card, uid: `${card.id}_${i}_${Math.random().toString(36).slice(2,7)}` });
+        }
+    });
+    return shuffle(deck);
+}
+
+function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+function startWithLanguage(lang) {
+    currentLang = lang;
+    document.getElementById('modal-start').classList.add('hidden');
+    applyStaticLanguage();
+    initGame();
+}
+
+function toggleLanguage() {
+    currentLang = currentLang === 'zh' ? 'en' : 'zh';
+    applyStaticLanguage();
+    updateUI();
+}
+
+function applyStaticLanguage() {
+    const t = UI_TEXT[currentLang];
+    document.documentElement.lang = currentLang === 'zh' ? 'zh-Hant' : 'en';
+    document.getElementById('hdr-subtitle').innerText = t.subtitle;
+    document.getElementById('btn-rules').innerText = t.rules;
+    document.getElementById('btn-codex').innerText = t.codex;
+    document.getElementById('btn-restart').innerText = t.restart;
+    document.getElementById('lbl-arena').innerText = t.arena;
+    document.getElementById('lbl-market').innerText = t.market;
+    document.getElementById('lbl-market-hint').innerText = t.marketHint;
+    document.getElementById('btn-flush').innerText = t.flushBtn;
+    document.getElementById('lbl-log').innerText = t.logTitle;
+    document.getElementById('lbl-tip-hint').innerText = t.tipHint;
+    document.getElementById('lbl-lab').innerText = t.lab;
+    document.getElementById('lbl-actions').innerText = t.actions;
+    document.getElementById('lbl-cycle-mode').innerText = t.cycleMode;
+    document.getElementById('btn-cancel-cycle').innerText = t.cancel;
+    document.getElementById('lbl-quiz-btn').innerText = t.quizBtn;
+    document.getElementById('lbl-cycle-btn').innerText = t.cycleBtn;
+    document.getElementById('lbl-cycle-sub').innerText = t.cycleSub;
+    document.getElementById('end-turn-btn').innerText = t.endTurn;
+    document.getElementById('trk-title').innerText = t.trkTitle;
+    document.getElementById('trk-sub').innerText = t.trkSub;
+    document.getElementById('trk-mito-h').innerText = t.trkMitoH;
+    document.getElementById('trk-mito-d').innerText = t.trkMitoD;
+    document.getElementById('trk-meio-h').innerText = t.trkMeioH;
+    document.getElementById('trk-meio-d').innerText = t.trkMeioD;
+    document.getElementById('target-desc').innerText = t.targetDesc;
+    document.getElementById('btn-target-cancel').innerText = t.targetCancel;
+    document.getElementById('quiz-badge').innerHTML = `<span>${t.quizBadge}</span>`;
+    document.getElementById('quiz-close-btn').innerText = t.quizContinue;
+    document.getElementById('ci-effect-lbl').innerText = t.ciEffect;
+    document.getElementById('ci-sci-lbl').innerText = t.ciSci;
+    document.getElementById('ci-close-btn').innerText = t.close;
+    document.getElementById('rules-title').innerText = t.rulesTitle;
+    document.getElementById('rules-close-btn').innerText = t.close;
+    document.getElementById('codex-title').innerText = t.codexTitle;
+    document.getElementById('codex-close-btn').innerText = t.codexClose;
+    document.getElementById('v-fact-lbl').innerText = t.vFactLbl;
+    document.getElementById('v-restart-btn').innerText = t.vRestart;
+    document.getElementById('lang-btn').innerText = currentLang === 'zh' ? 'Switch EN' : '切換繁中';
+}
+
+function getPlayerName(idx) {
+    return UI_TEXT[currentLang].players[idx];
+}
+
+function getPhaseDisplay(phaseStr) {
+    if (!phaseStr) return UI_TEXT[currentLang].inactive;
+    return currentLang === 'zh' ? (PHASE_NAMES_ZH[phaseStr] || phaseStr) : phaseStr;
+}
+
+// ===================== MANGA CUT-IN SYSTEM =====================
+let cutInTimer = null;
+function triggerCutIn(imgSrc, tagText, titleText, subText) {
+    const overlay = document.getElementById('manga-cutin');
+    const box = document.getElementById('cutin-box');
+    document.getElementById('cutin-img').src = imgSrc;
+    document.getElementById('cutin-tag').innerHTML = `<span>${tagText}</span>`;
+    document.getElementById('cutin-title').innerText = titleText;
+    document.getElementById('cutin-sub').innerText = subText;
+
+    overlay.classList.remove('hidden');
+    box.classList.remove('cutin-animate');
+    void box.offsetWidth;
+    box.classList.add('cutin-animate');
+
+    if (cutInTimer) clearTimeout(cutInTimer);
+    cutInTimer = setTimeout(() => overlay.classList.add('hidden'), 1750);
+}
+
+// ===================== CORE GAME ENGINE =====================
+function initGame() {
+    state.deck = buildDeck();
+    state.discard = [];
+    state.market = [];
+    state.turnIndex = 0;
+    state.cycleCount = 1;
+    state.actionsLeft = 2;
+    state.attackTargetPendingCard = null;
+    state.cycleMode = false;
+    state.quizUsedThisTurn = false;
+    state.usedQuizIndices = [];
+    state.gameOver = false;
+    state.xp = 0;
+    state.stats = { quizCorrect: 0, quizTotal: 0, blocks: 0 };
+
+    for (let i = 0; i < 4; i++) state.market.push(drawCardFromDeck());
+
+    state.players = [
+        { idx: 0, isAI: false, avatar: AVATARS[0], track: null, phaseIndex: -1, resources: { atp: 0, chromatid: 0, spindle: 0 }, hand: [] },
+        { idx: 1, isAI: true,  avatar: AVATARS[1], track: null, phaseIndex: -1, resources: { atp: 0, chromatid: 0, spindle: 0 }, hand: [] },
+        { idx: 2, isAI: true,  avatar: AVATARS[2], track: null, phaseIndex: -1, resources: { atp: 0, chromatid: 0, spindle: 0 }, hand: [] }
+    ];
+
+    state.players.forEach(p => {
+        for (let i = 0; i < 5; i++) p.hand.push(drawCardFromDeck());
+    });
+
+    document.getElementById('log-feed').innerHTML = '';
+    logMessage(
+        currentLang === 'zh'
+            ? '🧬 101 張基因庫已就緒！累積資源並打出「間期 (S期)」開啟演化競速！'
+            : '🧬 101-card genomic deck ready! Accrue ATP & play Interphase (S) to begin!',
+        'text-cyan-300 font-bold'
+    );
+    startTurn();
+}
+
+function drawCardFromDeck() {
+    if (state.deck.length === 0) {
+        if (state.discard.length === 0) {
+            state.deck = buildDeck();
+        } else {
+            state.deck = shuffle([...state.discard]);
+            state.discard = [];
+            logMessage(currentLang === 'zh' ? '🔄 棄牌堆已重新洗回中央基因庫。' : '🔄 Discard reshuffled into genomic deck.', 'text-indigo-300');
+        }
+    }
+    return state.deck.pop();
+}
+
+function getPhaseArtBg(phaseIndex, track) {
+    if (phaseIndex < 0) return '';
+    const path = track === 'mitosis' ? PATH_MITOSIS : PATH_MEIOSIS;
+    const ph = path[phaseIndex];
+    const card = Object.values(CARD_LIBRARY).find(c => c.phase === ph && (!c.track || c.track === track));
+    if (!card || !card.img) return '';
+    return `<img src="${card.img}" alt="" class="absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none">`;
+}
+
+function getCellSVG(phaseIndex, track) {
+    let currentPhaseStr = 'Dormant';
+    if (phaseIndex > -1) {
+        const path = track === 'mitosis' ? PATH_MITOSIS : PATH_MEIOSIS;
+        currentPhaseStr = path[phaseIndex];
+    }
+    let inner = '';
+    if (phaseIndex === -1) {
+        inner = `
+            <circle cx="75" cy="75" r="46" fill="#1e293b" stroke="#475569" stroke-width="2" />
+            <path d="M58 60 C 65 52, 76 82, 86 68" stroke="#f43f5e" stroke-width="2.2" fill="none" />
+            <path d="M62 86 C 75 92, 82 58, 92 80" stroke="#38bdf8" stroke-width="2.2" fill="none" />
+            <path d="M52 75 C 58 68, 70 82, 82 62" stroke="#10b981" stroke-width="2.2" fill="none" />
+        `;
+    } else if (currentPhaseStr === 'Interphase') {
+        inner = `
+            <circle cx="75" cy="75" r="50" fill="#1e1b4b" stroke="#818cf8" stroke-width="2.5" />
+            <path d="M52 56 Q 66 76 86 54" stroke="#f43f5e" stroke-width="2.5" fill="none" />
+            <path d="M56 60 Q 70 80 90 58" stroke="#fb7185" stroke-width="2" fill="none" />
+            <path d="M58 92 Q 74 70 92 92" stroke="#38bdf8" stroke-width="2.5" fill="none" />
+            <path d="M62 96 Q 78 74 96 96" stroke="#7dd3fc" stroke-width="2" fill="none" />
+        `;
+    } else if (currentPhaseStr.startsWith('Prophase')) {
+        const cross = currentPhaseStr === 'Prophase I';
+        inner = `
+            <circle cx="75" cy="75" r="45" fill="none" stroke="#818cf8" stroke-width="2" stroke-dasharray="5,4" />
+            <circle cx="26" cy="34" r="4" fill="#10b981" /><circle cx="124" cy="116" r="4" fill="#10b981" />
+            <g transform="translate(46, 50)"><path d="M0 0 L18 18 M18 0 L0 18" stroke="#f43f5e" stroke-width="3.5" stroke-linecap="round"/>${cross ? '<circle cx="14" cy="14" r="3" fill="#38bdf8"/>' : ''}</g>
+            <g transform="translate(82, 74)"><path d="M0 0 L18 18 M18 0 L0 18" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>${cross ? '<circle cx="4" cy="4" r="3" fill="#f43f5e"/>' : ''}</g>
+        `;
+    } else if (currentPhaseStr.startsWith('Metaphase')) {
+        inner = `
+            <circle cx="16" cy="75" r="4.5" fill="#10b981" /><circle cx="134" cy="75" r="4.5" fill="#10b981" />
+            <line x1="16" y1="75" x2="75" y2="40" stroke="#34d399" stroke-width="1" stroke-dasharray="2,2" />
+            <line x1="16" y1="75" x2="75" y2="75" stroke="#34d399" stroke-width="1" stroke-dasharray="2,2" />
+            <line x1="16" y1="75" x2="75" y2="110" stroke="#34d399" stroke-width="1" stroke-dasharray="2,2" />
+            <line x1="134" y1="75" x2="75" y2="40" stroke="#34d399" stroke-width="1" stroke-dasharray="2,2" />
+            <line x1="134" y1="75" x2="75" y2="75" stroke="#34d399" stroke-width="1" stroke-dasharray="2,2" />
+            <line x1="134" y1="75" x2="75" y2="110" stroke="#34d399" stroke-width="1" stroke-dasharray="2,2" />
+            <g transform="translate(75, 40)"><path d="M-8 -6 L8 6 M-8 6 L8 -6" stroke="#f43f5e" stroke-width="3.2" stroke-linecap="round"/></g>
+            <g transform="translate(75, 75)"><path d="M-8 -6 L8 6 M-8 6 L8 -6" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round"/></g>
+            <g transform="translate(75, 110)"><path d="M-8 -6 L8 6 M-8 6 L8 -6" stroke="#fbbf24" stroke-width="3.2" stroke-linecap="round"/></g>
+        `;
+    } else if (currentPhaseStr.startsWith('Anaphase')) {
+        inner = `
+            <circle cx="16" cy="75" r="4.5" fill="#10b981" /><circle cx="134" cy="75" r="4.5" fill="#10b981" />
+            <path d="M44 42 L32 50 L44 58" stroke="#f43f5e" stroke-width="3" stroke-linecap="round" fill="none" />
+            <path d="M44 68 L32 76 L44 84" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" fill="none" />
+            <path d="M106 42 L118 50 L106 58" stroke="#f43f5e" stroke-width="3" stroke-linecap="round" fill="none" />
+            <path d="M106 68 L118 76 L106 84" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" fill="none" />
+            <line x1="16" y1="75" x2="32" y2="50" stroke="#34d399" stroke-width="1" />
+            <line x1="16" y1="75" x2="32" y2="76" stroke="#34d399" stroke-width="1" />
+            <line x1="134" y1="75" x2="118" y2="50" stroke="#34d399" stroke-width="1" />
+            <line x1="134" y1="75" x2="118" y2="76" stroke="#34d399" stroke-width="1" />
+        `;
+    } else if (currentPhaseStr === 'Telophase' || currentPhaseStr === 'Telophase I') {
+        inner = `
+            <path d="M 8 75 Q 75 112 142 75 Q 75 38 8 75" fill="#0f172a" stroke="#64748b" stroke-width="2.5" />
+            <line x1="75" y1="54" x2="75" y2="96" stroke="#f59e0b" stroke-dasharray="3,3" stroke-width="2" />
+            <circle cx="42" cy="75" r="21" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+            <circle cx="108" cy="75" r="21" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+            <path d="M32 72 Q 42 84 52 72" stroke="#f43f5e" stroke-width="2" fill="none" />
+            <path d="M98 72 Q 108 84 118 72" stroke="#38bdf8" stroke-width="2" fill="none" />
+        `;
+    } else if (currentPhaseStr === 'Telophase II') {
+        inner = `
+            <circle cx="44" cy="46" r="22" fill="#020617" stroke="#38bdf8" stroke-width="2.2" />
+            <circle cx="106" cy="46" r="22" fill="#020617" stroke="#a855f7" stroke-width="2.2" />
+            <circle cx="44" cy="104" r="22" fill="#020617" stroke="#10b981" stroke-width="2.2" />
+            <circle cx="106" cy="104" r="22" fill="#020617" stroke="#f59e0b" stroke-width="2.2" />
+            <path d="M38 46 Q 44 52 50 40" stroke="#38bdf8" stroke-width="2.2" fill="none" />
+            <path d="M100 46 Q 106 52 112 40" stroke="#a855f7" stroke-width="2.2" fill="none" />
+            <path d="M38 104 Q 44 110 50 98" stroke="#10b981" stroke-width="2.2" fill="none" />
+            <path d="M100 104 Q 106 110 112 98" stroke="#f59e0b" stroke-width="2.2" fill="none" />
+        `;
+    }
+    return `
+        <svg viewBox="0 0 150 150" class="w-full h-full max-h-[108px] drop-shadow-[0_0_8px_rgba(34,211,238,0.2)] mx-auto">
+            <defs>
+                <radialGradient id="cellBg" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#1e293b" />
+                    <stop offset="100%" stop-color="#020617" />
+                </radialGradient>
+            </defs>
+            <circle cx="75" cy="75" r="71" fill="url(#cellBg)" stroke="#334155" stroke-width="2.2" />
+            ${inner}
+        </svg>
+    `;
+}
+
+function startTurn() {
+    if (state.gameOver) return;
+    const p = state.players[state.turnIndex];
+    if (state.turnIndex === 0) {
+        state.actionsLeft = 2;
+        state.cycleMode = false;
+        state.quizUsedThisTurn = false;
+        if (p.hand.length < 8) p.hand.push(drawCardFromDeck());
+        if (p.hand.length < 8) p.hand.push(drawCardFromDeck());
+        playSound('draw');
+        updateUI();
+        logMessage(
+            currentLang === 'zh'
+                ? `⚡ <strong>第 ${state.cycleCount} 週期開始！</strong>已複製抽取 2 張基因卡（擁有 2 點行動點）。`
+                : `⚡ <strong>Cycle #${state.cycleCount} Started!</strong> Drew up to 2 cards (2 Actions ready).`,
+            'text-emerald-300'
+        );
+    } else {
+        updateUI();
+        setTimeout(() => runAIPass(state.turnIndex), 950);
+    }
+}
+
+function updateUI() {
+    const t = UI_TEXT[currentLang];
+    document.getElementById('turn-indicator').innerText = `${getPlayerName(state.turnIndex)}${t.turnSuffix}`;
+    document.getElementById('turn-counter').innerText = `CYCLE #${state.cycleCount}`;
+    document.getElementById('deck-counter').innerText = `DECK ${state.deck.length}`;
+    document.getElementById('xp-counter').innerText = `XP ${state.xp}`;
+
+    // 1. Players Arena
+    const arena = document.getElementById('players-arena');
+    arena.innerHTML = '';
+    state.players.forEach((p, idx) => {
+        const isCurrent = state.turnIndex === idx;
+        const panelCls = isCurrent ? 'manga-panel-active bg-slate-900/90' : 'manga-panel bg-slate-900/60';
+        let trackLabel = t.dormant;
+        let phaseLabel = t.inactive;
+        let progress = 0;
+
+        if (p.track === 'mitosis') {
+            trackLabel = t.mitosisLbl;
+            phaseLabel = getPhaseDisplay(PATH_MITOSIS[p.phaseIndex]);
+            progress = Math.max(0, Math.round(((p.phaseIndex + 1) / PATH_MITOSIS.length) * 100));
+        } else if (p.track === 'meiosis') {
+            trackLabel = t.meiosisLbl;
+            phaseLabel = getPhaseDisplay(PATH_MEIOSIS[p.phaseIndex]);
+            progress = Math.max(0, Math.round(((p.phaseIndex + 1) / PATH_MEIOSIS.length) * 100));
+        }
+        const ploidyBadge = getPloidyBadge(p.phaseIndex, p.track);
+        const hasGuardHint = idx === 0 && p.hand.some(c => c.id === 'CHECKPOINT');
+
+        arena.insertAdjacentHTML('beforeend', `
+            <div class="rounded-xl p-2 flex flex-col gap-1 transition-all relative overflow-hidden ${panelCls} h-full min-h-0">
+                <div class="flex items-center gap-2 shrink-0">
+                    <div class="relative shrink-0">
+                        <img src="${p.avatar}" alt="${getPlayerName(idx)}" class="w-10 h-10 rounded-lg object-cover border-2 ${isCurrent ? 'border-emerald-400' : 'border-slate-700'}">
+                        ${p.track === 'meiosis' ? `<span class="absolute -bottom-1 -right-1 bg-emerald-500 text-slate-950 text-[7px] font-black px-1 rounded">33%🛡️</span>` : ''}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <h3 class="font-black text-[11px] truncate ${isCurrent ? 'text-emerald-300' : 'text-slate-100'}">${getPlayerName(idx)}</h3>
+                        <div class="flex items-center gap-1 flex-wrap">
+                            <span class="text-[8px] font-mono text-slate-400 truncate">${trackLabel}</span>
+                            <span class="text-[8px] font-mono px-1 rounded bg-slate-950 border border-slate-700 text-cyan-300">${ploidyBadge}</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-end gap-0.5 shrink-0">
+                        <span class="text-[9px] font-mono bg-slate-950 px-1.5 py-0.5 rounded text-slate-300 border border-slate-800">${p.hand.length}🃏</span>
+                        ${hasGuardHint ? `<span class="text-[8px] font-bold text-lime-300" title="G2 Guard Active">🛡️G2</span>` : ''}
+                    </div>
+                </div>
+
+                <div class="flex-1 min-h-0 flex items-center justify-center py-0.5 relative rounded-lg overflow-hidden">
+                    ${getPhaseArtBg(p.phaseIndex, p.track)}
+                    <div class="relative z-10 w-full h-full flex items-center justify-center">${getCellSVG(p.phaseIndex, p.track)}</div>
+                </div>
+
+                <div class="shrink-0 flex items-center justify-between gap-1 px-0.5">
+                    <span class="text-[9px] font-black text-cyan-300 font-mono bg-cyan-950/60 px-2 py-0.5 rounded-full border border-cyan-700/50 truncate">${phaseLabel}</span>
+                    <span class="text-[9px] font-mono font-bold text-emerald-400">${progress}%</span>
+                </div>
+
+                <div class="shrink-0 w-full bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-800">
+                    <div class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-500" style="width:${progress}%"></div>
+                </div>
+
+                <div class="shrink-0 grid grid-cols-3 gap-1 bg-slate-950/90 p-1 rounded-lg border border-slate-800/90">
+                    <div class="flex items-center justify-center gap-1"><span class="text-[11px]">⚡</span><span class="text-[11px] font-black text-amber-300 font-mono">${p.resources.atp}</span></div>
+                    <div class="flex items-center justify-center gap-1"><span class="text-[11px]">🧬</span><span class="text-[11px] font-black text-cyan-300 font-mono">${p.resources.chromatid}</span></div>
+                    <div class="flex items-center justify-center gap-1"><span class="text-[11px]">🕸️</span><span class="text-[11px] font-black text-emerald-300 font-mono">${p.resources.spindle}</span></div>
+                </div>
+            </div>
+        `);
+    });
+
+    // 2. Cytoplasm Market
+    const marketEl = document.getElementById('market-cards');
+    marketEl.innerHTML = '';
+    state.market.forEach((card, mIdx) => {
+        const canDraft = state.turnIndex === 0 && state.actionsLeft > 0 && state.players[0].hand.length < 8 && !state.cycleMode;
+        const cls = canDraft ? 'opacity-100 hover:border-fuchsia-400 cursor-pointer' : 'opacity-55 cursor-not-allowed';
+        marketEl.insertAdjacentHTML('beforeend', `
+            <div onclick="draftFromMarket(${mIdx})" class="manga-card rounded-lg p-1 bg-slate-950/95 border-slate-700 flex items-center gap-1.5 h-[58px] relative ${cls}">
+                <img src="${card.img}" alt="${card.name[currentLang]}" class="w-11 h-11 rounded object-cover border border-slate-700 shrink-0">
+                <div class="flex-1 min-w-0 flex flex-col justify-between h-full py-0.5">
+                    <div class="flex items-center justify-between gap-0.5">
+                        <span class="font-black text-[9px] text-slate-100 truncate">${card.name[currentLang]}</span>
+                        <button onclick="openCardInfo(event, '${card.id}')" class="text-[9px] text-cyan-400 hover:text-cyan-200 px-0.5 font-bold shrink-0" title="Science">ⓘ</button>
+                    </div>
+                    <div class="flex items-center justify-between gap-1 mt-auto">
+                        <div class="flex gap-0.5 shrink-0">${renderCostBadges(card)}</div>
+                    </div>
+                </div>
+            </div>
+        `);
+    });
+
+    // 3. Player Hand
+    const user = state.players[0];
+    document.getElementById('hand-count-badge').innerText = `${user.hand.length} / 8`;
+    const handEl = document.getElementById('player-hand');
+    handEl.innerHTML = '';
+    document.getElementById('cycle-banner').classList.toggle('hidden', !state.cycleMode);
+
+    if (user.hand.length === 0) {
+        handEl.innerHTML = `<div class="col-span-full text-center py-6 text-slate-500 text-xs italic">${t.handEmpty}</div>`;
+    } else {
+        user.hand.forEach((card, hIdx) => {
+            const playable = state.cycleMode ? true : verifyCardPlayable(card, user);
+            const stateCls = state.cycleMode
+                ? 'border-amber-400 ring-1 ring-amber-400/50 cursor-pointer bg-amber-950/40'
+                : (playable ? `${card.style} opacity-100 cursor-pointer` : `${card.style} opacity-45 grayscale-[35%] cursor-not-allowed`);
+
+            handEl.insertAdjacentHTML('beforeend', `
+                <div onclick="handleHandCardClick(${hIdx})" class="manga-card rounded-lg p-1.5 flex items-center gap-2 ${stateCls}">
+                    <img src="${card.img}" alt="${card.name[currentLang]}" class="w-12 h-12 rounded-md object-cover border border-slate-950 shadow shrink-0">
+                    <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+                        <div class="flex items-center justify-between gap-1">
+                            <h4 class="font-black text-[10px] text-slate-100 truncate">${card.name[currentLang]}</h4>
+                            <button onclick="openCardInfo(event, '${card.id}')" class="w-4 h-4 rounded-full bg-slate-950/85 border border-cyan-500/60 text-cyan-300 hover:bg-cyan-400 hover:text-slate-950 text-[9px] font-black flex items-center justify-center shrink-0" title="Cytology Science">i</button>
+                        </div>
+                        <p class="text-[8.5px] text-slate-200/90 leading-tight line-clamp-2">${card.desc[currentLang]}</p>
+                        <div class="flex items-center gap-1 mt-0.5">${renderCostBadges(card)}</div>
+                    </div>
+                </div>
+            `);
+        });
+    }
+
+    // 4. Action Bubbles & Controls
+    const bubbles = document.getElementById('action-bubbles');
+    bubbles.innerHTML = '';
+    const maxAct = state.turnIndex === 0 ? state.actionsLeft : 0;
+    for (let i = 0; i < 2; i++) {
+        bubbles.insertAdjacentHTML('beforeend', `<span class="w-3 h-3 rounded-full border border-slate-950 ${i < maxAct ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-slate-800'}"></span>`);
+    }
+
+    const endBtn = document.getElementById('end-turn-btn');
+    endBtn.disabled = state.turnIndex !== 0 || state.gameOver;
+    endBtn.classList.toggle('opacity-40', endBtn.disabled);
+
+    const quizBtn = document.getElementById('quiz-btn');
+    const quizDisabled = state.turnIndex !== 0 || state.quizUsedThisTurn || state.gameOver;
+    quizBtn.disabled = quizDisabled;
+    quizBtn.classList.toggle('opacity-45', quizDisabled);
+    document.getElementById('lbl-quiz-sub').innerText = state.quizUsedThisTurn ? t.quizDone : t.quizSub;
+}
+
+function renderCostBadges(card) {
+    if (!card.cost) return `<span class="text-[8px] font-mono text-slate-400 font-bold">${UI_TEXT[currentLang].free}</span>`;
+    let s = '';
+    if (card.cost.atp) s += `<span class="bg-amber-950/90 border border-amber-500/50 text-amber-200 rounded px-1 text-[8px] font-mono">⚡${card.cost.atp}</span>`;
+    if (card.cost.chromatid) s += `<span class="bg-cyan-950/90 border border-cyan-500/50 text-cyan-200 rounded px-1 text-[8px] font-mono">🧬${card.cost.chromatid}</span>`;
+    if (card.cost.spindle) s += `<span class="bg-emerald-950/90 border border-emerald-500/50 text-emerald-200 rounded px-1 text-[8px] font-mono">🕸️${card.cost.spindle}</span>`;
+    return s;
+}
+
+function verifyCardPlayable(card, player) {
+    if (state.turnIndex !== 0 || state.actionsLeft <= 0 || state.gameOver) return false;
+    if (card.type === 'resource' || card.id === 'POLYMERASE') return true;
+    if (card.id === 'CHECKPOINT') return false; // Passive in hand!
+    if (card.action && card.action.startsWith('attack')) return true;
+    if (card.id === 'INTERPHASE') return player.phaseIndex === -1 && player.resources.atp >= 1;
+    if (card.type === 'phase') {
+        if (!player.track || card.track !== player.track) return false;
+        const path = player.track === 'mitosis' ? PATH_MITOSIS : PATH_MEIOSIS;
+        if (path.indexOf(card.phase) !== player.phaseIndex + 1) return false;
+        if (card.cost) {
+            if (card.cost.atp && player.resources.atp < card.cost.atp) return false;
+            if (card.cost.chromatid && player.resources.chromatid < card.cost.chromatid) return false;
+            if (card.cost.spindle && player.resources.spindle < card.cost.spindle) return false;
+        }
+        return true;
+    }
+    return false;
+}
+
+function handleHandCardClick(handIndex) {
+    if (state.turnIndex !== 0 || state.gameOver) return;
+    if (state.cycleMode) {
+        executeCycleDiscard(handIndex);
+        return;
+    }
+    executeCardPlay(handIndex);
+}
+
+function executeCardPlay(handIndex) {
+    const player = state.players[0];
+    const card = player.hand[handIndex];
+    if (card.id === 'CHECKPOINT') {
+        logMessage(
+            currentLang === 'zh'
+                ? '🛡️ G2 檢查點守衛無需主動打出，留在手牌即可自動攔截所有病理攻擊！'
+                : '🛡️ G2 Checkpoint Guard stays in your hand and auto-blocks incoming pathology attacks!',
+            'text-lime-300'
+        );
+        return;
+    }
+    if (state.actionsLeft <= 0) {
+        logMessage(currentLang === 'zh' ? '⚠️ 行動點已用完！請點擊「結束回合」。' : '⚠️ No actions left! Click End Turn.', 'text-amber-400 font-bold');
+        return;
+    }
+    if (!verifyCardPlayable(card, player)) {
+        logMessage(currentLang === 'zh' ? '❌ 無法打出：請檢查資源池或階段順序。' : '❌ Cannot play: Check resource pool or phase order.', 'text-red-400');
+        return;
+    }
+
+    state.actionsLeft--;
+
+    if (card.type === 'resource') {
+        player.resources[card.resource] += card.val;
+        logMessage(currentLang === 'zh' ? `🔋 累積資源：<strong>${card.name.zh}</strong> (+1)。` : `🔋 Accrued <strong>${card.name.en}</strong> (+1).`, 'text-cyan-300');
+        playSound('play_resource');
+        player.hand.splice(handIndex, 1); state.discard.push(card);
+    } else if (card.id === 'INTERPHASE') {
+        player.resources.atp -= 1;
+        player.hand.splice(handIndex, 1); state.discard.push(card);
+        document.getElementById('modal-track-decision').classList.remove('hidden');
+    } else if (card.type === 'phase') {
+        if (card.cost) {
+            if (card.cost.atp) player.resources.atp -= card.cost.atp;
+            if (card.cost.chromatid) player.resources.chromatid -= card.cost.chromatid;
+            if (card.cost.spindle) player.resources.spindle -= card.cost.spindle;
+        }
+        const path = player.track === 'mitosis' ? PATH_MITOSIS : PATH_MEIOSIS;
+        player.phaseIndex = path.indexOf(card.phase);
+        state.xp += 50;
+        logMessage(
+            currentLang === 'zh' ? `⭐ 推進至 <strong>${getPhaseDisplay(card.phase)}</strong>！` : `⭐ Advanced to <strong>${card.phase}</strong>!`,
+            'text-emerald-300 font-bold'
+        );
+        playSound('play_phase');
+        player.hand.splice(handIndex, 1); state.discard.push(card);
+        if (card.id === 'PROPHASE_I') triggerCrossingOver(0); else triggerCutIn(card.img, `${player.track.toUpperCase()} • ${getPloidyBadge(player.phaseIndex, player.track)}`, card.name[currentLang], card.desc[currentLang]);
+        checkWinCondition(0);
+    } else if (card.type === 'action') {
+        player.hand.splice(handIndex, 1); state.discard.push(card);
+        if (card.id === 'POLYMERASE') {
+            if (player.hand.length < 8) player.hand.push(drawCardFromDeck());
+            if (player.hand.length < 8) player.hand.push(drawCardFromDeck());
+            playSound('draw');
+            triggerCutIn(card.img, 'CATALYTIC ENZYME • 5′➔3′', card.name[currentLang], card.desc[currentLang]);
+            logMessage(currentLang === 'zh' ? '🧪 <strong>DNA 聚合酶</strong>催化複製！抽取 2 張卡牌。' : '🧪 <strong>DNA Polymerase</strong> synthesized 2 cards!', 'text-sky-300');
+        } else if (card.action.startsWith('attack')) {
+            state.attackTargetPendingCard = card;
+            showTargetModal();
+        }
+    }
+    updateUI();
+}
+
+function chooseDivisionPathway(track) {
+    const p = state.players[0];
+    p.track = track;
+    p.phaseIndex = 0;
+    document.getElementById('modal-track-decision').classList.add('hidden');
+    playSound('play_phase');
+    if (track === 'mitosis') {
+        triggerCutIn('assets/mitosis_art.jpg', 'MITOSIS SPRINT • 2n ➔ 2n', currentLang === 'zh' ? '有絲分裂衝刺啟動！' : 'MITOSIS SPRINT ENGAGED!', currentLang === 'zh' ? '5 階段極速體細胞克隆軌跡' : '5-Stage Rapid Somatic Cloning Track');
+        logMessage(currentLang === 'zh' ? '🧬 你鎖定了 <strong>有絲分裂衝刺 (2n→2n)</strong>！' : '🧬 Locked <strong>Mitosis Sprint (2n→2n)</strong>!', 'text-indigo-300 font-bold');
+    } else {
+        triggerCutIn('assets/meiosis_art.jpg', 'MEIOSIS MARATHON • 2n ➔ 1n', currentLang === 'zh' ? '減數分裂馬拉松啟動！' : 'MEIOSIS MARATHON ENGAGED!', currentLang === 'zh' ? '獲得 33% 突變抗性與聯會互換能力！' : '33% Passive Mutation Immunity & Crossing Over Unlocked!');
+        logMessage(currentLang === 'zh' ? '🧬 你鎖定了 <strong>減數分裂馬拉松 (2n→1n)</strong>！' : '🧬 Locked <strong>Meiosis Marathon (2n→1n)</strong>!', 'text-emerald-300 font-bold');
+    }
+    updateUI();
+}
+
+function draftFromMarket(idx) {
+    if (state.turnIndex !== 0 || state.actionsLeft <= 0 || state.cycleMode || state.gameOver) return;
+    if (state.players[0].hand.length >= 8) {
+        logMessage(currentLang === 'zh' ? '⚠️ 細胞核手牌已滿（上限 8 張）！' : '⚠️ Hand Nucleus full (max 8 cards)!', 'text-amber-400');
+        return;
+    }
+    const card = state.market[idx];
+    state.players[0].hand.push(card);
+    state.market[idx] = drawCardFromDeck();
+    state.actionsLeft--;
+    logMessage(currentLang === 'zh' ? `🛒 從市場選秀獲得 <strong>${card.name.zh}</strong>。` : `🛒 Drafted <strong>${card.name.en}</strong> from market.`, 'text-fuchsia-300');
+    playSound('draw');
+    updateUI();
+}
+
+function flushMarket() {
+    if (state.turnIndex !== 0 || state.gameOver) return;
+    if (state.players[0].resources.atp < 1) {
+        logMessage(currentLang === 'zh' ? '⚠️ ATP 不足，無法刷新市場！' : '⚠️ Need 1 ATP to flush market!', 'text-amber-400');
+        return;
+    }
+    state.players[0].resources.atp -= 1;
+    state.market.forEach(c => state.discard.push(c));
+    state.market = [];
+    for (let i = 0; i < 4; i++) state.market.push(drawCardFromDeck());
+    triggerCutIn('assets/scene_market.jpg', 'METABOLIC FLUSH • -1 ATP', currentLang === 'zh' ? '細胞質市場全面刷新！' : 'CYTOPLASM MARKET FLUSHED!', currentLang === 'zh' ? '4 張全新基因卡已湧入細胞質！' : '4 fresh genomic candidates revealed!');
+    logMessage(currentLang === 'zh' ? '🌊 消耗 1 ATP 刷新細胞質市場（不耗行動點）！' : '🌊 Flushed Cytoplasm Market (-1 ATP, 0 Actions)!', 'text-fuchsia-300');
+    playSound('play_resource');
+    updateUI();
+}
+
+function toggleCycleMode() {
+    if (state.turnIndex !== 0 || state.actionsLeft <= 0 || state.players[0].hand.length === 0 || state.gameOver) return;
+    state.cycleMode = !state.cycleMode;
+    updateUI();
+}
+
+function cancelCycleMode() {
+    state.cycleMode = false;
+    updateUI();
+}
+
+function executeCycleDiscard(handIdx) {
+    const p = state.players[0];
+    const discarded = p.hand.splice(handIdx, 1)[0];
+    state.discard.push(discarded);
+    p.hand.push(drawCardFromDeck());
+    state.actionsLeft--;
+    state.cycleMode = false;
+    logMessage(
+        currentLang === 'zh' ? `🔄 基因循環：棄置 ${discarded.name.zh} 並抽取 1 張新基因卡。` : `🔄 Cycled ${discarded.name.en} and drew 1 fresh card.`,
+        'text-amber-200'
+    );
+    playSound('draw');
+    updateUI();
+}
+
+function showTargetModal() {
+    const card = state.attackTargetPendingCard;
+    document.getElementById('target-art').src = card.img;
+    document.getElementById('target-title').innerText = `${card.emoji} ${card.name[currentLang]}`;
+    const opts = document.getElementById('target-options');
+    opts.innerHTML = '';
+    [1, 2].forEach(idx => {
+        const rival = state.players[idx];
+        const phaseTxt = rival.track ? getPhaseDisplay((rival.track === 'mitosis' ? PATH_MITOSIS : PATH_MEIOSIS)[rival.phaseIndex]) : UI_TEXT[currentLang].dormant;
+        opts.insertAdjacentHTML('beforeend', `
+            <button onclick="commitAttack(${idx})" class="manga-card w-full p-2 rounded-xl border-slate-700 hover:border-red-400 bg-slate-950 flex items-center gap-2.5 text-left">
+                <img src="${rival.avatar}" class="w-9 h-9 rounded-lg object-cover border border-slate-700">
+                <div class="flex-1 min-w-0">
+                    <div class="text-xs font-black text-slate-100">${getPlayerName(idx)}</div>
+                    <div class="text-[9px] font-mono text-slate-400">${phaseTxt} • ⚡${rival.resources.atp} 🧬${rival.resources.chromatid} 🕸️${rival.resources.spindle}</div>
+                </div>
+            </button>
+        `);
+    });
+    document.getElementById('modal-target').classList.remove('hidden');
+}
+
+function closeTargetModal() {
+    document.getElementById('modal-target').classList.add('hidden');
+    if (state.attackTargetPendingCard) {
+        state.players[0].hand.push(state.attackTargetPendingCard);
+        state.discard.pop();
+        state.actionsLeft++;
+        state.attackTargetPendingCard = null;
+    }
+    updateUI();
+}
+
+function commitAttack(targetIdx) {
+    document.getElementById('modal-target').classList.add('hidden');
+    const card = state.attackTargetPendingCard;
+    state.attackTargetPendingCard = null;
+    executeAttackOnTarget(0, targetIdx, card);
+    updateUI();
+}
+
+function executeAttackOnTarget(attackerIdx, targetIdx, card) {
+    const aName = getPlayerName(attackerIdx);
+    const t = state.players[targetIdx];
+    const tName = getPlayerName(targetIdx);
+    playSound('attack');
+
+    // 1. Meiosis 33% passive immune safeguard
+    if (t.track === 'meiosis' && Math.random() < 0.33) {
+        if (targetIdx === 0) state.stats.blocks++;
+        triggerCutIn('assets/meiosis_art.jpg', 'EVOLUTIONARY RESILIENCE • 33%', currentLang === 'zh' ? '減數免疫屏障發動！' : 'MEIOSIS IMMUNITY!', currentLang === 'zh' ? `${tName} 憑藉遺傳多樣性無效化了 ${card.name.zh}！` : `${tName} shrugged off ${card.name.en} via genetic resilience!`);
+        logMessage(currentLang === 'zh' ? `🛡️ ${tName} 觸發減數分裂 33% 突變免疫，化解 ${card.name.zh}！` : `🛡️ ${tName} neutralized ${card.name.en} with 33% Meiosis immunity!`, 'text-emerald-300 font-bold');
+        playSound('block');
+        return;
+    }
+
+    // 2. G2 Checkpoint Guard passive auto-block
+    const cpIdx = t.hand.findIndex(c => c.id === 'CHECKPOINT');
+    if (cpIdx > -1) {
+        state.discard.push(t.hand.splice(cpIdx, 1)[0]);
+        if (targetIdx === 0) { state.stats.blocks++; state.xp += 60; }
+        triggerCutIn('assets/card_checkpoint.jpg', 'G2/M CHECKPOINT INTERCEPT', currentLang === 'zh' ? 'G2 檢查點自動攔截！' : 'G2 CHECKPOINT BLOCKED!', currentLang === 'zh' ? `${tName} 的分子守衛粉碎了 ${card.name.zh}！` : `${tName}'s G2 Guard shattered ${card.name.en}!`);
+        logMessage(currentLang === 'zh' ? `🛡️ <strong>G2 檢查點攔截！</strong>${tName} 自動擋下 ${aName} 的 ${card.name.zh}！` : `🛡️ <strong>G2 Checkpoint!</strong> ${tName} auto-blocked ${aName}'s ${card.name.en}!`, 'text-lime-300 font-bold');
+        playSound('block');
+        return;
+    }
+
+    // 3. Direct Hit!
+    triggerCutIn(card.img || 'assets/pathology_art.jpg', 'PATHOLOGY STRIKE!', `${card.name[currentLang]}!`, currentLang === 'zh' ? `${aName} 重創了 ${tName}！` : `${aName} struck ${tName}!`);
+    if (card.action === 'attack_phase') {
+        if (t.phaseIndex > 0) {
+            t.phaseIndex--;
+            logMessage(currentLang === 'zh' ? `⚠️ <strong>不分離命中！</strong>${tName} 細胞週期倒退 1 個階段！` : `⚠️ <strong>Nondisjunction!</strong> ${tName} regressed 1 phase!`, 'text-red-400 font-bold');
+        } else if (t.phaseIndex === 0) {
+            t.phaseIndex = -1; t.track = null;
+            logMessage(currentLang === 'zh' ? `⚠️ <strong>週期中斷！</strong>${tName} 被打回休眠期 (G0)！` : `⚠️ <strong>Cycle Broken!</strong> ${tName} reset to Dormant!`, 'text-red-400 font-bold');
+        } else {
+            logMessage(currentLang === 'zh' ? `⚠️ ${tName} 尚未進入週期，不分離未造成倒退。` : `⚠️ ${tName} is still Dormant; no phase lost.`, 'text-slate-400');
+        }
+    } else if (card.action === 'attack_spindle') {
+        t.resources.spindle = 0;
+        logMessage(currentLang === 'zh' ? `☣️ <strong>秋水仙素溶解！</strong>${tName} 的紡錘絲全數歸零！` : `☣️ <strong>Spindle Toxin!</strong> ${tName}'s Spindle Fibers wiped to 0!`, 'text-orange-400 font-bold');
+    } else if (card.action === 'attack_resources') {
+        t.resources.atp = Math.max(0, t.resources.atp - 1);
+        t.resources.chromatid = Math.max(0, t.resources.chromatid - 1);
+        logMessage(currentLang === 'zh' ? `💀 <strong>致癌物誘變！</strong>${tName} 損失 1 ATP 與 1 染色單體！` : `💀 <strong>Carcinogen!</strong> ${tName} lost 1 ATP & 1 Chromatid!`, 'text-rose-400 font-bold');
+    }
+}
+
+function triggerCrossingOver(playerIdx) {
+    const thief = state.players[playerIdx];
+    const victims = state.players.filter((p, i) => i !== playerIdx && p.hand.length > 0);
+    if (victims.length === 0) return;
+    const v = victims[Math.floor(Math.random() * victims.length)];
+    const stolen = v.hand.splice(Math.floor(Math.random() * v.hand.length), 1)[0];
+    if (thief.hand.length < 8) thief.hand.push(stolen); else state.discard.push(stolen);
+    triggerCutIn('assets/card_prophase_i.jpg', 'PROPHASE I • CHIASMATA', currentLang === 'zh' ? '同源染色體聯會互換！' : 'CROSSING OVER STEAL!', currentLang === 'zh' ? `${getPlayerName(playerIdx)} 從 ${getPlayerName(v.idx)} 奪取 1 張基因卡！` : `${getPlayerName(playerIdx)} siphoned 1 card from ${getPlayerName(v.idx)}!`);
+    logMessage(currentLang === 'zh' ? `🧬 <strong>聯會互換！</strong>${getPlayerName(playerIdx)} 從 ${getPlayerName(v.idx)} 偷取了 1 張手牌！` : `🧬 <strong>Crossing Over!</strong> ${getPlayerName(playerIdx)} stole 1 card from ${getPlayerName(v.idx)}!`, 'text-indigo-300 font-bold');
+}
+
+function endTurnAction() {
+    if (state.turnIndex !== 0 || state.gameOver) return;
+    state.cycleMode = false;
+    state.turnIndex = 1;
+    startTurn();
+}
+
+function checkWinCondition(playerIdx) {
+    const p = state.players[playerIdx];
+    if ((p.track === 'mitosis' && p.phaseIndex === PATH_MITOSIS.length - 1) ||
+        (p.track === 'meiosis' && p.phaseIndex === PATH_MEIOSIS.length - 1)) {
+        state.gameOver = true;
+        showWinSplash(playerIdx);
+        return true;
+    }
+    return false;
+}
+
+// ===================== AI OPPONENTS =====================
+function runAIPass(aiIdx) {
+    if (state.gameOver) return;
+    const ai = state.players[aiIdx];
+    if (ai.hand.length < 8) ai.hand.push(drawCardFromDeck());
+    if (ai.hand.length < 8) ai.hand.push(drawCardFromDeck());
+    let actions = 2;
+
+    function stepAI() {
+        if (state.gameOver) return;
+        if (actions <= 0) {
+            state.turnIndex = (state.turnIndex + 1) % state.players.length;
+            if (state.turnIndex === 0) state.cycleCount++;
+            startTurn();
+            return;
+        }
+        actions--;
+        let acted = false;
+
+        // 1. Draft needed phase card from Market
+        if (ai.hand.length < 8) {
+            const desired = !ai.track ? 'Interphase' : (ai.track === 'mitosis' ? PATH_MITOSIS : PATH_MEIOSIS)[ai.phaseIndex + 1];
+            const mIdx = state.market.findIndex(c => (!ai.track && c.id === 'INTERPHASE') || (ai.track && c.phase === desired && c.track === ai.track));
+            if (mIdx > -1) {
+                const picked = state.market[mIdx];
+                ai.hand.push(picked);
+                state.market[mIdx] = drawCardFromDeck();
+                logMessage(currentLang === 'zh' ? `🛒 ${getPlayerName(aiIdx)} 從市場選走了 ${picked.name.zh}。` : `🛒 ${getPlayerName(aiIdx)} drafted ${picked.name.en}.`, 'text-fuchsia-300');
+                playSound('draw');
+                acted = true;
+            }
+        }
+
+        // 2. Play DNA Polymerase
+        if (!acted) {
+            const polyIdx = ai.hand.findIndex(c => c.id === 'POLYMERASE');
+            if (polyIdx > -1 && ai.hand.length <= 6) {
+                state.discard.push(ai.hand.splice(polyIdx, 1)[0]);
+                if (ai.hand.length < 8) ai.hand.push(drawCardFromDeck());
+                if (ai.hand.length < 8) ai.hand.push(drawCardFromDeck());
+                logMessage(currentLang === 'zh' ? `🧪 ${getPlayerName(aiIdx)} 啟動 DNA 聚合酶抽 2 張牌。` : `🧪 ${getPlayerName(aiIdx)} played DNA Polymerase (+2 cards).`, 'text-sky-300');
+                acted = true;
+            }
+        }
+
+        // 3. Play Interphase
+        if (!acted && ai.phaseIndex === -1 && ai.resources.atp >= 1) {
+            const iIdx = ai.hand.findIndex(c => c.id === 'INTERPHASE');
+            if (iIdx > -1) {
+                ai.resources.atp--;
+                state.discard.push(ai.hand.splice(iIdx, 1)[0]);
+                // Mito-Tron favors Mitosis (80%), Cell-Bot favors Meiosis (70%)
+                ai.track = aiIdx === 1 ? (Math.random() < 0.8 ? 'mitosis' : 'meiosis') : (Math.random() < 0.7 ? 'meiosis' : 'mitosis');
+                ai.phaseIndex = 0;
+                logMessage(currentLang === 'zh' ? `🧬 ${getPlayerName(aiIdx)} 進入 <strong>${ai.track === 'mitosis' ? '有絲分裂' : '減數分裂'}</strong>！` : `🧬 ${getPlayerName(aiIdx)} initiated <strong>${ai.track.toUpperCase()}</strong>!`, 'text-violet-300 font-bold');
+                playSound('play_phase');
+                acted = true;
+            }
+        }
+
+        // 4. Advance Phase
+        if (!acted && ai.track) {
+            const path = ai.track === 'mitosis' ? PATH_MITOSIS : PATH_MEIOSIS;
+            const nextStr = path[ai.phaseIndex + 1];
+            const pIdx = ai.hand.findIndex(c => c.phase === nextStr && c.track === ai.track);
+            if (pIdx > -1) {
+                const card = ai.hand[pIdx];
+                const ok = (!card.cost?.atp || ai.resources.atp >= card.cost.atp)
+                    && (!card.cost?.chromatid || ai.resources.chromatid >= card.cost.chromatid)
+                    && (!card.cost?.spindle || ai.resources.spindle >= card.cost.spindle);
+                if (ok) {
+                    if (card.cost?.atp) ai.resources.atp -= card.cost.atp;
+                    if (card.cost?.chromatid) ai.resources.chromatid -= card.cost.chromatid;
+                    if (card.cost?.spindle) ai.resources.spindle -= card.cost.spindle;
+                    ai.phaseIndex++;
+                    state.discard.push(ai.hand.splice(pIdx, 1)[0]);
+                    logMessage(currentLang === 'zh' ? `⭐ ${getPlayerName(aiIdx)} 推進至 <strong>${getPhaseDisplay(nextStr)}</strong>！` : `⭐ ${getPlayerName(aiIdx)} advanced to <strong>${nextStr}</strong>!`, 'text-emerald-300');
+                    playSound('play_phase');
+                    if (card.id === 'PROPHASE_I') triggerCrossingOver(aiIdx);
+                    if (checkWinCondition(aiIdx)) { updateUI(); return; }
+                    acted = true;
+                }
+            }
+        }
+
+        // 5. Accrue Resources or Launch Pathology Attack
+        if (!acted) {
+            const rIdx = ai.hand.findIndex(c => c.type === 'resource');
+            const aCardIdx = ai.hand.findIndex(c => c.action && c.action.startsWith('attack'));
+            if (aCardIdx > -1 && (state.players[0].phaseIndex >= 1 || Math.random() < 0.45)) {
+                const atk = ai.hand.splice(aCardIdx, 1)[0];
+                state.discard.push(atk);
+                const otherAI = 3 - aiIdx;
+                const targetIdx = state.players[0].phaseIndex >= state.players[otherAI].phaseIndex ? 0 : otherAI;
+                executeAttackOnTarget(aiIdx, targetIdx, atk);
+                acted = true;
+            } else if (rIdx > -1) {
+                const c = ai.hand.splice(rIdx, 1)[0];
+                ai.resources[c.resource] += c.val;
+                state.discard.push(c);
+                logMessage(currentLang === 'zh' ? `🔋 ${getPlayerName(aiIdx)} 存入 ${c.name.zh}。` : `🔋 ${getPlayerName(aiIdx)} accrued ${c.name.en}.`, 'text-cyan-300');
+                playSound('play_resource');
+                acted = true;
+            } else if (ai.hand.length > 0) {
+                const dropIdx = ai.hand.findIndex(c => c.id !== 'CHECKPOINT');
+                const idxToDrop = dropIdx > -1 ? dropIdx : 0;
+                state.discard.push(ai.hand.splice(idxToDrop, 1)[0]);
+                ai.hand.push(drawCardFromDeck());
+                logMessage(currentLang === 'zh' ? `🔄 ${getPlayerName(aiIdx)} 進行了基因循環。` : `🔄 ${getPlayerName(aiIdx)} cycled a gene card.`, 'text-slate-400');
+                acted = true;
+            }
+        }
+
+        updateUI();
+        setTimeout(stepAI, 850);
+    }
+    stepAI();
+}
+
+// ===================== CYTOLOGY QUIZ OVERDRIVE =====================
+let activeQuiz = null;
+function openQuizModal() {
+    if (state.turnIndex !== 0 || state.quizUsedThisTurn || state.gameOver) return;
+    let pool = CYTOLOGY_QUIZZES.map((_, i) => i).filter(i => !state.usedQuizIndices.includes(i));
+    if (pool.length === 0) { state.usedQuizIndices = []; pool = CYTOLOGY_QUIZZES.map((_, i) => i); }
+    const qIdx = pool[Math.floor(Math.random() * pool.length)];
+    state.usedQuizIndices.push(qIdx);
+    activeQuiz = CYTOLOGY_QUIZZES[qIdx];
+
+    document.getElementById('quiz-topic').innerText = activeQuiz.topic[currentLang];
+    document.getElementById('quiz-question').innerText = activeQuiz.q[currentLang];
+    const optsEl = document.getElementById('quiz-options');
+    optsEl.innerHTML = '';
+
+    // Shuffle display order while preserving correct answer tracking
+    const order = shuffle([0, 1, 2, 3]);
+    order.forEach((origIdx, dispIdx) => {
+        const letter = ['A', 'B', 'C', 'D'][dispIdx];
+        optsEl.insertAdjacentHTML('beforeend', `
+            <button onclick="submitQuizAnswer(${origIdx}, this)" class="quiz-opt w-full text-left p-2.5 rounded-xl bg-slate-950 border border-slate-700 hover:border-amber-400 text-xs text-slate-200 font-semibold transition-all flex items-start gap-2">
+                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono text-[10px] shrink-0">${letter}</span>
+                <span>${activeQuiz.opts[currentLang][origIdx]}</span>
+            </button>
+        `);
+    });
+
+    document.getElementById('quiz-feedback').classList.add('hidden');
+    document.getElementById('quiz-close-btn').classList.add('hidden');
+    document.getElementById('modal-quiz').classList.remove('hidden');
+}
+
+function submitQuizAnswer(origIdx, btnEl) {
+    if (state.quizUsedThisTurn) return;
+    state.quizUsedThisTurn = true;
+    state.stats.quizTotal++;
+    const correct = origIdx === activeQuiz.ans;
+    const t = UI_TEXT[currentLang];
+
+    document.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+    const fb = document.getElementById('quiz-feedback');
+    fb.classList.remove('hidden');
+    document.getElementById('quiz-close-btn').classList.remove('hidden');
+
+    if (correct) {
+        state.stats.quizCorrect++;
+        state.players[0].resources.atp += 1;
+        state.xp += 100;
+        btnEl.classList.add('border-emerald-400', 'bg-emerald-950/60');
+        fb.className = 'p-3 rounded-lg border border-emerald-500/60 bg-emerald-950/40 text-emerald-200 text-xs leading-relaxed mb-3';
+        fb.innerHTML = `<div class="font-black mb-1">${t.quizCorrect}</div><div>${activeQuiz.exp[currentLang]}</div>`;
+        playSound('quiz_ok');
+        logMessage(currentLang === 'zh' ? '🔬 <strong>細胞學挑戰答對！</strong>獲得額外 +1 ATP！' : '🔬 <strong>Bio-Quiz Correct!</strong> Earned +1 Bonus ATP!', 'text-amber-300 font-bold');
+    } else {
+        btnEl.classList.add('border-red-500', 'bg-red-950/60');
+        fb.className = 'p-3 rounded-lg border border-rose-500/60 bg-rose-950/40 text-rose-200 text-xs leading-relaxed mb-3';
+        fb.innerHTML = `<div class="font-black mb-1">${t.quizWrong}</div><div>${activeQuiz.exp[currentLang]}</div>`;
+        playSound('block');
+    }
+    updateUI();
+}
+
+function closeQuizModal() {
+    document.getElementById('modal-quiz').classList.add('hidden');
+}
+
+// ===================== CARD INSPECTOR, RULES & CYTOLOGY CODEX =====================
+function openCardInfo(event, cardId) {
+    event.stopPropagation();
+    const c = CARD_LIBRARY[cardId];
+    if (!c) return;
+    document.getElementById('ci-art').src = c.img;
+    document.getElementById('ci-emoji').innerText = c.emoji;
+    document.getElementById('ci-name').innerText = c.name[currentLang];
+    document.getElementById('ci-type').innerText = `${UI_TEXT[currentLang].typeNames[c.type]} • ×${c.qty}`;
+    document.getElementById('ci-effect').innerText = c.desc[currentLang];
+    document.getElementById('ci-science').innerText = c.science[currentLang];
+    document.getElementById('modal-card-info').classList.remove('hidden');
+}
+
+function closeCardInfo() { document.getElementById('modal-card-info').classList.add('hidden'); }
+
+function openRules() {
+    const body = document.getElementById('rules-body');
+    if (currentLang === 'zh') {
+        body.innerHTML = `
+            <p>你扮演真核細胞的決策中樞，與兩名 AI 細胞（有絲機兵 Mito-Tron、減數軍師 Cell-Bot）展開分裂競速。率先完成所選軌跡的最終階段（<strong>有絲末期</strong>或<strong>減數末期 II</strong>）即獲勝！</p>
+            <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800 space-y-1">
+                <h3 class="font-black text-emerald-400">1. 回合結構（101 張基因庫）</h3>
+                <ul class="list-disc pl-4 space-y-0.5">
+                    <li><strong>複製期：</strong>每回合自動抽 2 張牌（手牌上限 8 張）。</li>
+                    <li><strong>代謝行動期（2 行動點）：</strong>存入資源（⚡ATP、🧬染色單體、🕸️紡錘絲）、推進階段、從公開市場選秀、打出催化酶／病理攻擊、或自選 1 張手牌進行「基因循環」。</li>
+                    <li><strong>免費生化操作：</strong>消耗 1 ATP 刷新市場 4 張牌（0 行動點）；每回合可挑戰 1 次「🔬 細胞學挑戰」，答對直接獲得 <strong>+1 ATP</strong>！</li>
+                </ul>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="bg-indigo-950/40 p-3 rounded-xl border border-indigo-500/40">
+                    <h4 class="font-black text-indigo-300">有絲分裂衝刺 (2n ➔ 2n)</h4>
+                    <p class="mt-1 text-[11px]">5 階段（總計 6 ATP + 1 染色單體 + 2 紡錘絲）。速度最快，但無內置突變免疫，須靠手牌中的「G2 檢查點守衛」防禦。</p>
+                </div>
+                <div class="bg-emerald-950/40 p-3 rounded-xl border border-emerald-500/40">
+                    <h4 class="font-black text-emerald-300">減數分裂馬拉松 (2n ➔ 1n)</h4>
+                    <p class="mt-1 text-[11px]">9 階段（總計 11 ATP + 1 染色單體 + 4 紡錘絲）。進入前期 I 觸發「聯會互換」偷取對手 1 張牌，並享永久 33% 突變免疫！</p>
+                </div>
+            </div>
+        `;
+    } else {
+        body.innerHTML = `
+            <p>Command a eukaryotic cell racing against two AI rivals (Mito-Tron and Cell-Bot). Complete the final stage of your chosen track (<strong>Telophase</strong> or <strong>Telophase II</strong>) first to win!</p>
+            <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800 space-y-1">
+                <h3 class="font-black text-emerald-400">1. Turn Sequence (101-Card Genomic Deck)</h3>
+                <ul class="list-disc pl-4 space-y-0.5">
+                    <li><strong>Replication Stage:</strong> Automatically draw 2 cards at start of turn (strict 8-card Hand cap).</li>
+                    <li><strong>Metabolic Action Stage (2 Actions):</strong> Accrue resources (⚡ATP, 🧬Chromatid, 🕸️Spindle), advance lifecycle phases, draft from Cytoplasm Market, play DNA Polymerase / Pathologies, or pick 1 card to Cycle Gene.</li>
+                    <li><strong>Free Metabolic Actions:</strong> Spend 1 ATP to Flush Market (0 Actions), and take 1 <strong>🔬 Bio-Quiz</strong> per turn for a bonus <strong>+1 ATP</strong>!</li>
+                </ul>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="bg-indigo-950/40 p-3 rounded-xl border border-indigo-500/40">
+                    <h4 class="font-black text-indigo-300">Mitosis Sprint (2n ➔ 2n)</h4>
+                    <p class="mt-1 text-[11px]">5 stages (Total: 6 ATP + 1 Chromatid + 2 Spindle). Fastest somatic cloning, but 0% passive defense—hold G2 Checkpoint Guards in hand!</p>
+                </div>
+                <div class="bg-emerald-950/40 p-3 rounded-xl border border-emerald-500/40">
+                    <h4 class="font-black text-emerald-300">Meiosis Marathon (2n ➔ 1n)</h4>
+                    <p class="mt-1 text-[11px]">9 stages (Total: 11 ATP + 1 Chromatid + 4 Spindle). Prophase I steals 1 rival card via Crossing Over, plus permanent 33% mutation immunity!</p>
+                </div>
+            </div>
+        `;
+    }
+    document.getElementById('modal-rules').classList.remove('hidden');
+}
+function closeRules() { document.getElementById('modal-rules').classList.add('hidden'); }
+
+let activeCodexTab = 'mitosis';
+function openEncyclopedia(tab = 'mitosis') {
+    activeCodexTab = tab;
+    renderCodex();
+    document.getElementById('modal-encyclopedia').classList.remove('hidden');
+}
+function closeEncyclopedia() { document.getElementById('modal-encyclopedia').classList.add('hidden'); }
+
+function renderCodex() {
+    const tabs = [
+        { id: 'mitosis', zh: '有絲分裂與倍性', en: 'Mitosis & Ploidy' },
+        { id: 'meiosis', zh: '減數分裂與遺傳', en: 'Meiosis & Genetics' },
+        { id: 'pathology', zh: '檢查點與病理學', en: 'Checkpoints & Pathologies' },
+        { id: 'deck', zh: '101 張牌組全覽', en: '101-Card Deck' }
+    ];
+    const tabsEl = document.getElementById('codex-tabs');
+    tabsEl.innerHTML = tabs.map(tb => `
+        <button onclick="openEncyclopedia('${tb.id}')" class="px-3 py-1 rounded-lg text-[11px] font-bold border transition-colors ${activeCodexTab === tb.id ? 'bg-cyan-500 text-slate-950 border-cyan-300' : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-cyan-500'}">
+            ${tb[currentLang]}
+        </button>
+    `).join('');
+
+    const content = document.getElementById('codex-content');
+    const zh = currentLang === 'zh';
+
+    if (activeCodexTab === 'mitosis') {
+        content.innerHTML = `
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-center bg-slate-950/70 p-3 rounded-xl border border-indigo-500/30">
+                <img src="assets/mitosis_art.jpg" class="w-full h-32 object-cover rounded-lg border border-indigo-500/40">
+                <div class="md:col-span-2 space-y-1.5">
+                    <h3 class="text-sm font-black text-indigo-300">${zh ? '均等分裂（Equational Division）：2n/2C ➔ 2n/4C ➔ 2 × (2n/2C)' : 'Equational Division: 2n/2C ➔ 2n/4C ➔ 2 × (2n/2C)'}</h3>
+                    <p class="leading-relaxed">${zh ? '體細胞在 S 期消耗大量 ATP 複製 30 億對鹼基對（DNA 含量 2C→4C），隨後藉由 Cyclin B-Cdk1 (MPF) 啟動有絲分裂，確保兩個子細胞獲得完全一致的二倍體基因組。' : 'Somatic cells spend massive ATP in S-phase to duplicate 3 billion bp (2C→4C), then activate Cyclin B-Cdk1 (MPF) to segregate sister chromatids evenly into two genetically identical diploid clones.'}</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                ${['INTERPHASE','PROPHASE','METAPHASE','ANAPHASE','TELOPHASE'].map(id => {
+                    const c = CARD_LIBRARY[id];
+                    return `<div class="bg-slate-950/70 p-2.5 rounded-xl border border-slate-800 flex gap-2.5 items-start"><img src="${c.img}" class="w-16 h-16 rounded-lg object-cover border border-cyan-500/40 shrink-0"><div><div class="font-black text-cyan-300 mb-0.5">${c.name[currentLang]}</div><p class="text-[11px] leading-relaxed">${c.science[currentLang]}</p></div></div>`;
+                }).join('')}
+            </div>
+        `;
+    } else if (activeCodexTab === 'meiosis') {
+        content.innerHTML = `
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-center bg-slate-950/70 p-3 rounded-xl border border-emerald-500/30">
+                <img src="assets/meiosis_art.jpg" class="w-full h-32 object-cover rounded-lg border border-emerald-500/40">
+                <div class="md:col-span-2 space-y-1.5">
+                    <h3 class="text-sm font-black text-emerald-300">${zh ? '減數分裂（Reductional Division）：2n/4C ➔ 2 × (1n/2C) ➔ 4 × (1n/1C)' : 'Reductional Division: 2n/4C ➔ 2 × (1n/2C) ➔ 4 × (1n/1C)'}</h3>
+                    <p class="leading-relaxed">${zh ? '生殖母細胞複製一次、連續分裂兩次（間裂期不複製 DNA）。透過前期 I 的同源互換（Crossing Over）與中期 I 的獨立分配律（2^23 種組合），打破無性克隆的「穆勒氏棘輪（Muller’s Ratchet）」，賦予族群演化韌性。' : 'Germ cells replicate once and divide twice (no S-phase during interkinesis). Crossing Over in Prophase I and Independent Assortment (2^23 combos) counteract Muller’s Ratchet, driving evolutionary resilience.'}</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                ${['PROPHASE_I','METAPHASE_I','ANAPHASE_I','TELOPHASE_I','PROPHASE_II','METAPHASE_II','ANAPHASE_II','TELOPHASE_II'].map(id => {
+                    const c = CARD_LIBRARY[id];
+                    return `<div class="bg-slate-950/70 p-2.5 rounded-xl border border-slate-800 flex gap-2.5 items-start"><img src="${c.img}" class="w-16 h-16 rounded-lg object-cover border border-emerald-500/40 shrink-0"><div><div class="font-black text-emerald-300 mb-0.5">${c.name[currentLang]}</div><p class="text-[11px] leading-relaxed">${c.science[currentLang]}</p></div></div>`;
+                }).join('')}
+            </div>
+        `;
+    } else if (activeCodexTab === 'pathology') {
+        content.innerHTML = `
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-center bg-slate-950/70 p-3 rounded-xl border border-rose-500/30">
+                <img src="assets/pathology_art.jpg" class="w-full h-32 object-cover rounded-lg border border-rose-500/40">
+                <div class="md:col-span-2 space-y-1.5">
+                    <h3 class="text-sm font-black text-rose-300">${zh ? '細胞週期檢查點（G1/S、G2/M、SAC）與機械病理學' : 'Cell Cycle Checkpoints (G1/S, G2/M, SAC) & Pathologies'}</h3>
+                    <p class="leading-relaxed">${zh ? '真核細胞仰賴多層監控系統防止非整倍體與癌變：ATM/ATR-p53 監控 DNA 損傷，紡錘體組裝檢查點（SAC）確保所有動粒正確附著後才啟動後期分離。' : 'Eukaryotic cells deploy layered surveillance: ATM/ATR-p53 halts division upon DNA damage, while the Spindle Assembly Checkpoint (SAC) verifies bipolar kinetochore attachment before Anaphase.'}</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                ${['CHECKPOINT','NONDISJUNCTION','SPINDLE_TOXIN','CARCINOGEN','POLYMERASE','ATP'].map(id => {
+                    const c = CARD_LIBRARY[id];
+                    return `<div class="bg-slate-950/70 p-2.5 rounded-xl border border-slate-800 flex gap-2.5 items-start"><img src="${c.img}" class="w-16 h-16 rounded-lg object-cover border border-amber-500/40 shrink-0"><div><div class="font-black text-amber-300 mb-0.5">${c.name[currentLang]}</div><p class="text-[11px] leading-relaxed">${c.science[currentLang]}</p></div></div>`;
+                }).join('')}
+            </div>
+        `;
+    } else {
+        content.innerHTML = `
+            <table class="w-full text-left border-collapse text-[11px]">
+                <thead>
+                    <tr class="border-b border-slate-700 text-cyan-300 font-bold">
+                        <th class="py-1.5 px-2">${zh ? '卡牌' : 'Card'}</th>
+                        <th class="py-1.5 px-2">${zh ? '張數' : 'Qty'}</th>
+                        <th class="py-1.5 px-2">${zh ? '成本' : 'Cost'}</th>
+                        <th class="py-1.5 px-2">${zh ? '效果' : 'Effect'}</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/80">
+                    ${Object.values(CARD_LIBRARY).map(c => `
+                        <tr class="hover:bg-slate-800/40">
+                            <td class="py-1.5 px-2 font-bold text-slate-100 whitespace-nowrap"><div class="flex items-center gap-2"><img src="${c.img}" class="w-8 h-8 rounded object-cover border border-slate-700"><span>${c.name[currentLang]}</span></div></td>
+                            <td class="py-1.5 px-2 font-mono text-amber-300">×${c.qty}</td>
+                            <td class="py-1.5 px-2">${renderCostBadges(c)}</td>
+                            <td class="py-1.5 px-2 text-slate-300">${c.desc[currentLang]}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+    }
+}
+
+function logMessage(text, styleClass = 'text-slate-300') {
+    const feed = document.getElementById('log-feed');
+    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const div = document.createElement('div');
+    div.className = 'truncate w-full flex items-center leading-tight';
+    div.innerHTML = `<span class="text-[8px] text-slate-500 font-bold mr-1.5 shrink-0">${time}</span><span class="${styleClass} truncate">${text}</span>`;
+    feed.appendChild(div);
+    while (feed.children.length > 4) feed.removeChild(feed.firstChild);
+}
+
+function showWinSplash(playerIdx) {
+    const w = state.players[playerIdx];
+    const t = UI_TEXT[currentLang];
+    const facts = CELL_FACTS[currentLang];
+    document.getElementById('v-fact').innerText = facts[Math.floor(Math.random() * facts.length)];
+    document.getElementById('v-art').src = w.track === 'meiosis' ? 'assets/meiosis_art.jpg' : 'assets/mitosis_art.jpg';
+
+    const icon = document.getElementById('v-icon');
+    const title = document.getElementById('v-title');
+    const msg = document.getElementById('v-message');
+
+    if (playerIdx === 0) {
+        icon.innerText = '👑';
+        icon.className = 'absolute bottom-2 left-1/2 -translate-x-1/2 w-12 h-12 rounded-full flex items-center justify-center text-2xl shadow-lg bg-emerald-950 border-2 border-emerald-400';
+        title.className = 'font-manga text-3xl mb-1 tracking-wide text-emerald-300';
+        title.innerText = t.vWinTitle;
+        msg.innerText = currentLang === 'zh'
+            ? `你成功主導了 ${w.track === 'mitosis' ? '有絲分裂 (2n→2n)' : '減數分裂 (2n→1n)'} 演化軌跡！`
+            : `You dominated the ${w.track.toUpperCase()} lineage!`;
+        playSound('victory');
+    } else {
+        icon.innerText = '☠️';
+        icon.className = 'absolute bottom-2 left-1/2 -translate-x-1/2 w-12 h-12 rounded-full flex items-center justify-center text-2xl shadow-lg bg-rose-950 border-2 border-rose-500';
+        title.className = 'font-manga text-3xl mb-1 tracking-wide text-rose-400';
+        title.innerText = t.vLoseTitle;
+        msg.innerText = currentLang === 'zh'
+            ? `${getPlayerName(playerIdx)} 搶先一步完成了細胞分裂。`
+            : `${getPlayerName(playerIdx)} completed cell division first.`;
+        playSound('defeat');
+    }
+
+    document.getElementById('v-stats').innerHTML = `
+        <div class="bg-slate-950 p-2 rounded-lg border border-slate-800"><div class="text-[9px] text-slate-400">${t.statTurns}</div><div class="text-sm font-black text-cyan-300 font-mono">${state.cycleCount}</div></div>
+        <div class="bg-slate-950 p-2 rounded-lg border border-slate-800"><div class="text-[9px] text-slate-400">${t.statQuiz}</div><div class="text-sm font-black text-amber-300 font-mono">${state.stats.quizCorrect}/${state.stats.quizTotal}</div></div>
+        <div class="bg-slate-950 p-2 rounded-lg border border-slate-800"><div class="text-[9px] text-slate-400">${t.statBlocks}</div><div class="text-sm font-black text-lime-300 font-mono">${state.stats.blocks}</div></div>
+    `;
+    document.getElementById('modal-victory').classList.remove('hidden');
+}
+
+function restartGame() {
+    document.getElementById('modal-victory').classList.add('hidden');
+    initGame();
+}
+
+window.onload = () => {
+    applyStaticLanguage();
+    // Wait for player to pick language on manga start splash
+};
+</script>
+</body>
+</html>
