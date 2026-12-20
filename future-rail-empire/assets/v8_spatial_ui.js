@@ -662,3 +662,20 @@
     }
   });
 })();
+
+/* V16_RAIL_PORTAL_AUTOLOADER */
+(function loadV16PortalAssets() {
+  if (!document.getElementById('v16-rail-portal-css')) {
+    const lk = document.createElement('link');
+    lk.id = 'v16-rail-portal-css';
+    lk.rel = 'stylesheet';
+    lk.href = 'assets/v16_rail_portal.css?v=16';
+    document.head.appendChild(lk);
+  }
+  if (!document.getElementById('v16-rail-portal-js')) {
+    const sc = document.createElement('script');
+    sc.id = 'v16-rail-portal-js';
+    sc.src = 'assets/v16_rail_portal.js?v=16';
+    document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
+  }
+})();

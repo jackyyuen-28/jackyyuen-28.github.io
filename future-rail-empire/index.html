@@ -256,9 +256,10 @@
 
         <!-- TAB 1: ENGINEERING & BUILD -->
         <div id="tab-build" class="tab-pane space-y-2.5">
-          <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-lg border border-slate-800">
-            <button id="submode-track" class="py-1.5 text-xs font-semibold rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40">鋪設 / 升級軌道</button>
-            <button id="submode-station" class="py-1.5 text-xs font-medium rounded-md text-slate-400 hover:text-slate-200">車站股道 / 駅弁</button>
+          <div class="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
+            <button id="submode-track" class="py-1.5 text-[11px] font-semibold rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40">鋪設 / 升級</button>
+            <button id="submode-station" class="py-1.5 text-[11px] font-medium rounded-md text-slate-400 hover:text-slate-200">車站 / 駅弁</button>
+            <button id="submode-demolish" class="py-1.5 text-[11px] font-medium rounded-md text-rose-300 hover:text-rose-200">🗑️ 拆軌</button>
           </div>
 
           <!-- Track Builder Panel -->
@@ -332,6 +333,14 @@
           <div id="builder-station-box" class="hidden space-y-2.5">
             <div id="station-detail-card" class="bg-slate-800/60 border border-slate-700 rounded-lg p-3 space-y-2.5">
               <div class="text-xs text-slate-400">請在地圖點擊任一座車站，檢視月台股道、O-D 候車客流、待避線與車站名物（駅弁）。</div>
+            </div>
+          </div>
+
+          <!-- V16 Direct Track Demolish Panel -->
+          <div id="builder-demolish-box" class="hidden space-y-2.5">
+            <div id="demolish-detail-card" class="bg-rose-950/30 border border-rose-500/40 rounded-lg p-3 space-y-2.5">
+              <div class="text-xs font-bold text-rose-300">🗑️ 直接拆軌模式已啟用</div>
+              <div class="text-[11px] text-slate-300 leading-relaxed">請直接點擊地圖上任何一條己方已鋪設的鐵路軌道，即可檢視回收造價（50%）、受影響路線並一鍵拆除（列車自動改道或退回機廠）。</div>
             </div>
           </div>
         </div>
@@ -2052,12 +2061,35 @@
       }
 
       // Built & Rival Tracks
+      const v16HlId = window.__V16_HIGHLIGHT_LINE_ID || window.__V16_FILTER_LINE_ID || null;
+      const v16HlLine = v16HlId ? state.lines.find(l => l.id === v16HlId) : null;
       for (const tr of state.tracks) {
         const c1 = getCity(tr.a), c2 = getCity(tr.b);
         const p1 = baseProj([c1.lng, c1.lat]), p2 = baseProj([c2.lng, c2.lat]);
         const isInc = state.incident && state.incident.trackId === tr.id;
+        const isDemSel = state.activeTab === 'build' && state.buildSubmode === 'demolish' && state.demolishTrackId === tr.id;
+        let onHlLine = false;
+        if (v16HlLine) {
+          for (let si = 0; si < v16HlLine.stops.length - 1; si++) {
+            const u = v16HlLine.stops[si], v = v16HlLine.stops[si + 1];
+            if ((u === tr.a && v === tr.b) || (u === tr.b && v === tr.a)) { onHlLine = true; break; }
+          }
+        }
         mapCtx.save();
         mapCtx.lineCap = 'round';
+        if (v16HlLine && !onHlLine) mapCtx.globalAlpha = 0.16;
+        if (onHlLine) {
+          mapCtx.strokeStyle = v16HlLine.color || '#fbbf24';
+          mapCtx.lineWidth = 11 / mapCamera.scale;
+          mapCtx.globalAlpha = 0.42;
+          mapCtx.beginPath(); mapCtx.moveTo(p1[0], p1[1]); mapCtx.lineTo(p2[0], p2[1]); mapCtx.stroke();
+          mapCtx.globalAlpha = 1;
+        }
+        if (isDemSel) {
+          mapCtx.strokeStyle = 'rgba(244, 63, 94, 0.85)';
+          mapCtx.lineWidth = 13 / mapCamera.scale;
+          mapCtx.beginPath(); mapCtx.moveTo(p1[0], p1[1]); mapCtx.lineTo(p2[0], p2[1]); mapCtx.stroke();
+        }
 
         if (isInc) {
           mapCtx.strokeStyle = 'rgba(244, 63, 94, 0.55)';
@@ -2157,6 +2189,7 @@
       for (const tr of state.trains) {
         const line = state.lines.find(l => l.id === tr.lineId);
         if (!line) continue;
+        const v16DimTrain = !!(v16HlLine && tr.lineId !== v16HlLine.id);
         const stock = ROLLING_STOCK.find(s => s.id === line.stockId);
         const c1 = getCity(line.stops[tr.fromIdx]), c2 = getCity(line.stops[tr.toIdx]);
         const p1 = baseProj([c1.lng, c1.lat]), p2 = baseProj([c2.lng, c2.lat]);
@@ -2166,6 +2199,7 @@
         const ox = x - Math.sin(angle) * off, oy = y + Math.cos(angle) * off;
 
         mapCtx.save();
+        if (v16DimTrain) mapCtx.globalAlpha = 0.14;
         mapCtx.translate(ox, oy); mapCtx.rotate(angle);
         if (tr.id === state.selectedTrainId) {
           mapCtx.strokeStyle = '#ffffff'; mapCtx.lineWidth = 1.6 / mapCamera.scale;
@@ -2792,6 +2826,8 @@
         const canRetire = maxKm >= 1500 || state.mode === 'sandbox';
 
         const card = document.createElement('div');
+        card.addEventListener('mouseenter', () => { window.__V16_HIGHLIGHT_LINE_ID = l.id; });
+        card.addEventListener('mouseleave', () => { if (window.__V16_HIGHLIGHT_LINE_ID === l.id) window.__V16_HIGHLIGHT_LINE_ID = null; });
         card.className = 'bg-slate-800/60 border border-slate-700/80 rounded-lg p-2.5 space-y-1.5';
         card.innerHTML = `
           <div class="flex items-center justify-between gap-2">
@@ -2824,6 +2860,7 @@
           <div class="grid grid-cols-2 gap-1.5 pt-0.5">
             <button data-add-train="${l.id}" class="py-1 rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-[10px] text-sky-300 font-medium">+ 增購車組 (${trains.length})</button>
             <button data-ride-line="${l.id}" class="py-1 rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-[10px] text-emerald-300 font-medium">進入駕駛室</button>
+            <button data-portal-line="${l.id}" class="col-span-2 py-1 rounded bg-blue-600/20 hover:bg-blue-600/35 border border-blue-400/40 text-[10px] text-blue-200 font-semibold">🌐 在官網雷達／訂票系統檢視此線</button>
             ${l.consist < 16 ? `<button data-couple-line="${l.id}" class="py-1 rounded bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/40 text-[10px] text-amber-200 font-medium">🔗 升格16節重聯 ($220M)</button>` : ''}
             ${border.cross && !border.ok ? `<button data-multisys-line="${l.id}" class="py-1 rounded bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-400/40 text-[10px] text-cyan-200 font-medium">⚡ 加裝多電流 ($280M)</button>` : ''}
             ${avgHealth < 85 ? `<button data-overhaul-line="${l.id}" class="py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-400/40 text-[10px] text-emerald-200 font-medium">🔧 機廠翻新 ($140M)</button>` : ''}
@@ -2833,6 +2870,12 @@
         list.appendChild(card);
       });
 
+      list.querySelectorAll('[data-portal-line]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const lid = btn.getAttribute('data-portal-line');
+          if (window.openV16RailPortal) window.openV16RailPortal('radar', lid);
+        });
+      });
       list.querySelectorAll('[data-del-line]').forEach(btn => {
         btn.addEventListener('click', () => {
           const lid = btn.getAttribute('data-del-line');
@@ -3244,7 +3287,63 @@
     // =========================================================================
     // 11. CANVAS POINTER INTERACTION
     // =========================================================================
+    function distPointToSeg(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const len2 = dx * dx + dy * dy;
+      if (len2 === 0) return Math.hypot(px - x1, py - y1);
+      let t = ((px - x1) * dx + (py - y1) * dy) / len2;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    }
+
+    function renderDemolishInspector() {
+      const box = document.getElementById('demolish-detail-card');
+      if (!box) return;
+      const tr = state.demolishTrackId ? state.tracks.find(t => t.id === state.demolishTrackId) : null;
+      if (!tr || tr.owner !== 'player') {
+        box.innerHTML = `<div class="text-xs font-bold text-rose-300">🗑️ 直接拆軌模式已啟用</div><div class="text-[11px] text-slate-300 leading-relaxed">請直接點擊地圖上任何一條己方已鋪設的鐵路軌道，即可檢視回收造價（50%）、受影響路線並一鍵拆除（列車自動改道或退回機廠）。</div>`;
+        return;
+      }
+      const c1 = getCity(tr.a), c2 = getCity(tr.b);
+      const salvage = Math.round(tr.cost * 0.5);
+      const affected = state.lines.filter(l => {
+        for (let i = 0; i < l.stops.length - 1; i++) {
+          const u = l.stops[i], v = l.stops[i + 1];
+          if ((u === tr.a && v === tr.b) || (u === tr.b && v === tr.a)) return true;
+        }
+        return false;
+      });
+      box.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-rose-300">🗑️ ${c1.name} ↔ ${c2.name}</span>
+          <span class="text-[10px] font-mono-num text-emerald-300">回收 +$${salvage.toLocaleString()}M</span>
+        </div>
+        <div class="text-[11px] text-slate-300">軌道制式：${TRACK_SPECS[tr.specId]?.name || tr.specId} · 受影響交路：${affected.length} 條</div>
+        ${affected.length ? `<div class="text-[10px] text-amber-300">${affected.map(l => l.name).join('、')}</div>` : ''}
+        <button id="btn-confirm-demolish-sel" class="w-full py-2 rounded-md text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition cursor-pointer">確認拆除（回收 50% 造價並自動改道/退回列車）</button>
+      `;
+      const btn = document.getElementById('btn-confirm-demolish-sel');
+      if (btn) btn.addEventListener('click', () => {
+        if (window.__V16_DEMOLISH_TRACK) window.__V16_DEMOLISH_TRACK(tr);
+      });
+    }
+
     function handleMapClick(mx, my) {
+      if (state.activeTab === 'build' && state.buildSubmode === 'demolish') {
+        let best = null, bestD = 16;
+        for (const tr of state.tracks) {
+          if (tr.owner !== 'player') continue;
+          const p1 = projectCity(getCity(tr.a)), p2 = projectCity(getCity(tr.b));
+          const d = distPointToSeg(mx, my, p1.x, p1.y, p2.x, p2.y);
+          if (d < bestD) { bestD = d; best = tr; }
+        }
+        if (best) {
+          state.demolishTrackId = best.id;
+          playSfx('click');
+          renderDemolishInspector();
+        }
+        return;
+      }
       for (const tr of state.trains) {
         const line = state.lines.find(l => l.id === tr.lineId);
         if (!line) continue;
@@ -3277,10 +3376,27 @@
           const last = path[path.length - 1];
           if (last === hitCity.id) return;
           const seg = findTrack(last, hitCity.id);
-          if (!canUseTrack(seg)) { showToast(`${getCity(last).name} 與 ${hitCity.name} 未鋪軌或未獲私鐵直通權！`, 'error'); return; }
-          if (path.length >= 6) { showToast('單條交路最多串連 6 座車站', 'error'); return; }
-          path.push(hitCity.id);
-          if (seg.specId === 'maglev') document.getElementById('sel-line-train').value = 'l0_maglev';
+          if (canUseTrack(seg)) {
+            path.push(hitCity.id);
+            if (seg.specId === 'maglev') document.getElementById('sel-line-train').value = 'l0_maglev';
+            if (path.length >= 4 && hitCity.id === path[0]) showToast('🔄 已閉合為環狀線！', 'success');
+          } else {
+            // BFS auto-path along compatible built tracks
+            const q = [[last]], seen = new Set([last]);
+            let found = null;
+            while (q.length) {
+              const curP = q.shift(), cur = curP[curP.length - 1];
+              if (cur === hitCity.id) { found = curP; break; }
+              for (const t of state.tracks) {
+                if (!canUseTrack(t)) continue;
+                const nxt = t.a === cur ? t.b : (t.b === cur ? t.a : null);
+                if (nxt && !seen.has(nxt)) { seen.add(nxt); q.push([...curP, nxt]); }
+              }
+            }
+            if (!found) { showToast(`${getCity(last).name} 與 ${hitCity.name} 未鋪軌或未獲私鐵直通權！`, 'error'); return; }
+            for (let k = 1; k < found.length; k++) path.push(found[k]);
+            showToast(`✨ 已自動沿已鋪軌道接續 ${found.length - 1} 個區間（目前共 ${path.length} 站）`, 'success');
+          }
         }
         document.getElementById('line-draft-path').textContent = path.map(id => getCity(id).name).join(' → ');
         if (path.length >= 2) {
@@ -3306,12 +3422,16 @@
 
     function setBuildSubmode(sub) {
       state.buildSubmode = sub;
-      const tBtn = document.getElementById('submode-track'), sBtn = document.getElementById('submode-station');
+      const tBtn = document.getElementById('submode-track'), sBtn = document.getElementById('submode-station'), dBtn = document.getElementById('submode-demolish');
       document.getElementById('builder-track-box').classList.toggle('hidden', sub !== 'track');
       document.getElementById('builder-station-box').classList.toggle('hidden', sub !== 'station');
-      tBtn.className = sub === 'track' ? 'py-1.5 text-xs font-semibold rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'py-1.5 text-xs font-medium rounded-md text-slate-400 hover:text-slate-200';
-      sBtn.className = sub === 'station' ? 'py-1.5 text-xs font-semibold rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'py-1.5 text-xs font-medium rounded-md text-slate-400 hover:text-slate-200';
+      const dBox = document.getElementById('builder-demolish-box');
+      if (dBox) dBox.classList.toggle('hidden', sub !== 'demolish');
+      tBtn.className = sub === 'track' ? 'py-1.5 text-[11px] font-semibold rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'py-1.5 text-[11px] font-medium rounded-md text-slate-400 hover:text-slate-200';
+      sBtn.className = sub === 'station' ? 'py-1.5 text-[11px] font-semibold rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'py-1.5 text-[11px] font-medium rounded-md text-slate-400 hover:text-slate-200';
+      if (dBtn) dBtn.className = sub === 'demolish' ? 'py-1.5 text-[11px] font-semibold rounded-md bg-rose-500/25 text-rose-200 border border-rose-400/50' : 'py-1.5 text-[11px] font-medium rounded-md text-rose-300 hover:text-rose-200';
       if (sub === 'station') renderStationInspector();
+      if (sub === 'demolish') renderDemolishInspector();
       updatePromptText();
     }
 
@@ -3418,6 +3538,7 @@
 
       document.getElementById('submode-track').addEventListener('click', () => { playSfx('click'); setBuildSubmode('track'); });
       document.getElementById('submode-station').addEventListener('click', () => { playSfx('click'); setBuildSubmode('station'); });
+      const _smDem = document.getElementById('submode-demolish'); if (_smDem) _smDem.addEventListener('click', () => { playSfx('click'); setBuildSubmode('demolish'); });
 
       document.querySelectorAll('.spec-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -3461,11 +3582,7 @@
         state.buildCityA = null; state.buildCityB = null; renderBuildPreview(); updateHUD();
       });
 
-      const demTrackBtn = document.getElementById('btn-demolish-track');
-      if (demTrackBtn) {
-        demTrackBtn.addEventListener('click', () => {
-          if (!state.buildCityA || !state.buildCityB) return;
-          const tr = findTrack(state.buildCityA, state.buildCityB);
+      function demolishPlayerTrack(tr) {
           if (!tr || tr.owner !== 'player') {
             showToast('只能拆除己方擁有的鐵路軌道！', 'error');
             return;
@@ -3593,7 +3710,9 @@
           playSfx('click');
           state.buildCityA = null;
           state.buildCityB = null;
+          state.demolishTrackId = null;
           renderBuildPreview();
+          renderDemolishInspector();
           renderActiveLines();
           refreshCabTrainSelect();
           updateHUD();
@@ -3603,6 +3722,14 @@
           if (trimmedCnt) notes.push(`✂️ ${trimmedCnt} 條交路已縮短保留連通段`);
           if (returnedCnt) notes.push(`🏭 ${returnedCnt} 條交路列車退回機廠${stockRefund ? `（退還 +$${stockRefund.toLocaleString()}M）` : ''}`);
           showToast(notes.join(' · '), 'success');
+      }
+      window.__V16_DEMOLISH_TRACK = demolishPlayerTrack;
+      const demTrackBtn = document.getElementById('btn-demolish-track');
+      if (demTrackBtn) {
+        demTrackBtn.addEventListener('click', () => {
+          if (!state.buildCityA || !state.buildCityB) return;
+          const tr = findTrack(state.buildCityA, state.buildCityB);
+          demolishPlayerTrack(tr);
         });
       }
 
@@ -3815,6 +3942,36 @@
       // V14 Clean Bridge API for Continent Focus, Era/Paid Unlock & Starting Continent Selection
       window.__RAIL_API = {
         getState: () => state,
+        getRollingStock: () => ROLLING_STOCK,
+        getTrackSpecs: () => TRACK_SPECS,
+        openDemolishMode: () => {
+          switchTab('build');
+          setBuildSubmode('demolish');
+          const drawer = document.getElementById('v8-drawer');
+          if (drawer) drawer.classList.remove('v8-drawer-closed');
+          playSfx('click');
+        },
+        focusLine: (lineId) => {
+          const line = state.lines.find(l => l.id === lineId);
+          if (!line || !line.stops.length || !baseProj) return;
+          const pts = line.stops.map(id => baseProj([getCity(id).lng, getCity(id).lat]));
+          const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+          const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+          const rect = document.getElementById('map-container').getBoundingClientRect();
+          const spanX = Math.max(40, maxX - minX + 80), spanY = Math.max(40, maxY - minY + 80);
+          mapCamera.scale = Math.max(1.2, Math.min(7.5, Math.min(rect.width / spanX, rect.height / spanY) * 0.8));
+          mapCamera.tx = rect.width / 2 - ((minX + maxX) / 2) * mapCamera.scale;
+          mapCamera.ty = rect.height / 2 - ((minY + maxY) / 2) * mapCamera.scale;
+          playSfx('click');
+        },
+        focusTrain: (trainId) => {
+          const tr = state.trains.find(t => t.id === trainId);
+          if (!tr) return;
+          state.selectedTrainId = tr.id;
+          switchTab('cab');
+          refreshCabTrainSelect();
+          playSfx('click');
+        },
         focusGlobal: () => { focusAll(); playSfx('click'); },
         focusContinent: (contId) => {
           const cont = (window.WORLD_CONTINENTS || []).find(c => c.id === contId);
