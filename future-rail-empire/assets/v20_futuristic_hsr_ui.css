@@ -1,0 +1,336 @@
+/* ==========================================================================
+   V20 Futuristic High-Speed Rail Official Platform UI Overhaul
+   Inspired by modern JR East / Eurostar / HSR OCC Command Consoles
+   assets/v20_futuristic_hsr_ui.css
+   ========================================================================== */
+
+:root {
+  --v20-bg-glass: rgba(8, 16, 32, 0.88);
+  --v20-bg-panel: rgba(10, 20, 38, 0.94);
+  --v20-bg-card: rgba(15, 29, 54, 0.72);
+  --v20-border: rgba(56, 189, 248, 0.24);
+  --v20-border-strong: rgba(56, 189, 248, 0.5);
+  --v20-accent: #38bdf8;
+  --v20-accent-2: #0ea5e9;
+  --v20-gold: #fbbf24;
+  --v20-emerald: #34d399;
+  --v20-text: #f1f5f9;
+  --v20-muted: #94a3b8;
+}
+
+/* 1. SLEEK FUTURISTIC HSR TOP COMMAND BAR */
+body.v20-hsr-ui header {
+  background: linear-gradient(180deg, rgba(6, 13, 27, 0.96) 0%, rgba(11, 23, 44, 0.92) 100%) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border-bottom: 1px solid var(--v20-border) !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35), inset 0 -1px 0 rgba(56, 189, 248, 0.14) !important;
+  min-height: 50px !important;
+  padding: 5px 12px !important;
+  gap: 8px !important;
+  z-index: 40 !important;
+}
+
+/* Brand Identity Pill */
+.v20-brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 10px 3px 6px;
+  border-radius: 999px;
+  background: rgba(14, 165, 233, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+}
+.v20-brand-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 10px #38bdf8;
+  animation: v20LivePulse 2s infinite;
+}
+@keyframes v20LivePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(1.2); }
+}
+.v20-brand-title {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  color: #f8fafc;
+}
+.v20-brand-sub {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #7dd3fc;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+}
+
+/* Hide redundant cluttered header buttons now consolidated into ⚙️ 系統 menu */
+body.v20-hsr-ui #v14-theme-select,
+body.v20-hsr-ui #btn-mode-toggle,
+body.v20-hsr-ui #btn-mute,
+body.v20-hsr-ui #btn-assets-modal,
+body.v20-hsr-ui #v8-bottom-dock {
+  display: none !important;
+}
+
+/* Official Portal CTA Button (Hero Accent in Header) */
+body.v20-hsr-ui #v16-hdr-portal-btn {
+  background: linear-gradient(135deg, #0284c7 0%, #2563eb 55%, #0ea5e9 100%) !important;
+  border: 1px solid rgba(125, 211, 252, 0.65) !important;
+  box-shadow: 0 0 14px rgba(14, 165, 233, 0.35) !important;
+  padding: 4px 12px 4px 5px !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.3px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+}
+body.v20-hsr-ui #v16-hdr-portal-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.55) !important;
+}
+
+/* Unified Save & System Menu Buttons */
+body.v20-hsr-ui #v15-header-save-btn,
+.v20-sys-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px !important;
+  border-radius: 999px !important;
+  background: rgba(30, 41, 59, 0.85) !important;
+  border: 1px solid rgba(148, 163, 184, 0.32) !important;
+  color: #e2e8f0 !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+body.v20-hsr-ui #v15-header-save-btn:hover,
+.v20-sys-btn:hover {
+  background: rgba(56, 189, 248, 0.18) !important;
+  border-color: var(--v20-border-strong) !important;
+  color: #fff !important;
+}
+
+/* System Dropdown Popover */
+.v20-sys-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.v20-sys-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 245px;
+  background: rgba(9, 18, 34, 0.97);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--v20-border-strong);
+  border-radius: 14px;
+  padding: 8px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 9990;
+}
+.v20-sys-menu.open {
+  display: flex;
+}
+.v20-sys-section-label {
+  font-size: 10px;
+  font-weight: 800;
+  color: #7dd3fc;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  padding: 5px 8px 2px 8px;
+}
+.v20-sys-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.v20-sys-item:hover {
+  background: rgba(56, 189, 248, 0.16);
+  color: #fff;
+}
+.v20-sys-theme-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 2px 4px 6px 4px;
+}
+.v20-sys-theme-chip {
+  padding: 5px 2px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(30, 41, 59, 0.7);
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+.v20-sys-theme-chip.active {
+  background: rgba(14, 165, 233, 0.3);
+  border-color: #38bdf8;
+  color: #fff;
+}
+
+/* Telemetry HUD Strip Refinement */
+body.v20-hsr-ui header .font-mono-num > div {
+  background: rgba(15, 29, 54, 0.72) !important;
+  border: 1px solid rgba(56, 189, 248, 0.2) !important;
+  border-radius: 999px !important;
+  padding: 3px 10px !important;
+}
+
+/* Continent Selector in Header */
+body.v20-hsr-ui #v14-continent-select {
+  background: rgba(15, 29, 54, 0.9) !important;
+  color: #e0f2fe !important;
+  border: 1px solid rgba(56, 189, 248, 0.38) !important;
+  border-radius: 999px !important;
+  padding: 4px 10px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+}
+
+/* 2. FUTURISTIC HSR RIGHT COMMAND DRAWER & COLLAPSE TAB */
+body.v20-hsr-ui aside {
+  background: linear-gradient(180deg, rgba(9, 17, 33, 0.97) 0%, rgba(12, 23, 43, 0.96) 100%) !important;
+  border-left: 1px solid var(--v20-border) !important;
+  box-shadow: -8px 0 32px rgba(0, 0, 0, 0.35) !important;
+  transition: transform 0.25s ease, width 0.25s ease !important;
+}
+body.v20-hsr-ui.v8-drawer-collapsed aside {
+  display: none !important;
+}
+
+/* Crisp HSR Segmented Tabs */
+body.v20-hsr-ui aside nav {
+  background: rgba(6, 12, 24, 0.85) !important;
+  border-bottom: 1px solid var(--v20-border) !important;
+  padding: 4px !important;
+  gap: 3px !important;
+}
+body.v20-hsr-ui aside nav .tab-btn {
+  border-radius: 8px !important;
+  padding: 7px 4px !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  color: #94a3b8 !important;
+  border-bottom: none !important;
+  transition: all 0.16s ease !important;
+}
+body.v20-hsr-ui aside nav .tab-btn:hover {
+  background: rgba(56, 189, 248, 0.1) !important;
+  color: #e2e8f0 !important;
+}
+body.v20-hsr-ui aside nav .tab-btn.active {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(37, 99, 235, 0.28)) !important;
+  color: #7dd3fc !important;
+  border: 1px solid rgba(56, 189, 248, 0.45) !important;
+  box-shadow: 0 2px 10px rgba(14, 165, 233, 0.2) !important;
+}
+
+/* Sleek Edge Drawer Collapse/Expand Handle */
+#v20-drawer-toggle-pill {
+  position: fixed;
+  top: 62px;
+  right: 12px;
+  z-index: 35;
+  background: rgba(8, 16, 32, 0.9);
+  backdrop-filter: blur(10px);
+  color: #7dd3fc;
+  border: 1px solid var(--v20-border-strong);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  display: none;
+  align-items: center;
+  gap: 5px;
+}
+body.v20-hsr-ui.v8-drawer-collapsed #v20-drawer-toggle-pill {
+  display: inline-flex;
+}
+#v20-drawer-toggle-pill:hover {
+  background: rgba(14, 165, 233, 0.25);
+  color: #fff;
+}
+
+/* 3. CLEAN MAP VIEWPORT OVERLAYS (UNIFIED ZOOM BAR + COLLAPSIBLE LEGEND + NON-OVERLAPPING RADIO) */
+body.v20-hsr-ui #map-prompt-bar {
+  background: rgba(8, 16, 32, 0.84) !important;
+  border: 1px solid rgba(56, 189, 248, 0.38) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.2px;
+}
+
+/* Raise bottom-left zoom bar cleanly above the V19 Radio pill */
+body.v20-hsr-ui #map-container > div.absolute.bottom-3.left-3 {
+  bottom: 58px !important;
+  left: 14px !important;
+}
+body.v20-hsr-ui #map-container > div.absolute.bottom-3.left-3 > div:first-child {
+  background: rgba(8, 16, 32, 0.88) !important;
+  border: 1px solid var(--v20-border) !important;
+  border-radius: 12px !important;
+  padding: 4px 6px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36) !important;
+}
+/* Hide legacy "大灣區" duplicate button (now inside Regional Quick-Focus dropdown) */
+body.v20-hsr-ui #btn-view-focus {
+  display: none !important;
+}
+/* Make Signal Legend ultra-compact & sleek */
+body.v20-hsr-ui #map-container > div.absolute.bottom-3.left-3 > div:nth-child(2) {
+  background: rgba(8, 16, 32, 0.78) !important;
+  border: 1px solid rgba(56, 189, 248, 0.18) !important;
+  border-radius: 999px !important;
+  padding: 3px 10px !important;
+  font-size: 10px !important;
+}
+
+/* 4. FUTURISTIC HSR COVER SPLASH OVERHAUL */
+body.v20-hsr-ui #v7-cover-splash {
+  background: radial-gradient(circle at 30% 20%, rgba(14, 165, 233, 0.22), rgba(4, 9, 20, 0.96) 70%) !important;
+}
+body.v20-hsr-ui #v7-cover-splash h1 {
+  letter-spacing: 1.5px;
+  text-shadow: 0 4px 28px rgba(14, 165, 233, 0.45);
+}
+.v20-splash-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(14, 165, 233, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  color: #e0f2fe;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  backdrop-filter: blur(8px);
+}

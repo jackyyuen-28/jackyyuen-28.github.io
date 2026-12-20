@@ -1014,3 +1014,20 @@
     document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
   }
 })();
+
+/* V20_FUTURISTIC_HSR_UI_AUTOLOADER */
+(function loadV20FuturisticUI() {
+  if (!document.getElementById('v20-futuristic-ui-css')) {
+    const lk = document.createElement('link');
+    lk.id = 'v20-futuristic-ui-css';
+    lk.rel = 'stylesheet';
+    lk.href = 'assets/v20_futuristic_hsr_ui.css?v=20';
+    document.head.appendChild(lk);
+  }
+  if (!document.getElementById('v20-futuristic-ui-js')) {
+    const sc = document.createElement('script');
+    sc.id = 'v20-futuristic-ui-js';
+    sc.src = 'assets/v20_futuristic_hsr_ui.js?v=20';
+    document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
+  }
+})();
