@@ -956,7 +956,7 @@
   if (!document.getElementById('v16-rail-portal-js')) {
     const sc = document.createElement('script');
     sc.id = 'v16-rail-portal-js';
-    sc.src = 'assets/v16_rail_portal.js?v=16.1';
+    sc.src = 'assets/v16_rail_portal.js?v=20.1';
     document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
   }
 })();

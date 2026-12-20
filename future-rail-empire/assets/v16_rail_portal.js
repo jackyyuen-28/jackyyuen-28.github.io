@@ -126,6 +126,16 @@
     return h > 0 ? `${h}小時 ${m}分` : `${m}分鐘`;
   }
 
+  function getTrainPax(t) {
+    if (!t) return 0;
+    if (typeof t.totalPax === 'number' && Number.isFinite(t.totalPax)) return Math.round(t.totalPax);
+    if (typeof t.pax === 'number' && Number.isFinite(t.pax)) return Math.round(t.pax);
+    if (t.pax && typeof t.pax === 'object') {
+      return Math.round(Object.values(t.pax).reduce((sum, v) => sum + (Number(v) || 0), 0));
+    }
+    return 0;
+  }
+
   function formatClock(totalMin) {
     const m = ((Math.round(totalMin) % 1440) + 1440) % 1440;
     const hh = String(Math.floor(m / 60)).padStart(2, '0');
@@ -157,7 +167,7 @@
         const stats = calcSegmentStats(st, line, iA, iB);
         const lineTrains = (st.trains || []).filter(t => t.lineId === line.id);
         const totalCap = lineTrains.reduce((a, t) => a + (t.cap || 400), 0) || 400;
-        const totalPax = lineTrains.reduce((a, t) => a + (t.pax || 0), 0);
+        const totalPax = lineTrains.reduce((a, t) => a + getTrainPax(t), 0);
         const loadPct = Math.min(99, Math.round((totalPax / Math.max(1, totalCap)) * 100));
         const depMin = nowMin + 12 + ((lIdx * 17) % 45);
         results.push({
@@ -447,7 +457,7 @@
       dests.forEach((d, dIdx) => {
         const dep = nowMin + 4 + ((idx * 11 + dIdx * 7) % 55);
         const tr = trains[dIdx % Math.max(1, trains.length)];
-        const load = tr ? Math.round(((tr.pax || 0) / Math.max(1, tr.cap || 400)) * 100) : 45;
+        const load = tr ? Math.round((getTrainPax(tr) / Math.max(1, tr.cap || 400)) * 100) : 45;
         const loadIcon = load >= 88 ? '<span style="color:#fb7185;">× 滿座</span>' : load >= 55 ? '<span style="color:#fbbf24;">△ 尚餘</span>' : '<span style="color:#4ade80;">○ 空席</span>';
         const delayed = tr && (tr.delaySec || 0) > 12;
         const status = delayed
@@ -534,7 +544,7 @@
         const otp = Math.round(((l.onTime || 0) / Math.max(1, l.arrivals || 1)) * 100);
         const fullStats = calcSegmentStats(st, l, 0, l.stops.length - 1);
         const isCircle = l.stops.length >= 3 && l.stops[0] === l.stops[l.stops.length - 1];
-        const totalPax = trains.reduce((a, t) => a + (t.pax || 0), 0);
+        const totalPax = trains.reduce((a, t) => a + getTrainPax(t), 0);
         const totalCap = trains.reduce((a, t) => a + (t.cap || 400), 0) || 400;
         const loadPct = Math.min(100, Math.round((totalPax / totalCap) * 100));
 
@@ -555,7 +565,7 @@
             const pips = segTrains.map(tr => {
               const pct = tr.fromIdx === idx ? tr.progress * 100 : (1 - tr.progress) * 100;
               const arrow = tr.fromIdx === idx ? '▸' : '◂';
-              return `<span class="v16-train-pip" style="left:${Math.max(12, Math.min(88, pct)).toFixed(0)}%;background:${l.color || '#0f294d'};" title="時速 ${Math.round(tr.speedKmh || 0)} km/h · 載客 ${tr.pax || 0}/${tr.cap || 0}">${arrow} ${Math.round(tr.speedKmh || 0)}</span>`;
+              return `<span class="v16-train-pip" style="left:${Math.max(12, Math.min(88, pct)).toFixed(0)}%;background:${l.color || '#0f294d'};" title="時速 ${Math.round(tr.speedKmh || 0)} km/h · 載客 ${getTrainPax(tr)}/${tr.cap || 0}">${arrow} ${Math.round(tr.speedKmh || 0)}</span>`;
             }).join('');
             trackHtml += `<div class="v16-stop-seg" style="background:${l.color || '#3b82f6'}55;">${pips}</div>`;
           }
