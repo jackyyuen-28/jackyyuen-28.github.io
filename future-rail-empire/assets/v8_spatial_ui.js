@@ -960,3 +960,23 @@
     document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
   }
 })();
+
+/* V17_EMPIRE_EXPANSION_AUTOLOADER */
+(function loadV17ExpansionAssets() {
+  if (!document.getElementById('v17-empire-exp-css')) {
+    const lk = document.createElement('link');
+    lk.id = 'v17-empire-exp-css';
+    lk.rel = 'stylesheet';
+    lk.href = 'assets/v17_empire_exp.css?v=17';
+    document.head.appendChild(lk);
+  }
+  const injectJs = (id, src) => {
+    if (document.getElementById(id)) return;
+    const sc = document.createElement('script');
+    sc.id = id;
+    sc.src = src;
+    document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
+  };
+  injectJs('v17-encyclopedia-js', 'assets/v17_encyclopedia_data.js?v=17');
+  injectJs('v17-empire-exp-js', 'assets/v17_empire_exp.js?v=17');
+})();

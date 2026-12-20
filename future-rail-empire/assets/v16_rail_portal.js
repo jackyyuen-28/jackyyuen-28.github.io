@@ -644,7 +644,13 @@
     reviews.push({ user: '陳先生 · 香港鐵道迷', stars: '★★★★★', text: `${brand.name} 的官網訂票與實時雷達超好用，可以一路看著自己坐的列車穿越歐亞大陸！` });
     reviews.push({ user: 'Sofia R. · 自由攝影師', stars: '★★★★☆', text: '豪華臥鋪套房的柚木裝潢和床品很有格調，一覺醒來就跨過了另一個洲的邊境。' });
 
-    const staff = [
+    const customExecs = window.getV17Executives ? window.getV17Executives() : null;
+    const staff = customExecs ? customExecs.map(e => ({
+      name: e.name,
+      role: `${e.title} · ${e.nation}`,
+      img: e.img,
+      quote: `「${e.motto}」`
+    })) : [
       {
         name: '林映彤 · 首席行車調度長',
         role: 'Chief Rail Dispatcher (OCC)',
@@ -927,6 +933,8 @@
             depTime: trip.depTime,
             arrTime: trip.arrTime,
             minutes: trip.minutes,
+            cabinId: clsId,
+            km: trip.km,
             cabinName: cabinObj.name.split(' ')[0],
             car: String(1 + Math.floor(Math.random() * 8)).padStart(2, '0'),
             seat: `${row}${col}`,
@@ -934,6 +942,7 @@
             fare: Math.round(trip.baseFare * cabinObj.mult * pax),
             trainId: trip.trainId
           };
+          window.__V16_CURRENT_ETICKET = lastETicket;
           renderPortal('booking');
         });
       });

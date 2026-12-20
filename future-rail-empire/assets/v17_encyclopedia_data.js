@@ -1,0 +1,321 @@
+/* ==========================================================================
+   V17 Authentic Railway Encyclopedia Data & Full-Screen Pop-up Viewer
+   assets/v17_encyclopedia_data.js
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  const REGIONAL_STATIONS = {
+    china_hsr: {
+      title: '中國現代高鐵綜合樞紐風格',
+      subtitle: '大跨度流線鋼網架 · 高進低出立體換乘',
+      img: 'assets/stations/style_china_hsr.webp',
+      history: '2008 年京津城際與北京南站啟用以來，中國高速鐵路站房演化出獨特的「站城融合」巨構美學，從早期仿宮殿大屋頂走向現代大跨度流線型空間鋼網架與自然採光天窗。',
+      craft: '典型設計採用「上進下出」立體分流：旅客由高架候車大廳俯瞰全場股道，經檢票口下樓直達島式月台；站前廣場對稱開闊，無縫銜接地鐵、高鐵與長途客運。',
+      story: '中國高鐵站常以「某某東站／北站／南站」命名，將地方意象（如武漢的黃鶴展翅、杭州的錢塘潮湧、廣州南的芭蕉葉）抽象為巨型白色雨棚曲線，成為當代中國城市的新門戶。'
+    },
+    japan_shinkansen: {
+      title: '日本新幹線與地方名站風格',
+      subtitle: '俐落機能美學 · 月台幕門與站前商圈',
+      img: 'assets/stations/style_japan_shinkansen.webp',
+      history: '自 1964 年東海道新幹線通車以來，日本高鐵車站以極致準點與高密度通勤效率聞名，兼顧抗震高架結構與緊湊的城市土地利用。',
+      craft: '白色極簡高架站體配搭落地玻璃與高規格月台安全門，站內指標以色彩分級清晰引導；站體下方與周邊緊密結合百貨商場、駅弁專賣店與在來線轉乘通道。',
+      story: '春季時站前廣場常見成排染井吉野櫻盛放，旅客在出發前五分鐘於月台買一盒地方特色「駅弁」與熱綠茶，已成為日本鐵道旅行最具儀式感的風景。'
+    },
+    europe_classic: {
+      title: '歐洲古典鐵路總站風格',
+      subtitle: '19 世紀鍛鐵玻璃大拱頂 · 石造鐘樓立面',
+      img: 'assets/stations/style_europe_classic.webp',
+      history: '19 世紀中後期工業革命黃金年代，歐洲各大都會把火車站視為「現代大教堂」，以宏偉的布雜藝術或新古典石造立面配搭跨度驚人的鑄鐵玻璃車棚（Train Shed）。',
+      craft: '盡頭式月台讓旅客走出車廂即置身宏偉拱頂之下，無需繁複安檢即可步出鵝卵石站前廣場；歷史鐘樓與雕花拱窗至今仍守護著時速 320 公里的 TGV 與 ICE 列車。',
+      story: '從巴黎里昂站的鐘樓與藍火車餐廳，到米蘭中央車站與安特衛普大廳，歐洲古典總站見證了百年文學、電影與跨國旅人的離合悲歡。'
+    },
+    alpine_nordic: {
+      title: '瑞士與北歐木構山岳站風格',
+      subtitle: '膠合木桁架 · 永續採光與精準轉乘',
+      img: 'assets/stations/style_alpine_nordic.webp',
+      history: '瑞士聯邦鐵路（SBB）與北歐各國鐵道重視自然融合與低碳建築，21 世紀起大量採用當地永續林木膠合桁架與三層保溫落地玻璃。',
+      craft: '結構輕盈溫潤且能抵禦暴雪重壓，月台高度與低地板列車齊平，並搭配「鐘面時刻表（Taktfahrplan）」設計，讓高鐵、登山齒軌列車與湖上渡輪在整點精準銜接。',
+      story: '在因特拉肯、蘇黎世或奧斯陸的冬日清晨，透過無框玻璃望向白雪覆蓋的阿爾卑斯或峽灣松林，手握一杯熱朱古力候車是無數旅人的夢想畫面。'
+    },
+    silk_central_asia: {
+      title: '中亞絲路伊斯蘭拱頂高鐵站風格',
+      subtitle: '青金藍馬賽克穹頂 · 現代絲路新樞紐',
+      img: 'assets/stations/style_silk_central_asia.webp',
+      history: '2011 年烏茲別克開通中亞首條高速鐵路「阿夫羅西亞布號（Afrosiyob）」連接塔什干、撒馬爾罕與布哈拉，將千年絲路驛站帶入高鐵時代。',
+      craft: '建築外立面承襲帖木兒時期的尖拱門廊（Iwan）與青金藍琉璃釉磚幾何紋飾，後方則銜接鋼骨玻璃高架雨棚與現代電氣化月台。',
+      story: '昔日商隊需耗時數週穿越克孜勒庫姆沙漠，如今乘高鐵僅兩小時便能從塔什干直抵撒馬爾罕雷吉斯坦廣場，古今交錯感極為震撼。'
+    },
+    mideast_oasis: {
+      title: '中東未來主義沙漠綠洲站風格',
+      subtitle: '遮陽流線飛翼 · 恆溫玻璃中庭與棕櫚水景',
+      img: 'assets/stations/style_mideast_oasis.webp',
+      history: '以沙烏地阿拉伯哈拉曼高鐵（Haramain HSR）與海灣跨國鐵路網為代表，中東高鐵站專為極端高溫與沙塵環境打造，是當代建築工程的前沿典範。',
+      craft: '巨型雕塑感白色遮陽穹頂引入柔和漫射天光同時阻隔烈日，全封閉恆溫冷氣大廳內設有棕櫚樹與靜謐水景中庭，月台全線採用密閉式幕門隔熱防沙。',
+      story: '這些如太空港般的沙漠樞紐不僅服務商務客與朝聖者，更展現了海灣國家由石油經濟轉向高速軌道與永續觀光的宏大願景。'
+    },
+    se_asia_tropical: {
+      title: '東南亞熱帶花園高鐵站風格',
+      subtitle: '挑高自然通風雨棚 · 垂直綠植與生態走廊',
+      img: 'assets/stations/style_se_asia_tropical.webp',
+      history: '隨雅萬高鐵、中老鐵路與泛亞鐵路網推進，東南亞新一代高鐵站將熱帶雨林氣候轉化為建築優勢，強調自然通風與生物親和設計（Biophilic Design）。',
+      craft: '高聳格柵木紋遮陽頂棚搭配自然對流天窗，站內立柱與天橋覆滿熱帶垂吊綠植，下方無縫接駁高架輕軌與水上巴士碼頭。',
+      story: '步入車站宛如置身陽光充沛的熱帶植物園，微風穿堂而過，完全顛覆傳統封閉式地下車站的悶熱印象。'
+    },
+    south_asia_heritage: {
+      title: '南亞紅砂岩遺產車站風格',
+      subtitle: '莫臥兒與印度撒拉遜拱廊 · 現代準高鐵融合',
+      img: 'assets/stations/style_south_asia_heritage.webp',
+      history: '印度次大陸擁有全球最龐大且最具生命力的鐵路網絡之一，自 19 世紀起建成的紅砂岩與雕花圓頂車站（如孟買 CST、勒克瑙站）是世界級建築瑰寶。',
+      craft: '溫暖的拉賈斯坦紅砂岩拱廊、亭閣式圓頂（Chhatri）與鏤空石雕花窗保留歷史風華，月台層則翻新為大跨度鋼構雨棚，迎來「致敬印度號（Vande Bharat）」等現代電聯車。',
+      story: '清晨金色陽光灑在紅砂岩拱門上，月台上飄散著現煮香料奶茶（Masala Chai）的香氣，濃縮了南亞大陸最鮮活的人文脈動。'
+    },
+    north_america_union: {
+      title: '北美都會布雜藝術聯合總站風格',
+      subtitle: '石灰岩巨柱拱廳 · 陽光天窗與都會天際線',
+      img: 'assets/stations/style_north_america_union.webp',
+      history: '20 世紀初北美鐵路黃金時代，紐約大中央、華盛頓聯合車站與芝加哥聯合車站以古羅馬浴場式的宏偉石灰岩拱頂，象徵城市的繁榮與公民精神。',
+      craft: '數十米高的拱形教堂大窗讓陽光斜射大理石大廳，現今改建工程常在歷史大廳後方銜接全玻璃現代月台連廊，讓不鏽鋼高速列車與摩天樓群同框。',
+      story: '這些「聯合車站（Union Station）」曾將多家私營鐵路公司匯聚於同一屋簷下，如今依然是北美東北走廊商務客每日穿梭的城市心臟。'
+    },
+    latin_andes: {
+      title: '拉美安第斯高原景觀站風格',
+      subtitle: '手工石牆紅瓦 · 全景玻璃候車亭與雲霧雪峰',
+      img: 'assets/stations/style_latin_andes.webp',
+      history: '穿越秘魯聖谷、庫斯科與安第斯高海拔山脈的鐵路自 20 世紀初便是工程奇蹟，現代觀光與城際車站延續印加石工傳統並引入通透玻璃結構。',
+      craft: '站體以當地手工鑿石與紅陶瓦屋頂呼應山谷村落，側翼延伸出落地玻璃景觀候車廳，讓旅客在高原稀薄清冽的空氣中飽覽雲霧山脊。',
+      story: '登上開往馬丘比丘或智利山谷的景觀列車，月台上常有身著羊駝毛披肩的手工藝市集，讓每一趟出發都像一場文化慶典。'
+    },
+    africa_terracotta: {
+      title: '非洲現代赤陶高鐵站風格',
+      subtitle: '幾何遮陽格柵 · 赤陶混凝土與高架通廊',
+      img: 'assets/stations/style_africa_terracotta.webp',
+      history: '自摩洛哥開通非洲首條 320 km/h「布拉克號（Al Boraq）」高鐵及東非現代標準軌鐵路落成，非洲當代建築師正以本土材料重新定義未來車站美學。',
+      craft: '暖色赤陶質感清水混凝土結合非洲傳統幾何紋樣遮陽格柵，在強烈日照下投射出迷人光影，同時保持高架月台陰涼通風。',
+      story: '站前廣場種植耐旱金合歡樹與靜水倒影池，象徵高速軌道正以永續姿態串聯非洲大陸的新興都會與自然奇觀。'
+    },
+    oceania_harbour: {
+      title: '大洋洲海港帆頂高鐵站風格',
+      subtitle: '白色張拉膜風帆屋頂 · 陽光海灣零距離',
+      img: 'assets/stations/style_oceania_harbour.webp',
+      history: '澳洲與紐西蘭的濱海都會車站深受海洋文化啟發，以輕盈通透的鋼索張拉膜與玻璃幕牆擁抱南半球充沛的陽光與海風。',
+      craft: '宛如白帆張開的流線屋頂遮蔽烈日與海雨，開放式親水月台緊鄰遊艇碼頭與渡輪棧橋，實現「下車即登船」的海陸無縫接駁。',
+      story: '無論是雪梨港灣、奧克蘭千帆之都還是昆士蘭海岸，海鷗與帆船點綴在高速列車窗外，構成獨一無二的南太平洋鐵道風景。'
+    }
+  };
+
+  const ICONIC_STATIONS = {
+    w_hk: {
+      title: '香港西九龍站（Hong Kong West Kowloon）',
+      subtitle: '全球最大地下高鐵站之一 · 一地兩檢大灣區門戶',
+      img: 'assets/districts/hk_west_kowloon.webp',
+      history: '2018 年 9 月 23 日正式通車，由建築師 Andrew Bromberg（Aedas）設計，是廣深港高鐵香港段終點站，總建築面積達 40 萬平方米。',
+      craft: '車站上方標誌性的流線型「天空走廊」由超過 4,000 塊不規則玻璃與 8,000 噸鋼結構組成，讓自然陽光穿透至地下深層大廳，旅客可免費登頂遠眺維多利亞港天際線。',
+      story: '站內實施「一地兩檢」跨境通關，從香港出發僅 14 分鐘即可抵達深圳福田、47 分鐘直達廣州南，並直通中國數十個主要城市。'
+    },
+    w_tyo: {
+      title: '東京站丸之內（Tokyo Station Marunouchi）',
+      subtitle: '1914 年紅磚辰野式名作 · 日本鐵道原點',
+      img: 'assets/districts/tokyo_marunouchi.webp',
+      history: '1914 年 12 月 20 日開業，由日本近代建築之父辰野金吾設計，以紅磚配白色花崗岩飾帶的「辰野式」立面聞名。二戰空襲損毀八角穹頂後，於 2012 年完整復原三層原貌。',
+      craft: '南北兩座八角形穹頂內側飾有干支浮雕與飛鷹徽章，站體下方則是多條東海道、東北與北陸新幹線的起點，每日運量名列世界前茅。',
+      story: '丸之內站前廣場正對皇居外苑，站內保留歷史悠久的東京車站大飯店（Tokyo Station Hotel），地下街更匯聚日本全國各地百餘款人氣駅弁。'
+    },
+    w_par: {
+      title: '巴黎里昂車站（Paris Gare de Lyon）',
+      subtitle: '1900 年世界博覽會傑作 · 藍火車餐廳與 TGV 搖籃',
+      img: 'assets/districts/paris_gare_de_lyon.webp',
+      history: '現今站體為迎接 1900 年巴黎世界博覽會由建築師 Marius Toudoire 興建，高達 67 米的方形鐘樓是塞納河畔不可忽視的地標。',
+      craft: '1981 年法國首條 TGV 高速鐵路即由本站開出前往里昂，將巴黎至地中海沿岸的距離大幅縮短。',
+      story: '車站二樓的「藍火車餐廳（Le Train Bleu）」建於 1901 年，以極致華麗的巴洛克鍍金壁畫聞名，香奈兒女士與多位文豪都曾是座上賓。'
+    },
+    w_ist: {
+      title: '伊斯坦堡錫爾凱吉車站（Sirkeci Terminal）',
+      subtitle: '1890 年東方快車終點站 · 歐亞文明交會口',
+      img: 'assets/districts/istanbul_sirkeci.webp',
+      history: '1890 年 11 月 3 日落成，由德國建築師 August Jasmund 設計，是傳奇豪華列車「東方快車（Orient Express）」從巴黎橫越歐洲後的終點。',
+      craft: '紅白條紋石砌外牆、馬蹄形奧斯曼拱窗與彩繪玻璃玫瑰窗，是「東方主義」折衷建築的代表作；現今地底更穿過馬爾馬拉海海底隧道（Marmaray）直連亞洲岸。',
+      story: '偵探小說女王阿加莎·克里斯蒂多次搭乘東方快車抵達此站，並在鄰近的佩拉宮飯店寫下名作《東方快車謀殺案》。'
+    },
+    w_nyc: {
+      title: '紐約大中央總站（Grand Central Terminal）',
+      subtitle: '1913 年布雜藝術殿堂 · 星空穹頂與 44 座月台',
+      img: 'assets/districts/ny_grand_central.webp',
+      history: '1913 年 2 月 2 日開幕，擁有 44 座月台與 67 條股道，至今仍是全球月台數量最多的火車站。1970 年代在積琪蓮·甘迺迪等市民奔走下免於拆除，成為歷史保育典範。',
+      craft: '主大廳高 38 米的綠松石色穹頂繪有 2,500 顆金色星座（以「上帝視角」反轉繪製），中央四面黃銅蛋白石時鐘更是紐約最具代表性的約會地標。',
+      story: '大廳一角藏有聲學奇蹟「回音廊（Whispering Gallery）」，兩人站在對角線拱門輕聲耳語，聲音能沿陶磚拱頂清晰傳遞到另一端。'
+    },
+    w_skd: {
+      title: '撒馬爾罕高鐵站（Samarkand）',
+      subtitle: '帖木兒帝國古都 · 中亞高鐵明珠',
+      img: 'assets/districts/samarkand_registan.webp',
+      history: '撒馬爾罕擁有超過 2,750 年歷史，是古絲綢之路最繁華的十字路口。2011 年烏茲別克引入西班牙 Talgo 250 列車，讓古都正式邁入高鐵時代。',
+      craft: '車站融合烏茲別克傳統青金藍琉璃幾何美學與現代潔淨候車大廳，距離世界遺產雷吉斯坦廣場與沙赫靜達陵墓僅十餘分鐘車程。',
+      story: '高鐵開通後，旅人清晨可在塔什干出發，午前漫步在貼滿青金石色馬賽克的經學院廣場，傍晚再搭高鐵續往布哈拉。'
+    },
+    w_pet: {
+      title: '佩特拉玫瑰峽谷（Petra）',
+      subtitle: '納巴泰王國岩鑿奇蹟 · 漢志鐵路歷史走廊',
+      img: 'assets/districts/petra_canyon.webp',
+      history: '公元前 4 世紀由納巴泰人於玫瑰紅色砂岩峽谷中鑿刻而成的商隊都城，掌控阿拉伯半島至地中海的乳香與香料貿易。',
+      craft: '穿過長 1.2 公里的蛇道峽谷（Al-Siq），高達 40 米的卡茲尼神殿（Al-Khazneh）豁然現於眼前；現代中東鐵路規劃正重現昔日漢志鐵路貫穿約旦高原的壯麗路線。',
+      story: '隨著日照角度變化，峽谷岩壁會呈現由粉紅、赭紅到深紫的迷人層次，被譽為「玫瑰紅城市，時間一半那樣古老」。'
+    },
+    w_cuz: {
+      title: '庫斯科與馬丘比丘鐵路（Cusco / Machu Picchu）',
+      subtitle: '印加帝國聖谷鐵道 · 雲端之字形爬坡奇蹟',
+      img: 'assets/districts/machu_picchu_valley.webp',
+      history: '從印加古都庫斯科出發，沿烏魯班巴河谷蜿蜒通往熱水鎮（Aguas Calientes）的窄軌鐵路，是前往世界新七大奇蹟馬丘比丘最經典的交通方式。',
+      craft: '列車離開庫斯科盆地時必須採用「之字形折返線（Switchback）」克服陡峭高差，觀光車廂配備全景天窗讓旅客仰望壯麗安第斯峭壁。',
+      story: '清晨從庫斯科登車，窗外由高原梯田逐漸過渡到亞馬遜邊緣雲霧林，是南美洲最具史詩感的鐵道旅程。'
+    }
+  };
+
+  const REAL_EKIBEN = {
+    yokohama_shumai: {
+      title: '橫濱崎陽軒「燒賣便當」（シウマイ弁当）',
+      subtitle: '1954 年誕生 · 日本銷量第一的傳奇駅弁',
+      img: 'assets/operator/cabin_dining.webp',
+      history: '橫濱崎陽軒創於 1908 年，1928 年研發出冷食依然鮮美彈牙的豬肉干貝燒賣，並於 1954 年推出「燒賣便當」，至今已累計售出數億盒。',
+      craft: '便當刻意採用未塗漆的天然薄木片（經木）便當盒，能自然吸收多餘水氣，讓米飯粒粒分明；配菜除了 5 顆招牌燒賣，還有筍乾、照燒鮪魚、玉子燒與一顆杏脯乾。',
+      story: '日本人常爭論「最後一口應該留給燒賣還是杏脯乾」，這盒便當幾乎成為乘東海道新幹線離開橫濱或東京的國民記憶。'
+    },
+    akashi_tako: {
+      title: '明石「ひっぱりだこ飯」（章魚陶壺飯）',
+      subtitle: '1998 年明石海峽大橋通車紀念名作',
+      img: 'assets/operator/cabin_dining.webp',
+      history: '由神戶老字號便當商「淡路屋」於 1998 年為慶祝明石海峽大橋落成而設計，靈感來自明石漁民捕撈真章魚的傳統陶製章魚壺。',
+      craft: '打開紙蓋，醬油高湯炊飯上鋪滿燉得軟嫩入味的明石真章魚、星鰻與菜花，飯底還藏著一顆鮮甜章魚丸，吃完後真實陶壺可帶回家當茶杯或筆筒。',
+      story: '明石海峽水流湍急，孕育出肉質緊實的明石章魚，這款結合工藝陶壺與海味的名物常在西明石與新神戶站午後即售罄。'
+    },
+    taiwan_pork: {
+      title: '台鐵經典滷排骨便當',
+      subtitle: '1949 年起飄香七十載 · 台灣人的共同鐵道記憶',
+      img: 'assets/operator/cabin_dining.webp',
+      history: '早年台灣鐵路局餐旅服務總所於台北、台中、高雄與花蓮鐵路餐廳現做現賣，早期使用不鏽鋼圓盒，列車長還會逐節車廂回收清洗。',
+      craft: '精選帶骨里肌肉先拍鬆薄炸再入老滷汁浸漬，配上一顆滷蛋、豆干、酸菜與高麗菜，鋪在熱騰騰的蓬萊米飯上，鹹香樸實卻令人回味無窮。',
+      story: '即便高鐵大幅縮短南北車程，許多台灣旅客仍會特意走去台鐵便當本舖買一盒八角木片排骨便當帶上車享用。'
+    },
+    sendai_gyutan: {
+      title: '仙台炭烤牛舌加熱便當（網焼き牛たん弁当）',
+      subtitle: '拉繩即熱黑科技 · 東北新幹線必吃名物',
+      img: 'assets/operator/cabin_dining.webp',
+      history: '二戰後仙台料理人佐野啟四郎將美軍基地剩餘食材化腐朽為神奇，創作出厚切炭烤牛舌配麥飯的仙台名菜，後由「こばやし」開發出加熱駅弁。',
+      craft: '便當底部內藏生石灰發熱包，只要輕輕拉出黃色細繩，5 分鐘內便會冒出陣陣白煙，在高速列車上也能品嚐到滾燙多汁、炭香四溢的厚切牛舌。',
+      story: '在雪花紛飛的東北新幹線車廂裡，拉開加熱繩那一刻散發出的炭烤香氣，總能讓鄰座乘客投來羨慕目光。'
+    },
+    hk_roast: {
+      title: '港式明爐叉燒與點心餐盒',
+      subtitle: '嶺南燒味工藝 · 西九龍出發的港味儀式',
+      img: 'assets/operator/cabin_dining.webp',
+      history: '香港茶樓「一盅兩件」與明爐燒味文化源於嶺南飲食傳統，融合百餘年商埠演變，發展出講究火候、蜜汁焦香與手工摺紋的精緻工藝。',
+      craft: '半肥瘦梅頭肉以玫瑰露酒、麥芽糖與南乳醃製，明爐炙烤出微焦燶邊；配搭晶瑩蝦餃與蟹籽燒賣，佐以一壺陳年普洱解膩。',
+      story: '從香港西九龍乘高鐵北上，點一客剛出爐的叉燒飯配港式奶茶，是許多大灣區商務客與旅人最療癒的起程片刻。'
+    },
+    samarkand_plov: {
+      title: '撒馬爾罕烏茲別克手抓飯（Osh / Plov）',
+      subtitle: '聯合國非物質文化遺產 · 絲路款待最高禮儀',
+      img: 'assets/operator/cabin_dining.webp',
+      history: '2016 年獲聯合國教科文組織列入人類非物質文化遺產。在烏茲別克，手抓飯不僅是日常主食，更是婚喪節慶與款待遠客不可或缺的靈魂料理。',
+      craft: '撒馬爾罕流派講究「分層烹煮不翻炒」：大鐵鍋底以羊肉與胡麻油爆香，鋪上切絲黃胡蘿蔔、鷹嘴豆、葡萄乾與孜然，最上層蓋滿長粒米慢燜，上桌時才層層裝盤。',
+      story: '當地流傳一句諺語：「有錢人天天吃抓飯，窮人也只吃抓飯。」搭乘中亞高鐵穿越絲路綠洲時，一盤金黃油亮的抓飯配熱綠茶最能慰藉旅途。'
+    }
+  };
+
+  window.V17_ENCYCLOPEDIA = {
+    REGIONAL_STATIONS,
+    ICONIC_STATIONS,
+    REAL_EKIBEN
+  };
+
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function ensureEncycModal() {
+    let m = document.getElementById('v17-encyc-modal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'v17-encyc-modal';
+    m.innerHTML = `
+      <div class="v17-encyc-sheet" role="dialog" aria-label="鐵道風物志大圖百科">
+        <div class="v17-encyc-hero">
+          <img id="v17-encyc-img" src="" alt="">
+          <button type="button" class="v17-encyc-close" id="v17-encyc-close">✕ 關閉</button>
+          <div class="v17-encyc-hero-caption">
+            <div class="v17-encyc-badge" id="v17-encyc-badge">📖 真實人文與建築考據</div>
+            <h2 id="v17-encyc-title"></h2>
+            <p id="v17-encyc-sub"></p>
+          </div>
+        </div>
+        <div class="v17-encyc-body" id="v17-encyc-body"></div>
+      </div>`;
+    document.body.appendChild(m);
+    m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('open'); });
+    m.querySelector('#v17-encyc-close').addEventListener('click', () => m.classList.remove('open'));
+    return m;
+  }
+
+  window.openV17Encyclopedia = function (entry, gameMetaHtml) {
+    if (!entry) return;
+    const m = ensureEncycModal();
+    m.querySelector('#v17-encyc-img').src = entry.img || 'assets/stations/style_europe_classic.webp';
+    m.querySelector('#v17-encyc-img').alt = entry.title || '';
+    m.querySelector('#v17-encyc-badge').textContent = entry.badge || '📖 真實人文與鐵道風物志';
+    m.querySelector('#v17-encyc-title').textContent = entry.title || '';
+    m.querySelector('#v17-encyc-sub').textContent = entry.subtitle || '';
+    m.querySelector('#v17-encyc-body').innerHTML = `
+      <div class="v17-encyc-grid">
+        <div class="v17-encyc-sec">
+          <h4>🏛️ 歷史與源流</h4>
+          <p>${escHtml(entry.history || '')}</p>
+        </div>
+        <div class="v17-encyc-sec">
+          <h4>⚙️ 建築結構／工藝特色</h4>
+          <p>${escHtml(entry.craft || '')}</p>
+        </div>
+        <div class="v17-encyc-sec v17-encyc-full">
+          <h4>✨ 在地故事與鐵道文化</h4>
+          <p>${escHtml(entry.story || '')}</p>
+        </div>
+      </div>
+      ${gameMetaHtml ? `<div class="v17-encyc-gamebox">${gameMetaHtml}</div>` : ''}`;
+    m.classList.add('open');
+  };
+
+  window.getStationVisualForCity = function (city) {
+    if (!city) return REGIONAL_STATIONS.europe_classic;
+    if (ICONIC_STATIONS[city.id]) {
+      return { ...ICONIC_STATIONS[city.id], isIconic: true };
+    }
+    const stKey = city.stationStyle || 'europe_classic';
+    const reg = REGIONAL_STATIONS[stKey] || REGIONAL_STATIONS.europe_classic;
+    return {
+      ...reg,
+      title: `${city.name}站 · ${reg.title}`,
+      subtitle: `${city.role || '區域鐵路樞紐'} · ${reg.subtitle}`,
+      isIconic: false
+    };
+  };
+
+  window.getEkibenEntryForCity = function (city) {
+    if (!city) return REAL_EKIBEN.hk_roast;
+    const n = (city.ekiben || '') + ' ' + (city.name || '');
+    if (n.includes('燒賣便當') || city.id === 'w_yok') return REAL_EKIBEN.yokohama_shumai;
+    if (n.includes('章魚') || city.id === 'w_ukb') return REAL_EKIBEN.akashi_tako;
+    if (n.includes('滷排骨') || city.id === 'w_tpe') return REAL_EKIBEN.taiwan_pork;
+    if (n.includes('牛舌') || city.id === 'w_sdj') return REAL_EKIBEN.sendai_gyutan;
+    if (n.includes('手抓飯') || city.id === 'w_skd' || city.id === 'w_bhk') return REAL_EKIBEN.samarkand_plov;
+    if (city.id === 'w_hk' || city.id === 'w_gz') return REAL_EKIBEN.hk_roast;
+    return {
+      title: `${city.name}名物：${city.ekiben || '地方特色火車便當'}`,
+      subtitle: `${city.role || '沿線樞紐'} · 車站月台與餐車限定販售`,
+      badge: '🍱 沿線駅弁與飲食風物',
+      img: 'assets/operator/cabin_dining.webp',
+      history: `隨「${city.name}」納入高速鐵路與跨洲鐵道網絡，當地最具代表性的傳統風味被改造成便於車廂享用的精緻火車便當（駅弁），成為旅人認識這座城市的第一口記憶。`,
+      craft: `選用${city.name}周邊當季食材並保留地道調味，配搭保溫或木片透氣餐盒，確保在時速 300 至 600 公里的車廂內依然保持極佳風味。`,
+      story: `在月台發車鈴響起前買上一盒「${city.ekiben || '站弁'}」，一邊透過全景車窗眺望沿途風景一邊細細品嚐，正是鐵道旅行無可取代的樂趣。`
+    };
+  };
+})();
