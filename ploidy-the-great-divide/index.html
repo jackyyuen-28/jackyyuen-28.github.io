@@ -177,6 +177,18 @@
                 <button onclick="cancelCycleMode()" id="btn-cancel-cycle" class="text-[9px] font-bold px-2 py-0.5 rounded bg-slate-900 border border-amber-400 text-amber-300">取消</button>
             </div>
 
+            <!-- Next Goal Strip -->
+            <div id="next-goal-strip" class="shrink-0 bg-cyan-950/65 border border-cyan-500/45 rounded-lg px-2 py-1 text-[9.5px] font-bold text-cyan-200 flex items-center justify-between gap-1.5">
+                <span id="next-goal-text" class="truncate">🎯 目標：先打【間期 (S期)】</span>
+                <span id="next-goal-cost" class="shrink-0 font-mono text-[9px] text-amber-300"></span>
+            </div>
+
+            <!-- Play Reason Toast (shown when clicking a locked card) -->
+            <div id="play-reason-toast" class="hidden shrink-0 bg-rose-950/95 border-2 border-rose-400 rounded-lg px-2.5 py-1.5 flex items-start justify-between gap-2 shadow-lg">
+                <span id="play-reason-text" class="text-[10px] font-bold text-rose-100 leading-snug"></span>
+                <button onclick="hideReasonToast()" class="text-rose-300 hover:text-white text-xs font-black shrink-0 leading-none">✕</button>
+            </div>
+
             <!-- Hand Nucleus -->
             <div class="flex-1 min-h-0 bg-slate-900/65 border border-slate-800 rounded-lg p-1.5 overflow-hidden flex flex-col">
                 <div id="player-hand" class="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 content-start pr-0.5"></div>
@@ -1354,10 +1366,14 @@ function updateUI() {
         handEl.innerHTML = `<div class="col-span-full text-center py-6 text-slate-500 text-xs italic">${t.handEmpty}</div>`;
     } else {
         viewingP.hand.forEach((card, hIdx) => {
-            const playable = state.cycleMode ? true : verifyCardPlayable(card, viewingP);
+            const chk = getCardPlayability(card, viewingP);
+            const playable = state.cycleMode ? true : chk.ok;
             const stateCls = state.cycleMode
                 ? 'border-amber-400 ring-1 ring-amber-400/60 cursor-pointer bg-amber-950/50'
-                : (playable ? `${card.style} opacity-100 cursor-pointer` : `${card.style} opacity-45 grayscale-[35%] cursor-not-allowed`);
+                : (playable ? `${card.style} opacity-100 cursor-pointer` : `${card.style} opacity-60 grayscale-[30%] cursor-pointer`);
+            const reasonBadge = (!state.cycleMode && !playable && chk.shortTag)
+                ? `<span class="bg-rose-950/95 border border-rose-400/80 text-rose-200 rounded px-1 py-0.5 text-[7.5px] font-black truncate max-w-[115px]">${chk.shortTag}</span>`
+                : '';
             handEl.insertAdjacentHTML('beforeend', `
                 <div onclick="handleHandCardClick(${hIdx})" class="manga-card rounded-lg p-1.5 flex items-center gap-2 ${stateCls}">
                     <img src="${card.img}" alt="" class="w-12 h-12 rounded-md object-cover border border-slate-950 shadow shrink-0">
@@ -1367,7 +1383,10 @@ function updateUI() {
                             <button onclick="openCardInfo(event, '${card.id}')" class="w-4 h-4 rounded-full bg-slate-950/90 border border-cyan-400/70 text-cyan-300 hover:bg-cyan-400 hover:text-slate-950 text-[9px] font-black flex items-center justify-center shrink-0">i</button>
                         </div>
                         <p class="text-[8.5px] text-slate-200/90 leading-tight line-clamp-2">${card.desc[currentLang]}</p>
-                        <div class="flex items-center gap-1 mt-0.5">${renderCostBadges(card)}</div>
+                        <div class="flex items-center justify-between gap-1 mt-0.5 flex-wrap">
+                            <div class="flex items-center gap-1">${renderCostBadges(card)}</div>
+                            ${reasonBadge}
+                        </div>
                     </div>
                 </div>
             `);
@@ -1383,8 +1402,37 @@ function updateUI() {
     const totalPips = Math.max(2, maxAct);
     bubbles.innerHTML = Array.from({length: totalPips}, (_, i) => `<span class="w-2.5 h-2.5 rounded-full border border-slate-950 ${i < maxAct ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-slate-800'}"></span>`).join('');
 
-    document.getElementById('end-turn-btn').disabled = !humanTurn;
-    document.getElementById('end-turn-btn').classList.toggle('opacity-40', !humanTurn);
+    const endBtn = document.getElementById('end-turn-btn');
+    endBtn.disabled = !humanTurn;
+    endBtn.classList.toggle('opacity-40', !humanTurn);
+    endBtn.classList.toggle('animate-pulse', humanTurn && state.actionsLeft <= 0);
+    endBtn.classList.toggle('ring-2', humanTurn && state.actionsLeft <= 0);
+    endBtn.classList.toggle('ring-amber-300', humanTurn && state.actionsLeft <= 0);
+
+    // Update Next Goal Strip
+    const goalTextEl = document.getElementById('next-goal-text');
+    const goalCostEl = document.getElementById('next-goal-cost');
+    if (goalTextEl && goalCostEl) {
+        if (!viewingP.track) {
+            goalTextEl.innerText = currentLang === 'zh' ? '🎯 下一步：先打【間期 (S期)】啟動分裂' : '🎯 Next: Play [Interphase (S)] to start';
+            goalCostEl.innerText = currentLang === 'zh' ? '需 ⚡1' : 'Cost ⚡1';
+        } else {
+            const path = viewingP.track === 'mitosis' ? PATH_MITOSIS : PATH_MEIOSIS;
+            const nextPh = path[viewingP.phaseIndex + 1];
+            const nextCard = nextPh ? Object.values(CARD_LIBRARY).find(c => c.phase === nextPh && c.track === viewingP.track) : null;
+            if (nextCard) {
+                goalTextEl.innerText = currentLang === 'zh' ? `🎯 下一階：【${nextCard.name.zh}】` : `🎯 Next: [${nextCard.name.en}]`;
+                const parts = [];
+                if (nextCard.cost?.atp) parts.push(`⚡${nextCard.cost.atp}`);
+                if (nextCard.cost?.chromatid) parts.push(`🧬${nextCard.cost.chromatid}`);
+                if (nextCard.cost?.spindle) parts.push(`🕸️${nextCard.cost.spindle}`);
+                goalCostEl.innerText = (currentLang === 'zh' ? '需 ' : 'Cost ') + parts.join(' ');
+            } else {
+                goalTextEl.innerText = currentLang === 'zh' ? '🏆 已達終點階段！' : '🏆 Final phase reached!';
+                goalCostEl.innerText = '';
+            }
+        }
+    }
 
     const qDis = !humanTurn || state.quizUsedThisTurn;
     document.getElementById('quiz-btn').disabled = qDis;
@@ -1405,44 +1453,136 @@ function renderCostBadges(card) {
     return s;
 }
 
-function verifyCardPlayable(card, player) {
-    if (player.isAI || state.turnIndex !== player.idx || state.actionsLeft <= 0 || state.gameOver) return false;
-    if (card.type === 'resource' || card.id === 'POLYMERASE') return true;
-    if (card.id === 'CHECKPOINT') return false;
-    if (card.action && card.action.startsWith('attack')) return true;
-    if (card.id === 'INTERPHASE') return player.phaseIndex === -1 && player.resources.atp >= 1;
-    if (card.type === 'phase') {
-        if (!player.track || card.track !== player.track) return false;
-        const path = player.track === 'mitosis' ? PATH_MITOSIS : PATH_MEIOSIS;
-        if (path.indexOf(card.phase) !== player.phaseIndex + 1) return false;
-        if (card.cost) {
-            if (card.cost.atp && player.resources.atp < card.cost.atp) return false;
-            if (card.cost.chromatid && player.resources.chromatid < card.cost.chromatid) return false;
-            if (card.cost.spindle && player.resources.spindle < card.cost.spindle) return false;
-        }
-        return true;
+let reasonToastTimer = null;
+function showReasonToast(msg) {
+    const el = document.getElementById('play-reason-toast');
+    const txt = document.getElementById('play-reason-text');
+    if (!el || !txt) return;
+    txt.innerText = msg;
+    el.classList.remove('hidden');
+    if (reasonToastTimer) clearTimeout(reasonToastTimer);
+    reasonToastTimer = setTimeout(() => el.classList.add('hidden'), 5200);
+}
+function hideReasonToast() {
+    const el = document.getElementById('play-reason-toast');
+    if (el) el.classList.add('hidden');
+}
+
+function getCardPlayability(card, player) {
+    const zh = currentLang === 'zh';
+    if (state.gameOver) return { ok: false, shortTag: zh ? '已結束' : 'Ended', detail: zh ? '本局已結束。' : 'Game over.' };
+    if (player.isAI || state.turnIndex !== player.idx) {
+        return { ok: false, shortTag: zh ? '等待回合' : 'Wait Turn', detail: zh ? '目前是對手回合，請稍候輪到你行動。' : 'Wait for your turn to play cards.' };
     }
-    return false;
+    if (card.id === 'CHECKPOINT') {
+        return {
+            ok: false,
+            shortTag: zh ? '🛡️自動防禦' : '🛡️Passive',
+            detail: zh ? '🛡️「G2 檢查點守衛」是被動防禦牌，留在手牌即可，遇襲時會自動跳出二擇一反擊！' : '🛡️ G2 Guard is a passive defense card—keep it in hand to auto-trigger a Counter-Choice when attacked!'
+        };
+    }
+    if (state.actionsLeft <= 0) {
+        return {
+            ok: false,
+            shortTag: zh ? '⏳無行動點' : '⏳0 AP Left',
+            detail: zh ? '⏳ 本回合行動點已用完（0 AP）！請按右下角「結束回合」進入下一週期（或先使用 0 行動點的「🔬 細胞問答／🧬 定向分化」）。' : '⏳ 0 Action Points left! Click End Turn to draw 2 new cards (or use 0-AP Bio-Quiz / Synthesize first).'
+        };
+    }
+    if (card.type === 'resource' || card.id === 'POLYMERASE' || (card.action && card.action.startsWith('attack'))) {
+        return { ok: true, shortTag: '', detail: '' };
+    }
+    if (card.id === 'INTERPHASE') {
+        if (player.phaseIndex !== -1) {
+            return {
+                ok: false,
+                shortTag: zh ? '♻️已啟動(可自噬)' : '♻️Active(Recycle)',
+                detail: zh ? '♻️ 你已完成間期並進入分裂！這張多餘的間期牌可以按「🔄 自噬循環」回收換 1 張新牌 + 1 ⚡ATP。' : '♻️ You already started division! Use 🔄 Recycle to turn this extra Interphase into Draw 1 + 1 ⚡ATP.'
+            };
+        }
+        if (player.resources.atp < 1) {
+            return {
+                ok: false,
+                shortTag: zh ? '缺 ⚡1 ATP' : 'Need ⚡1',
+                detail: zh ? '⚡ 無法打出「間期 (S期)」：資源池缺少 1 點 ATP（請先打出手上的 ATP 卡存入資源池，或按「🔬 細胞問答」拿 1 ATP）。' : '⚡ Interphase needs 1 ATP in your pool (play an ATP card from hand or pass Bio-Quiz first).'
+            };
+        }
+        return { ok: true, shortTag: '', detail: '' };
+    }
+    if (card.type === 'phase') {
+        if (!player.track) {
+            return {
+                ok: false,
+                shortTag: zh ? '🔒需先打間期' : '🔒Interphase 1st',
+                detail: zh ? `🔒 細胞目前在休眠期 (G0)，必須先打出「間期 (S期)」選擇路線，才能打出【${card.name.zh}】！（沒間期牌可花 1 ATP 按「🧬 定向分化」直接合成）` : `🔒 Cell is in G0—play Interphase (S) first to choose a track before [${card.name.en}]! (Or click 🧬 Synthesize for 1 ATP.)`
+            };
+        }
+        if (card.track !== player.track) {
+            const myT = player.track === 'mitosis' ? (zh ? '有絲分裂' : 'Mitosis') : (zh ? '減數分裂' : 'Meiosis');
+            const cT = card.track === 'mitosis' ? (zh ? '有絲分裂' : 'Mitosis') : (zh ? '減數分裂' : 'Meiosis');
+            return {
+                ok: false,
+                shortTag: zh ? `🔀限${cT}` : `🔀${cT} Only`,
+                detail: zh ? `🔀 路線不符：【${card.name.zh}】屬於「${cT}」，但你走的是「${myT}」——建議按「🔄 自噬循環」把它分解換 1 張新牌 + 1 ⚡ATP！` : `🔀 Wrong track: [${card.name.en}] is for ${cT}, but you chose ${myT}. Use 🔄 Recycle to convert it into Draw 1 + 1 ⚡ATP!`
+            };
+        }
+        const path = player.track === 'mitosis' ? PATH_MITOSIS : PATH_MEIOSIS;
+        const targetIdx = path.indexOf(card.phase);
+        const nextIdx = player.phaseIndex + 1;
+        if (targetIdx < nextIdx) {
+            return {
+                ok: false,
+                shortTag: zh ? '♻️已過階段' : '♻️Passed',
+                detail: zh ? `♻️ 你已經通過【${card.name.zh}】了！這張重複階段牌可按「🔄 自噬循環」換 1 張新牌 + 1 ⚡ATP。` : `♻️ You already passed [${card.name.en}]! Use 🔄 Recycle to turn it into Draw 1 + 1 ⚡ATP.`
+            };
+        }
+        if (targetIdx > nextIdx) {
+            const needName = getPhaseDisplay(path[nextIdx]);
+            return {
+                ok: false,
+                shortTag: zh ? `⏭️先打:${needName}` : `⏭️Need:${path[nextIdx]}`,
+                detail: zh ? `⏭️ 階段順序未到：必須先完成【${needName}】，才能打出【${card.name.zh}】！（若缺【${needName}】，可花 1 ATP 按「🧬 定向分化」直接合成）` : `⏭️ Play in order: complete [${path[nextIdx]}] before [${card.name.en}]! (Use 🧬 Synthesize for 1 ATP if needed.)`
+            };
+        }
+        if (card.cost) {
+            const missing = [];
+            if (card.cost.atp && player.resources.atp < card.cost.atp) missing.push(`⚡${card.cost.atp - player.resources.atp}`);
+            if (card.cost.chromatid && player.resources.chromatid < card.cost.chromatid) missing.push(`🧬${card.cost.chromatid - player.resources.chromatid}`);
+            if (card.cost.spindle && player.resources.spindle < card.cost.spindle) missing.push(`🕸️${card.cost.spindle - player.resources.spindle}`);
+            if (missing.length > 0) {
+                const missStr = missing.join(' ');
+                return {
+                    ok: false,
+                    shortTag: zh ? `缺 ${missStr}` : `Need ${missStr}`,
+                    detail: zh ? `🔋 資源池不足（缺少 ${missStr}）！提醒：手牌裡的資源卡要先點擊打出存入上方資源池，才能拿來支付【${card.name.zh}】。` : `🔋 Pool resources short (missing ${missStr})! Remember to play resource cards from hand into your pool first to pay for [${card.name.en}].`
+                };
+            }
+        }
+        return { ok: true, shortTag: '', detail: '' };
+    }
+    return { ok: false, shortTag: zh ? '無法打出' : 'Locked', detail: zh ? '此卡目前無法打出。' : 'Cannot play this card right now.' };
+}
+
+function verifyCardPlayable(card, player) {
+    return getCardPlayability(card, player).ok;
 }
 
 function handleHandCardClick(handIndex) {
     const p = getActiveHumanPlayer();
     if (p.isAI || state.gameOver) return;
-    if (state.cycleMode) { executeCycleDiscard(handIndex); return; }
+    if (state.cycleMode) { hideReasonToast(); executeCycleDiscard(handIndex); return; }
     executeCardPlay(handIndex);
 }
 
 function executeCardPlay(handIndex) {
     const player = getActiveHumanPlayer();
     const card = player.hand[handIndex];
-    if (card.id === 'CHECKPOINT') {
-        logMessage(currentLang === 'zh' ? '🛡️ G2 檢查點守衛留在手牌，遇襲時會自動啟動二擇一反擊！' : '🛡️ G2 Guard stays in hand to auto-trigger Counter-Choice when attacked!', 'text-lime-300');
+    const chk = getCardPlayability(card, player);
+    if (!chk.ok) {
+        showReasonToast(chk.detail);
+        logMessage(chk.detail, card.id === 'CHECKPOINT' ? 'text-lime-300' : 'text-rose-300');
         return;
     }
-    if (!verifyCardPlayable(card, player)) {
-        logMessage(currentLang === 'zh' ? '❌ 無法打出：請檢查行動點、資源池或階段順序。' : '❌ Cannot play: Check actions, resources, or phase order.', 'text-red-400');
-        return;
-    }
+    hideReasonToast();
     state.actionsLeft--;
 
     if (card.type === 'resource') {
