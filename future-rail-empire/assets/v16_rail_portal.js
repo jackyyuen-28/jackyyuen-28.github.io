@@ -822,6 +822,8 @@
 
     // Header updates
     modal.querySelector('#v16-logo-img').src = logo.url;
+    const hdrLogo = document.getElementById('v16-hdr-logo-img');
+    if (hdrLogo) hdrLogo.src = logo.url;
     modal.querySelector('#v16-brand-name').textContent = brand.name;
     modal.querySelector('#v16-brand-slogan').textContent = brand.slogan;
     const urlPathMap = {
@@ -1026,6 +1028,10 @@
   }
 
   function injectV16Controls() {
+    const bInit = loadBrand();
+    const lInit = LOGOS[(bInit.logoIdx || 0) % LOGOS.length];
+    const hdrLogoInit = document.getElementById('v16-hdr-logo-img');
+    if (hdrLogoInit && hdrLogoInit.getAttribute('src') !== lInit.url) hdrLogoInit.src = lInit.url;
     // 1. Header "🌐 鐵道官網" button next to 💾 存檔
     if (!document.getElementById('v16-hdr-portal-btn')) {
       const saveBtn = document.getElementById('v15-header-save-btn');
@@ -1063,7 +1069,7 @@
       else dock.appendChild(demBtn);
     }
 
-    const moreMenu = document.getElementById('v14-dock-more-menu');
+    const moreMenu = document.getElementById('v14-dock-more-menu') || document.querySelector('.v14-more-menu');
     if (moreMenu && !document.getElementById('v16-more-portal-item')) {
       const item = document.createElement('button');
       item.id = 'v16-more-portal-item';

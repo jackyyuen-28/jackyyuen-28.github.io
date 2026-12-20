@@ -447,9 +447,27 @@
       saveHdrBtn.textContent = '💾 存檔';
       saveHdrBtn.title = '開啟多槽存檔、自動存檔與匯出管理';
       saveHdrBtn.addEventListener('click', () => { if (window.openV15SaveModal) window.openV15SaveModal(); });
+      const portalHdrBtn = document.createElement('button');
+      portalHdrBtn.type = 'button';
+      portalHdrBtn.id = 'v16-hdr-portal-btn';
+      portalHdrBtn.className = 'v16-portal-hdr-btn shrink-0';
+      portalHdrBtn.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:999px;font-size:11.5px;font-weight:700;background:linear-gradient(135deg,#0f294d,#1d4ed8);color:#fff;border:1px solid rgba(147,197,253,0.55);cursor:pointer;white-space:nowrap;';
+      portalHdrBtn.innerHTML = '<img id="v16-hdr-logo-img" src="assets/operator/logo_imperial_wing.webp" alt="Logo" style="width:22px;height:22px;border-radius:50%;object-fit:cover;border:1px solid rgba(251,191,36,0.85);"><span>🌐 鐵道官網</span>';
+      portalHdrBtn.title = '開啟官方鐵道公司訂票、車站發車看板、實時列車雷達與公司徽章';
+      portalHdrBtn.addEventListener('click', () => {
+        if (window.openV16RailPortal) window.openV16RailPortal('booking');
+        else setTimeout(() => { if (window.openV16RailPortal) window.openV16RailPortal('booking'); }, 250);
+      });
       const rc = header.lastElementChild;
-      if (rc) { rc.insertAdjacentElement('afterbegin', tSel); rc.insertAdjacentElement('afterbegin', saveHdrBtn); }
-      else { header.appendChild(saveHdrBtn); header.appendChild(tSel); }
+      if (rc) {
+        rc.insertAdjacentElement('afterbegin', tSel);
+        rc.insertAdjacentElement('afterbegin', saveHdrBtn);
+        rc.insertAdjacentElement('afterbegin', portalHdrBtn);
+      } else {
+        header.appendChild(portalHdrBtn);
+        header.appendChild(saveHdrBtn);
+        header.appendChild(tSel);
+      }
     }
 
     // 3. Compact Bottom Dock with Overflow "⋯ 更多 ▾" Dropdown + Minimize Button
@@ -483,8 +501,10 @@
       moreBtn.type = 'button'; moreBtn.className = 'v8-dock-btn';
       moreBtn.innerHTML = '<span>⋯</span><span>更多 ▾</span>';
       const moreMenu = document.createElement('div');
+      moreMenu.id = 'v14-dock-more-menu';
       moreMenu.className = 'v14-more-menu';
       moreMenu.innerHTML = `
+        <button type="button" class="v14-more-item" data-act="portal">🌐 官方鐵道訂票與列車雷達</button>
         <button type="button" class="v14-more-item" data-act="saves">💾 存檔／讀檔／匯出管理</button>
         <button type="button" class="v14-more-item" data-act="districts">🗺️ 車站街區圖 (8大城市)</button>
         <button type="button" class="v14-more-item" data-act="guide">❓ 操作速查與拆除教學</button>
@@ -499,7 +519,8 @@
         if (!item) return;
         moreMenu.classList.remove('open');
         const act = item.getAttribute('data-act');
-        if (act === 'saves') { if (window.openV15SaveModal) window.openV15SaveModal(); }
+        if (act === 'portal') { if (window.openV16RailPortal) window.openV16RailPortal('booking'); }
+        else if (act === 'saves') { if (window.openV15SaveModal) window.openV15SaveModal(); }
         else if (act === 'districts') document.getElementById('v12-district-modal').classList.add('open');
         else if (act === 'guide') document.getElementById('v12-guide-modal').classList.add('open');
         else if (act === 'theme') {
@@ -663,19 +684,279 @@
   });
 })();
 
+/* V16_1_SAVE_MANAGER_AND_PORTAL_AUTOLOADER */
+(function initV16SaveManager() {
+  const LIVE_KEY = 'eurasian_rail_v6_save';
+  const BRAND_KEY = 'v16_rail_operator_brand';
+  const SLOTS = [
+    { id: 'auto', key: 'eurasian_rail_v15_slot_auto', label: '🔄 自動存檔（每 60 秒更新）', isAuto: true },
+    { id: '1',    key: 'eurasian_rail_v15_slot_1',    label: '💾 手動存檔槽 1', isAuto: false },
+    { id: '2',    key: 'eurasian_rail_v15_slot_2',    label: '💾 手動存檔槽 2', isAuto: false },
+    { id: '3',    key: 'eurasian_rail_v15_slot_3',    label: '💾 手動存檔槽 3', isAuto: false }
+  ];
+
+  function extractSummary(rawPayload) {
+    try {
+      const parsed = JSON.parse(rawPayload);
+      const st = parsed && parsed.mapStates ? parsed.mapStates[parsed.currentMapId || 'world'] : null;
+      if (!st) return { text: '已儲存進度' };
+      const yr = st.year || 2026;
+      const mo = String(st.month || 1).padStart(2, '0');
+      const cash = Math.round(st.cash || 0).toLocaleString();
+      const tracks = (st.tracks || []).length;
+      const lines = (st.lines || []).length;
+      const trains = (st.trains || []).length;
+      return {
+        text: `${yr}-${mo} · 資金 $${cash}M · ${tracks} 段軌道 · ${lines} 條路線 · ${trains} 組列車`
+      };
+    } catch (_) {
+      return { text: '已儲存進度' };
+    }
+  }
+
+  function captureLivePayload() {
+    const nativeSaveBtn = document.getElementById('btn-save-game');
+    if (nativeSaveBtn) nativeSaveBtn.click();
+    return localStorage.getItem(LIVE_KEY);
+  }
+
+  function saveToSlot(slotKey, silent) {
+    try {
+      const payload = captureLivePayload();
+      if (!payload) {
+        if (!silent) alert('無法讀取目前遊戲進度，請先進入遊戲地圖再存檔。');
+        return false;
+      }
+      const brandRaw = localStorage.getItem(BRAND_KEY) || '';
+      const summary = extractSummary(payload);
+      const record = {
+        savedAt: new Date().toLocaleString('zh-HK', { hour12: false }),
+        summary: summary.text,
+        brandRaw,
+        payload
+      };
+      localStorage.setItem(slotKey, JSON.stringify(record));
+      if (!silent) renderSaveModalBody();
+      return true;
+    } catch (err) {
+      if (!silent) alert('存檔失敗（可能是瀏覽器本地儲存空間已滿或無痕模式限制）：' + err.message);
+      return false;
+    }
+  }
+
+  function loadPayloadIntoGame(payload, brandRaw) {
+    try {
+      if (!payload) { alert('此存檔槽為空。'); return false; }
+      localStorage.setItem(LIVE_KEY, payload);
+      if (brandRaw) localStorage.setItem(BRAND_KEY, brandRaw);
+      const splash = document.getElementById('splash-screen');
+      if (splash) splash.style.display = 'none';
+      const nativeLoadBtn = document.getElementById('btn-load-game');
+      if (nativeLoadBtn) {
+        nativeLoadBtn.click();
+      } else {
+        alert('找不到原生讀檔接口，請重新整理頁面。');
+        return false;
+      }
+      closeSaveModal();
+      return true;
+    } catch (err) {
+      alert('讀檔失敗：' + err.message);
+      return false;
+    }
+  }
+
+  function loadFromSlot(slotKey) {
+    try {
+      const raw = localStorage.getItem(slotKey);
+      if (!raw) { alert('此存檔槽尚未有紀錄。'); return; }
+      const rec = JSON.parse(raw);
+      loadPayloadIntoGame(rec.payload || raw, rec.brandRaw || '');
+    } catch (err) {
+      alert('讀檔解析失敗：' + err.message);
+    }
+  }
+
+  function deleteSlot(slotKey) {
+    if (!confirm('確定刪除此存檔槽的紀錄？')) return;
+    localStorage.removeItem(slotKey);
+    renderSaveModalBody();
+  }
+
+  function exportJson() {
+    const payload = captureLivePayload();
+    if (!payload) { alert('目前沒有可匯出的遊戲進度。'); return; }
+    const bundle = {
+      app: 'future-rail-empire',
+      version: 'v16.1',
+      exportedAt: new Date().toISOString(),
+      brandRaw: localStorage.getItem(BRAND_KEY) || '',
+      payload
+    };
+    const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const d = new Date();
+    const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    a.href = url;
+    a.download = `eurasia_rail_save_${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function importJsonFile(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const obj = JSON.parse(String(reader.result || ''));
+        if (obj && obj.payload) {
+          loadPayloadIntoGame(obj.payload, obj.brandRaw || '');
+        } else if (obj && obj.mapStates && obj.currentMapId) {
+          loadPayloadIntoGame(JSON.stringify(obj), '');
+        } else {
+          alert('檔案格式不符：請選擇由此遊戲匯出的 .json 存檔檔。');
+        }
+      } catch (err) {
+        alert('匯入失敗：JSON 解析錯誤。');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function ensureSaveModal() {
+    let m = document.getElementById('v15-save-modal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'v15-save-modal';
+    m.style.cssText = 'position:fixed;inset:0;z-index:9600;background:rgba(15,23,42,0.65);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:16px;';
+    m.innerHTML = `
+      <div style="width:min(680px,95vw);max-height:86vh;overflow-y:auto;background:#ffffff;color:#0f172a;border-radius:14px;box-shadow:0 24px 60px rgba(2,6,23,0.45);border:1px solid #cbd5e1;font-family:Inter,'Noto Sans TC',sans-serif;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:linear-gradient(120deg,#0f294d,#1d4ed8);color:#fff;border-radius:13px 13px 0 0;">
+          <div>
+            <div style="font-size:16px;font-weight:800;">💾 存檔、讀檔與匯出管理中心</div>
+            <div style="font-size:11.5px;color:#bfdbfe;margin-top:2px;">支援 3 個手動槽 ＋ 60 秒自動存檔 ＋ JSON 備份檔案匯出／還原</div>
+          </div>
+          <button id="v15-save-close" type="button" style="background:rgba(255,255,255,0.18);color:#fff;border:none;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;">✕ 關閉</button>
+        </div>
+        <div id="v15-save-modal-body" style="padding:16px 18px;display:flex;flex-direction:column;gap:12px;"></div>
+      </div>`;
+    document.body.appendChild(m);
+    m.addEventListener('click', (e) => { if (e.target === m) closeSaveModal(); });
+    m.querySelector('#v15-save-close').addEventListener('click', closeSaveModal);
+    return m;
+  }
+
+  function renderSaveModalBody() {
+    const m = ensureSaveModal();
+    const body = m.querySelector('#v15-save-modal-body');
+    const liveRaw = localStorage.getItem(LIVE_KEY);
+    const liveSum = liveRaw ? extractSummary(liveRaw).text : '尚無快速存檔';
+
+    const slotsHtml = SLOTS.map(s => {
+      let rec = null;
+      try { rec = JSON.parse(localStorage.getItem(s.key) || 'null'); } catch (_) {}
+      return `
+        <div style="border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;background:${s.isAuto ? '#f0fdf4' : '#f8fafc'};display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div style="min-width:220px;flex:1;">
+            <div style="font-size:13.5px;font-weight:800;color:#0f172a;">${s.label}</div>
+            <div style="font-size:11.5px;color:#475569;margin-top:3px;">
+              ${rec ? `🕒 ${rec.savedAt}<br>${rec.summary}` : '<span style="color:#94a3b8;">（空存檔槽）</span>'}
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${!s.isAuto ? `<button type="button" data-v15-save="${s.key}" style="background:#059669;color:#fff;border:none;border-radius:7px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;">💾 存入此槽</button>` : ''}
+            <button type="button" data-v15-load="${s.key}" ${rec ? '' : 'disabled'} style="background:${rec ? '#2563eb' : '#cbd5e1'};color:#fff;border:none;border-radius:7px;padding:6px 11px;font-size:12px;font-weight:700;cursor:${rec ? 'pointer' : 'not-allowed'};">📂 讀取</button>
+            ${rec ? `<button type="button" data-v15-del="${s.key}" style="background:#fff1f2;color:#be123c;border:1px solid #fecdd3;border-radius:7px;padding:6px 9px;font-size:12px;font-weight:700;cursor:pointer;">🗑️</button>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+
+    body.innerHTML = `
+      <div style="border:1px solid #bfdbfe;background:#eff6ff;border-radius:10px;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:13px;font-weight:800;color:#1e3a8a;">⚡ 快速存檔（瀏覽器主檔）</div>
+          <div style="font-size:11.5px;color:#334155;margin-top:2px;">${liveSum}</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" id="v15-quick-save" style="background:#0f294d;color:#fff;border:none;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;">💾 立即快速存檔</button>
+          <button type="button" id="v15-quick-load" ${liveRaw ? '' : 'disabled'} style="background:${liveRaw ? '#0284c7' : '#cbd5e1'};color:#fff;border:none;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:700;cursor:${liveRaw ? 'pointer' : 'not-allowed'};">📂 快速讀檔</button>
+        </div>
+      </div>
+      ${slotsHtml}
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid #e2e8f0;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="v15-export-json" style="background:#334155;color:#fff;border:none;border-radius:7px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;">⬇️ 匯出 .json 備份檔</button>
+          <label style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;border-radius:7px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;">
+            ⬆️ 匯入 .json 存檔
+            <input type="file" id="v15-import-json" accept=".json,application/json" style="display:none;">
+          </label>
+        </div>
+        <button type="button" id="v15-reset-btn" style="background:#fff1f2;color:#be123c;border:1px solid #fda4af;border-radius:7px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;">♻️ 重置本局進度</button>
+      </div>`;
+
+    body.querySelector('#v15-quick-save')?.addEventListener('click', () => {
+      if (captureLivePayload()) renderSaveModalBody();
+    });
+    body.querySelector('#v15-quick-load')?.addEventListener('click', () => {
+      loadPayloadIntoGame(localStorage.getItem(LIVE_KEY), localStorage.getItem(BRAND_KEY) || '');
+    });
+    body.querySelectorAll('[data-v15-save]').forEach(b => {
+      b.addEventListener('click', () => saveToSlot(b.getAttribute('data-v15-save'), false));
+    });
+    body.querySelectorAll('[data-v15-load]').forEach(b => {
+      b.addEventListener('click', () => loadFromSlot(b.getAttribute('data-v15-load')));
+    });
+    body.querySelectorAll('[data-v15-del]').forEach(b => {
+      b.addEventListener('click', () => deleteSlot(b.getAttribute('data-v15-del')));
+    });
+    body.querySelector('#v15-export-json')?.addEventListener('click', exportJson);
+    body.querySelector('#v15-import-json')?.addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) importJsonFile(f);
+    });
+    body.querySelector('#v15-reset-btn')?.addEventListener('click', () => {
+      if (!confirm('確定重置目前遊戲進度？（已存入其他槽位的存檔不受影響）')) return;
+      document.getElementById('btn-reset-game')?.click();
+      closeSaveModal();
+    });
+  }
+
+  function closeSaveModal() {
+    const m = document.getElementById('v15-save-modal');
+    if (m) m.style.display = 'none';
+  }
+
+  window.openV15SaveModal = function () {
+    const m = ensureSaveModal();
+    m.style.display = 'flex';
+    renderSaveModalBody();
+  };
+
+  // Silent 60-second auto-save while playing
+  setInterval(() => {
+    const splash = document.getElementById('splash-screen');
+    const inGame = !splash || splash.style.display === 'none' || splash.classList.contains('hidden');
+    if (inGame && document.getElementById('btn-save-game')) {
+      saveToSlot('eurasian_rail_v15_slot_auto', true);
+    }
+  }, 60000);
+})();
+
 /* V16_RAIL_PORTAL_AUTOLOADER */
 (function loadV16PortalAssets() {
   if (!document.getElementById('v16-rail-portal-css')) {
     const lk = document.createElement('link');
     lk.id = 'v16-rail-portal-css';
     lk.rel = 'stylesheet';
-    lk.href = 'assets/v16_rail_portal.css?v=16';
+    lk.href = 'assets/v16_rail_portal.css?v=16.1';
     document.head.appendChild(lk);
   }
   if (!document.getElementById('v16-rail-portal-js')) {
     const sc = document.createElement('script');
     sc.id = 'v16-rail-portal-js';
-    sc.src = 'assets/v16_rail_portal.js?v=16';
+    sc.src = 'assets/v16_rail_portal.js?v=16.1';
     document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
   }
 })();
