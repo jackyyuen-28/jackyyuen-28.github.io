@@ -655,8 +655,8 @@
   <script src="assets/rail_asset_slots.js"></script>
   <script src="assets/rail_buildings_data.js"></script>
   <script src="packs/world_civilizations_pack.js"></script>
-  <script src="packs/world_global_map_pack.js?v=17"></script>
-  <script src="assets/v8_spatial_ui.js?v=18"></script>
+  <script src="packs/world_global_map_pack.js?v=19"></script>
+  <script src="assets/v8_spatial_ui.js?v=19"></script>
   <!-- 如需擴充全球新大區，只需在此加入一行，例如： <script src="packs/region_middle_east.js"></script> -->
 
   <script>
@@ -2234,8 +2234,11 @@
         return state.unlockedContinents.includes(c.continent);
       }
       function isCityVisibleLOD(c) {
-        if ((c.tier || 1) === 1) return true;
-        if (mapCamera.scale >= 1.65) return true;
+        const tier = c.tier || 1;
+        if (tier <= 1) return true;
+        if (tier === 2 && mapCamera.scale >= 1.8) return true;
+        if (tier === 3 && mapCamera.scale >= 3.2) return true;
+        if (tier >= 4 && mapCamera.scale >= 5.5) return true;
         if (c.id === state.buildCityA || c.id === state.buildCityB || c.id === state.selectedStationId || state.draftLinePath.includes(c.id)) return true;
         return state.tracks.some(t => t.a === c.id || t.b === c.id);
       }
@@ -3847,7 +3850,7 @@
         e.preventDefault();
         const r = mapCanvas.getBoundingClientRect();
         const mx = e.clientX - r.left, my = e.clientY - r.top;
-        const newScale = Math.max(0.75, Math.min(12.0, mapCamera.scale * (e.deltaY < 0 ? 1.15 : 0.87)));
+        const newScale = Math.max(0.75, Math.min(55.0, mapCamera.scale * (e.deltaY < 0 ? 1.15 : 0.87)));
         const ratio = newScale / mapCamera.scale;
         mapCamera.tx = mx - (mx - mapCamera.tx) * ratio; mapCamera.ty = my - (my - mapCamera.ty) * ratio;
         mapCamera.scale = newScale;
@@ -3907,7 +3910,7 @@
     function zoomAtCenter(factor) {
       const r = mapCanvas.getBoundingClientRect();
       const cx = r.width / 2, cy = r.height / 2;
-      const newScale = Math.max(0.75, Math.min(12.0, mapCamera.scale * factor));
+      const newScale = Math.max(0.75, Math.min(55.0, mapCamera.scale * factor));
       const ratio = newScale / mapCamera.scale;
       mapCamera.tx = cx - (cx - mapCamera.tx) * ratio; mapCamera.ty = cy - (cy - mapCamera.ty) * ratio;
       mapCamera.scale = newScale;
@@ -3942,6 +3945,15 @@
       // V14 Clean Bridge API for Continent Focus, Era/Paid Unlock & Starting Continent Selection
       window.__RAIL_API = {
         getState: () => state,
+        focusLatLng: (lat, lng, zoom = 6.0) => {
+          if (!baseProj) return;
+          const rect = document.getElementById('map-container').getBoundingClientRect();
+          const pt = baseProj([lng, lat]);
+          mapCamera.scale = Math.max(0.75, Math.min(55.0, zoom));
+          mapCamera.tx = rect.width / 2 - pt[0] * mapCamera.scale;
+          mapCamera.ty = rect.height / 2 - pt[1] * mapCamera.scale;
+          playSfx('click');
+        },
         getRollingStock: () => ROLLING_STOCK,
         getTrackSpecs: () => TRACK_SPECS,
         openDemolishMode: () => {

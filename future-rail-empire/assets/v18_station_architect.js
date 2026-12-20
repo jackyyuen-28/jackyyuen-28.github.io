@@ -404,8 +404,8 @@
         statusBanner = `✅ 已完成「${cityName}站」${slotObj.short}改建：啟用【${mod.name}】${cost > 0 ? `（投入預算 $${cost}M）` : '（免費改建）'}！`;
         renderArchitectModal();
         // Refresh station inspector badge if open
-        const card = document.getElementById('station-detail-card');
-        if (card) card.dataset.v18Updated = '';
+        const host = document.getElementById('v19-station-hero-host') || document.getElementById('station-detail-card');
+        if (host) host.dataset.v18Updated = '';
       });
     });
   }
@@ -596,15 +596,15 @@
   // 3. ENHANCE STATION INSPECTOR CARD (#station-detail-card)
   // ==========================================================================
   function enhanceStationCardWithV18() {
-    const card = document.getElementById('station-detail-card');
+    const host = document.getElementById('v19-station-hero-host') || document.getElementById('station-detail-card');
     const st = getGameState();
-    if (!card || !st || !st.selectedStationId) return;
-    const hero = card.querySelector('.v17-station-hero-card');
+    if (!host || !st || !st.selectedStationId) return;
+    const hero = host.querySelector('.v17-station-hero-card');
     if (!hero) return;
     const key = st.selectedStationId + '_' + JSON.stringify(getStationConfig(st.selectedStationId));
-    if (card.dataset.v18Updated === key && hero.querySelector('.v18-open-architect-btn')) return;
+    if (host.dataset.v18Updated === key && hero.querySelector('.v18-open-architect-btn')) return;
 
-    card.dataset.v18Updated = key;
+    host.dataset.v18Updated = key;
     const oldBtn = hero.querySelector('.v18-open-architect-btn');
     if (oldBtn) oldBtn.remove();
     const oldKpi = hero.querySelector('.v18-station-kpi-mini');

@@ -742,22 +742,31 @@
     }
   }
 
-  // Enhance Station Inspector (#station-detail-card) with authentic regional/iconic photo & Encyclopedia Pop-up
+  // Enhance Station Inspector via external sibling #v19-station-hero-host (Zero Flicker!)
   function enhanceStationInspector() {
     const card = document.getElementById('station-detail-card');
     const st = getGameState();
-    if (!card || !st || !st.selectedStationId) return;
-    if (card.dataset.v17City === st.selectedStationId && card.querySelector('.v17-station-hero-card')) return;
+    if (!card || !card.parentNode || !st || !st.selectedStationId) return;
+
+    let host = document.getElementById('v19-station-hero-host');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'v19-station-hero-host';
+      card.parentNode.insertBefore(host, card);
+    }
+    // Remove any legacy hero mistakenly placed inside #station-detail-card
+    const stray = card.querySelector('.v17-station-hero-card');
+    if (stray) stray.remove();
+
     const city = (st.cities || []).find(c => c.id === st.selectedStationId);
     if (!city || !window.getStationVisualForCity) return;
+    if (host.dataset.v17City === city.id && host.querySelector('.v17-station-hero-card')) return;
 
-    card.dataset.v17City = city.id;
+    host.dataset.v17City = city.id;
     const vis = window.getStationVisualForCity(city);
     const ekiben = window.getEkibenEntryForCity ? window.getEkibenEntryForCity(city) : null;
 
-    const existing = card.querySelector('.v17-station-hero-card');
-    if (existing) existing.remove();
-
+    host.innerHTML = '';
     const hero = document.createElement('div');
     hero.className = 'v17-station-hero-card';
     hero.innerHTML = `
@@ -766,14 +775,14 @@
         <button type="button" class="v17-open-st-encyc">📖 車站大圖與風物志</button>
         <button type="button" class="v17-open-ek-encyc">🍱 駅弁典故</button>
       </div>`;
-    const gameMeta = `<strong>遊戲站點數據：</strong>${escHtml(city.name)}（${escHtml(city.role || '')}）· 月台 ${city.platforms || 4} 股 · 區域建築風格：${escHtml(city.stationStyle || 'classic')} · 站弁：${escHtml(city.ekiben || '地方名物')}`;
+    const gameMeta = `<strong>遊戲站點數據：</strong>${escHtml(city.name)}（${escHtml(city.role || '')}）· 月台 ${city.platforms || 4} 股 · 站弁：${escHtml(city.ekiben || '地方名物')}`;
     const openSt = () => window.openV17Encyclopedia && window.openV17Encyclopedia(vis, gameMeta);
     hero.querySelector('img').addEventListener('click', openSt);
     hero.querySelector('.v17-open-st-encyc').addEventListener('click', openSt);
     hero.querySelector('.v17-open-ek-encyc').addEventListener('click', () => {
       if (ekiben && window.openV17Encyclopedia) window.openV17Encyclopedia(ekiben);
     });
-    card.insertBefore(hero, card.firstChild);
+    host.appendChild(hero);
   }
 
   function bootV17() {

@@ -977,8 +977,8 @@
     sc.src = src;
     document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
   };
-  injectJs('v17-encyclopedia-js', 'assets/v17_encyclopedia_data.js?v=18');
-  injectJs('v17-empire-exp-js', 'assets/v17_empire_exp.js?v=17');
+  injectJs('v17-encyclopedia-js', 'assets/v17_encyclopedia_data.js?v=19');
+  injectJs('v17-empire-exp-js', 'assets/v17_empire_exp.js?v=19');
 })();
 
 /* V18_STATION_ARCHITECT_AUTOLOADER */
@@ -993,7 +993,24 @@
   if (!document.getElementById('v18-station-architect-js')) {
     const sc = document.createElement('script');
     sc.id = 'v18-station-architect-js';
-    sc.src = 'assets/v18_station_architect.js?v=18';
+    sc.src = 'assets/v18_station_architect.js?v=19';
+    document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
+  }
+})();
+
+/* V19_ZOOM_RADIO_ECONOMY_AUTOLOADER */
+(function loadV19Assets() {
+  if (!document.getElementById('v19-zoom-radio-css')) {
+    const lk = document.createElement('link');
+    lk.id = 'v19-zoom-radio-css';
+    lk.rel = 'stylesheet';
+    lk.href = 'assets/v19_zoom_radio_economy.css?v=19';
+    document.head.appendChild(lk);
+  }
+  if (!document.getElementById('v19-zoom-radio-js')) {
+    const sc = document.createElement('script');
+    sc.id = 'v19-zoom-radio-js';
+    sc.src = 'assets/v19_zoom_radio_economy.js?v=19';
     document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
   }
 })();

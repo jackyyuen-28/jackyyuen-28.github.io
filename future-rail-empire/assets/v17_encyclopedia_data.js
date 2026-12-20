@@ -1,5 +1,7 @@
 /* ==========================================================================
-   V18 Authentic Railway Encyclopedia Data & Full-Screen Pop-up Viewer
+   V19 Authentic Railway Encyclopedia Data & Full-Screen Pop-up Viewer
+   - 16 Iconic World Stations + 12 Regional Station Styles (Smart Fallback)
+   - 7 Real Ekiben Classics + 12 Regional Railway Food Styles (Zero Empty Fallbacks)
    assets/v17_encyclopedia_data.js
    ========================================================================== */
 (function () {
@@ -12,7 +14,7 @@
       img: 'assets/stations/style_china_hsr.webp',
       history: '2008 年京津城際與北京南站啟用以來，中國高速鐵路站房演化出獨特的「站城融合」巨構美學，從早期仿宮殿大屋頂走向現代大跨度流線型空間鋼網架與自然採光天窗。',
       craft: '典型設計採用「上進下出」立體分流：旅客由高架候車大廳俯瞰全場股道，經檢票口下樓直達島式月台；站前廣場對稱開闊，無縫銜接地鐵、高鐵與長途客運。',
-      story: '中國高鐵站常以「某某東站／北站／南站」命名，將地方意象（如武漢的黃鶴展翅、杭州的錢塘潮湧、廣州南的芭蕉葉）抽象為巨型白色雨棚曲線，成為當代中國城市的新門戶。'
+      story: '中國高鐵站常以「某某東站／北站／南站」命名，將地方意象（如武漢的黃鶴展翅、昆明的孔雀開屏、廣州南的芭蕉葉）抽象為巨型白色雨棚曲線，成為當代中國城市的新門戶。'
     },
     japan_shinkansen: {
       title: '日本新幹線與地方名站風格',
@@ -120,6 +122,38 @@
       history: '1914 年 12 月 20 日開業，由日本近代建築之父辰野金吾設計，以紅磚配白色花崗岩飾帶的「辰野式」立面聞名。二戰空襲損毀八角穹頂後，於 2012 年完整復原三層原貌。',
       craft: '南北兩座八角形穹頂內側飾有干支浮雕與飛鷹徽章，站體下方則是多條東海道、東北與北陸新幹線的起點，每日運量名列世界前茅。',
       story: '丸之內站前廣場正對皇居外苑，站內保留歷史悠久的東京車站大飯店（Tokyo Station Hotel），地下街更匯聚日本全國各地百餘款人氣駅弁。'
+    },
+    w_kyo: {
+      title: '京都車站（Kyoto Station）',
+      subtitle: '1997 年原廣司未來矩陣傑作 · 千年古都的現代門戶',
+      img: 'assets/enc/enc_kyoto_station.webp',
+      history: '現今第四代站體為紀念平安京建都 1,200 週年，由建築大師原廣司設計並於 1997 年落成。當年曾因高度突破古都景觀限制引發熱議，如今已成為京都最具代表性的當代建築地標。',
+      craft: '長達 470 米的巨型鋼骨玻璃「矩陣」中庭象徵平安京棋盤式街道，內部串聯 171 級大階梯、45 米高空中徑路與劇場、百貨及飯店。',
+      story: '黃昏時分坐在大階梯上，可透過巨幅玻璃幕牆欣賞京都塔在晚霞中亮燈，冬日階梯更會上演壯觀的 LED 燈光秀。'
+    },
+    w_osa: {
+      title: '大阪車站城／新大阪（Osaka Station City）',
+      subtitle: '巨型流線玻璃大屋頂 · 關西鐵道心臟',
+      img: 'assets/enc/enc_osaka_station.webp',
+      history: '大阪站自 1874 年開業以來一直是西日本鐵路中樞；2011 年落成的「大阪車站城」架起長 180 米、寬 100 米的流線大屋頂，覆蓋全數月台與南北兩翼百貨大樓。',
+      craft: '大屋頂採用高透光玻璃與抗震鋼構桁架，將自然天光引入繁忙的軌道上方；鄰近的新大阪站則是東海道與山陽新幹線的銜接總站，每小時開出逾十班「希望號」。',
+      story: '站在大阪車站「時空廣場」天橋上，可從正上方近距離俯瞰各色特急與通勤列車穿梭而過，是鐵道迷公認的關西最佳觀車點。'
+    },
+    w_spk: {
+      title: '札幌車站（Sapporo Station / JR Tower）',
+      subtitle: '北海道鐵道中樞 · 雪國玻璃門戶與北國起點',
+      img: 'assets/enc/enc_sapporo_station.webp',
+      history: '1880 年隨北海道首條鐵路「官營幌內鐵道」啟用，現今高架站體與 38 層 JR Tower 於 2003 年落成，並正迎來北海道新幹線延伸的全新時代。',
+      craft: '車站外牆以通透玻璃配搭溫潤石材抵禦嚴冬酷寒，地下通道直連大通公園至薄野數公里地底商圈，讓旅客在暴雪天依然能溫暖往來市中心。',
+      story: '每逢冬季，掛滿雪花的「北斗號」與「丁香號」特急列車駛入札幌月台，站內飄散著熱騰騰的拉麵與北海海鮮駅弁香氣。'
+    },
+    w_tpe: {
+      title: '台北車站（Taipei Main Station）',
+      subtitle: '1989 年傳統重檐歇山頂地標 · 三鐵共構首都心臟',
+      img: 'assets/enc/enc_taipei_main.webp',
+      history: '台北車站歷經清代、日治與戰後四代演變，現今第四代站體於 1989 年由沈祖海建築師設計啟用，外觀融合傳統中式雙重檐紅瓦大屋頂與現代對稱立面。',
+      craft: '地下層整合台灣高鐵、台鐵縱貫線、台北捷運與桃園機場捷運，一樓則是無柱寬闊的黑白棋盤格大理石大廳，每日進出旅客逾五十萬人次。',
+      story: '台北車站大廳的黑白格地板早已成為市民席地而坐、相約聚會與文化交流的獨特風景，一旁的台鐵便當本舖更是排隊常客。'
     },
     w_par: {
       title: '巴黎里昂車站（Paris Gare de Lyon）',
@@ -231,6 +265,33 @@
       craft: '精選帶骨里肌肉先拍鬆薄炸再入老滷汁浸漬，配上一顆滷蛋、豆干、酸菜與高麗菜，鋪在熱騰騰的蓬萊米飯上，鹹香樸實卻令人回味無窮。',
       story: '即便高鐵大幅縮短南北車程，許多台灣旅客仍會特意走去台鐵便當本舖買一盒八角木片排骨便當帶上車享用。'
     },
+    sendai_gyutan: {
+      title: '仙台炭烤牛舌加熱便當（網焼き牛たん弁当）',
+      subtitle: '拉繩即熱黑科技 · 東北新幹線必吃名物',
+      badge: '🍱 真實鐵道名物 · 仙台',
+      img: 'assets/enc/food_sendai_gyutan.webp',
+      history: '二戰後仙台料理人佐野啟四郎將美軍基地剩餘食材化腐朽為神奇，創作出厚切炭烤牛舌配麥飯的仙台名菜，後由「こばやし」開發出加熱駅弁。',
+      craft: '便當底部內藏生石灰發熱包，只要輕輕拉出黃色細繩，5 分鐘內便會冒出陣陣白煙，在高速列車上也能品嚐到滾燙多汁、炭香四溢的厚切牛舌。',
+      story: '在雪花紛飛的東北新幹線車廂裡，拉開加熱繩那一刻散發出的炭烤香氣，總能讓鄰座乘客投來羨慕目光。'
+    },
+    sapporo_kaisen: {
+      title: '札幌北海豪華海鮮丼駅弁（石狩鮭めし／海鮮弁当）',
+      subtitle: '北海道四大海味滿載 · 雪國特急必吃奢侈名物',
+      badge: '🍱 真實鐵道名物 · 北海道札幌',
+      img: 'assets/enc/food_sapporo_kaisen.webp',
+      history: '自 1923 年札幌站老字號「弁菜亭」推出石狩鮭魚飯以來，北海道海鮮駅弁不斷升級，集結鄂霍次克海與噴火灣當令漁獲。',
+      craft: '木盒醋飯上豪氣鋪滿醃漬鮭魚卵（Ikura）、清甜松葉蟹腳、濃郁海膽與炙燒干貝，冷食更能鎖住海鮮鮮甜彈性。',
+      story: '搭乘特急列車穿越白雪皚皚的石狩平原時，配上一杯熱煎茶享用北海海鮮丼，是許多旅人最難忘的北國鐵道記憶。'
+    },
+    hk_roast: {
+      title: '港式明爐叉燒與點心餐盒',
+      subtitle: '嶺南燒味工藝 · 西九龍出發的港味儀式',
+      badge: '🍱 嶺南鐵道風味 · 香港',
+      img: 'assets/foods/food_style_hk.webp',
+      history: '香港茶樓「一盅兩件」與明爐燒味文化源於嶺南飲食傳統，融合百餘年商埠演變，發展出講究火候、蜜汁焦香與手工摺紋的精緻工藝。',
+      craft: '半肥瘦梅頭肉以玫瑰露酒、麥芽糖與南乳醃製，明爐炙烤出微焦燶邊；配搭晶瑩蝦餃與蟹籽燒賣，佐以絲襪奶茶或陳年普洱解膩。',
+      story: '從香港西九龍乘高鐵北上，點一客剛出爐的叉燒飯配點心與港式奶茶，是許多大灣區商務客與旅人最療癒的起程片刻。'
+    },
     samarkand_plov: {
       title: '撒馬爾罕烏茲別克手抓飯（Osh / Plov）',
       subtitle: '聯合國非物質文化遺產 · 絲路款待最高禮儀',
@@ -239,36 +300,80 @@
       history: '2016 年獲聯合國教科文組織列入人類非物質文化遺產。在烏茲別克，手抓飯不僅是日常主食，更是婚喪節慶與款待遠客不可或缺的靈魂料理。',
       craft: '撒馬爾罕流派講究「分層烹煮不翻炒」：大鐵鍋底以羊肉與胡麻油爆香，鋪上切絲黃胡蘿蔔、鷹嘴豆、葡萄乾與孜然，最上層蓋滿長粒米慢燜，上桌時才層層裝盤。',
       story: '當地流傳一句諺語：「有錢人天天吃抓飯，窮人也只吃抓飯。」搭乘中亞高鐵穿越絲路綠洲時，一盤金黃油亮的抓飯配熱綠茶最能慰藉旅途。'
-    },
-    sendai_gyutan: {
-      title: '仙台炭烤牛舌加熱便當（網焼き牛たん弁当）',
-      subtitle: '拉繩即熱黑科技 · 東北新幹線必吃名物',
-      badge: '🍱 真實鐵道名物 · 仙台',
-      img: 'assets/operator/cabin_dining.webp',
-      history: '二戰後仙台料理人佐野啟四郎將美軍基地剩餘食材化腐朽為神奇，創作出厚切炭烤牛舌配麥飯的仙台名菜，後由「こばやし」開發出加熱駅弁。',
-      craft: '便當底部內藏生石灰發熱包，只要輕輕拉出黃色細繩，5 分鐘內便會冒出陣陣白煙，在高速列車上也能品嚐到滾燙多汁、炭香四溢的厚切牛舌。',
-      story: '在雪花紛飛的東北新幹線車廂裡，拉開加熱繩那一刻散發出的炭烤香氣，總能讓鄰座乘客投來羨慕目光。'
-    },
-    hk_roast: {
-      title: '港式明爐叉燒與點心餐盒',
-      subtitle: '嶺南燒味工藝 · 西九龍出發的港味儀式',
-      badge: '🍱 嶺南鐵道風味 · 香港',
-      img: 'assets/operator/cabin_dining.webp',
-      history: '香港茶樓「一盅兩件」與明爐燒味文化源於嶺南飲食傳統，融合百餘年商埠演變，發展出講究火候、蜜汁焦香與手工摺紋的精緻工藝。',
-      craft: '半肥瘦梅頭肉以玫瑰露酒、麥芽糖與南乳醃製，明爐炙烤出微焦燶邊；配搭晶瑩蝦餃與蟹籽燒賣，佐以一壺陳年普洱解膩。',
-      story: '從香港西九龍乘高鐵北上，點一客剛出爐的叉燒飯配港式奶茶，是許多大灣區商務客與旅人最療癒的起程片刻。'
     }
+  };
+
+  // 12 Regional Food Style Fallback Photos (Zero Empty Dining Car Fallbacks!)
+  const REGIONAL_FOOD_IMAGES = {
+    japan:        'assets/foods/food_style_japan.webp',
+    china:        'assets/foods/food_style_china.webp',
+    hk:           'assets/foods/food_style_hk.webp',
+    taiwan:       'assets/foods/food_style_taiwan.webp',
+    europe:       'assets/foods/food_style_europe.webp',
+    italy:        'assets/foods/food_style_italy.webp',
+    silk:         'assets/foods/food_style_silk.webp',
+    mideast:      'assets/foods/food_style_mideast.webp',
+    se_asia:      'assets/foods/food_style_se_asia.webp',
+    south_asia:   'assets/foods/food_style_south_asia.webp',
+    americas:     'assets/foods/food_style_americas.webp',
+    africa_latin: 'assets/foods/food_style_africa_latin.webp'
   };
 
   window.V17_ENCYCLOPEDIA = {
     REGIONAL_STATIONS,
     ICONIC_STATIONS,
-    REAL_EKIBEN
+    REAL_EKIBEN,
+    REGIONAL_FOOD_IMAGES
   };
 
   function escHtml(s) {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  // Smart architecture inference (fixes old savegames where city.stationStyle was undefined!)
+  function inferStationStyle(city) {
+    if (!city) return 'europe_classic';
+    if (city.stationStyle && REGIONAL_STATIONS[city.stationStyle]) return city.stationStyle;
+    const n = (city.name || '') + ' ' + (city.role || '');
+    const id = city.id || '';
+    const cont = city.continent || '';
+    if (/東京|大阪|京都|橫濱|名古屋|札幌|福岡|仙台|神戶|廣島|金澤|新潟|長野|靜岡|岡山|高松|鹿兒島|長崎|函館|青森|那霸|輕井澤|日光|熊本|新幹線/.test(n)) return 'japan_shinkansen';
+    if (/北京|上海|廣州|深圳|香港|澳門|昆明|成都|重慶|武漢|西安|杭州|南京|蘇州|天津|哈爾濱|瀋陽|長沙|鄭州|福州|廈門|青島|大連|拉薩|烏魯木齊|貴陽|南寧|台北|台中|台南|高雄|花蓮|台東|新竹|嘉義|基隆|大灣區|華夏/.test(n)) return 'china_hsr';
+    if (/瑞士|蘇黎世|日內瓦|巴塞爾|奧斯陸|斯德哥爾摩|哥本哈根|赫爾辛基|雷克雅維克|塔林|阿爾卑斯|盧布爾雅那/.test(n)) return 'alpine_nordic';
+    if (/杜拜|利雅德|麥加|麥地那|吉達|多哈|阿布達比|安曼|佩特拉|耶路撒冷|科威特|馬斯喀特|中東/.test(n)) return 'mideast_oasis';
+    if (/撒馬爾罕|塔什干|布哈拉|阿拉木圖|阿斯塔納|比什凱克|杜尚貝|阿什哈巴德|巴庫|第比利斯|埃里溫|德黑蘭|烏蘭巴托/.test(n)) return 'silk_central_asia';
+    if (/新加坡|曼谷|吉隆坡|雅加達|河內|胡志明|馬尼拉|永珍|金邊|仰光|峇里|清邁/.test(n)) return 'se_asia_tropical';
+    if (/德里|孟買|加爾各答|班加羅爾|清奈|海得拉巴|卡拉奇|拉合爾|伊斯蘭馬巴德|達卡|科倫坡|加德滿都/.test(n)) return 'south_asia_heritage';
+    if (/雪梨|墨爾本|布里斯本|伯斯|阿德萊德|坎培拉|奧克蘭|威靈頓|基督城|蘇瓦|檀香山/.test(n)) return 'oceania_harbour';
+    if (cont === 'east_asia') return 'china_hsr';
+    if (cont === 'africa') return 'africa_terracotta';
+    if (cont === 'silk_mideast') return 'silk_central_asia';
+    if (cont === 'south_se_asia') return 'se_asia_tropical';
+    if (cont === 'americas_oceania') {
+      if ((city.lat || 0) < 24 && (city.lng || 0) < -30) return 'latin_andes';
+      if ((city.lng || 0) > 100) return 'oceania_harbour';
+      return 'north_america_union';
+    }
+    return 'europe_classic';
+  }
+
+  function inferFoodImage(city) {
+    if (!city) return REGIONAL_FOOD_IMAGES.europe;
+    const n = (city.name || '') + ' ' + (city.ekiben || '') + ' ' + (city.role || '');
+    const st = inferStationStyle(city);
+    if (/香港|澳門|廣州|深圳|叉燒|點心|燒味/.test(n)) return REGIONAL_FOOD_IMAGES.hk;
+    if (/台北|台中|台南|高雄|花蓮|台東|新竹|嘉義|基隆|台灣|排骨便當|擔仔麵/.test(n)) return REGIONAL_FOOD_IMAGES.taiwan;
+    if (/羅馬|米蘭|威尼斯|佛羅倫斯|那不勒斯|意粉|薄餅|提拉米蘇|燉飯/.test(n)) return REGIONAL_FOOD_IMAGES.italy;
+    if (st === 'japan_shinkansen') return REGIONAL_FOOD_IMAGES.japan;
+    if (st === 'china_hsr') return REGIONAL_FOOD_IMAGES.china;
+    if (st === 'silk_central_asia') return REGIONAL_FOOD_IMAGES.silk;
+    if (st === 'mideast_oasis') return REGIONAL_FOOD_IMAGES.mideast;
+    if (st === 'se_asia_tropical') return REGIONAL_FOOD_IMAGES.se_asia;
+    if (st === 'south_asia_heritage') return REGIONAL_FOOD_IMAGES.south_asia;
+    if (st === 'north_america_union' || st === 'oceania_harbour') return REGIONAL_FOOD_IMAGES.americas;
+    if (st === 'latin_andes' || st === 'africa_terracotta') return REGIONAL_FOOD_IMAGES.africa_latin;
+    return REGIONAL_FOOD_IMAGES.europe;
   }
 
   function ensureEncycModal() {
@@ -298,7 +403,7 @@
   window.openV17Encyclopedia = function (entry, gameMetaHtml) {
     if (!entry) return;
     const m = ensureEncycModal();
-    m.querySelector('#v17-encyc-img').src = entry.img || 'assets/stations/style_europe_classic.webp';
+    m.querySelector('#v17-encyc-img').src = entry.img || 'assets/stations/style_china_hsr.webp';
     m.querySelector('#v17-encyc-img').alt = entry.title || '';
     m.querySelector('#v17-encyc-badge').textContent = entry.badge || '📖 真實人文與鐵道風物志';
     m.querySelector('#v17-encyc-title').textContent = entry.title || '';
@@ -323,12 +428,12 @@
   };
 
   window.getStationVisualForCity = function (city) {
-    if (!city) return REGIONAL_STATIONS.europe_classic;
+    if (!city) return REGIONAL_STATIONS.china_hsr;
     if (ICONIC_STATIONS[city.id]) {
       return { ...ICONIC_STATIONS[city.id], isIconic: true };
     }
-    const stKey = city.stationStyle || 'europe_classic';
-    const reg = REGIONAL_STATIONS[stKey] || REGIONAL_STATIONS.europe_classic;
+    const stKey = inferStationStyle(city);
+    const reg = REGIONAL_STATIONS[stKey] || REGIONAL_STATIONS.china_hsr;
     return {
       ...reg,
       title: `${city.name}站 · ${reg.title}`,
@@ -341,16 +446,17 @@
     if (!city) return REAL_EKIBEN.hk_roast;
     const n = (city.ekiben || '') + ' ' + (city.name || '');
     if (n.includes('燒賣便當') || city.id === 'w_yok') return REAL_EKIBEN.yokohama_shumai;
-    if (n.includes('章魚') || city.id === 'w_ukb' || city.id === 'w_osa') return REAL_EKIBEN.akashi_tako;
+    if (n.includes('章魚') || city.id === 'w_ukb') return REAL_EKIBEN.akashi_tako;
     if (n.includes('滷排骨') || city.id === 'w_tpe') return REAL_EKIBEN.taiwan_pork;
     if (n.includes('牛舌') || city.id === 'w_sdj') return REAL_EKIBEN.sendai_gyutan;
+    if (n.includes('海鮮丼') || city.id === 'w_spk') return REAL_EKIBEN.sapporo_kaisen;
     if (n.includes('手抓飯') || city.id === 'w_skd' || city.id === 'w_bhk') return REAL_EKIBEN.samarkand_plov;
     if (city.id === 'w_hk' || city.id === 'w_gz') return REAL_EKIBEN.hk_roast;
     return {
       title: `${city.name}名物：${city.ekiben || '地方特色火車便當'}`,
       subtitle: `${city.role || '沿線樞紐'} · 車站月台與餐車限定販售`,
       badge: '🍱 沿線駅弁與飲食風物',
-      img: 'assets/operator/cabin_dining.webp',
+      img: inferFoodImage(city),
       history: `隨「${city.name}」納入高速鐵路與跨洲鐵道網絡，當地最具代表性的傳統風味被改造成便於車廂享用的精緻火車便當（駅弁），成為旅人認識這座城市的第一口記憶。`,
       craft: `選用${city.name}周邊當季食材並保留地道調味，配搭保溫或木片透氣餐盒，確保在時速 300 至 600 公里的車廂內依然保持極佳風味。`,
       story: `在月台發車鈴響起前買上一盒「${city.ekiben || '站弁'}」，一邊透過全景車窗眺望沿途風景一邊細細品嚐，正是鐵道旅行無可取代的樂趣。`
