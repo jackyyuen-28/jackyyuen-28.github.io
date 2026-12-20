@@ -84,7 +84,7 @@
                     </div>
                 </div>
                 <div class="hidden md:flex items-center gap-1.5 ml-1 pl-2 border-l border-slate-800 text-[10px] font-mono">
-                    <span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300" id="deck-counter">DECK 101</span>
+                    <span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300" id="deck-counter">DECK 100</span>
                     <span class="px-1.5 py-0.5 rounded bg-violet-950/80 border border-violet-500/50 text-violet-200" id="event-countdown">⚡ STORM IN 3</span>
                     <span class="px-1.5 py-0.5 rounded bg-amber-950/70 border border-amber-500/50 text-amber-300" id="xp-counter">XP 0</span>
                 </div>
@@ -190,7 +190,7 @@
                 </button>
                 <button onclick="targetedSynthesis()" id="synth-btn" class="px-1.5 py-1.5 rounded-lg bg-gradient-to-br from-violet-950/90 to-slate-900 border-2 border-violet-400/70 hover:border-violet-300 transition-all flex flex-col items-center justify-center">
                     <span id="lbl-synth-btn" class="text-[9.5px] font-black text-violet-200 leading-tight">🧬 定向分化</span>
-                    <span id="lbl-synth-sub" class="text-[7.5px] text-violet-300/85 leading-tight">2 ATP 獲下階</span>
+                    <span id="lbl-synth-sub" class="text-[7.5px] text-violet-300/85 leading-tight">1 ATP 獲下階</span>
                 </button>
                 <button onclick="toggleCycleMode()" id="cycle-btn" class="px-1.5 py-1.5 rounded-lg bg-slate-800/90 border-2 border-slate-600 hover:border-cyan-400 transition-all flex flex-col items-center justify-center">
                     <span id="lbl-cycle-btn" class="text-[9.5px] font-black text-slate-100 leading-tight">🔄 基因循環</span>
@@ -480,10 +480,10 @@ const UI_TEXT = {
         marketHint: '選秀：1 行動點（上限 8 張）', flushBtn: '⚡ 刷新市場 (1 ATP)',
         logTitle: '細胞戰報與分子日誌', tipHint: '點擊卡牌 i 查看分子細胞學',
         lab: '細胞核指揮部', actions: '行動',
-        cycleMode: '🔄 點選下方 1 張手牌進行基因循環（棄 1 抽 1）', cancel: '取消',
+        cycleMode: '🔄 點選下方 1 張手牌進行基因循環（棄 1 抽 1 並回收 +1 ATP）', cancel: '取消',
         quizBtn: '🔬 細胞問答', quizSub: '+1 ATP/MPF', quizDone: '本回合已答',
-        synthBtn: '🧬 定向分化', synthSub: '2 ATP 獲下階',
-        cycleBtn: '🔄 基因循環', cycleSub: '棄1抽1 (1點)', endTurn: '結束回合',
+        synthBtn: '🧬 定向分化', synthSub: '1 ATP 獲下階',
+        cycleBtn: '🔄 自噬循環', cycleSub: '棄1抽1+ATP', endTurn: '結束回合',
         handEmpty: '細胞核手牌為空，等待下回合複製！', free: '免費',
         dormant: '休眠期 (G0)', inactive: '未進入週期',
         mitosisLbl: '有絲 (2n→2n)', meiosisLbl: '減數 (2n→1n)', turnSuffix: ' 的回合',
@@ -518,10 +518,10 @@ const UI_TEXT = {
         marketHint: 'Draft: 1 Action (Max 8)', flushBtn: '⚡ Flush (1 ATP)',
         logTitle: 'Cellular Battle & Molecular Log', tipHint: 'Tap i on any card for cytology science',
         lab: 'Nucleus Command', actions: 'Act',
-        cycleMode: '🔄 Pick 1 card in Hand to discard & draw 1', cancel: 'Cancel',
+        cycleMode: '🔄 Pick 1 card in Hand to discard, draw 1 & gain +1 ATP', cancel: 'Cancel',
         quizBtn: '🔬 Bio-Quiz', quizSub: '+1 ATP/MPF', quizDone: 'Done',
-        synthBtn: '🧬 Synthesize', synthSub: '2 ATP Next',
-        cycleBtn: '🔄 Cycle', cycleSub: 'Pick 1 (1 Act)', endTurn: 'End Turn',
+        synthBtn: '🧬 Synthesize', synthSub: '1 ATP Next',
+        cycleBtn: '🔄 Recycle', cycleSub: 'Draw1+1ATP', endTurn: 'End Turn',
         handEmpty: 'Hand Nucleus empty. End turn to replicate!', free: 'FREE',
         dormant: 'Dormant (G0)', inactive: 'Inactive',
         mitosisLbl: 'Mitosis (2n→2n)', meiosisLbl: 'Meiosis (2n→1n)', turnSuffix: "'S TURN",
@@ -551,25 +551,25 @@ const UI_TEXT = {
     }
 };
 
-// ===================== 101-CARD BILINGUAL LIBRARY (21 UNIQUE MANGA ARTWORKS) =====================
+// ===================== 100-CARD REBALANCED BILINGUAL LIBRARY (21 UNIQUE MANGA ARTWORKS) =====================
 const CARD_LIBRARY = {
-    ATP: { id: 'ATP', img: 'assets/card_atp.jpg', type: 'resource', resource: 'atp', val: 1, emoji: '⚡', qty: 16,
+    ATP: { id: 'ATP', img: 'assets/card_atp.jpg', type: 'resource', resource: 'atp', val: 1, emoji: '⚡', qty: 21,
         name: { zh: 'ATP 能量', en: 'ATP Energy' }, desc: { zh: '+1 ATP 存入資源池。', en: '+1 ATP to Cell Pool.' },
         science: { zh: '三磷酸腺苷（ATP）是細胞的熱力學通用貨幣。解旋酶、驅動蛋白（Kinesin）與動力蛋白（Dynein）皆需水解 ATP（ΔG°′ ≈ -30.5 kJ/mol）驅動 DNA 複製與染色體牽引。', en: 'ATP is the thermodynamic currency of the cell. Helicases, kinesins, and dyneins hydrolyze ATP (ΔG°′ ≈ -30.5 kJ/mol) to power DNA replication and chromosome traction.' },
         style: 'border-amber-500/70 hover:border-amber-300 bg-amber-950/40 text-amber-100' },
-    CHROMATID: { id: 'CHROMATID', img: 'assets/card_chromatid.jpg', type: 'resource', resource: 'chromatid', val: 1, emoji: '🧬', qty: 14,
+    CHROMATID: { id: 'CHROMATID', img: 'assets/card_chromatid.jpg', type: 'resource', resource: 'chromatid', val: 1, emoji: '🧬', qty: 6,
         name: { zh: '雙染色單體', en: 'Chromatid Duplet' }, desc: { zh: '+1 染色單體存入資源池。', en: '+1 Chromatid to Pool.' },
         science: { zh: 'S 期半保留複製後，每條染色體由兩條基因相同的姊妹染色單體組成，在著絲粒處由黏連蛋白（Cohesin）環緊扣，直至後期被分離酶切斷。', en: 'After S-phase semiconservative replication, each chromosome consists of two identical sister chromatids held together by Cohesin rings until Anaphase.' },
         style: 'border-cyan-500/70 hover:border-cyan-300 bg-cyan-950/40 text-cyan-100' },
-    SPINDLE: { id: 'SPINDLE', img: 'assets/card_spindle.jpg', type: 'resource', resource: 'spindle', val: 1, emoji: '🕸️', qty: 12,
+    SPINDLE: { id: 'SPINDLE', img: 'assets/card_spindle.jpg', type: 'resource', resource: 'spindle', val: 1, emoji: '🕸️', qty: 9,
         name: { zh: '微管紡錘絲', en: 'Spindle Fibers' }, desc: { zh: '+1 紡錘絲存入資源池。', en: '+1 Spindle to Pool.' },
         science: { zh: '由 α/β-微管蛋白二聚體聚合而成的動態纜線，自中心體（MTOC）放射而出，附著於染色體動粒（Kinetochore）以建立雙極張力。', en: 'Dynamic microtubules polymerized from α/β-tubulin dimers radiating from centrosomes (MTOCs) to grip kinetochores and generate bipolar tension.' },
         style: 'border-emerald-500/70 hover:border-emerald-300 bg-emerald-950/40 text-emerald-100' },
-    INTERPHASE: { id: 'INTERPHASE', img: 'assets/card_interphase.jpg', type: 'phase', phase: 'Interphase', cost: { atp: 1 }, emoji: '⚪', qty: 6,
+    INTERPHASE: { id: 'INTERPHASE', img: 'assets/card_interphase.jpg', type: 'phase', phase: 'Interphase', cost: { atp: 1 }, emoji: '⚪', qty: 9,
         name: { zh: '間期 (S期)', en: 'Interphase (S)' }, desc: { zh: '啟動週期，抉擇有絲/減數。', en: 'Start cycle. Pick track.' },
         science: { zh: '合成期（S-Phase）中，解旋酶與 DNA 聚合酶複製約 30 億對鹼基對，使 DNA 含量由 2C 倍增至 4C（染色體數維持 2n）。', en: 'During Synthesis (S) phase, helicases and DNA polymerases duplicate ~3 billion bp, doubling DNA content from 2C to 4C while ploidy stays 2n.' },
         style: 'border-violet-500/75 hover:border-violet-300 bg-violet-950/45 text-violet-100' },
-    PROPHASE: { id: 'PROPHASE', img: 'assets/card_prophase.jpg', type: 'phase', track: 'mitosis', phase: 'Prophase', cost: { atp: 1, chromatid: 1 }, emoji: '🟡', qty: 4,
+    PROPHASE: { id: 'PROPHASE', img: 'assets/card_prophase.jpg', type: 'phase', track: 'mitosis', phase: 'Prophase', cost: { atp: 1, chromatid: 1 }, emoji: '🟡', qty: 3,
         name: { zh: '有絲前期', en: 'Prophase' }, desc: { zh: '染色質濃縮，核膜解體。', en: 'Condense; envelope breaks.' },
         science: { zh: 'Cyclin B-Cdk1 (MPF) 磷酸化凝縮蛋白（Condensin）壓縮染色質成 X 型染色體，核纖層解體，中心體移向兩極。', en: 'Cyclin B-Cdk1 (MPF) activates Condensin to compact chromatin into X-chromosomes while nuclear lamina disassembles.' },
         style: 'border-indigo-500/70 hover:border-indigo-300 bg-indigo-950/40 text-indigo-100' },
@@ -589,31 +589,31 @@ const CARD_LIBRARY = {
         name: { zh: '減數前期 I', en: 'Prophase I' }, desc: { zh: '聯會互換！偷對手 1 牌。', en: 'Crossing Over! Steal 1.' },
         science: { zh: '同源染色體形成聯會複合體與四分體，非姊妹染色單體在交叉點（Chiasmata）互換基因片段（A/a × B/b 重組）！', en: 'Homologous chromosomes synapse into tetrads and swap segments at chiasmata via Crossing Over, creating recombinant alleles!' },
         style: 'border-indigo-500/70 hover:border-indigo-300 bg-indigo-950/40 text-indigo-100' },
-    METAPHASE_I: { id: 'METAPHASE_I', img: 'assets/card_metaphase_i.jpg', type: 'phase', track: 'meiosis', phase: 'Metaphase I', cost: { atp: 1, spindle: 1 }, emoji: '🟢', qty: 2,
+    METAPHASE_I: { id: 'METAPHASE_I', img: 'assets/card_metaphase_i.jpg', type: 'phase', track: 'meiosis', phase: 'Metaphase I', cost: { atp: 1, spindle: 1 }, emoji: '🟢', qty: 3,
         name: { zh: '減數中期 I', en: 'Metaphase I' }, desc: { zh: '同源四分體成對排上赤道。', en: 'Tetrads align at plate.' },
         science: { zh: '23 對同源四分體獨立隨機排列於赤道板兩側，單靠獨立分配律即可產生 2^23（超過 838 萬種）配子組合。', en: 'Independent assortment of 23 homologous tetrads along the equator generates 2^23 (>8.38 million) gamete combinations.' },
         style: 'border-teal-500/70 hover:border-teal-300 bg-teal-950/40 text-teal-100' },
-    ANAPHASE_I: { id: 'ANAPHASE_I', img: 'assets/card_anaphase_i.jpg', type: 'phase', track: 'meiosis', phase: 'Anaphase I', cost: { atp: 2, spindle: 1 }, emoji: '🔵', qty: 2,
+    ANAPHASE_I: { id: 'ANAPHASE_I', img: 'assets/card_anaphase_i.jpg', type: 'phase', track: 'meiosis', phase: 'Anaphase I', cost: { atp: 2, spindle: 1 }, emoji: '🔵', qty: 3,
         name: { zh: '減數後期 I', en: 'Anaphase I' }, desc: { zh: '同源分離（2n→1n 減半）。', en: 'Homologs split (2n→1n).' },
         science: { zh: '臂部黏連蛋白被切斷使同源染色體分離，但著絲粒受守護蛋白（Shugoshin）保護，姊妹單體仍相連。', en: 'Arm cohesin is cleaved to separate homologs while Shugoshin protects centromeric cohesin, halving ploidy 2n→1n.' },
         style: 'border-pink-500/70 hover:border-pink-300 bg-pink-950/40 text-pink-100' },
-    TELOPHASE_I: { id: 'TELOPHASE_I', img: 'assets/card_telophase_i.jpg', type: 'phase', track: 'meiosis', phase: 'Telophase I', cost: { atp: 1 }, emoji: '🟣', qty: 2,
+    TELOPHASE_I: { id: 'TELOPHASE_I', img: 'assets/card_telophase_i.jpg', type: 'phase', track: 'meiosis', phase: 'Telophase I', cost: { atp: 1 }, emoji: '🟣', qty: 3,
         name: { zh: '減數末期 I', en: 'Telophase I' }, desc: { zh: '完成第一次減數 (1n/2C)。', en: 'First division done (1n/2C).' },
         science: { zh: '形成兩個單倍體次級生殖細胞（1n/2C）。兩次分裂之間的間裂期（Interkinesis）絕不進行 DNA 複製！', en: 'Forms two haploid secondary cells (1n/2C). Crucially, NO DNA replication occurs during interkinesis.' },
         style: 'border-purple-500/70 hover:border-purple-300 bg-purple-950/40 text-purple-100' },
-    PROPHASE_II: { id: 'PROPHASE_II', img: 'assets/card_prophase_ii.jpg', type: 'phase', track: 'meiosis', phase: 'Prophase II', cost: { atp: 1 }, emoji: '🟡', qty: 2,
+    PROPHASE_II: { id: 'PROPHASE_II', img: 'assets/card_prophase_ii.jpg', type: 'phase', track: 'meiosis', phase: 'Prophase II', cost: { atp: 1 }, emoji: '🟡', qty: 3,
         name: { zh: '減數前期 II', en: 'Prophase II' }, desc: { zh: '無需再複製，雙細胞濃縮。', en: 'No S-phase; dual condense.' },
         science: { zh: '間裂期不複製 DNA，故本階段無需消耗雙染色單體，兩個單倍體次級細胞同步重組紡錘體。', en: 'No S-phase occurs before Meiosis II (0 Chromatid cost); both haploid secondary cells assemble fresh spindles.' },
         style: 'border-indigo-400/70 hover:border-indigo-300 bg-indigo-950/45 text-indigo-200' },
-    METAPHASE_II: { id: 'METAPHASE_II', img: 'assets/card_metaphase_ii.jpg', type: 'phase', track: 'meiosis', phase: 'Metaphase II', cost: { atp: 1, spindle: 1 }, emoji: '🟢', qty: 2,
+    METAPHASE_II: { id: 'METAPHASE_II', img: 'assets/card_metaphase_ii.jpg', type: 'phase', track: 'meiosis', phase: 'Metaphase II', cost: { atp: 1, spindle: 1 }, emoji: '🟢', qty: 3,
         name: { zh: '減數中期 II', en: 'Metaphase II' }, desc: { zh: '單倍體染色體獨立排列。', en: 'Haploids align singly.' },
         science: { zh: '兩細胞內單倍體染色體排上赤道板；因前期 I 互換，此時兩條姊妹染色單體基因序列已不再相同。', en: 'Individual haploid chromosomes align in both cells; due to Prophase I crossing over, sister chromatids are genetically distinct.' },
         style: 'border-teal-400/70 hover:border-teal-300 bg-teal-950/45 text-teal-200' },
-    ANAPHASE_II: { id: 'ANAPHASE_II', img: 'assets/card_anaphase_ii.jpg', type: 'phase', track: 'meiosis', phase: 'Anaphase II', cost: { atp: 2, spindle: 1 }, emoji: '🔵', qty: 2,
+    ANAPHASE_II: { id: 'ANAPHASE_II', img: 'assets/card_anaphase_ii.jpg', type: 'phase', track: 'meiosis', phase: 'Anaphase II', cost: { atp: 2, spindle: 1 }, emoji: '🔵', qty: 3,
         name: { zh: '減數後期 II', en: 'Anaphase II' }, desc: { zh: '著絲粒分裂，單體拉向四極。', en: 'Centromeres split to 4 poles.' },
         science: { zh: '著絲粒黏連蛋白最終被分離酶切斷，重組後的姊妹染色單體徹底分離移向四個細胞極點。', en: 'Centromeric cohesin is cleaved by Separase, separating recombinant sister chromatids toward four poles.' },
         style: 'border-pink-400/70 hover:border-pink-300 bg-pink-950/45 text-pink-200' },
-    TELOPHASE_II: { id: 'TELOPHASE_II', img: 'assets/card_telophase_ii.jpg', type: 'phase', track: 'meiosis', phase: 'Telophase II', cost: { atp: 1 }, emoji: '👑', qty: 2,
+    TELOPHASE_II: { id: 'TELOPHASE_II', img: 'assets/card_telophase_ii.jpg', type: 'phase', track: 'meiosis', phase: 'Telophase II', cost: { atp: 1 }, emoji: '👑', qty: 3,
         name: { zh: '減數末期 II', en: 'Telophase II' }, desc: { zh: '4 個獨特配子 (1n/1C)！勝！', en: '4 unique gametes! WIN!' },
         science: { zh: '誕生 4 個基因各異的單倍體配子（1n/1C），透過基因重組打破穆勒氏棘輪，成就演化韌性。', en: 'Yields 4 genetically unique haploid (1n/1C) gametes—counteracting Muller’s Ratchet for evolutionary resilience.' },
         style: 'border-rose-400/80 hover:border-rose-300 bg-rose-950/50 text-rose-100' },
@@ -621,19 +621,19 @@ const CARD_LIBRARY = {
         name: { zh: 'DNA 聚合酶', en: 'DNA Polymerase' }, desc: { zh: '催化加速：立即抽 2 張牌。', en: 'Catalyst: Draw 2 cards.' },
         science: { zh: '真核 Pol δ / ε 以 5′→3′ 合成新鏈並具 3′→5′ 外切酶校對活性，將錯誤率壓低至約十億分之一。', en: 'Eukaryotic Pol δ / ε synthesize DNA 5′→3′ with 3′→5′ exonuclease proofreading (~10^-9 error rate).' },
         style: 'border-sky-400/75 hover:border-sky-300 bg-sky-950/45 text-sky-100' },
-    NONDISJUNCTION: { id: 'NONDISJUNCTION', img: 'assets/card_nondisjunction.jpg', type: 'action', action: 'attack_phase', emoji: '⚠️', qty: 4,
+    NONDISJUNCTION: { id: 'NONDISJUNCTION', img: 'assets/card_nondisjunction.jpg', type: 'action', action: 'attack_phase', emoji: '⚠️', qty: 3,
         name: { zh: '染色體不分離', en: 'Nondisjunction' }, desc: { zh: '對手退 1 階並陷入 2n+1 異常！', en: 'Rival regresses 1 & 2n+1!' },
         science: { zh: '後期染色體未能正常拉開導致非整倍體異常（Aneuploidy），如唐氏症（21 號三體症）或透納氏症（45, X）。', en: 'Failure of chromosomes to segregate in Anaphase causes Aneuploidy (e.g., Trisomy 21 or Turner syndrome 45, X).' },
         style: 'border-red-500/80 hover:border-red-300 bg-red-950/50 text-red-100' },
-    SPINDLE_TOXIN: { id: 'SPINDLE_TOXIN', img: 'assets/card_spindle_toxin.jpg', type: 'action', action: 'attack_spindle', emoji: '☣️', qty: 4,
+    SPINDLE_TOXIN: { id: 'SPINDLE_TOXIN', img: 'assets/card_spindle_toxin.jpg', type: 'action', action: 'attack_spindle', emoji: '☣️', qty: 3,
         name: { zh: '紡錘體毒素', en: 'Spindle Toxin' }, desc: { zh: '秋水仙素：清空對手紡錘絲！', en: 'Colchicine: Wipe Spindles!' },
         science: { zh: '秋水仙素（Colchicine）或長春花鹼結合微管蛋白二聚體阻斷聚合；紫杉醇過度穩定微管，皆使細胞停滯於中期。', en: 'Colchicine & Vinblastine block tubulin polymerization (Paclitaxel hyper-stabilizes it), arresting cells in Metaphase.' },
         style: 'border-orange-500/80 hover:border-orange-300 bg-orange-950/50 text-orange-100' },
-    CARCINOGEN: { id: 'CARCINOGEN', img: 'assets/card_carcinogen.jpg', type: 'action', action: 'attack_resources', emoji: '💀', qty: 4,
+    CARCINOGEN: { id: 'CARCINOGEN', img: 'assets/card_carcinogen.jpg', type: 'action', action: 'attack_resources', emoji: '💀', qty: 3,
         name: { zh: '致癌物誘變', en: 'Carcinogen Mutate' }, desc: { zh: '扣除對手 1 染色單體與 1 ATP。', en: 'Strip 1 Chromatid & 1 ATP.' },
         science: { zh: '致癌物與紫外線誘發 DNA 雙鏈斷裂與加合物，耗損修復用 ATP；若 TP53 等抑癌基因受損則引發癌變。', en: 'Carcinogens and UV inflict DNA double-strand breaks and adducts, draining repair ATP and risking TP53 mutation.' },
         style: 'border-rose-500/80 hover:border-rose-300 bg-rose-950/50 text-rose-100' },
-    CHECKPOINT: { id: 'CHECKPOINT', img: 'assets/card_checkpoint.jpg', type: 'action', action: 'defend', emoji: '🛡️', qty: 6,
+    CHECKPOINT: { id: 'CHECKPOINT', img: 'assets/card_checkpoint.jpg', type: 'action', action: 'defend', emoji: '🛡️', qty: 5,
         name: { zh: 'G2 檢查點守衛', en: 'G2 Checkpoint Guard' }, desc: { zh: '留手牌自動攔截並二擇一反擊！', en: 'Auto-block + Counter choice!' },
         science: { zh: 'ATM/ATR 偵測 DNA 損傷並活化 p53/p21 暫停 Cyclin B-Cdk1，啟動修復或凋亡（Apoptosis）以守護基因組。', en: 'ATM/ATR sense DNA damage, activating p53/p21 to halt Cyclin B-Cdk1 for repair or Apoptosis.' },
         style: 'border-lime-400/80 hover:border-lime-300 bg-lime-950/45 text-lime-100' }
@@ -850,7 +850,7 @@ let state = {
     players: [], deck: [], discard: [], market: [],
     turnIndex: 0, cycleCount: 1, actionsLeft: 2,
     attackTargetPendingCard: null, cycleMode: false,
-    quizUsedThisTurn: false, usedQuizIndices: [], gameOver: false,
+    quizUsedThisTurn: false, synthUsedThisTurn: false, usedQuizIndices: [], gameOver: false,
     xp: 0, pendingG2: null,
     stats: { quizCorrect: 0, quizTotal: 0, blocks: 0, mpfBursts: 0 }
 };
@@ -975,6 +975,7 @@ function initGame() {
     state.attackTargetPendingCard = null;
     state.cycleMode = false;
     state.quizUsedThisTurn = false;
+    state.synthUsedThisTurn = false;
     state.usedQuizIndices = [];
     state.gameOver = false;
     state.xp = 0;
@@ -993,13 +994,13 @@ function initGame() {
         crossedOver: false,
         aneuploid: false,
         cHistory: [2],
-        resources: { atp: 0, chromatid: 0, spindle: 0 },
+        resources: { atp: 1, chromatid: 0, spindle: 0 },
         hand: []
     }));
 
     state.players.forEach(p => { for (let i = 0; i < 5; i++) p.hand.push(drawCardFromDeck()); });
     document.getElementById('log-feed').innerHTML = '';
-    logMessage(currentLang === 'zh' ? '🧬 101 張基因庫就緒！累積資源、啟動間期 (S期)，準備迎戰每 3 週期的環境突變風暴！' : '🧬 101-card deck ready! Play Interphase (S) & brace for Environmental Storms every 3 cycles!', 'text-cyan-300 font-bold');
+    logMessage(currentLang === 'zh' ? '🧬 100 張精調基因庫就緒！開局自帶 1 ⚡ATP，累積資源、啟動間期 (S期)，準備迎戰每 3 週期的環境突變風暴！' : '🧬 100-card rebalanced deck ready! Start with 1 ⚡ATP — Play Interphase (S) & brace for Environmental Storms every 3 cycles!', 'text-cyan-300 font-bold');
     startTurn();
 }
 
@@ -1159,6 +1160,7 @@ function beginHumanTurnExecution() {
     state.actionsLeft = 2;
     state.cycleMode = false;
     state.quizUsedThisTurn = false;
+    state.synthUsedThisTurn = false;
     if (p.hand.length < 8) p.hand.push(drawCardFromDeck());
     if (p.hand.length < 8) p.hand.push(drawCardFromDeck());
     playSound('draw');
@@ -1225,9 +1227,9 @@ function chargeMPF(player) {
 // ===================== TARGETED SYNTHESIS (2 ATP ANTI-BRICK) =====================
 function targetedSynthesis() {
     const p = getActiveHumanPlayer();
-    if (p.isAI || state.gameOver) return;
-    if (p.resources.atp < 2) {
-        logMessage(currentLang === 'zh' ? '⚠️ 定向分化需要 2 點 ATP！' : '⚠️ Targeted Synthesis requires 2 ATP!', 'text-amber-400');
+    if (p.isAI || state.gameOver || state.synthUsedThisTurn) return;
+    if (p.resources.atp < 1) {
+        logMessage(currentLang === 'zh' ? '⚠️ 定向分化需要 1 點 ATP！' : '⚠️ Targeted Synthesis requires 1 ATP!', 'text-amber-400');
         return;
     }
     if (p.hand.length >= 8) {
@@ -1243,12 +1245,13 @@ function targetedSynthesis() {
         if (!found) return;
         targetCardId = found.id;
     }
-    p.resources.atp -= 2;
+    p.resources.atp -= 1;
+    state.synthUsedThisTurn = true;
     const synthCard = { ...CARD_LIBRARY[targetCardId], uid: `SYNTH_${Date.now()}` };
     p.hand.push(synthCard);
     playSound('play_phase');
-    triggerCutIn(synthCard.img, 'TARGETED SYNTHESIS • -2 ATP', currentLang === 'zh' ? `定向分化：${synthCard.name.zh}` : `Synthesized: ${synthCard.name.en}`, currentLang === 'zh' ? '精準鎖定下一階段基因卡！' : 'Next sequential phase card synthesized!');
-    logMessage(currentLang === 'zh' ? `🧬 消耗 2 ATP 定向分化獲得 <strong>${synthCard.name.zh}</strong>（0 行動點）！` : `🧬 Synthesized <strong>${synthCard.name.en}</strong> (-2 ATP, 0 Actions)!`, 'text-violet-300 font-bold');
+    triggerCutIn(synthCard.img, 'TARGETED SYNTHESIS • -1 ATP', currentLang === 'zh' ? `定向分化：${synthCard.name.zh}` : `Synthesized: ${synthCard.name.en}`, currentLang === 'zh' ? '精準鎖定下一階段基因卡！' : 'Next sequential phase card synthesized!');
+    logMessage(currentLang === 'zh' ? `🧬 消耗 1 ATP 定向分化獲得 <strong>${synthCard.name.zh}</strong>（0 行動點）！` : `🧬 Synthesized <strong>${synthCard.name.en}</strong> (-1 ATP, 0 Actions)!`, 'text-violet-300 font-bold');
     updateUI();
 }
 
@@ -1388,7 +1391,7 @@ function updateUI() {
     document.getElementById('quiz-btn').classList.toggle('opacity-45', qDis);
     document.getElementById('lbl-quiz-sub').innerText = state.quizUsedThisTurn ? t.quizDone : t.quizSub;
 
-    const sDis = !humanTurn || viewingP.resources.atp < 2 || viewingP.hand.length >= 8;
+    const sDis = !humanTurn || state.synthUsedThisTurn || viewingP.resources.atp < 1 || viewingP.hand.length >= 8;
     document.getElementById('synth-btn').disabled = sDis;
     document.getElementById('synth-btn').classList.toggle('opacity-45', sDis);
 }
@@ -1472,9 +1475,10 @@ function executeCardPlay(handIndex) {
         if (card.id === 'POLYMERASE') {
             if (player.hand.length < 8) player.hand.push(drawCardFromDeck());
             if (player.hand.length < 8) player.hand.push(drawCardFromDeck());
+            player.resources.atp += 1;
             playSound('draw');
             triggerCutIn(card.img, 'CATALYTIC ENZYME • 5′➔3′', card.name[currentLang], card.desc[currentLang]);
-            logMessage(currentLang === 'zh' ? `🧪 <strong>DNA 聚合酶</strong>抽取 2 張牌！` : `🧪 <strong>DNA Polymerase</strong> drew 2 cards!`, 'text-sky-300');
+            logMessage(currentLang === 'zh' ? `🧪 <strong>DNA 聚合酶</strong>抽取 2 張牌並催化產生 <strong>+1 ⚡ATP</strong>！` : `🧪 <strong>DNA Polymerase</strong> drew 2 cards & generated <strong>+1 ⚡ATP</strong>!`, 'text-sky-300');
         } else if (card.action.startsWith('attack')) {
             state.attackTargetPendingCard = card;
             showTargetModal();
@@ -1527,10 +1531,12 @@ function cancelCycleMode() { state.cycleMode = false; updateUI(); }
 function executeCycleDiscard(handIdx) {
     const p = getActiveHumanPlayer();
     const d = p.hand.splice(handIdx, 1)[0];
-    state.discard.push(d); p.hand.push(drawCardFromDeck());
+    state.discard.push(d);
+    p.hand.push(drawCardFromDeck());
+    p.resources.atp += 1;
     state.actionsLeft--; state.cycleMode = false;
-    logMessage(currentLang === 'zh' ? `🔄 基因循環：棄置 ${d.name.zh} 並抽 1 張新牌。` : `🔄 Cycled ${d.name.en} & drew 1.`, 'text-amber-200');
-    playSound('draw'); updateUI();
+    logMessage(currentLang === 'zh' ? `🔄 細胞自噬循環：分解 ${d.name.zh} ➔ 抽 1 張牌並回收 <strong>+1 ⚡ATP</strong>！` : `🔄 Autophagy Cycle: Recycled ${d.name.en} ➔ Drew 1 & gained <strong>+1 ⚡ATP</strong>!`, 'text-amber-200');
+    playSound('play_resource'); updateUI();
 }
 
 // ===================== ATTACKS & INTERACTIVE G2 CHECKPOINT COUNTER =====================
@@ -1851,19 +1857,19 @@ function closeCardInfo() { document.getElementById('modal-card-info').classList.
 
 function openRules() {
     document.getElementById('rules-body').innerHTML = currentLang === 'zh' ? `
-        <p><strong>V2 Overdrive 核心進化：</strong>除了保留經典 101 張牌組與雙軌競速，新增四大戰術機制讓策略與教學深度全面升級！</p>
+        <p><strong>V2 Overdrive 核心進化：</strong>除了精調 100 張高流暢度牌組（大幅提升 ATP 與階段牌比率，開局自帶 1 ATP）與雙軌競速，新增四大戰術機制讓策略與教學深度全面升級！</p>
         <ul class="list-disc pl-4 space-y-1.5">
             <li><strong>🌪️ 環境突變風暴（每 3 週期）：</strong>強紫外線、秋水仙素或活性氧隨機爆發！有絲克隆線易受創，減數分裂憑基因多樣性免疫並反賺資源（真實模擬穆勒氏棘輪）。</li>
             <li><strong>⚡ MPF 超載連擊（Cyclin B-Cdk1）：</strong>推進階段或答對細胞學問答皆可累積 1 層 MPF，滿 2 層立即觸發超載，本回合免費獲得 <strong>+1 行動點</strong>！</li>
-            <li><strong>🧬 定向分化（2 ATP，0 行動點）：</strong>若卡在缺下一階段牌，花費 2 ATP 即可直接合成下一階段卡，擺脫純抽牌運氣。</li>
+            <li><strong>🧬 定向分化（1 ATP，0 行動點，每回合 1 次）：</strong>若缺下一階段牌，花費 1 ATP 即可直接合成下一階段卡；多餘雜牌亦可用「自噬循環」換取 1 張新牌 + 1 ATP！</li>
             <li><strong>🛡️ G2 檢查點二擇一反擊：</strong>遇襲自動攔截時，可自選「p53 修復抽 1 牌」或「檢疫反擊扣對手 1 ATP」！</li>
         </ul>
     ` : `
-        <p><strong>V2 Overdrive Upgrades:</strong> Built on the 101-card cytological deck with 4 strategic & educational mechanics:</p>
+        <p><strong>V2 Overdrive Upgrades:</strong> Built on a rebalanced 100-card cytological deck (higher ATP & phase density, start with 1 ATP) with 4 strategic & educational mechanics:</p>
         <ul class="list-disc pl-4 space-y-1.5">
             <li><strong>🌪️ Environmental Storms (Every 3 Cycles):</strong> UV, Colchicine, or ROS surges strike! Clonal Mitosis takes damage while diverse Meiosis cells resist & earn bonus resources (Muller’s Ratchet).</li>
             <li><strong>⚡ MPF Overdrive (Cyclin B-Cdk1):</strong> Advancing a phase or nailing a Bio-Quiz charges +1 MPF; at 2/2, gain <strong>+1 Free Action Point</strong>!</li>
-            <li><strong>🧬 Targeted Synthesis (2 ATP, 0 Actions):</strong> Never get bricked—spend 2 ATP to synthesize your exact next phase card!</li>
+            <li><strong>🧬 Targeted Synthesis (1 ATP, 0 Actions, 1×/turn):</strong> Never get bricked—spend 1 ATP to synthesize your exact next phase card, or Autophagy-Recycle dead cards for Draw 1 + 1 ATP!</li>
             <li><strong>🛡️ G2 Checkpoint Counter-Choice:</strong> When blocking an attack, choose <em>p53 Repair (+1 Card)</em> or <em>Quarantine Counter (-1 Rival ATP)</em>!</li>
         </ul>
     `;
@@ -1881,7 +1887,7 @@ function renderCodex() {
         { id: 'mitosis', zh: '有絲分裂與倍性', en: 'Mitosis & Ploidy' },
         { id: 'meiosis', zh: '減數分裂與遺傳', en: 'Meiosis & Genetics' },
         { id: 'pathology', zh: '檢查點與病理學', en: 'Checkpoints & Pathologies' },
-        { id: 'deck', zh: '101 張牌組全覽', en: '101-Card Deck' }
+        { id: 'deck', zh: '100 張牌組全覽', en: '100-Card Deck' }
     ];
     document.getElementById('codex-tabs').innerHTML = tabs.map(tb => `
         <button onclick="openEncyclopedia('${tb.id}')" class="px-3 py-1 rounded-lg text-[11px] font-bold border ${activeCodexTab === tb.id ? 'bg-cyan-400 text-slate-950 border-cyan-300' : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-cyan-400'}">${tb[currentLang]}</button>
