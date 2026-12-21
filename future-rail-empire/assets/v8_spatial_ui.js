@@ -1027,7 +1027,7 @@
   if (!document.getElementById('v20-futuristic-ui-js')) {
     const sc = document.createElement('script');
     sc.id = 'v20-futuristic-ui-js';
-    sc.src = 'assets/v20_futuristic_hsr_ui.js?v=20';
+    sc.src = 'assets/v20_futuristic_hsr_ui.js?v=20.1';
     document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
   }
 })();
@@ -1078,7 +1078,7 @@
   if (!document.getElementById('v23-tracks-rd-js')) {
     const sc = document.createElement('script');
     sc.id = 'v23-tracks-rd-js';
-    sc.src = 'assets/v23_tracks_rd_airbattle.js?v=23';
+    sc.src = 'assets/v23_tracks_rd_airbattle.js?v=23.1';
     document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
   }
 })();

@@ -36,6 +36,7 @@
       const candidates = header.querySelectorAll('div, span, h1');
       for (const el of candidates) {
         if (el.closest('button') || el.closest('a') || el.closest('select')) continue;
+        if (el.querySelector('#hud-era-label') || el.id === 'hud-era-label') continue;
         const txt = (el.textContent || '').trim();
         if (txt.includes('歐亞鐵道調度局') && txt.length < 48) {
           el.innerHTML = `

@@ -798,7 +798,17 @@
     targetGroup.prepend(btnRd);
   }
 
+  function ensureCriticalHudNodes() {
+    if (!document.getElementById('hud-era-label')) {
+      const sp = document.createElement('span');
+      sp.id = 'hud-era-label';
+      sp.style.display = 'none';
+      document.body.appendChild(sp);
+    }
+  }
+
   function initV23() {
+    ensureCriticalHudNodes();
     syncSpecsAndFleet();
     enhanceBuildPanel();
     mountHeaderButtons();
@@ -819,6 +829,7 @@
 
   // Periodic sync: track speeds, build preview text, upgrader dropdown
   setInterval(() => {
+    ensureCriticalHudNodes();
     syncSpecsAndFleet();
     enhanceBuildPanel();
     mountHeaderButtons();
