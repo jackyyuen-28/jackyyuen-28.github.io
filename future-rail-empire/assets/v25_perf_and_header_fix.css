@@ -34,10 +34,9 @@ body.v25-header-fixed.v20-hsr-ui header {
   align-items: center !important;
   justify-content: space-between !important;
   flex-wrap: nowrap !important;
-  overflow-x: auto !important;
-  overflow-y: hidden !important;
+  overflow: visible !important;
   scrollbar-width: none !important;
-  z-index: 45 !important;
+  z-index: 60 !important;
 }
 body.v25-header-fixed header::-webkit-scrollbar {
   display: none;
@@ -214,4 +213,11 @@ body.v25-header-fixed header > div:last-child {
   border-color: rgba(148, 163, 184, 0.35);
   background: rgba(30, 41, 59, 0.75);
   color: #94a3b8;
+}
+
+/* Ensure Header Dropdowns (⚙️ 系統 & 🔭 全圖) Always Float Cleanly Above Feature Dock */
+body.v25-header-fixed .v20-sys-menu,
+body.v25-header-fixed .v14-continent-menu,
+body.v25-header-fixed .v14-more-menu {
+  z-index: 9999 !important;
 }

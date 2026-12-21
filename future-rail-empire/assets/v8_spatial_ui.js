@@ -1106,7 +1106,7 @@
     const lk = document.createElement('link');
     lk.id = 'v25-perf-header-css';
     lk.rel = 'stylesheet';
-    lk.href = 'assets/v25_perf_and_header_fix.css?v=25';
+    lk.href = 'assets/v25_perf_and_header_fix.css?v=25.1';
     document.head.appendChild(lk);
   }
   if (!document.getElementById('v25-perf-header-js')) {
