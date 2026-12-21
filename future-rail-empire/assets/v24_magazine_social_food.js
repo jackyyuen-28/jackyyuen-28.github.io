@@ -111,7 +111,7 @@
     },
     {
       id: 'istanbul_kebab',
-      cityRegex: /伊斯坦堡|安卡拉|杜拜|利雅德|開羅|istanbul|dubai|riyadh|cairo|w_ist|w_dxb|w_ruh|w_cai/i,
+      cityRegex: /istanbul|ankara|izmir|athens|伊斯坦堡|安卡拉|雅典|土耳其/i,
       region: 'seasia',
       station: '伊斯坦堡博斯普魯斯樞紐 · 歐亞絲路',
       title: '奧斯曼炭烤羊排藏紅花飯與果仁蜜餅',
@@ -141,6 +141,117 @@
       img: 'assets/v24/foods/food_sydney_barramundi.webp',
       desc: '南半球海濱高鐵獨有的陽光 Brunch：外皮煎至香脆的澳洲盲鰽魚配檸檬桃金孃時蔬、牛油果酸種麵包，再附上一杯絲滑拉花澳白咖啡（Flat White）。',
       tip: '💡 賞味貼士：列車沿太平洋藍岸懸崖疾馳時，來一杯熱騰騰澳白最能體驗澳洲慢活。'
+    }
+,
+    {
+      id: 'rome_frecciarossa_truffle',
+      region: 'europe',
+      cityRegex: /rome|roma|milan|milano|florence|venice|羅馬|米蘭|佛羅倫斯|威尼斯|義大利|意大利/i,
+      station: '羅馬特米尼／米蘭中央站 · Frecciarossa 1000',
+      title: '紅箭行政艙托斯卡納黑松露手工意粉',
+      sub: '現刨翁布里亞黑松露 · 義式濃縮咖啡 · 酸種麵包',
+      img: 'assets/v24/foods/food_rome_frecciarossa_truffle.webp',
+      desc: '在時速 360 公里掠過托斯卡納丘陵的紅箭行政車廂內，主廚現刨當季黑松露於手切細蛋麵之上，配搭金黃油脂豐厚的義式濃縮，將文藝復興半島的餐桌搬上鐵軌。',
+      tip: '💡 賞味貼士：從羅馬北上佛羅倫斯與米蘭僅需 1.5–2.5 小時，建議一上車即點餐。'
+    },
+    {
+      id: 'zurich_glacier_fondue',
+      region: 'europe',
+      cityRegex: /zurich|geneva|bern|basel|alps|蘇黎世|日內瓦|伯恩|瑞士|阿爾卑斯/i,
+      station: '蘇黎世中央站 · 阿爾卑斯冰河全景列車',
+      title: '阿爾卑斯全景餐車格呂耶爾芝士火鍋',
+      sub: '陳年格呂耶爾與埃文達芝士 · 風乾牛肉 · 瓦萊白酒',
+      img: 'assets/v24/foods/food_zurich_glacier_fondue.webp',
+      desc: '車窗外是銀裝素裹的阿爾卑斯冰川與松林，桌上的紅陶鍋正咕嘟冒泡；用長叉蘸起濃郁拉絲的瑞士芝士配搭風乾高山牛肉，是歐洲最夢幻的冬日鐵道儀式。',
+      tip: '💡 賞味貼士：配一杯微冰的瑞士白葡萄酒解膩，切忌喝冰水。'
+    },
+    {
+      id: 'london_afternoon_tea',
+      region: 'europe',
+      cityRegex: /london|edinburgh|manchester|倫敦|愛丁堡|英國/i,
+      station: '倫敦聖潘克拉斯國際站 · 歐洲之星頭等艙',
+      title: '聖潘克拉斯普爾曼三層英式下午茶',
+      sub: '現烤司康配凝脂奶油 · 煙燻三文魚三文治 · 伯爵茶',
+      img: 'assets/v24/foods/food_london_afternoon_tea.webp',
+      desc: '承襲維多利亞時代普爾曼豪華餐車傳統，由制服侍應生在窗邊斟上熱氣騰騰的伯爵紅茶，三層銀架整齊陳列青瓜與煙燻三文魚三文治、溫熱司康與手工果醬。',
+      tip: '💡 賞味貼士：穿越英法海峽隧道前點上一套，抵達巴黎北站前剛好細味完畢。'
+    },
+    {
+      id: 'mumbai_rajdhani_thali',
+      region: 'mea',
+      cityRegex: /mumbai|delhi|bengaluru|chennai|kolkata|孟買|德里|新德里|班加羅爾|印度/i,
+      station: '孟買 CSMT／新德里站 · 致敬印度號高鐵',
+      title: '皇家黃銅塔利全席與陶杯香料奶茶',
+      sub: '藏紅花印度香飯 · 蒜香烤餅 · 四色咖喱 · Kulhad 奶茶',
+      img: 'assets/v24/foods/food_mumbai_rajdhani_thali.webp',
+      desc: '亮澤黃銅大圓盤上齊集北印奶油芝士咖喱、慢燉扁豆、藏紅花香料飯、現烤蒜香饢餅與甜奶球，再以紅泥素燒陶杯奉上剛煮沸的肉桂小荳蔻瑪薩拉奶茶。',
+      tip: '💡 賞味貼士：紅泥陶杯會為熱奶茶添上獨特大地幽香，黃昏穿越德干高原時享用最為醉人。'
+    },
+    {
+      id: 'dubai_maglev_saffron',
+      region: 'mea',
+      cityRegex: /dubai|abu dhabi|riyadh|doha|jeddah|杜拜|迪拜|阿布達比|利雅德|多哈|沙特|中東/i,
+      station: '杜拜沙漠超高速綠洲站 · 海灣真空磁浮',
+      title: '海灣真空磁浮頭等藏紅花烤羊腿飯',
+      sub: '慢烤香料羊膝 · 椰棗 · 黃金壺小荳蔻阿拉伯咖啡',
+      img: 'assets/v24/foods/food_dubai_maglev_saffron.webp',
+      desc: '在穿越阿拉伯金黃沙海的 1,200 km/h 真空管道頭等艙，品嚐以藏紅花與烤杏仁鋪面的傳統 Machboos 羊肉飯，並由金黃阿拉伯長嘴壺注入清香微苦的 Gahwa 咖啡。',
+      tip: '💡 賞味貼士：先吃一顆飽滿的帝王椰棗再啜飲阿拉伯咖啡，甘甜與香料層次瞬間綻放。'
+    },
+    {
+      id: 'cairo_nile_koshari',
+      region: 'africa',
+      cityRegex: /cairo|alexandria|casablanca|tanger|marrakech|開羅|亞歷山大|卡薩布蘭卡|埃及|摩洛哥/i,
+      station: '開羅拉美西斯站／丹吉爾 · 北非高鐵',
+      title: '尼羅河高鐵杏脯羊肉塔吉鍋與埃及庫沙里',
+      sub: '慢燉陶蓋塔吉鍋 · 酥脆洋蔥庫沙里 · 鮮泡北非薄荷茶',
+      img: 'assets/v24/foods/food_cairo_nile_koshari.webp',
+      desc: '結合摩洛哥 Al Boraq 高鐵與尼羅河高速走廊的雙城美饌：掀開尖頂陶蓋即湧出甜杏仁與慢燉羊肉香氣，配搭爽脆焦糖洋蔥庫沙里與滾燙青翠薄荷茶。',
+      tip: '💡 賞味貼士：高舉茶壺拉出泡沫的薄荷茶是北非鐵道待客的最高禮遇。'
+    },
+    {
+      id: 'capetown_blue_train',
+      region: 'africa',
+      cityRegex: /cape town|johannesburg|nairobi|lagos|開普敦|約翰內斯堡|奈羅比|南非|非洲/i,
+      station: '開普敦總站 · 傳奇藍色列車餐車',
+      title: '開普馬來香料烤肉派與南非國寶紅茶',
+      sub: '金黃焗 Bobotie · 薑黃葡萄乾飯 · 路易博士茶',
+      img: 'assets/v24/foods/food_capetown_blue_train.webp',
+      desc: '當列車沿桌山海岸懸崖緩緩加速，白桌布餐車端出剛出爐的南非國菜 Bobotie：月桂葉烘烤蛋奶頂層下藏著微甜辛香肉餡，配搭無咖啡因的琥珀色國寶紅茶。',
+      tip: '💡 賞味貼士：必配一匙南非甜杏桃果醬（Chutney），酸甜交織極具好望角風情。'
+    },
+    {
+      id: 'buenosaires_asado_empanada',
+      region: 'americas',
+      cityRegex: /buenos aires|santiago|lima|bogota|mexico|布宜諾斯艾利斯|聖地牙哥|利馬|墨西哥|阿根廷/i,
+      station: '布宜諾斯艾利斯雷蒂羅站 · 跨安第斯高速鐵路',
+      title: '安第斯雪峰炭烤牛排、黃金餡餅與瑪黛茶',
+      sub: '潘帕斯炭烤 Asado · 青醬 Chimichurri · 銀吸管瑪黛茶',
+      img: 'assets/v24/foods/food_buenosaires_asado_empanada.webp',
+      desc: '橫越終年積雪的安第斯山脈時，餐車木板奉上外焦內嫩的潘帕斯厚切炭烤牛排、兩枚手工捏花牛肉餡餅與傳統銀邊瑪黛茶壺，豪邁展現南美鐵道靈魂。',
+      tip: '💡 賞味貼士：沾滿香草蒜蓉青醬並配一杯門多薩馬爾貝克紅酒，堪稱南美鐵道絕配。'
+    },
+    {
+      id: 'rio_feijoada_pao',
+      region: 'americas',
+      cityRegex: /rio|sao paulo|brasilia|里約|聖保羅|巴西/i,
+      station: '里約熱內盧／聖保羅高鐵 · 甜麵包山快線',
+      title: '里約聖保羅高鐵陶鍋黑豆燉肉與巴西芝士球',
+      sub: '慢燉 Feijoada · 現烤 Pão de Queijo · 冰涼巴西莓碗',
+      img: 'assets/v24/foods/food_rio_feijoada_pao.webp',
+      desc: '俯瞰瓜納巴拉灣碧藍海岸線的車窗旁，端上濃香黑豆燉肉配鮮橙片與烤木薯粉，再咬開外脆內 Q 的現烤木薯芝士麵包球，最後以冰涼巴西莓碗作結。',
+      tip: '💡 賞味貼士：週三與週六班次特別供應完整陶鍋黑豆宴，是最道地的巴西節奏。'
+    },
+    {
+      id: 'vancouver_rocky_salmon',
+      region: 'americas',
+      cityRegex: /vancouver|toronto|montreal|calgary|溫哥華|多倫多|滿地可|加拿大/i,
+      station: '溫哥華太平洋中央站 · 洛磯山玻璃穹頂列車',
+      title: '洛磯山穹頂餐車楓糖香煎野生三文魚',
+      sub: '太平洋紅鮭 · 楓糖釉汁 · 香草燉飯 · 歐肯那根黑皮諾',
+      img: 'assets/v24/foods/food_vancouver_rocky_salmon.webp',
+      desc: '在 360 度玻璃拱頂下掠過翡翠冰川湖與針葉林海，主廚以魁北克純楓糖為野生太平洋三文魚刷上焦糖釉色，配搭烤蘆筍與卑詩省歐肯那根河谷黑皮諾紅酒。',
+      tip: '💡 賞味貼士：上層全景穹頂座可邊用餐邊仰望洛磯山白頭鷹盤旋。'
     }
   ];
 
@@ -222,12 +333,236 @@
   /* ------------------------------------------------------------------------
      3. Dynamic Magazine Context (Time, Season, Active Routes & Stations)
      ------------------------------------------------------------------------ */
+  const STORAGE_STAMPS = 'orbit_v24_stamps_v1';
+  const STORAGE_QUESTS = 'orbit_v24_quests_v1';
+  function loadStoredObj(key) {
+    try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function saveStoredObj(key, obj) {
+    try { localStorage.setItem(key, JSON.stringify(obj)); } catch (e) {}
+  }
+
   const v24State = {
-    activeTab: 'magazine', // 'magazine' | 'social'
+    activeTab: 'magazine', // 'magazine' | 'social' | 'stamps' | 'quests'
     foodFilter: 'all',
     socialFilter: 'all',
-    likedPosts: new Set()
+    likedPosts: new Set(),
+    stamps: loadStoredObj(STORAGE_STAMPS),
+    claimedQuests: loadStoredObj(STORAGE_QUESTS),
+    bonusPosts: []
   };
+
+  /* ------------------------------------------------------------------------
+     3B. V24 Batch 2: World Station Stamp Passport (12 Iconic Hubs)
+     ------------------------------------------------------------------------ */
+  const V24_STATION_STAMPS = [
+    { id: 'tokyo', code: 'TYO-01', city: '東京', station: '東京駅 · 東海道／超導磁浮總站', icon: '🗼', color: '#b91c1c', rot: -7, featured: true, match: /tokyo|東京|yokohama|橫濱/i, note: '紅磚丸之內站舍與超導磁浮地下大廳交匯，鐵道迷一生必蓋的起點紀念章。' },
+    { id: 'hk_wk', code: 'HKG-02', city: '香港', station: '香港西九龍站 · 廣深港高鐵', icon: '🥟', color: '#991b1b', rot: 6, featured: true, match: /hong kong|香港|west kowloon|西九龍|shenzhen|深圳|guangzhou|廣州/i, note: '流線型天幕俯瞰維港天際線，蓋章後順道在站內歎一籠熱辣辣蝦餃燒賣。' },
+    { id: 'paris', code: 'PAR-03', city: '巴黎', station: '巴黎里昂站 · TGV 黃金列車樞紐', icon: '🥐', color: '#1d4ed8', rot: -10, featured: true, match: /paris|巴黎|lyon|里昂/i, note: '百年金色鐘樓與藍色列車壁畫餐廳，歐陸高鐵黃金時代的浪漫印記。' },
+    { id: 'zurich', code: 'ZRH-04', city: '蘇黎世', station: '蘇黎世中央站 · 阿爾卑斯全景網', icon: '🏔️', color: '#0369a1', rot: 8, featured: false, match: /zurich|蘇黎世|geneva|日內瓦|bern|伯恩/i, note: '以秒計時的瑞士鐘錶級準點樞紐，通往冰河列車與雪山芝士火鍋的門戶。' },
+    { id: 'rome', code: 'ROM-05', city: '羅馬', station: '羅馬特米尼站 · 紅箭 1000 總站', icon: '🏛️', color: '#9a3412', rot: -5, featured: false, match: /rome|羅馬|milan|米蘭|florence|佛羅倫斯/i, note: '古羅馬城牆遺跡就在月台旁，現代高鐵與千年歷史同框的奇觀印章。' },
+    { id: 'mumbai', code: 'BOM-06', city: '孟買', station: '孟買 CSMT 站 · 世界遺產總站', icon: '🕌', color: '#c2410c', rot: 9, featured: false, match: /mumbai|孟買|delhi|德里|bengaluru|班加羅爾/i, note: '維多利亞哥德式圓頂與印度彩繪石雕，南亞最宏偉的鐵路宮殿印記。' },
+    { id: 'dubai', code: 'DXB-07', city: '杜拜', station: '杜拜沙漠綠洲站 · 1200km/h 真空港', icon: '🌌', color: '#b45309', rot: -8, featured: false, match: /dubai|杜拜|迪拜|riyadh|利雅德|doha|多哈|istanbul|伊斯坦堡/i, note: '鏡面穹頂與太陽能光能陣列環繞，象徵海灣超高速真空管道新紀元。' },
+    { id: 'cairo', code: 'CAI-08', city: '開羅', station: '開羅拉美西斯站 · 尼羅河高鐵', icon: '🌴', color: '#15803d', rot: 5, featured: false, match: /cairo|開羅|alexandria|亞歷山大|casablanca|卡薩布蘭卡/i, note: '阿拉伯風格拱廊與尼羅河畔棕櫚微風，北非跨國高鐵走廊的核心印記。' },
+    { id: 'capetown', code: 'CPT-09', city: '開普敦', station: '開普敦總站 · 藍色列車終點', icon: '🌊', color: '#1e3a8a', rot: -9, featured: false, match: /cape town|開普敦|johannesburg|約翰內斯堡|nairobi|奈羅比/i, note: '背靠桌山、面向好望角兩洋交匯處，南半球最具傳奇色彩的鐵道紀念章。' },
+    { id: 'buenosaires', code: 'BUE-10', city: '布宜諾斯艾利斯', station: '雷蒂羅車站 · 跨安第斯高速線', icon: '🥩', color: '#7e22ce', rot: 7, featured: false, match: /buenos aires|布宜諾斯艾利斯|santiago|聖地牙哥|rio|里約|sao paulo|聖保羅/i, note: '法式鐵藝穹頂與南美探戈風情，乘車直奔安第斯雪峰的起點紀念章。' },
+    { id: 'vancouver', code: 'YVR-11', city: '溫哥華', station: '太平洋中央站 · 洛磯山全景號', icon: '🍁', color: '#be123c', rot: -6, featured: false, match: /vancouver|溫哥華|toronto|多倫多|new york|紐約/i, note: '北太平洋岸的經典紅磚總站，見證玻璃穹頂列車駛入翡翠冰川湖的起點。' },
+    { id: 'sydney', code: 'SYD-12', city: '悉尼', station: '悉尼中央站 · 環澳高速走廊', icon: '⛵', color: '#0f766e', rot: 8, featured: false, match: /sydney|悉尼|雪梨|melbourne|墨爾本|singapore|新加坡|bangkok|曼谷/i, note: '砂岩鐘樓配搭未來感地下月台，南太平洋海岸高速鐵路的璀璨明珠。' }
+  ];
+
+  function getConnectedCityText(ctx) {
+    const names = [];
+    (ctx.lines || []).forEach(l => {
+      if (l.name) names.push(l.name);
+      (l.stops || []).forEach(sid => {
+        const c = (ctx.cities || []).find(x => x.id === sid);
+        if (c) names.push(`${c.id || ''} ${c.name || ''} ${c.en || ''}`);
+      });
+    });
+    return names.join(' ');
+  }
+
+  /* ------------------------------------------------------------------------
+     3C. V24 Batch 2: Blogger & Magazine Challenge Quests (6 Live Quests)
+     ------------------------------------------------------------------------ */
+  function buildBloggerQuests(ctx) {
+    const stampCount = Object.keys(v24State.stamps).length;
+    const lineCount = (ctx.lines || []).length;
+    const otpVal = parseFloat(String(ctx.otpText || '96').replace(/[^0-9.]/g, '')) || 96;
+    const maxSpd = ctx.maxSpeed || 0;
+    const likeCount = v24State.likedPosts.size;
+
+    return [
+      {
+        id: 'q_stamp_collector',
+        avatar: '🎫',
+        creator: '《ORBIT 月刊》總編室',
+        handle: '官方印章巡禮企劃',
+        title: '世界樞紐印章收藏家',
+        desc: '在「車站打卡印章簿」收集至少 3 個世界名城車站紀念印章（本月 3 座特邀站可直接試乘蓋章）。',
+        cur: Math.min(stampCount, 3),
+        target: 3,
+        unit: '枚印章',
+        reward: 35,
+        reviewPost: {
+          platform: 'instagram',
+          author: 'ORBIT 軌道風物誌 官方帳號',
+          handle: '@orbit.rail.magazine',
+          avatar: '📰',
+          avatarBg: '#b91c1c',
+          time: '剛剛 · 官方專題發布',
+          text: `🎉 恭喜本網營運團隊率先達成「世界樞紐印章收藏家」里程碑！旅客爭相晒出紅印紀念護照，本月沿線站弁銷量暴升 40%！`,
+          tags: '#ORBIT月刊 #車站印章簿 #鐵道護照',
+          likes: 14200,
+          replies: 620,
+          img: 'assets/v24/foods/food_paris_tgv_bistro.webp'
+        }
+      },
+      {
+        id: 'q_social_buzz',
+        avatar: '🔥',
+        creator: '高鐵試車員阿健',
+        handle: '@railfan_kin · Threads',
+        title: '社群話題引爆：互動點讚挑戰',
+        desc: '在「旅人社群動態」為至少 2 則旅人貼文按讚互動，提升鐵道品牌在 Threads 與 IG 的演算法曝光！',
+        cur: Math.min(likeCount, 2),
+        target: 2,
+        unit: '次互動',
+        reward: 25,
+        reviewPost: {
+          platform: 'threads',
+          author: '高鐵試車員阿健',
+          handle: '@railfan_kin',
+          avatar: '🚄',
+          avatarBg: '#0ea5e9',
+          time: '剛剛 · Threads 熱門',
+          text: `官方小編竟然落場逐個 post 互動派心心！！呢間高鐵公司好識玩社群行銷，即刻約埋班鐵道迷週末搭頭等餐車打卡！🔥`,
+          tags: '#Threads熱門 #高鐵小編 #鐵道迷',
+          likes: 8890,
+          replies: 412,
+          img: 'assets/v24/foods/food_shanghai_xiaolongbao.webp'
+        }
+      },
+      {
+        id: 'q_first_network',
+        avatar: '🌍',
+        creator: 'Elena · 美洲全景鐵道 Vlog',
+        handle: 'YouTube · 58萬訂閱',
+        title: '跨城鐵道網絡首航實測',
+        desc: '在主地圖上開行至少 1 條營運中的高速鐵路或磁浮線路，邀請百萬旅遊博主登車拍攝開箱片。',
+        cur: Math.min(lineCount, 1),
+        target: 1,
+        unit: '條營運線路',
+        reward: 50,
+        reviewPost: {
+          platform: 'youtube',
+          author: 'Elena · 美洲全景鐵道 Vlog',
+          handle: 'YouTube · 58萬訂閱',
+          avatar: '🦅',
+          avatarBg: '#0f766e',
+          time: '剛剛 · 獨家首航片',
+          dur: '12:45',
+          text: `【獨家首航開箱】直擊全新通車的「${ctx.topLineName}」！月台設計、全景車窗到沿線限定美食一鏡到底零濾鏡實測！`,
+          tags: '#首航開箱 #高鐵Vlog #旅遊博主實測',
+          likes: 34500,
+          replies: 1480,
+          img: 'assets/v24/foods/food_london_afternoon_tea.webp',
+          cabinDemo: { cabinMode: 'maglev', sceneryMode: 'alps_snow', demoSpeed: 450 }
+        }
+      },
+      {
+        id: 'q_otp_gold',
+        avatar: '⏱️',
+        creator: 'Marco · 義式鐵道食記',
+        handle: '@marco.frecciarossa · IG',
+        title: '95% 準點率金牌口碑認證',
+        desc: '開行線路並維持全網準點率 ≥ 95%，奪得《ORBIT 月刊》年度「全球最可靠鐵道營運商」頭條推薦。',
+        cur: lineCount > 0 ? Math.min(Math.round(otpVal), 95) : 0,
+        target: 95,
+        unit: '% 準點率',
+        reward: 60,
+        reviewPost: {
+          platform: 'instagram',
+          author: 'Marco · 義式鐵道食記',
+          handle: '@marco.frecciarossa',
+          avatar: '🍝',
+          avatarBg: '#b91c1c',
+          time: '剛剛 · 金牌評測',
+          text: `連搭五程全部準時到站唔差一分鐘！全網準點率高達 ${ctx.otpText}，難怪商務客全部棄機轉搭高鐵，餐車黑松露意粉都食得特別安心。`,
+          tags: '#金牌準點率 #棄機搭高鐵 #ORBIT認證',
+          likes: 19600,
+          replies: 730,
+          img: 'assets/v24/foods/food_rome_frecciarossa_truffle.webp'
+        }
+      },
+      {
+        id: 'q_nextgen_450',
+        avatar: '⚡',
+        creator: 'Samir · 環球極速鐵道評測',
+        handle: 'YouTube · 74萬訂閱',
+        title: '450+ km/h 次代極速專題片',
+        desc: '於地圖上開行時速 ≥ 450 km/h 的次代無砟高鐵（如 ALFA-X 450）或超導磁浮列車，引爆科技圈討論！',
+        cur: Math.min(maxSpd, 450),
+        target: 450,
+        unit: 'km/h',
+        reward: 90,
+        reviewPost: {
+          platform: 'youtube',
+          author: 'Samir · 環球極速鐵道評測',
+          handle: 'YouTube · 74萬訂閱',
+          avatar: '⚡',
+          avatarBg: '#7c3aed',
+          time: '剛剛 · 科技實測',
+          dur: '16:10',
+          text: `實測 ${maxSpd || 450} km/h 極速巡航！立起硬幣十分鐘紋風不動，呢個就係陸地貼地飛行嘅未來！`,
+          tags: '#450kmh #磁浮時代 #科技Vlog',
+          likes: 58200,
+          replies: 2810,
+          img: 'assets/v24/foods/food_zurich_glacier_fondue.webp',
+          cabinDemo: { cabinMode: 'maglev', sceneryMode: 'mt_fuji', demoSpeed: 500 }
+        }
+      },
+      {
+        id: 'q_hyperloop_1200',
+        avatar: '🚀',
+        creator: 'Future Transit Lab',
+        handle: 'YouTube · 112萬訂閱',
+        title: '1,200 km/h 真空管道全球頭條',
+        desc: '成功建成並開行時速 1,200 km/h 的 Hyperloop 真空管道列車，登上《ORBIT》世紀特刊封面並獲得巨額贊助！',
+        cur: Math.min(maxSpd, 1200),
+        target: 1200,
+        unit: 'km/h',
+        reward: 180,
+        reviewPost: {
+          platform: 'youtube',
+          author: 'Future Transit Lab',
+          handle: 'YouTube · 112萬訂閱',
+          avatar: '🚀',
+          avatarBg: '#4f46e5',
+          time: '剛剛 · 世紀頭條',
+          dur: '22:05',
+          text: `HISTORY MADE! 1,200 km/h Vacuum Tube Hyperloop Is Officially Operational — Faster Than Commercial Aviation With Zero Airport Queues!`,
+          tags: '#Hyperloop1200 #CenturyHeadline #FutureTransit',
+          likes: 124000,
+          replies: 6420,
+          img: 'assets/v24/foods/food_dubai_maglev_saffron.webp',
+          cabinDemo: { cabinMode: 'hyperloop', sceneryMode: 'silk_desert', demoSpeed: 1200 }
+        }
+      }
+    ];
+  }
+
+  function awardBudget(millions) {
+    try {
+      const api = window.__RAIL_API;
+      const st = api && api.getState ? api.getState() : null;
+      if (st && typeof st.budget === 'number') {
+        st.budget += millions;
+        const el = document.getElementById('hud-budget');
+        if (el) el.textContent = `$${Math.round(st.budget).toLocaleString()}M`;
+      }
+    } catch (e) {}
+  }
 
   function getLiveContext() {
     const api = window.__RAIL_API;
@@ -462,6 +797,94 @@
         replies: 2430,
         img: 'assets/v22/enc/enc_neom_maglev_hub.webp',
         cabinDemo: { cabinMode: 'maglev', sceneryMode: 'silk_desert', demoSpeed: 800 }
+      },
+      {
+        id: 'ig_rome_truffle',
+        platform: 'instagram',
+        author: 'Marco · 義式鐵道食記',
+        handle: '@marco.frecciarossa',
+        avatar: '🍝',
+        avatarBg: '#b91c1c',
+        time: '3 小時前 · 羅馬特米尼 → 米蘭中央站',
+        text: `時速 360km 掠過托斯卡納葡萄園，侍應喺你面前即刨黑松露落手工蛋麵到，再配一杯 Espresso——呢個先叫歐洲高鐵行政艙！🇮🇹✨`,
+        tags: '#Frecciarossa1000 #黑松露意粉 #意大利高鐵',
+        likes: 11420,
+        replies: 289,
+        img: 'assets/v24/foods/food_rome_frecciarossa_truffle.webp'
+      },
+      {
+        id: 'th_swiss_fondue',
+        platform: 'threads',
+        author: '雪山旅人 Chloe',
+        handle: '@chloe.alps.rail',
+        avatar: '🏔️',
+        avatarBg: '#0369a1',
+        time: '4 小時前 · 蘇黎世冰河全景列車',
+        text: `認真問：有冇人同我一樣覺得喺零下十度嘅阿爾卑斯全景車廂食滾燙芝士火鍋，係人生必做清單 Top 3？拉絲拉到隔離座法國大叔都拍手 🧀🍷`,
+        tags: '#瑞士冰河列車 #芝士火鍋 #AlpsRail',
+        likes: 6340,
+        replies: 512,
+        img: 'assets/v24/foods/food_zurich_glacier_fondue.webp'
+      },
+      {
+        id: 'yt_dubai_hyperloop',
+        platform: 'youtube',
+        author: 'Samir · 環球極速鐵道評測',
+        handle: 'YouTube · 74萬訂閱',
+        avatar: '🐪',
+        avatarBg: '#d97706',
+        time: '8 小時前 · 62.8萬次觀看',
+        dur: '14:08',
+        text: `1,200 km/h 杜拜至利雅德海灣真空管道首航！頭等艙食藏紅花烤羊腿配黃金壺阿拉伯咖啡，45 分鐘橫越沙漠係咩體驗？`,
+        tags: '#GulfHyperloop #杜拜磁浮 #頭等餐車評測',
+        likes: 41200,
+        replies: 1960,
+        img: 'assets/v24/foods/food_dubai_maglev_saffron.webp',
+        cabinDemo: { cabinMode: 'hyperloop', sceneryMode: 'silk_desert', demoSpeed: 1200 }
+      },
+      {
+        id: 'ig_mumbai_thali',
+        platform: 'instagram',
+        author: 'Aarav · 南亞鐵道攝影',
+        handle: '@aarav.rails.in',
+        avatar: '🍛',
+        avatarBg: '#ea580c',
+        time: '12 小時前 · 孟買 → 新德里致敬印度號',
+        text: `黃昏金色陽光打入車窗，一盤亮晶晶嘅黃銅皇家塔利加埋紅泥陶杯 Masala Chai，成個車廂都係小荳蔻同藏紅花香氣。`,
+        tags: '#VandeBharat #印度高鐵美食 #RoyalThali',
+        likes: 15800,
+        replies: 410,
+        img: 'assets/v24/foods/food_mumbai_rajdhani_thali.webp'
+      },
+      {
+        id: 'th_capetown_blue',
+        platform: 'threads',
+        author: '好望角慢旅筆記',
+        handle: '@cape.bluetrain.log',
+        avatar: '🦁',
+        avatarBg: '#1d4ed8',
+        time: '16 小時前 · 開普敦藍色列車',
+        text: `窗外就係桌山同大西洋海浪，餐車端上熱辣辣 Bobotie 香料烤肉派同國寶紅茶。如果將來有高速磁浮直通開普敦同開羅，我一定即買全線套票！`,
+        tags: '#南非藍色列車 #開普敦 #非洲鐵道夢',
+        likes: 5210,
+        replies: 244,
+        img: 'assets/v24/foods/food_capetown_blue_train.webp'
+      },
+      {
+        id: 'yt_andes_rockies',
+        platform: 'youtube',
+        author: 'Elena · 美洲全景鐵道 Vlog',
+        handle: 'YouTube · 58萬訂閱',
+        avatar: '🦅',
+        avatarBg: '#0f766e',
+        time: '1 天前 · 44.5萬次觀看',
+        dur: '19:42',
+        text: `從安第斯雪峰炭烤牛排到加拿大洛磯山玻璃穹頂楓糖三文魚：雙洲最靚雪山餐車一次過大比拼！`,
+        tags: '#RockyMountaineer #安第斯列車 #全景餐車Vlog',
+        likes: 28900,
+        replies: 1120,
+        img: 'assets/v24/foods/food_vancouver_rocky_salmon.webp',
+        cabinDemo: { cabinMode: 'maglev', sceneryMode: 'alps_snow', demoSpeed: 500 }
       }
     ];
   }
@@ -478,8 +901,10 @@
       <div class="v24-shell" role="dialog" aria-label="ORBIT 高鐵月刊與旅人社群動態">
         <div class="v24-topbar">
           <div class="v24-tabs">
-            <button type="button" class="v24-tab active" data-v24tab="magazine">📰 《ORBIT 軌道風物誌》官方月刊</button>
-            <button type="button" class="v24-tab" data-v24tab="social">📱 旅人社群（Threads · IG · YouTube Vlog）</button>
+            <button type="button" class="v24-tab active" data-v24tab="magazine">📰 官方月刊</button>
+            <button type="button" class="v24-tab" data-v24tab="social">📱 旅人社群</button>
+            <button type="button" class="v24-tab" data-v24tab="stamps">🎫 車站印章簿</button>
+            <button type="button" class="v24-tab" data-v24tab="quests">🎬 博主挑戰</button>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
             <button type="button" class="v22-pill" id="v24-jump-cabin">🪟 切換車廂實景窗</button>
@@ -514,9 +939,12 @@
   function updateTabButtons() {
     document.querySelectorAll('#v24-modal [data-v24tab]').forEach(b => {
       const t = b.getAttribute('data-v24tab');
-      b.classList.remove('active', 'social-active');
+      b.classList.remove('active', 'social-active', 'stamp-active', 'quest-active');
       if (t === v24State.activeTab) {
-        b.classList.add(t === 'social' ? 'social-active' : 'active');
+        if (t === 'social') b.classList.add('social-active');
+        else if (t === 'stamps') b.classList.add('stamp-active');
+        else if (t === 'quests') b.classList.add('quest-active');
+        else b.classList.add('active');
       }
     });
   }
@@ -569,6 +997,8 @@
               <button type="button" class="v24-fpill${v24State.foodFilter === 'eastasia' ? ' active' : ''}" data-rf="eastasia">日韓與磁浮</button>
               <button type="button" class="v24-fpill${v24State.foodFilter === 'seasia' ? ' active' : ''}" data-rf="seasia">東南亞與絲路</button>
               <button type="button" class="v24-fpill${v24State.foodFilter === 'europe' ? ' active' : ''}" data-rf="europe">歐洲名城</button>
+              <button type="button" class="v24-fpill${v24State.foodFilter === 'mea' ? ' active' : ''}" data-rf="mea">中東與南亞</button>
+              <button type="button" class="v24-fpill${v24State.foodFilter === 'africa' ? ' active' : ''}" data-rf="africa">非洲大陸</button>
               <button type="button" class="v24-fpill${v24State.foodFilter === 'americas' ? ' active' : ''}" data-rf="americas">美澳跨洲</button>
             </div>
           </div>
@@ -628,8 +1058,8 @@
           renderBody();
         });
       });
-    } else {
-      const allPosts = buildDynamicSocialPosts(ctx);
+    } else if (v24State.activeTab === 'social') {
+      const allPosts = [...v24State.bonusPosts, ...buildDynamicSocialPosts(ctx)];
       const list = v24State.socialFilter === 'all'
         ? allPosts
         : allPosts.filter(p => p.platform === v24State.socialFilter);
@@ -710,6 +1140,149 @@
           }
         });
       });
+    } else if (v24State.activeTab === 'stamps') {
+      const connText = getConnectedCityText(ctx);
+      const collected = Object.keys(v24State.stamps).length;
+      body.innerHTML = `
+        <div class="v24-passport-wrap">
+          <div class="v24-passport-head">
+            <div>
+              <div class="v24-passport-title">🎫 環球高鐵車站打卡印章簿 · RAIL PASSPORT</div>
+              <div class="v24-passport-sub">鋪設路線通車至世界名城樞紐（或前往本期 3 座特邀試乘站），即可親手蓋上車站專屬紀念紅印並獲得宣傳獎金！</div>
+            </div>
+            <div class="v24-passport-stats">
+              <span class="v24-stat-chip">已收集 ${collected} / ${V24_STATION_STAMPS.length} 枚</span>
+              <span class="v24-stat-chip">每枚宣傳獎金 +$12M</span>
+            </div>
+          </div>
+
+          <div class="v24-stamp-grid">
+            ${V24_STATION_STAMPS.map(st => {
+              const stampedDate = v24State.stamps[st.id];
+              const isConnected = st.match.test(connText);
+              const canStamp = !stampedDate && (isConnected || st.featured);
+              const badgeHtml = isConnected
+                ? '<span class="v24-stamp-badge live">🟢 已通車直達</span>'
+                : st.featured
+                  ? '<span class="v24-stamp-badge featured">✨ 本期特邀試乘</span>'
+                  : '<span class="v24-stamp-badge locked">🔒 待鋪軌通車</span>';
+              return `
+                <article class="v24-stamp-card${stampedDate ? ' stamped' : ''}">
+                  <div class="v24-stamp-top">
+                    <div>
+                      <div class="v24-stamp-city">${st.city}</div>
+                      <div class="v24-stamp-station">${st.station}</div>
+                    </div>
+                    ${badgeHtml}
+                  </div>
+                  <div class="v24-seal-zone">
+                    ${stampedDate ? `
+                      <div class="v24-ink-seal" style="--seal-color:${st.color};--seal-rot:${st.rot}deg;">
+                        <div class="v24-ink-code">${st.code}</div>
+                        <div class="v24-ink-icon">${st.icon}</div>
+                        <div class="v24-ink-name">${st.city}紀念</div>
+                        <div class="v24-ink-date">${stampedDate}</div>
+                      </div>
+                    ` : `
+                      <div class="v24-seal-placeholder">
+                        <div style="font-size:22px;opacity:0.55;">${st.icon}</div>
+                        <div>${st.code}</div>
+                        <div>尚未蓋章</div>
+                      </div>
+                    `}
+                  </div>
+                  <div class="v24-stamp-note">${st.note}</div>
+                  ${stampedDate
+                    ? `<button type="button" class="v24-stamp-btn done" disabled>✅ 已於 ${stampedDate} 完成打卡</button>`
+                    : canStamp
+                      ? `<button type="button" class="v24-stamp-btn ready" data-v24-stamp="${st.id}">📸 立即打卡蓋章（+$12M）</button>`
+                      : `<button type="button" class="v24-stamp-btn locked" disabled>🔒 鋪軌連接${st.city}即可解鎖</button>`
+                  }
+                </article>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      body.querySelectorAll('[data-v24-stamp]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sid = btn.getAttribute('data-v24-stamp');
+          if (!sid || v24State.stamps[sid]) return;
+          const dateLabel = `${ctx.year}.${String(ctx.month).padStart(2, '0')}`;
+          v24State.stamps[sid] = dateLabel;
+          saveStoredObj(STORAGE_STAMPS, v24State.stamps);
+          awardBudget(12);
+          renderBody();
+        });
+      });
+    } else if (v24State.activeTab === 'quests') {
+      const quests = buildBloggerQuests(ctx);
+      const doneCount = quests.filter(q => v24State.claimedQuests[q.id]).length;
+      body.innerHTML = `
+        <div class="v24-quests-wrap">
+          <div class="v24-quests-banner">
+            <div>
+              <div style="font-size:18px;font-weight:800;color:#f8fafc;">🎬 旅遊博主與《ORBIT 月刊》聯乘挑戰任務</div>
+              <div style="font-size:12px;color:#bae6fd;margin-top:3px;">完成博主與編輯部的實測挑戰，領取巨額品牌贊助費，並即時於「📱 旅人社群」刊登認證好評貼文！</div>
+            </div>
+            <div style="font-size:13px;font-weight:700;color:#6ee7b7;background:rgba(15,23,42,0.6);padding:6px 14px;border-radius:999px;border:1px solid rgba(52,211,153,0.35);">
+              已完成 ${doneCount} / ${quests.length} 項企劃
+            </div>
+          </div>
+
+          <div class="v24-quest-grid">
+            ${quests.map(q => {
+              const claimed = !!v24State.claimedQuests[q.id];
+              const ready = !claimed && q.cur >= q.target;
+              const pct = Math.min(100, Math.round((q.cur / Math.max(1, q.target)) * 100));
+              return `
+                <article class="v24-quest-card${ready ? ' ready' : ''}${claimed ? ' claimed' : ''}">
+                  <div class="v24-quest-creator">
+                    <div class="v24-quest-avatar">${q.avatar}</div>
+                    <div>
+                      <div class="v24-quest-title">${q.title}</div>
+                      <div class="v24-quest-handle">${q.creator} · ${q.handle}</div>
+                    </div>
+                  </div>
+                  <div class="v24-quest-desc">${q.desc}</div>
+                  <div>
+                    <div class="v24-quest-prog-row">
+                      <span>目前進度</span>
+                      <span><strong>${q.cur}</strong> / ${q.target} ${q.unit} (${pct}%)</span>
+                    </div>
+                    <div class="v24-quest-bar"><span style="width:${pct}%"></span></div>
+                  </div>
+                  <div class="v24-quest-foot">
+                    <div class="v24-quest-reward">🏆 贊助 +$${q.reward}M ＋ 社群頭條</div>
+                    ${claimed
+                      ? `<button type="button" class="v24-quest-btn done" disabled>✅ 已發佈好評</button>`
+                      : ready
+                        ? `<button type="button" class="v24-quest-btn claim" data-v24-claim="${q.id}">🎁 領獎並發帖</button>`
+                        : `<button type="button" class="v24-quest-btn pending" disabled>進行中…</button>`
+                    }
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      body.querySelectorAll('[data-v24-claim]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qid = btn.getAttribute('data-v24-claim');
+          const q = quests.find(x => x.id === qid);
+          if (!q || v24State.claimedQuests[qid]) return;
+          v24State.claimedQuests[qid] = true;
+          saveStoredObj(STORAGE_QUESTS, v24State.claimedQuests);
+          awardBudget(q.reward);
+          if (q.reviewPost) {
+            v24State.bonusPosts.unshift({ id: 'bonus_' + q.id, ...q.reviewPost });
+          }
+          renderBody();
+        });
+      });
     }
   }
 
@@ -764,7 +1337,10 @@
   window.V24_MAGAZINE_SOCIAL = {
     openMagazine: () => openModal('magazine'),
     openSocial: () => openModal('social'),
-    foods: V24_FOOD_CATALOG
+    openStamps: () => openModal('stamps'),
+    openQuests: () => openModal('quests'),
+    foods: V24_FOOD_CATALOG,
+    stamps: V24_STATION_STAMPS
   };
 
   if (document.readyState === 'loading') {

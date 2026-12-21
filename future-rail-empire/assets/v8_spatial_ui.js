@@ -1089,13 +1089,13 @@
     const lk = document.createElement('link');
     lk.id = 'v24-magazine-social-food-css';
     lk.rel = 'stylesheet';
-    lk.href = 'assets/v24_magazine_social_food.css?v=24';
+    lk.href = 'assets/v24_magazine_social_food.css?v=24.2';
     document.head.appendChild(lk);
   }
   if (!document.getElementById('v24-magazine-social-food-js')) {
     const sc = document.createElement('script');
     sc.id = 'v24-magazine-social-food-js';
-    sc.src = 'assets/v24_magazine_social_food.js?v=24';
+    sc.src = 'assets/v24_magazine_social_food.js?v=24.2';
     document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
   }
 })();
