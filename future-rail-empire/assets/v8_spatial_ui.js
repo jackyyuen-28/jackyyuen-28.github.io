@@ -1078,7 +1078,7 @@
   if (!document.getElementById('v23-tracks-rd-js')) {
     const sc = document.createElement('script');
     sc.id = 'v23-tracks-rd-js';
-    sc.src = 'assets/v23_tracks_rd_airbattle.js?v=23.1';
+    sc.src = 'assets/v23_tracks_rd_airbattle.js?v=23.2';
     document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
   }
 })();

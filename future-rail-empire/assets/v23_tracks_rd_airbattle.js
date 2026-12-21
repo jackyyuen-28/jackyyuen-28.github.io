@@ -372,7 +372,7 @@
 
       document.getElementById('v23-up-line').addEventListener('change', updateUpgraderPreview);
       document.getElementById('v23-up-tier').addEventListener('change', updateUpgraderPreview);
-      document.getElementById('v23-up-exec').addEventListener('click', executeOneClickUpgrade);
+      document.getElementById('v23-up-exec').addEventListener('click', () => executeOneClickUpgrade());
       refreshUpgraderDropdown();
     }
   }
@@ -407,22 +407,37 @@
     const api = window.__RAIL_API;
     const st = api && api.getState ? api.getState() : null;
     const lines = (st && Array.isArray(st.lines)) ? st.lines : [];
+    const playerTracks = (st && Array.isArray(st.tracks)) ? st.tracks.filter(t => t.owner !== 'rival') : [];
     const prev = sel.value;
-    sel.innerHTML = '';
 
-    if (lines.length === 0) {
-      const opt = document.createElement('option');
-      opt.value = '';
-      opt.textContent = '（尚無開行線路）';
-      sel.appendChild(opt);
-    } else {
-      lines.forEach(l => {
+    const options = [];
+    if (playerTracks.length > 0) {
+      options.push({ value: '__all_tracks__', label: `🌐 全部已鋪設軌道 (${playerTracks.length} 段)` });
+    }
+    lines.forEach(l => {
+      options.push({ value: String(l.id), label: `🚆 ${l.name || '高鐵線'} (${(l.stops || []).length}站)` });
+    });
+    if (options.length === 0) {
+      options.push({ value: '', label: '（尚未鋪設任何軌道）' });
+    }
+
+    // Avoid rebuilding DOM if options unchanged (prevents resetting user dropdown while open!)
+    const sig = options.map(o => o.value + '|' + o.label).join(';;');
+    if (sel.dataset.v23Sig !== sig) {
+      sel.dataset.v23Sig = sig;
+      sel.innerHTML = '';
+      options.forEach(o => {
         const opt = document.createElement('option');
-        opt.value = String(l.id);
-        opt.textContent = `${l.name || '高鐵線'} (${(l.stops || []).length}站)`;
+        opt.value = o.value;
+        opt.textContent = o.label;
         sel.appendChild(opt);
       });
-      if (prev && lines.some(l => String(l.id) === prev)) sel.value = prev;
+      if (prev && options.some(o => o.value === prev)) {
+        sel.value = prev;
+      } else {
+        // Default to first active line if available, else all built tracks
+        sel.value = lines.length > 0 ? String(lines[0].id) : options[0].value;
+      }
     }
     updateUpgraderPreview();
   }
@@ -431,23 +446,30 @@
     const api = window.__RAIL_API;
     const st = api && api.getState ? api.getState() : null;
     if (!st || !lineId) return null;
-    const line = (st.lines || []).find(l => String(l.id) === String(lineId));
-    if (!line || !Array.isArray(line.stops) || line.stops.length < 2) return null;
 
-    const segTracks = [];
-    let totalKm = 0;
-    for (let i = 0; i < line.stops.length - 1; i++) {
-      const tr = findTrackBetween(st, line.stops[i], line.stops[i + 1]);
-      if (tr) {
-        segTracks.push(tr);
-        totalKm += (tr.distKm || 180);
+    let segTracks = [];
+    let line = null;
+    let label = '全網已鋪設軌道';
+
+    if (lineId === '__all_tracks__') {
+      segTracks = (st.tracks || []).filter(t => t.owner !== 'rival');
+    } else {
+      line = (st.lines || []).find(l => String(l.id) === String(lineId));
+      if (!line || !Array.isArray(line.stops) || line.stops.length < 2) return null;
+      label = line.name || '高鐵線';
+      for (let i = 0; i < line.stops.length - 1; i++) {
+        const tr = findTrackBetween(st, line.stops[i], line.stops[i + 1]);
+        if (tr) segTracks.push(tr);
       }
     }
+    if (segTracks.length === 0) return null;
+
+    const totalKm = segTracks.reduce((sum, tr) => sum + (tr.distKm || 180), 0);
     const perKm = targetTier === 'hyperloop' ? 16 : (targetTier === 'maglev800' ? 11 : 6.5);
     const rdMul = (targetTier === 'hyperloop' && hasRd('rd_vacuum_valve')) ? 0.82
       : (targetTier === 'hsr450' && hasRd('rd_ballastless_450')) ? 0.85 : 1.0;
     const cost = st.mode === 'sandbox' ? 0 : Math.round(totalKm * perKm * rdMul);
-    return { line, segTracks, totalKm: Math.round(totalKm), cost };
+    return { line, label, segTracks, totalKm: Math.round(totalKm), cost };
   }
 
   function updateUpgraderPreview() {
@@ -459,7 +481,7 @@
 
     const plan = calcUpgradePlan(sel.value, tierSel.value);
     if (!plan || plan.segTracks.length === 0) {
-      elSegs.textContent = '開行線路後即可一鍵整線提速';
+      elSegs.textContent = '鋪設軌道或開行線路後即可一鍵提速';
       elCost.textContent = '';
       return;
     }
@@ -471,12 +493,14 @@
     const api = window.__RAIL_API;
     const st = api && api.getState ? api.getState() : null;
     if (!st) return;
-    const lineId = overrideLineId || (document.getElementById('v23-up-line') && document.getElementById('v23-up-line').value);
-    const targetTier = overrideTier || (document.getElementById('v23-up-tier') && document.getElementById('v23-up-tier').value) || 'hyperloop';
+    const safeLineId = (typeof overrideLineId === 'string' || typeof overrideLineId === 'number') ? String(overrideLineId) : '';
+    const safeTier = (typeof overrideTier === 'string') ? overrideTier : '';
+    const lineId = safeLineId || (document.getElementById('v23-up-line') && document.getElementById('v23-up-line').value);
+    const targetTier = safeTier || (document.getElementById('v23-up-tier') && document.getElementById('v23-up-tier').value) || 'hyperloop';
     const plan = calcUpgradePlan(lineId, targetTier);
 
     if (!plan || plan.segTracks.length === 0) {
-      alert('請先建立並開行一條線路，即可使用一鍵整線提速升級！');
+      alert('請先在地圖上鋪設至少一段軌道或開行線路，即可使用一鍵提速升級！');
       return;
     }
     if (st.mode === 'career' && st.cash < plan.cost) {
@@ -502,22 +526,25 @@
       }
     });
 
-    // If upgrading to Maglev/Hyperloop, optionally upgrade line stock to matching speed
-    if (targetTier === 'hyperloop' && plan.line.stockId !== 'hyperloop_1200') {
-      plan.line.stockId = 'hyperloop_1200';
-      (st.trains || []).forEach(t => { if (t.lineId === plan.line.id) t.stockId = 'hyperloop_1200'; });
-    } else if (targetTier === 'maglev800' && plan.line.stockId !== 'euro_maglev_x' && plan.line.stockId !== 'hyperloop_1200') {
-      plan.line.stockId = 'euro_maglev_x';
-      (st.trains || []).forEach(t => { if (t.lineId === plan.line.id) t.stockId = 'euro_maglev_x'; });
-    } else if (targetTier === 'hsr450' && plan.line.stockId !== 'alfax_450' && plan.line.stockId !== 'cr450') {
-      plan.line.stockId = 'alfax_450';
-      (st.trains || []).forEach(t => { if (t.lineId === plan.line.id) t.stockId = 'alfax_450'; });
-    }
+    // Upgrade affected lines' rolling stock so trains immediately match the upgraded track tier
+    const affectedLines = plan.line ? [plan.line] : (st.lines || []);
+    affectedLines.forEach(ln => {
+      if (targetTier === 'hyperloop' && ln.stockId !== 'hyperloop_1200') {
+        ln.stockId = 'hyperloop_1200';
+        (st.trains || []).forEach(t => { if (t.lineId === ln.id) t.stockId = 'hyperloop_1200'; });
+      } else if (targetTier === 'maglev800' && ln.stockId !== 'euro_maglev_x' && ln.stockId !== 'hyperloop_1200') {
+        ln.stockId = 'euro_maglev_x';
+        (st.trains || []).forEach(t => { if (t.lineId === ln.id) t.stockId = 'euro_maglev_x'; });
+      } else if (targetTier === 'hsr450' && ln.stockId !== 'alfax_450' && ln.stockId !== 'cr450') {
+        ln.stockId = 'alfax_450';
+        (st.trains || []).forEach(t => { if (t.lineId === ln.id) t.stockId = 'alfax_450'; });
+      }
+    });
 
     const tierLabel = targetTier === 'hyperloop' ? '1,200 km/h Hyperloop 真空管道'
       : (targetTier === 'maglev800' ? '800 km/h 超導磁浮導軌' : '450 km/h 次代無砟高鐵專線');
     if (typeof window.showToast === 'function') {
-      window.showToast(`⚡ 已一鍵將「${plan.line.name}」全線升級為 ${tierLabel}！`, 'success');
+      window.showToast(`⚡ 已一鍵將「${plan.label}」(${plan.segTracks.length} 段) 升級為 ${tierLabel}！`, 'success');
     }
     updateUpgraderPreview();
     if (document.getElementById('v23-command-modal') && document.getElementById('v23-command-modal').classList.contains('open')) {
