@@ -1,5 +1,5 @@
 /* ==========================================================================
-   V19 Global Railway Classical & World Folk BGM Radio
+   V20.2 Global Railway Classical & World BGM Radio (Verified GitHub CDN Audio)
    + Regional Ultra-Zoom Quick-Focus Selector + V18 Station Rent Settlement
    assets/v19_zoom_radio_economy.js
    ========================================================================== */
@@ -8,176 +8,258 @@
 
   const RADIO_PREF_KEY = 'v19_radio_prefs';
 
-  // Verified Wikimedia Commons Public Domain / CC recordings via Special:FilePath
+  // 12 verified GitHub-hosted CC-BY / CC0 stereo AAC (.m4a) & MP3 (.mp3) recordings
+  // Primary: jsDelivr GitHub CDN (global edge, audio/mp4 & audio/mpeg, HTTP 206 streaming)
+  // Fallback: raw.githubusercontent.com direct mirror
+  const GH_OPEN_ALARM_CDN = 'https://cdn.jsdelivr.net/gh/gretzke/open-alarm@main/OpenAlarm/Resources/Ringtones/';
+  const GH_OPEN_ALARM_RAW = 'https://raw.githubusercontent.com/gretzke/open-alarm/main/OpenAlarm/Resources/Ringtones/';
+  const GH_EFFACE_CDN = 'https://cdn.jsdelivr.net/gh/effacestudios/Royalty-Free-Music-Pack@master/';
+  const GH_EFFACE_RAW = 'https://raw.githubusercontent.com/effacestudios/Royalty-Free-Music-Pack/master/';
+
   const PLAYLIST = [
-    {
-      id: 'chopin_nocturne',
-      title: '蕭邦《夜曲 Op.9 No.2》',
-      composer: 'Frédéric Chopin · 歐洲古典鋼琴',
-      region: 'europe',
-      format: 'mp3',
-      url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Nocturne_in_E_flat_major,_Op._9_no._2.mp3'
-    },
-    {
-      id: 'tchaikovsky_flowers',
-      title: '柴可夫斯基《花之圓舞曲》',
-      composer: 'P.I. Tchaikovsky · 歐洲古典交響',
-      region: 'europe',
-      format: 'mp3',
-      url: 'https://commons.wikimedia.org/wiki/Special:FilePath/P.I._Tchaikovsky%27s_Waltz_of_the_Flowers_Performed_by_The_U.S._Army_Band,_c._2019.mp3'
-    },
     {
       id: 'strauss_danube',
       title: '史特勞斯《藍色多瑙河圓舞曲》',
-      composer: 'Johann Strauss II · 維也納圓舞曲',
-      region: 'europe',
-      format: 'mp3',
-      url: 'https://commons.wikimedia.org/wiki/Special:FilePath/%22An_der_sch%C3%B6nen,_blauen_Donau%22_performed_by_the_US_Marine_Band.mp3'
+      composer: 'Johann Strauss II · 維也納古典交響',
+      license: 'CC BY 3.0 · GitHub',
+      url: GH_OPEN_ALARM_CDN + 'ringtone_classical_bluedanube_full.m4a',
+      fallbackUrl: GH_OPEN_ALARM_RAW + 'ringtone_classical_bluedanube_full.m4a'
     },
     {
-      id: 'vivaldi_spring',
-      title: '韋瓦第《四季・春》第一樂章',
-      composer: 'Antonio Vivaldi · 義大利巴洛克',
-      region: 'europe',
-      format: 'ogg',
-      url: 'https://commons.wikimedia.org/wiki/Special:FilePath/The_Modena_Chamber_Orchestra_-_Vivaldi%27s_Spring,_RV_269_-_I._Allegro.ogg'
+      id: 'bach_cello',
+      title: '巴赫《無伴奏大提琴組曲》',
+      composer: 'J.S. Bach · 巴洛克大提琴獨奏',
+      license: 'CC BY 3.0 · GitHub',
+      url: GH_OPEN_ALARM_CDN + 'ringtone_classical_cellosuite_full.m4a',
+      fallbackUrl: GH_OPEN_ALARM_RAW + 'ringtone_classical_cellosuite_full.m4a'
     },
     {
-      id: 'debussy_clair',
-      title: '德布西《月光》（Clair de Lune）',
-      composer: 'Claude Debussy · 法國印象派鋼琴',
-      region: 'europe',
-      format: 'ogg',
-      url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg'
+      id: 'vivaldi_winter',
+      title: '韋瓦第《四季・冬》協奏曲',
+      composer: 'Antonio Vivaldi · 義大利巴洛克弦樂',
+      license: 'CC BY 3.0 · GitHub',
+      url: GH_OPEN_ALARM_CDN + 'ringtone_classical_winter_full.m4a',
+      fallbackUrl: GH_OPEN_ALARM_RAW + 'ringtone_classical_winter_full.m4a'
     },
     {
-      id: 'dvorak_newworld',
-      title: '德伏札克《新世界交響曲・念故鄉》',
-      composer: 'Antonín Dvořák · 捷克／美洲交響',
-      region: 'americas_oceania',
-      format: 'ogg',
-      url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Antonin_Dvorak_-_symphony_no._9_in_e_minor_%27from_the_new_world%27,_op._95_-_ii._largo.ogg'
+      id: 'tchaikovsky_russian',
+      title: '柴可夫斯基《胡桃鉗・俄羅斯舞曲》',
+      composer: 'P.I. Tchaikovsky · 浪漫派管弦樂',
+      license: 'CC BY 3.0 · GitHub',
+      url: GH_OPEN_ALARM_CDN + 'ringtone_classical_russiandance_full.m4a',
+      fallbackUrl: GH_OPEN_ALARM_RAW + 'ringtone_classical_russiandance_full.m4a'
     },
     {
-      id: 'east_asia_guzheng',
-      title: '東亞古箏韻律改編《綠袖子》',
-      composer: 'Chinese Guzheng Style · 東亞絲竹',
-      region: 'east_asia',
-      format: 'ogg',
-      url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Green_Sleeves_(The_piano_skills_abstracted_from_Chinese_Guzheng).ogg'
+      id: 'wagner_valkyries',
+      title: '華格納《女武神的騎行》',
+      composer: 'Richard Wagner · 德奧史詩交響',
+      license: 'CC BY 3.0 · GitHub',
+      url: GH_OPEN_ALARM_CDN + 'ringtone_classical_valkyries_full.m4a',
+      fallbackUrl: GH_OPEN_ALARM_RAW + 'ringtone_classical_valkyries_full.m4a'
     },
     {
-      id: 'silk_exotic',
-      title: '絲路商旅民族節奏組曲',
-      composer: 'Silk Road & Desert Folk (CC-BY)',
-      region: 'silk_mideast',
-      format: 'mp3',
-      url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Exotic_Battle_(ISRC_USUAN1100451).mp3'
+      id: 'dream_culture',
+      title: '《歐亞夢幻文化漫遊》（Dream Culture）',
+      composer: 'Kevin MacLeod · 世界民族融合',
+      license: 'CC BY 4.0 · GitHub',
+      url: GH_OPEN_ALARM_CDN + 'ringtone_dawn_dreamculture_full.m4a',
+      fallbackUrl: GH_OPEN_ALARM_RAW + 'ringtone_dawn_dreamculture_full.m4a'
     },
     {
-      id: 'south_asia_gazal',
-      title: '南亞古典加扎勒歷史名錄 (1910)',
-      composer: 'Traditional South Asian · 南亞古典',
-      region: 'south_se_asia',
-      format: 'ogg',
-      url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Gazal_(1910).ogg'
+      id: 'wisdom_sun',
+      title: '《絲路暖陽冥想》（Wisdom in the Sun）',
+      composer: 'Kevin MacLeod · 東方絲路意境',
+      license: 'CC0 公版 · GitHub',
+      url: GH_OPEN_ALARM_CDN + 'ringtone_dawn_wisdominthesun_full.m4a',
+      fallbackUrl: GH_OPEN_ALARM_RAW + 'ringtone_dawn_wisdominthesun_full.m4a'
     },
     {
-      id: 'joplin_entertainer',
-      title: '《演藝人員》（The Entertainer）',
-      composer: 'Scott Joplin · 北美經典拉格泰姆',
-      region: 'americas_oceania',
-      format: 'ogg',
-      url: 'https://commons.wikimedia.org/wiki/Special:FilePath/The_Entertainer_-_Scott_Joplin.ogg'
+      id: 'ave_marimba',
+      title: '《熱帶馬林巴琴》（Ave Marimba）',
+      composer: 'Kevin MacLeod · 拉美／非洲木琴節奏',
+      license: 'CC BY 4.0 · GitHub',
+      url: GH_OPEN_ALARM_CDN + 'ringtone_energetic_avemarimba_full.m4a',
+      fallbackUrl: GH_OPEN_ALARM_RAW + 'ringtone_energetic_avemarimba_full.m4a'
     },
     {
-      id: 'joplin_maple',
-      title: '《楓葉拉格泰姆》（Maple Leaf Rag）',
-      composer: 'Scott Joplin · 美洲鐵道黃金時代',
-      region: 'americas_oceania',
-      format: 'ogg',
-      url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Scott_Joplin_-_Maple_Leaf_Rag_(1899).ogg'
+      id: 'morning_dawn',
+      title: '《高鐵晨光序曲》（Morning）',
+      composer: 'Kevin MacLeod · 輕快晨間室內樂',
+      license: 'CC BY 4.0 · GitHub',
+      url: GH_OPEN_ALARM_CDN + 'ringtone_dawn_morning_full.m4a',
+      fallbackUrl: GH_OPEN_ALARM_RAW + 'ringtone_dawn_morning_full.m4a'
     },
     {
-      id: 'sugar_plum',
-      title: '柴可夫斯基《糖梅仙子之舞》',
-      composer: 'P.I. Tchaikovsky · 浪漫派管弦',
-      region: 'africa',
-      format: 'mp3',
-      url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Dance_of_the_Sugar_Plum_Fairy_(ISRC_USUAN1100625).mp3'
+      id: 'deliberate_thought',
+      title: '《夜車沉思鋼琴》（Deliberate Thought）',
+      composer: 'Kevin MacLeod · 靜謐鋼琴氛圍',
+      license: 'CC BY 4.0 · GitHub',
+      url: GH_OPEN_ALARM_CDN + 'ringtone_dawn_deliberatethought_full.m4a',
+      fallbackUrl: GH_OPEN_ALARM_RAW + 'ringtone_dawn_deliberatethought_full.m4a'
+    },
+    {
+      id: 'cinemato_mp3',
+      title: '《跨洲史詩航程》（Cinemato）',
+      composer: 'Efface Studios · 電影感交響 MP3',
+      license: 'CC0 公版 · GitHub',
+      url: GH_EFFACE_CDN + 'Cinemato.mp3',
+      fallbackUrl: GH_EFFACE_RAW + 'Cinemato.mp3'
+    },
+    {
+      id: 'sudden_tour_mp3',
+      title: '《特快環球之旅》（Sudden Tour）',
+      composer: 'Efface Studios · 輕快旅途節奏 MP3',
+      license: 'CC0 公版 · GitHub',
+      url: GH_EFFACE_CDN + 'Sudden%20Tour.mp3',
+      fallbackUrl: GH_EFFACE_RAW + 'Sudden%20Tour.mp3'
     }
   ];
-
-  // Detect browser OGG support (Safari doesn't play OGG natively -> filter to MP3 seamlessly!)
-  const probe = typeof Audio !== 'undefined' ? new Audio() : null;
-  const supportsOgg = probe ? Boolean(probe.canPlayType('audio/ogg; codecs="vorbis"')) : true;
-  const PLAYABLE = supportsOgg ? PLAYLIST : PLAYLIST.filter(t => t.format === 'mp3');
 
   let audioEl = null;
   let curIdx = 0;
   let isPlaying = false;
+  let isBuffering = false;
+  let usingFallback = false;
   let errorStreak = 0;
-  let prefs = { volume: 0.35, minimized: true, autoRegion: false };
+  let prefs = { volume: 0.55, minimized: true, autoRegion: false };
 
   try {
     const saved = JSON.parse(localStorage.getItem(RADIO_PREF_KEY) || 'null');
     if (saved && typeof saved === 'object') prefs = { ...prefs, ...saved };
+    if (typeof prefs.volume !== 'number' || Number.isNaN(prefs.volume)) prefs.volume = 0.55;
   } catch (_) {}
 
   function savePrefs() {
     try { localStorage.setItem(RADIO_PREF_KEY, JSON.stringify(prefs)); } catch (_) {}
   }
 
+  function fmtSec(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return '0:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${s < 10 ? '0' : ''}${s}`;
+  }
+
   function ensureAudio() {
     if (audioEl) return audioEl;
     audioEl = new Audio();
-    audioEl.crossOrigin = 'anonymous';
-    audioEl.volume = prefs.volume;
+    // Do NOT set crossOrigin = 'anonymous' — plain HTML5 audio streaming works cleanly across all browsers without CORS blocks
+    audioEl.preload = 'auto';
+    audioEl.volume = Math.max(0, Math.min(1, prefs.volume));
+
+    audioEl.addEventListener('loadstart', () => {
+      if (isPlaying) {
+        isBuffering = true;
+        updateRadioUI();
+      }
+    });
+    audioEl.addEventListener('waiting', () => {
+      if (isPlaying) {
+        isBuffering = true;
+        updateRadioUI();
+      }
+    });
+    audioEl.addEventListener('playing', () => {
+      isPlaying = true;
+      isBuffering = false;
+      errorStreak = 0;
+      updateRadioUI();
+    });
+    audioEl.addEventListener('pause', () => {
+      isPlaying = false;
+      isBuffering = false;
+      updateRadioUI();
+    });
+    audioEl.addEventListener('timeupdate', () => {
+      if (!isPlaying) return;
+      const sub = document.getElementById('v19-radio-sub');
+      const track = PLAYLIST[curIdx];
+      if (sub && track) {
+        const cur = fmtSec(audioEl.currentTime);
+        const dur = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? ` / ${fmtSec(audioEl.duration)}` : '';
+        sub.textContent = `🔊 ${cur}${dur} · ${track.composer}`;
+      }
+    });
     audioEl.addEventListener('ended', () => {
       errorStreak = 0;
-      playIndex((curIdx + 1) % PLAYABLE.length);
+      playIndex((curIdx + 1) % PLAYLIST.length);
     });
     audioEl.addEventListener('error', () => {
+      const track = PLAYLIST[curIdx];
+      // First try direct raw.githubusercontent.com fallback for the same track
+      if (track && track.fallbackUrl && !usingFallback) {
+        usingFallback = true;
+        audioEl.src = track.fallbackUrl;
+        audioEl.load();
+        audioEl.play().catch(() => {});
+        return;
+      }
       errorStreak++;
-      if (errorStreak < PLAYABLE.length) {
-        playIndex((curIdx + 1) % PLAYABLE.length);
+      if (errorStreak < PLAYLIST.length) {
+        playIndex((curIdx + 1) % PLAYLIST.length);
       } else {
         isPlaying = false;
-        updateRadioUI('⚠️ 線上音源暫時無法連線');
+        isBuffering = false;
+        updateRadioUI('⚠️ 無法連線 GitHub 音源，請檢查網路後重試');
       }
     });
     return audioEl;
   }
 
   function playIndex(idx) {
-    if (!PLAYABLE.length) return;
-    curIdx = ((idx % PLAYABLE.length) + PLAYABLE.length) % PLAYABLE.length;
-    const track = PLAYABLE[curIdx];
+    if (!PLAYLIST.length) return;
+    curIdx = ((idx % PLAYLIST.length) + PLAYLIST.length) % PLAYLIST.length;
+    usingFallback = false;
+    const track = PLAYLIST[curIdx];
     const a = ensureAudio();
-    a.src = track.url;
+    if (prefs.volume <= 0.02) {
+      prefs.volume = 0.5;
+      const volInput = document.getElementById('v19-radio-vol');
+      if (volInput) volInput.value = String(prefs.volume);
+      savePrefs();
+    }
     a.volume = prefs.volume;
-    const p = a.play();
+    a.src = track.url;
+    a.load();
     isPlaying = true;
+    isBuffering = true;
     updateRadioUI();
+    const p = a.play();
     if (p && typeof p.catch === 'function') {
       p.catch(() => {
         isPlaying = false;
-        updateRadioUI('點擊 ▶ 啟動古典與民族配樂');
+        isBuffering = false;
+        updateRadioUI('請再點一次 ▶ 播放啟動瀏覽器音效');
       });
     }
   }
 
   function togglePlay() {
     const a = ensureAudio();
-    if (isPlaying) {
+    if (isPlaying || (!a.paused && a.src)) {
       a.pause();
       isPlaying = false;
+      isBuffering = false;
       updateRadioUI();
     } else {
       errorStreak = 0;
-      if (!a.src) playIndex(curIdx);
-      else {
-        a.play().then(() => { isPlaying = true; updateRadioUI(); }).catch(() => playIndex(curIdx));
+      if (!a.src) {
+        playIndex(curIdx);
+      } else {
+        if (prefs.volume <= 0.02) {
+          prefs.volume = 0.5;
+          const volInput = document.getElementById('v19-radio-vol');
+          if (volInput) volInput.value = String(prefs.volume);
+          savePrefs();
+        }
+        a.volume = prefs.volume;
+        isPlaying = true;
+        isBuffering = a.readyState < 3;
+        updateRadioUI();
+        const p = a.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => playIndex(curIdx));
+        }
       }
     }
   }
@@ -185,14 +267,26 @@
   function updateRadioUI(customStatus) {
     const w = document.getElementById('v19-radio-widget');
     if (!w) return;
-    const track = PLAYABLE[curIdx] || PLAYABLE[0];
+    const track = PLAYLIST[curIdx] || PLAYLIST[0];
     w.classList.toggle('minimized', Boolean(prefs.minimized));
     const dot = w.querySelector('.v19-radio-dot');
     if (dot) dot.classList.toggle('playing', isPlaying);
     const now = w.querySelector('#v19-radio-now');
-    if (now) now.textContent = customStatus || (track ? track.title : '無曲目');
+    if (now) {
+      if (customStatus) now.textContent = customStatus;
+      else if (isBuffering) now.textContent = `⏳ 載入中：${track.title}`;
+      else now.textContent = track ? track.title : '無曲目';
+    }
     const sub = w.querySelector('#v19-radio-sub');
-    if (sub) sub.textContent = track ? `${track.composer} · Wikimedia 公版無版權` : '';
+    if (sub && track) {
+      if (isPlaying && !isBuffering && audioEl && audioEl.currentTime > 0) {
+        const cur = fmtSec(audioEl.currentTime);
+        const dur = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? ` / ${fmtSec(audioEl.duration)}` : '';
+        sub.textContent = `🔊 ${cur}${dur} · ${track.composer}`;
+      } else {
+        sub.textContent = `${track.composer} · ${track.license}`;
+      }
+    }
     const playBtn = w.querySelector('#v19-radio-play');
     if (playBtn) playBtn.textContent = isPlaying ? '⏸ 暫停' : '▶ 播放';
     const minBtn = w.querySelector('#v19-radio-min');
@@ -216,11 +310,11 @@
       </div>
       <div class="v19-radio-body">
         <div>
-          <div class="v19-radio-now" id="v19-radio-now">點擊 ▶ 聆聽古典樂與世界民族音樂</div>
-          <div class="v19-radio-sub" id="v19-radio-sub">Wikimedia Commons 公版／CC 無版權音源</div>
+          <div class="v19-radio-now" id="v19-radio-now">點擊 ▶ 聆聽古典與世界旅途配樂</div>
+          <div class="v19-radio-sub" id="v19-radio-sub">GitHub CDN 實測串流 · CC0／CC-BY 授權音源</div>
         </div>
         <select class="v19-radio-select" id="v19-radio-select" aria-label="選擇背景音樂曲目">
-          ${PLAYABLE.map(t => `<option value="${t.id}">${t.title}（${t.composer.split('·')[1]?.trim() || t.composer}）</option>`).join('')}
+          ${PLAYLIST.map(t => `<option value="${t.id}">${t.title}（${t.composer.split('·')[1]?.trim() || t.composer}）</option>`).join('')}
         </select>
         <div class="v19-radio-controls">
           <button type="button" class="v19-radio-btn" id="v19-radio-prev" title="上一首">⏮</button>
@@ -243,7 +337,7 @@
     w.querySelector('#v19-radio-prev').addEventListener('click', () => { errorStreak = 0; playIndex(curIdx - 1); });
     w.querySelector('#v19-radio-next').addEventListener('click', () => { errorStreak = 0; playIndex(curIdx + 1); });
     w.querySelector('#v19-radio-select').addEventListener('change', (e) => {
-      const idx = PLAYABLE.findIndex(t => t.id === e.target.value);
+      const idx = PLAYLIST.findIndex(t => t.id === e.target.value);
       if (idx >= 0) { errorStreak = 0; playIndex(idx); }
     });
     w.querySelector('#v19-radio-vol').addEventListener('input', (e) => {
@@ -284,7 +378,6 @@
       if (window.__RAIL_API && typeof window.__RAIL_API.focusLatLng === 'function') {
         window.__RAIL_API.focusLatLng(p.lat, p.lng, p.zoom);
       } else if (window.__RAIL_API && typeof window.__RAIL_API.focusContinent === 'function') {
-        // Graceful fallback if index.html hasn't been patched yet
         const contMap = { gba: 'east_asia', jp_all: 'east_asia', jp_kanto: 'east_asia', jp_kansai: 'east_asia', tw: 'east_asia', eu_core: 'europe', us_east: 'americas_oceania', africa: 'africa' };
         window.__RAIL_API.focusContinent(contMap[p.id] || 'east_asia');
       }

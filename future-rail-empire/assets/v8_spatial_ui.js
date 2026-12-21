@@ -1010,7 +1010,7 @@
   if (!document.getElementById('v19-zoom-radio-js')) {
     const sc = document.createElement('script');
     sc.id = 'v19-zoom-radio-js';
-    sc.src = 'assets/v19_zoom_radio_economy.js?v=19';
+    sc.src = 'assets/v19_zoom_radio_economy.js?v=20.2';
     document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
   }
 })();
