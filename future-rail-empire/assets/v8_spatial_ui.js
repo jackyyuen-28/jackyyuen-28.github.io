@@ -1038,13 +1038,13 @@
     const lk = document.createElement('link');
     lk.id = 'v21-hsr-portal-css';
     lk.rel = 'stylesheet';
-    lk.href = 'assets/v21_hsr_portal_home.css?v=21';
+    lk.href = 'assets/v21_hsr_portal_home.css?v=21.1';
     document.head.appendChild(lk);
   }
   if (!document.getElementById('v21-hsr-portal-js')) {
     const sc = document.createElement('script');
     sc.id = 'v21-hsr-portal-js';
-    sc.src = 'assets/v21_hsr_portal_home.js?v=21';
+    sc.src = 'assets/v21_hsr_portal_home.js?v=21.1';
     document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
   }
 })();

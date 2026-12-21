@@ -5,13 +5,20 @@
    ========================================================================== */
 
 /* 1. FULL-BLEED OFFICIAL HSR LANDING PAGE OVERLAY */
-#v7-cover-splash.v21-portal-active {
+#v7-cover-splash.v21-portal-active:not(.hidden) {
   background: #f4f7fb !important;
   padding: 0 !important;
   display: block !important;
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch;
   font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+}
+
+#v7-cover-splash.hidden,
+#v7-cover-splash.v21-portal-closed {
+  display: none !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
 }
 
 /* Hide legacy V7 dark floating box cleanly while keeping DOM triggers intact */

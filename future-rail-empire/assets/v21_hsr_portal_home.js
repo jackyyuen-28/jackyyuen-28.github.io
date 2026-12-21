@@ -53,18 +53,22 @@
   function closeSplash() {
     const sp = document.getElementById('v7-cover-splash');
     if (!sp) return;
+    sp.style.pointerEvents = 'none';
     sp.style.opacity = '0';
     setTimeout(() => {
-      sp.classList.add('hidden');
+      sp.classList.remove('v21-portal-active');
+      sp.classList.add('hidden', 'v21-portal-closed');
       sp.style.display = 'none';
-    }, 260);
+    }, 220);
   }
 
   function reopenSplash() {
     const sp = document.getElementById('v7-cover-splash');
     if (!sp) return;
-    sp.classList.remove('hidden');
+    sp.classList.remove('hidden', 'v21-portal-closed');
+    sp.classList.add('v21-portal-active');
     sp.style.display = 'block';
+    sp.style.pointerEvents = 'auto';
     requestAnimationFrame(() => { sp.style.opacity = '1'; });
     const resBtn = document.getElementById('v21-resume-btn');
     if (resBtn) resBtn.classList.toggle('hidden', !hasAnySave());
