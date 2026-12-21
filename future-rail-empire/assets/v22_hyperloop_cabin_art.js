@@ -1101,5 +1101,5 @@
     injectFleetAndTracks();
     patchEncyclopediaHooks();
     mountUiButtons();
-  }, 1500);
+  }, 6000);
 })();

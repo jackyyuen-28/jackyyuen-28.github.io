@@ -221,3 +221,16 @@ body.v25-header-fixed .v14-continent-menu,
 body.v25-header-fixed .v14-more-menu {
   z-index: 9999 !important;
 }
+
+/* V27 Visual Polish: High-contrast brand title & clean PIP offset */
+body.v25-header-fixed header > div:first-child .text-slate-100,
+body.v25-header-fixed header > div:first-child .v20-brand-title {
+  color: #f8fafc !important;
+  opacity: 1 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+#v8-cab-pip {
+  bottom: 68px !important;
+  left: 14px !important;
+  z-index: 26 !important;
+}

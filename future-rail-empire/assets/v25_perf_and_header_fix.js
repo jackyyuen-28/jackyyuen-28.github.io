@@ -1,5 +1,6 @@
 /* ==========================================================================
-   V25 Performance Turbo (Path2D Coastline Cache + GPU Blur Offload + Smart Modal Throttle)
+   V27 Turbo Performance Engine (Retina DPR Cap + 30fps Adaptive Frame Pacing
+   + Path2D Coastline Cache + GPU Blur Offload + Smart Modal Throttle)
    & Zero-Overlap Two-Row Command Header
    assets/v25_perf_and_header_fix.js
    ========================================================================== */
@@ -12,6 +13,19 @@
   try {
     const saved = localStorage.getItem(STORAGE_PERF);
     if (saved === '0') perfMode = false;
+  } catch (e) {}
+
+  /* ------------------------------------------------------------------------
+     0. TURBO ENGINE 0: Safe Retina DPR Cap (60-75% GPU Pixel Fill Savings!)
+     ------------------------------------------------------------------------ */
+  const origDpr = window.devicePixelRatio || 1;
+  try {
+    Object.defineProperty(window, 'devicePixelRatio', {
+      configurable: true,
+      get: function () {
+        return perfMode ? Math.min(origDpr, 1.25) : origDpr;
+      }
+    });
   } catch (e) {}
 
   /* ------------------------------------------------------------------------
@@ -67,10 +81,8 @@
         try {
           const sc = typeof projection.scale === 'function' ? Math.round(projection.scale() * 100) : 0;
           const tr = typeof projection.translate === 'function' ? projection.translate() : [0, 0];
-          const tx = Math.round((tr[0] || 0) * 10);
-          const ty = Math.round((tr[1] || 0) * 10);
-          const fLen = Array.isArray(geo.features) ? geo.features.length : (geo.type || 'g');
-          const key = `${sc}_${tx}_${ty}_${fLen}`;
+          const ct = typeof projection.center === 'function' ? projection.center() : [0, 0];
+          const key = `${sc}_${Math.round((tr[0] || 0) * 10)}_${Math.round((tr[1] || 0) * 10)}_${Math.round((ct[0] || 0) * 10)}_${Math.round((ct[1] || 0) * 10)}`;
 
           let p2d = geoPathCache.get(key);
           if (!p2d) {
@@ -105,29 +117,46 @@
   }
 
   /* ------------------------------------------------------------------------
-     2. TURBO ENGINE B: Smart Modal Background Throttle
+     2. TURBO ENGINE B: Adaptive 30fps Map Pacing + Modal Background Throttle
      ------------------------------------------------------------------------ */
   function isOpaqueModalOpen() {
-    const v26 = document.getElementById('v26-modal');
-    if (v26 && v26.classList.contains('open')) return true;
-    const v24 = document.getElementById('v24-modal');
-    if (v24 && v24.classList.contains('open')) return true;
-    const v23 = document.getElementById('v23-modal');
-    if (v23 && v23.classList.contains('open')) return true;
-    const v22g = document.getElementById('v22-gallery-modal');
-    if (v22g && v22g.classList.contains('open')) return true;
+    const ids = ['v26-modal', 'v24-modal', 'v23-modal', 'v22-gallery-modal'];
+    for (let i = 0; i < ids.length; i++) {
+      const el = document.getElementById(ids[i]);
+      if (el && el.classList.contains('open')) return true;
+    }
     const v16 = document.getElementById('v16-portal-backdrop');
     if (v16 && v16.style.display && v16.style.display !== 'none') return true;
     return false;
   }
 
-  function installSmartModalThrottle() {
+  function isSimPaused() {
+    try {
+      const st = window.__RAIL_API && window.__RAIL_API.getState ? window.__RAIL_API.getState() : null;
+      return !!(st && st.speed === 0);
+    } catch (e) { return false; }
+  }
+
+  let lastInteractTs = 0;
+  ['pointerdown', 'pointermove', 'wheel'].forEach(ev => {
+    window.addEventListener(ev, () => { lastInteractTs = performance.now(); }, { passive: true });
+  });
+
+  function installSmartFramePacing() {
     if (window._v25RafPatched) return;
     window._v25RafPatched = true;
     const origRaf = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = function (cb) {
-      if (perfMode && typeof cb === 'function' && cb.name === 'mainLoop' && isOpaqueModalOpen()) {
-        return setTimeout(() => origRaf(cb), 100);
+      if (perfMode && typeof cb === 'function' && cb.name === 'mainLoop') {
+        if (isOpaqueModalOpen()) {
+          return setTimeout(() => origRaf(cb), 220); // ~4fps behind fullscreen modals
+        }
+        const recentlyInteracting = (performance.now() - lastInteractTs) < 450;
+        if (isSimPaused() && !recentlyInteracting) {
+          return setTimeout(() => origRaf(cb), 80); // ~12fps when paused & idle
+        }
+        // Steady 30fps during normal gameplay (cuts CPU/GPU work in HALF!)
+        return setTimeout(() => origRaf(cb), 30);
       }
       return origRaf(cb);
     };
@@ -143,7 +172,8 @@
     'v23-hdr-rd-btn',
     'v23-hdr-air-btn',
     'v24-hdr-mag-btn',
-    'v24-hdr-soc-btn'
+    'v24-hdr-soc-btn',
+    'v26-hdr-arch-btn'
   ];
 
   function applyPerfClass() {
@@ -169,7 +199,7 @@
         <div id="v25-dock-right">
           <button type="button" class="v25-dock-pill v25-stamp" id="v25-quick-stamps" title="打開環球車站打卡印章簿">🎫 車站印章簿</button>
           <button type="button" class="v25-dock-pill v25-quest" id="v25-quick-quests" title="打開旅遊博主聯乘挑戰任務">🎬 博主挑戰</button>
-          <button type="button" class="v25-perf-btn" id="v25-perf-toggle" title="切換流暢模式（開啟可大幅降低地圖與模糊渲染負載）">⚡ 流暢模式：開</button>
+          <button type="button" class="v25-perf-btn" id="v25-perf-toggle" title="切換流暢模式（開啟可啟用 30fps 節能渲染、DPR 最佳化與關閉耗能模糊）">⚡ 流暢模式：開</button>
         </div>
       `;
       header.insertAdjacentElement('afterend', dock);
@@ -188,9 +218,9 @@
         perfMode = !perfMode;
         try { localStorage.setItem(STORAGE_PERF, perfMode ? '1' : '0'); } catch (e) {}
         applyPerfClass();
+        window.dispatchEvent(new Event('resize'));
       });
 
-      // Trigger one resize so canvas fits the clean 2-row top chrome seamlessly
       setTimeout(() => window.dispatchEvent(new Event('resize')), 120);
     }
     applyPerfClass();
@@ -209,6 +239,15 @@
         leftSlot.appendChild(el);
       }
     });
+
+    // Auto-minimize legacy bottom-left cab PIP on boot so it stops copying pixels & never overlaps bottom legend
+    const pip = document.getElementById('v8-cab-pip');
+    if (pip && !pip._v27AutoMin) {
+      pip._v27AutoMin = true;
+      pip.classList.add('v8-pip-mini');
+      const tg = document.getElementById('v8-pip-toggle');
+      if (tg) tg.textContent = '＋';
+    }
   }
 
   let obsTimer = null;
@@ -221,36 +260,35 @@
       obsTimer = setTimeout(() => {
         obsTimer = null;
         relocateHeaderButtons();
-      }, 90);
+      }, 120);
     });
     obs.observe(header, { childList: true, subtree: true });
   }
 
   function initV25() {
     installGeoPathCache();
-    installSmartModalThrottle();
+    installSmartFramePacing();
     relocateHeaderButtons();
     observeHeader();
   }
 
   window.V25_PERF_HEADER = {
-    getStats: () => ({ perfMode, geoCacheHits, geoCacheMisses, cachedPaths: geoPathCache.size }),
+    getStats: () => ({ perfMode, dpr: window.devicePixelRatio, origDpr, geoCacheHits, geoCacheMisses, cachedPaths: geoPathCache.size }),
     relocateHeaderButtons
   };
 
-  // Run immediately for d3.geoPath / rAF hooks, then organize header once DOM is ready
   installGeoPathCache();
-  installSmartModalThrottle();
+  installSmartFramePacing();
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       initV25();
       setTimeout(relocateHeaderButtons, 900);
-      setTimeout(relocateHeaderButtons, 2200);
+      setTimeout(relocateHeaderButtons, 2400);
     });
   } else {
     initV25();
     setTimeout(relocateHeaderButtons, 900);
-    setTimeout(relocateHeaderButtons, 2200);
+    setTimeout(relocateHeaderButtons, 2400);
   }
 })();

@@ -1352,5 +1352,5 @@
   setInterval(() => {
     patchFoodEncyclopedia();
     mountHeaderButtons();
-  }, 1800);
+  }, 6000);
 })();

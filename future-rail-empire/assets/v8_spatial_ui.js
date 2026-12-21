@@ -662,24 +662,22 @@
 
       const pipCanvas = document.getElementById('v8-pip-canvas');
       const pipCtx = pipCanvas.getContext('2d');
-      let lastDraw = 0;
-      function tickPip(ts) {
-        if (!pip.classList.contains('v8-pip-mini') && ts - lastDraw > 125) {
-          lastDraw = ts;
-          const src = document.getElementById('cab-window-canvas');
-          if (src && src.width > 0) {
-            try { pipCtx.drawImage(src, 0, 0, pipCanvas.width, pipCanvas.height); } catch (err) {}
-          }
-          const spdEl = document.getElementById('cab-speed-readout');
-          const trEl = document.getElementById('sel-cab-train');
-          if (spdEl) document.getElementById('v8-pip-speed').textContent = spdEl.textContent;
-          if (trEl && trEl.selectedOptions[0]) {
-            document.getElementById('v8-pip-train').textContent = trEl.selectedOptions[0].textContent.slice(0, 12);
-          }
+      pip.classList.add('v8-pip-mini');
+      const pipTg = document.getElementById('v8-pip-toggle');
+      if (pipTg) pipTg.textContent = '＋';
+      setInterval(() => {
+        if (pip.classList.contains('v8-pip-mini')) return;
+        const src = document.getElementById('cab-window-canvas');
+        if (src && src.width > 0) {
+          try { pipCtx.drawImage(src, 0, 0, pipCanvas.width, pipCanvas.height); } catch (err) {}
         }
-        requestAnimationFrame(tickPip);
-      }
-      requestAnimationFrame(tickPip);
+        const spdEl = document.getElementById('cab-speed-readout');
+        const trEl = document.getElementById('sel-cab-train');
+        if (spdEl) document.getElementById('v8-pip-speed').textContent = spdEl.textContent;
+        if (trEl && trEl.selectedOptions[0]) {
+          document.getElementById('v8-pip-train').textContent = trEl.selectedOptions[0].textContent.slice(0, 12);
+        }
+      }, 400);
     }
   });
 })();
@@ -978,7 +976,7 @@
     document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
   };
   injectJs('v17-encyclopedia-js', 'assets/v17_encyclopedia_data.js?v=19');
-  injectJs('v17-empire-exp-js', 'assets/v17_empire_exp.js?v=19');
+  injectJs('v17-empire-exp-js', 'assets/v17_empire_exp.js?v=27');
 })();
 
 /* V18_STATION_ARCHITECT_AUTOLOADER */
@@ -993,7 +991,7 @@
   if (!document.getElementById('v18-station-architect-js')) {
     const sc = document.createElement('script');
     sc.id = 'v18-station-architect-js';
-    sc.src = 'assets/v18_station_architect.js?v=19';
+    sc.src = 'assets/v18_station_architect.js?v=27';
     document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
   }
 })();
@@ -1061,7 +1059,7 @@
   if (!document.getElementById('v22-hyperloop-cabin-js')) {
     const sc = document.createElement('script');
     sc.id = 'v22-hyperloop-cabin-js';
-    sc.src = 'assets/v22_hyperloop_cabin_art.js?v=22';
+    sc.src = 'assets/v22_hyperloop_cabin_art.js?v=27';
     document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
   }
 })();
@@ -1078,7 +1076,7 @@
   if (!document.getElementById('v23-tracks-rd-js')) {
     const sc = document.createElement('script');
     sc.id = 'v23-tracks-rd-js';
-    sc.src = 'assets/v23_tracks_rd_airbattle.js?v=23.2';
+    sc.src = 'assets/v23_tracks_rd_airbattle.js?v=27';
     document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
   }
 })();
@@ -1095,7 +1093,7 @@
   if (!document.getElementById('v24-magazine-social-food-js')) {
     const sc = document.createElement('script');
     sc.id = 'v24-magazine-social-food-js';
-    sc.src = 'assets/v24_magazine_social_food.js?v=24.2';
+    sc.src = 'assets/v24_magazine_social_food.js?v=27';
     document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
   }
 })();
@@ -1106,13 +1104,13 @@
     const lk = document.createElement('link');
     lk.id = 'v25-perf-header-css';
     lk.rel = 'stylesheet';
-    lk.href = 'assets/v25_perf_and_header_fix.css?v=25.1';
+    lk.href = 'assets/v25_perf_and_header_fix.css?v=27';
     document.head.appendChild(lk);
   }
   if (!document.getElementById('v25-perf-header-js')) {
     const sc = document.createElement('script');
     sc.id = 'v25-perf-header-js';
-    sc.src = 'assets/v25_perf_and_header_fix.js?v=25';
+    sc.src = 'assets/v25_perf_and_header_fix.js?v=27';
     document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
   }
 })();

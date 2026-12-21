@@ -862,7 +862,7 @@
     mountHeaderButtons();
     patchBuildPreviewSpeed();
     refreshUpgraderDropdown();
-  }, 1400);
+  }, 5000);
 
   // Luxury yield R&D periodic bonus (every 20s in active career mode)
   setInterval(() => {

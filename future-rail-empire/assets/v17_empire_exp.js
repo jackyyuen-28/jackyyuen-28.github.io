@@ -789,7 +789,7 @@
     setInterval(() => {
       enhancePortalDom();
       enhanceStationInspector();
-    }, 650);
+    }, 2500);
   }
 
   if (document.readyState === 'loading') {

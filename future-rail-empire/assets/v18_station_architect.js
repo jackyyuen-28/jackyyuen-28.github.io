@@ -632,7 +632,7 @@
     setInterval(() => {
       enhancePortalWithV18();
       enhanceStationCardWithV18();
-    }, 700);
+    }, 2500);
   }
 
   if (document.readyState === 'loading') {
