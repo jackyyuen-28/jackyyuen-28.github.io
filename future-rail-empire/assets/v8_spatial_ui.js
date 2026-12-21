@@ -1065,3 +1065,20 @@
     document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
   }
 })();
+
+/* V23_TRACKS_RD_AIRBATTLE_AUTOLOADER */
+(function loadV23TracksRdAirBattle() {
+  if (!document.getElementById('v23-tracks-rd-css')) {
+    const lk = document.createElement('link');
+    lk.id = 'v23-tracks-rd-css';
+    lk.rel = 'stylesheet';
+    lk.href = 'assets/v23_tracks_rd_airbattle.css?v=23';
+    document.head.appendChild(lk);
+  }
+  if (!document.getElementById('v23-tracks-rd-js')) {
+    const sc = document.createElement('script');
+    sc.id = 'v23-tracks-rd-js';
+    sc.src = 'assets/v23_tracks_rd_airbattle.js?v=23';
+    document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
+  }
+})();

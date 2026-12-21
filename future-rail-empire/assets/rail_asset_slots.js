@@ -11,7 +11,13 @@ window.RAIL_ASSET_SLOTS = {
     "cr450": "assets/trains/cr450.webp",
     "l0_maglev": "assets/trains/l0_maglev.webp",
     "cr600_maglev": "assets/trains/cr600_maglev.webp",
-    "cruise_royal": "assets/trains/cruise_royal.webp"
+    "cruise_royal": "assets/trains/cruise_royal.webp",
+    "tr09_maglev": "assets/trains/tr09_maglev.webp",
+    "euro_maglev_x": "assets/trains/euro_maglev_x.webp",
+    "tflight_1000": "assets/trains/tflight_1000.webp",
+    "hyperloop_1200": "assets/trains/hyperloop_1200.webp",
+    "alfax_450": "assets/trains/alfax_450.webp",
+    "agv_neo_450": "assets/trains/agv_neo_450.webp"
   },
   "windowBackdrops": {
     "plain": "assets/backdrops/plain.webp",
