@@ -108,6 +108,8 @@
      2. TURBO ENGINE B: Smart Modal Background Throttle
      ------------------------------------------------------------------------ */
   function isOpaqueModalOpen() {
+    const v26 = document.getElementById('v26-modal');
+    if (v26 && v26.classList.contains('open')) return true;
     const v24 = document.getElementById('v24-modal');
     if (v24 && v24.classList.contains('open')) return true;
     const v23 = document.getElementById('v23-modal');

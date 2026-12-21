@@ -1116,3 +1116,20 @@
     document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
   }
 })();
+
+/* V26_ARCH_CABINS_AUTOLOADER */
+(function loadV26ArchCabins() {
+  if (!document.getElementById('v26-arch-cabins-css')) {
+    const lk = document.createElement('link');
+    lk.id = 'v26-arch-cabins-css';
+    lk.rel = 'stylesheet';
+    lk.href = 'assets/v26_architecture_cabins.css?v=26';
+    document.head.appendChild(lk);
+  }
+  if (!document.getElementById('v26-arch-cabins-js')) {
+    const sc = document.createElement('script');
+    sc.id = 'v26-arch-cabins-js';
+    sc.src = 'assets/v26_architecture_cabins.js?v=26';
+    document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
+  }
+})();
