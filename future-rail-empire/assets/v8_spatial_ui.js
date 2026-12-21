@@ -1099,3 +1099,20 @@
     document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
   }
 })();
+
+/* V25_PERF_HEADER_AUTOLOADER */
+(function loadV25PerfAndHeader() {
+  if (!document.getElementById('v25-perf-header-css')) {
+    const lk = document.createElement('link');
+    lk.id = 'v25-perf-header-css';
+    lk.rel = 'stylesheet';
+    lk.href = 'assets/v25_perf_and_header_fix.css?v=25';
+    document.head.appendChild(lk);
+  }
+  if (!document.getElementById('v25-perf-header-js')) {
+    const sc = document.createElement('script');
+    sc.id = 'v25-perf-header-js';
+    sc.src = 'assets/v25_perf_and_header_fix.js?v=25';
+    document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
+  }
+})();
