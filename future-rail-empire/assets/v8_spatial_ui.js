@@ -1048,3 +1048,20 @@
     document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
   }
 })();
+
+/* V22_HYPERLOOP_CABIN_AUTOLOADER */
+(function loadV22HyperloopCabin() {
+  if (!document.getElementById('v22-hyperloop-cabin-css')) {
+    const lk = document.createElement('link');
+    lk.id = 'v22-hyperloop-cabin-css';
+    lk.rel = 'stylesheet';
+    lk.href = 'assets/v22_hyperloop_cabin_art.css?v=22';
+    document.head.appendChild(lk);
+  }
+  if (!document.getElementById('v22-hyperloop-cabin-js')) {
+    const sc = document.createElement('script');
+    sc.id = 'v22-hyperloop-cabin-js';
+    sc.src = 'assets/v22_hyperloop_cabin_art.js?v=22';
+    document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
+  }
+})();
