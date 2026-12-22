@@ -448,9 +448,24 @@
         - Direct clean single-line routing (zero weird detours!)
         - Authentic 5-style interchange nodes & 8-way zero-overlap labels
      ------------------------------------------------------------------------ */
+  const MAP_SIZES = {
+    '1x': { id: '1x', label: '1× 標準', w: 1440, h: 820, scale: 1 },
+    '2x': { id: '2x', label: '2× 寬幅', w: 2880, h: 1640, scale: 2 },
+    '3x': { id: '3x', label: '3× 巨幅', w: 4320, h: 2460, scale: 3 },
+    '4x': { id: '4x', label: '4× 超大', w: 5760, h: 3280, scale: 4 }
+  };
+
   let currentStyle = 'mtr';
   let currentSourceMode = 'auto';
+  let currentMapSize = (function () {
+    try {
+      const saved = localStorage.getItem('v34_transit_map_size');
+      if (saved && MAP_SIZES[saved]) return saved;
+    } catch (e) {}
+    return '2x';
+  })();
   let activeNetwork = null;
+  let lastLayout = null;
   let selectedStationId = null;
   let highlightedLineId = null;
   let customColorOverride = null;
@@ -502,7 +517,9 @@
 
   function renderSchematicSVG(net, styleId) {
     const style = STYLES[styleId] || STYLES.mtr;
-    const W = 1440, H = 820;
+    const sizeCfg = MAP_SIZES[currentMapSize] || MAP_SIZES['2x'];
+    const W = sizeCfg.w, H = sizeCfg.h;
+    const sc = sizeCfg.scale;
 
     // Auto-frame geographic bounding box around active stations with generous padding
     let minLng = Infinity, maxLng = -Infinity, minLat = Infinity, maxLat = -Infinity;
@@ -527,8 +544,11 @@
       minLat -= padLat; maxLat += padLat;
     }
 
-    // Preserve aspect ratio cleanly inside (W, H) with room for bottom-left legend
-    const mapLeft = 90, mapRight = W - 70, mapTop = 64, mapBottom = H - 56;
+    // Preserve aspect ratio cleanly inside (W, H) with proportional outer margins
+    const mapLeft = Math.round(90 * Math.sqrt(sc));
+    const mapRight = W - Math.round(70 * Math.sqrt(sc));
+    const mapTop = Math.round(64 * Math.sqrt(sc));
+    const mapBottom = H - Math.round(56 * Math.sqrt(sc));
     const drawW = mapRight - mapLeft;
     const drawH = mapBottom - mapTop;
     const midLatRad = ((minLat + maxLat) / 2) * Math.PI / 180;
@@ -553,15 +573,19 @@
       const [x, y] = proj(s.lng, s.lat);
       return { ...s, x, y, lines: [] };
     });
-    relaxCloseStations(nodes, 34);
+    // Constant crisp screen-pixel minimum separation: on 2x/3x/4x canvases, cities naturally
+    // sit far apart along true geography so corridors stay straight without forced zigzags!
+    relaxCloseStations(nodes, 36);
 
     // Keep relaxed stations cleanly inside the visible map frame
+    const edgePad = 76;
     nodes.forEach(n => {
-      n.x = Math.max(70, Math.min(W - 70, n.x));
-      n.y = Math.max(66, Math.min(H - 66, n.y));
+      n.x = Math.max(edgePad, Math.min(W - edgePad, n.x));
+      n.y = Math.max(edgePad, Math.min(H - edgePad, n.y));
     });
 
     const stMap = new Map(nodes.map(n => [n.id, n]));
+    lastLayout = { W, H, sc, nodes, stMap };
     net.lines.forEach(ln => {
       ln.stops.forEach(sid => {
         const s = stMap.get(sid);
@@ -580,19 +604,20 @@
       }
     });
 
-    let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${style.fullName}">`;
+    let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${style.fullName}">`;
 
     // 1. Ocean Backdrop
     svg += `<rect x="0" y="0" width="${W}" height="${H}" fill="${style.seaBg}" />`;
 
-    // Subtle schematic latitude/longitude lines
-    for (let lg = -150; lg <= 180; lg += 30) {
+    // Subtle schematic latitude/longitude grid (finer 15-deg grid on 2x/3x/4x giant maps)
+    const gridStep = sc >= 2 ? 15 : 30;
+    for (let lg = -165; lg <= 180; lg += gridStep) {
       const [gx] = proj(lg, 0);
-      if (gx > 0 && gx < W) svg += `<line x1="${gx.toFixed(1)}" y1="0" x2="${gx.toFixed(1)}" y2="${H}" stroke="${style.landStroke}" stroke-width="0.8" opacity="0.32" stroke-dasharray="4 6" />`;
+      if (gx > 0 && gx < W) svg += `<line x1="${gx.toFixed(1)}" y1="0" x2="${gx.toFixed(1)}" y2="${H}" stroke="${style.landStroke}" stroke-width="0.9" opacity="0.30" stroke-dasharray="4 6" />`;
     }
-    for (let lt = -30; lt <= 60; lt += 30) {
+    for (let lt = -45; lt <= 75; lt += gridStep) {
       const [, gy] = proj(0, lt);
-      if (gy > 0 && gy < H) svg += `<line x1="0" y1="${gy.toFixed(1)}" x2="${W}" y2="${gy.toFixed(1)}" stroke="${style.landStroke}" stroke-width="0.8" opacity="0.32" stroke-dasharray="4 6" />`;
+      if (gy > 0 && gy < H) svg += `<line x1="0" y1="${gy.toFixed(1)}" x2="${W}" y2="${gy.toFixed(1)}" stroke="${style.landStroke}" stroke-width="0.9" opacity="0.30" stroke-dasharray="4 6" />`;
     }
 
     svg += `<defs><filter id="v35-land-shadow" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="${styleId === 'nyc' ? '#000000' : '#0f172a'}" flood-opacity="${styleId === 'nyc' ? '0.45' : '0.09'}"/></filter></defs>`;
@@ -653,8 +678,10 @@
     nodes.forEach(s => {
       placedBoxes.push({ x1: s.x - 12, y1: s.y - 12, x2: s.x + 12, y2: s.y + 12 });
     });
-    // Reserve bottom-left legend area so labels steer clear of it
-    placedBoxes.push({ x1: 0, y1: H - 250, x2: 325, y2: H });
+    // Reserve bottom-left legend area only in compact 1x mode (larger maps pan freely)
+    if (sc === 1) {
+      placedBoxes.push({ x1: 0, y1: H - 250, x2: 325, y2: H });
+    }
 
     // 4. Real-World Style-Authentic Station & Interchange Nodes + STRICT ZERO-OVERLAP 16-WAY LABELS
     // Sort so interchanges & termini get first priority for clean label slots
@@ -702,8 +729,8 @@
       }
 
       // Sleek, refined compact typography (11.5px / 12.5px ZH — NEVER oversized!)
-      const zhSize = isInterchange ? 12.5 : 11.2;
-      const showEn = nodes.length <= 20;
+      const zhSize = isInterchange ? 12.8 : 11.5;
+      const showEn = sc >= 2 ? (nodes.length <= 140) : (nodes.length <= 20);
       const estW = Math.max(names.zh.length * (zhSize + 1.2), showEn ? enShort.length * 5.8 : 0, 40);
       const estH = showEn ? 24 : 15;
 
@@ -1096,11 +1123,82 @@
   /* ------------------------------------------------------------------------
      7. FULLSCREEN INTERACTIVE STUDIO MODAL + OFFICIAL ROUTE DIRECTORY
      ------------------------------------------------------------------------ */
+  function getViewportRect() {
+    const vp = document.getElementById('v34-studio-viewport');
+    if (!vp) return { width: window.innerWidth || 1280, height: (window.innerHeight || 800) - 60 };
+    const r = vp.getBoundingClientRect();
+    return { width: r.width || window.innerWidth || 1280, height: r.height || (window.innerHeight || 800) - 60 };
+  }
+
+  function getMinZoom() {
+    if (!lastLayout) return 0.25;
+    const vp = getViewportRect();
+    const fitZ = Math.min((vp.width - 24) / lastLayout.W, (vp.height - 24) / lastLayout.H);
+    return Math.max(0.16, Math.min(0.55, fitZ * 0.85));
+  }
+
   function applyMapTransform() {
     const wrap = document.getElementById('v34-svg-wrap');
-    if (wrap) wrap.style.transform = `translate(${mapPanX}px, ${mapPanY}px) scale(${mapZoom})`;
+    if (wrap) wrap.style.transform = `translate(${mapPanX.toFixed(1)}px, ${mapPanY.toFixed(1)}px) scale(${mapZoom.toFixed(4)})`;
     const zLbl = document.getElementById('v34-zoom-label');
     if (zLbl) zLbl.textContent = `${Math.round(mapZoom * 100)}%`;
+  }
+
+  function fitMapToViewport() {
+    if (!lastLayout) return;
+    const vp = getViewportRect();
+    const fitZ = Math.min((vp.width - 20) / lastLayout.W, (vp.height - 20) / lastLayout.H);
+    mapZoom = Math.max(0.18, Math.min(1.35, fitZ));
+    mapPanX = (vp.width - lastLayout.W * mapZoom) / 2;
+    mapPanY = (vp.height - lastLayout.H * mapZoom) / 2;
+    applyMapTransform();
+  }
+
+  function centerOnSvgPoint(cx, cy, zoomLevel) {
+    const vp = getViewportRect();
+    const z = zoomLevel != null ? zoomLevel : mapZoom;
+    mapZoom = z;
+    mapPanX = vp.width / 2 - cx * z;
+    mapPanY = vp.height / 2 - cy * z;
+    applyMapTransform();
+  }
+
+  function focusActiveNetworkView() {
+    if (!lastLayout) return;
+    if (lastLayout.sc === 1) {
+      fitMapToViewport();
+      return;
+    }
+    const nodes = lastLayout.nodes || [];
+    if (!nodes.length) {
+      fitMapToViewport();
+      return;
+    }
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    nodes.forEach(n => {
+      if (n.x < minX) minX = n.x;
+      if (n.x > maxX) maxX = n.x;
+      if (n.y < minY) minY = n.y;
+      if (n.y > maxY) maxY = n.y;
+    });
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+    // Show at crisp 1:1 native scale so lines & labels are ultra-sharp and spacious!
+    centerOnSvgPoint(cx, cy, 1.0);
+  }
+
+  function zoomAroundPoint(factor, clientX, clientY) {
+    const vpEl = document.getElementById('v34-studio-viewport');
+    const rect = vpEl ? vpEl.getBoundingClientRect() : { left: 0, top: 0, width: 1280, height: 720 };
+    const mx = clientX != null ? (clientX - rect.left) : rect.width / 2;
+    const my = clientY != null ? (clientY - rect.top) : rect.height / 2;
+    const minZ = getMinZoom();
+    const oldZ = mapZoom;
+    const newZ = Math.max(minZ, Math.min(2.8, oldZ * factor));
+    mapPanX = mx - (mx - mapPanX) * (newZ / oldZ);
+    mapPanY = my - (my - mapPanY) * (newZ / oldZ);
+    mapZoom = newZ;
+    applyMapTransform();
   }
 
   function ensureStudioModal() {
@@ -1144,7 +1242,15 @@
           <button type="button" class="v34-zoom-btn" id="v34-z-out" title="縮小">−</button>
           <span id="v34-zoom-label">100%</span>
           <button type="button" class="v34-zoom-btn" id="v34-z-in" title="放大">＋</button>
-          <button type="button" class="v34-btn-secondary" id="v34-z-reset" style="padding:4px 9px;font-size:11px;border-radius:999px;">重設視角</button>
+          <button type="button" class="v34-btn-secondary" id="v34-z-fit" style="padding:4px 9px;font-size:11px;border-radius:999px;" title="縮放顯示整幅世界路線圖">全圖</button>
+          <button type="button" class="v34-btn-secondary" id="v34-z-reset" style="padding:4px 9px;font-size:11px;border-radius:999px;" title="回到 1:1 清晰實寸並置中路網">1:1</button>
+        </div>
+
+        <div class="v34-map-hud-bc" id="v34-size-picker">
+          <span class="v34-size-lbl">🗺️ 地圖大小</span>
+          ${Object.values(MAP_SIZES).map(sz => `
+            <button type="button" class="v34-size-btn ${sz.id === currentMapSize ? 'active' : ''}" data-size="${sz.id}" title="${sz.w}×${sz.h}px 畫布">${sz.label}</button>
+          `).join('')}
         </div>
 
         <aside class="v34-sign-drawer" id="v34-sign-drawer">
@@ -1195,15 +1301,20 @@
       currentSourceMode = currentSourceMode === 'demo' ? 'auto' : 'demo';
       highlightedLineId = null;
       customColorOverride = null;
-      mapZoom = 1.0; mapPanX = 0; mapPanY = 0;
-      refreshStudioView();
+      refreshStudioView(true);
+    });
+
+    modal.querySelector('#v34-size-picker').addEventListener('click', (e) => {
+      const btn = e.target.closest('.v34-size-btn');
+      if (!btn) return;
+      setMapSize(btn.getAttribute('data-size'));
     });
 
     const vp = modal.querySelector('#v34-studio-viewport');
     let isDragging = false, dragMoved = false, sx = 0, sy = 0, ox = 0, oy = 0;
 
     vp.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('.v34-sign-drawer') || e.target.closest('.v34-map-hud-bl') || e.target.closest('.v34-legend-panel')) return;
+      if (e.target.closest('.v34-sign-drawer') || e.target.closest('.v34-map-hud-bl') || e.target.closest('.v34-map-hud-bc') || e.target.closest('.v34-legend-panel')) return;
       isDragging = true; dragMoved = false;
       sx = e.clientX; sy = e.clientY; ox = mapPanX; oy = mapPanY;
       vp.classList.add('dragging');
@@ -1221,14 +1332,14 @@
     vp.addEventListener('wheel', (e) => {
       if (e.target.closest('.v34-sign-drawer') || e.target.closest('.v34-legend-panel')) return;
       e.preventDefault();
-      const factor = e.deltaY < 0 ? 1.12 : 0.89;
-      mapZoom = Math.max(0.6, Math.min(3.0, mapZoom * factor));
-      applyMapTransform();
+      const factor = e.deltaY < 0 ? 1.14 : 0.88;
+      zoomAroundPoint(factor, e.clientX, e.clientY);
     }, { passive: false });
 
-    modal.querySelector('#v34-z-in').addEventListener('click', () => { mapZoom = Math.min(3.0, mapZoom * 1.18); applyMapTransform(); });
-    modal.querySelector('#v34-z-out').addEventListener('click', () => { mapZoom = Math.max(0.6, mapZoom / 1.18); applyMapTransform(); });
-    modal.querySelector('#v34-z-reset').addEventListener('click', () => { mapZoom = 1.0; mapPanX = 0; mapPanY = 0; applyMapTransform(); });
+    modal.querySelector('#v34-z-in').addEventListener('click', () => zoomAroundPoint(1.22));
+    modal.querySelector('#v34-z-out').addEventListener('click', () => zoomAroundPoint(1 / 1.22));
+    modal.querySelector('#v34-z-fit').addEventListener('click', () => fitMapToViewport());
+    modal.querySelector('#v34-z-reset').addEventListener('click', () => focusActiveNetworkView());
 
     modal.querySelector('#v34-svg-wrap').addEventListener('click', (e) => {
       if (dragMoved) return;
@@ -1298,7 +1409,15 @@
       `;
       btn.addEventListener('click', () => {
         highlightedLineId = (highlightedLineId === ln.id) ? null : ln.id;
-        refreshStudioView();
+        refreshStudioView(false);
+        if (highlightedLineId && lastLayout && lastLayout.stMap) {
+          const pts = ln.stops.map(id => lastLayout.stMap.get(id)).filter(Boolean);
+          if (pts.length) {
+            const avgX = pts.reduce((a, p) => a + p.x, 0) / pts.length;
+            const avgY = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+            centerOnSvgPoint(avgX, avgY, mapZoom);
+          }
+        }
       });
       list.appendChild(btn);
     });
@@ -1311,7 +1430,17 @@
     document.querySelectorAll('.v34-style-tab').forEach(b => {
       b.classList.toggle('active', b.getAttribute('data-style') === styleId);
     });
-    refreshStudioView();
+    refreshStudioView(false);
+  }
+
+  function setMapSize(sizeId) {
+    if (!MAP_SIZES[sizeId]) return;
+    currentMapSize = sizeId;
+    try { localStorage.setItem('v34_transit_map_size', sizeId); } catch (e) {}
+    document.querySelectorAll('.v34-size-btn').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-size') === sizeId);
+    });
+    refreshStudioView(true);
   }
 
   function selectStation(stationId, openDrawer) {
@@ -1321,7 +1450,7 @@
     refreshStudioView();
   }
 
-  function refreshStudioView() {
+  function refreshStudioView(recenter) {
     const modal = ensureStudioModal();
     activeNetwork = buildNetworkData(currentSourceMode);
     if (!activeNetwork.stations.some(s => s.id === selectedStationId)) {
@@ -1329,20 +1458,29 @@
     }
     const station = activeNetwork.stations.find(s => s.id === selectedStationId) || activeNetwork.stations[0];
     const style = STYLES[currentStyle];
+    const sizeCfg = MAP_SIZES[currentMapSize] || MAP_SIZES['2x'];
 
     modal.querySelector('#v34-source-toggle').textContent =
       activeNetwork.source === 'live' ? '切換：世界示範幹線' : '切換：我的現有路網';
 
     modal.querySelector('#v34-map-status').textContent = activeNetwork.source === 'live'
-      ? `我的現有路網 · ${activeNetwork.lines.length} 條路線 · ${activeNetwork.stations.length} 座車站`
-      : `世界示範幹線 · ${activeNetwork.lines.length} 條路線 · ${activeNetwork.stations.length} 座車站`;
+      ? `我的現有路網 · ${activeNetwork.lines.length} 條路線 · ${activeNetwork.stations.length} 座車站 · ${sizeCfg.label} (${sizeCfg.w}×${sizeCfg.h})`
+      : `世界示範幹線 · ${activeNetwork.lines.length} 條路線 · ${activeNetwork.stations.length} 座車站 · ${sizeCfg.label} (${sizeCfg.w}×${sizeCfg.h})`;
+
+    modal.querySelectorAll('.v34-size-btn').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-size') === currentMapSize);
+    });
 
     const vp = modal.querySelector('#v34-studio-viewport');
     vp.style.background = style.seaBg;
 
     const wrap = modal.querySelector('#v34-svg-wrap');
     wrap.innerHTML = renderSchematicSVG(activeNetwork, currentStyle);
-    applyMapTransform();
+    if (recenter) {
+      focusActiveNetworkView();
+    } else {
+      applyMapTransform();
+    }
 
     renderOfficialLegend(modal, activeNetwork, style);
 
@@ -1389,10 +1527,9 @@
     if (styleId && STYLES[styleId]) currentStyle = styleId;
     drawerOpen = false;
     highlightedLineId = null;
-    mapZoom = 1.0; mapPanX = 0; mapPanY = 0;
     const modal = ensureStudioModal();
     modal.classList.add('open');
-    refreshStudioView();
+    refreshStudioView(true);
   }
 
   function closeTransitStudio() {
@@ -1404,11 +1541,17 @@
     open: openTransitStudio,
     close: closeTransitStudio,
     setStyle,
+    setMapSize,
+    fitView: fitMapToViewport,
+    focusNetwork: focusActiveNetworkView,
     selectStation: (id) => selectStation(id, true),
     getStyles: () => Object.keys(STYLES),
+    getMapSizes: () => Object.keys(MAP_SIZES),
     getState: () => ({
       cleanUiActive: document.body.classList.contains('v34-clean-ui'),
       currentStyle,
+      currentMapSize,
+      mapZoom,
       selectedStationId,
       drawerOpen,
       modalOpen: !!(document.getElementById('v34-transit-modal') && document.getElementById('v34-transit-modal').classList.contains('open'))

@@ -349,16 +349,15 @@ body.v34-clean-ui #v19-radio-widget:not(.minimized) {
 
 .v34-svg-canvas-wrap {
   position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transform-origin: center center;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
 }
 .v34-svg-canvas-wrap svg {
-  width: 100%;
-  height: 100%;
   display: block;
+  max-width: none !important;
+  max-height: none !important;
 }
 
 .v34-station-node {
@@ -503,6 +502,53 @@ body.v34-clean-ui #v19-radio-widget:not(.minimized) {
 }
 .v34-zoom-btn:hover {
   background: #0284c7;
+}
+
+/* Floating Map Size Selector Pill (Bottom-Center) */
+.v34-map-hud-bc {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 16;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.93);
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  color: #e2e8f0;
+  font-size: 11.5px;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+  white-space: nowrap;
+}
+.v34-size-lbl {
+  padding: 0 6px 0 4px;
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 700;
+}
+.v34-size-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s;
+}
+.v34-size-btn:hover {
+  background: rgba(56, 189, 248, 0.18);
+  color: #ffffff;
+}
+.v34-size-btn.active {
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: #ffffff;
+  border-color: rgba(125, 211, 252, 0.55);
 }
 
 .v34-map-hud-tl {
