@@ -1268,3 +1268,41 @@
     document.body.appendChild(sc);
   }
 })();
+
+/* === V37_CORE_OPS_DEPTH_AUTOLOADER === */
+(function () {
+  if (window.__V37_AUTOLOADED) return;
+  window.__V37_AUTOLOADED = true;
+  if (!document.getElementById('v37-ops-css')) {
+    const lk = document.createElement('link');
+    lk.id = 'v37-ops-css';
+    lk.rel = 'stylesheet';
+    lk.href = 'assets/v37_core_ops_depth.css?v=370';
+    document.head.appendChild(lk);
+  }
+  if (!document.getElementById('v37-ops-js')) {
+    const sc = document.createElement('script');
+    sc.id = 'v37-ops-js';
+    sc.src = 'assets/v37_core_ops_depth.js?v=370';
+    document.head.appendChild(sc);
+  }
+})();
+
+/* === V38_SCENARIOS_PASSPORT_AUTOLOADER === */
+(function () {
+  if (window.__V38_AUTOLOADED) return;
+  window.__V38_AUTOLOADED = true;
+  if (!document.getElementById('v38-scn-css')) {
+    const lk = document.createElement('link');
+    lk.id = 'v38-scn-css';
+    lk.rel = 'stylesheet';
+    lk.href = 'assets/v38_scenarios_and_passport.css?v=380';
+    document.head.appendChild(lk);
+  }
+  if (!document.getElementById('v38-scn-js')) {
+    const sc = document.createElement('script');
+    sc.id = 'v38-scn-js';
+    sc.src = 'assets/v38_scenarios_and_passport.js?v=380';
+    document.head.appendChild(sc);
+  }
+})();
