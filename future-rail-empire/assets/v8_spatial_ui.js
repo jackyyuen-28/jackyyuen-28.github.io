@@ -1255,13 +1255,13 @@
     const lk = document.createElement('link');
     lk.id = 'v34-studio-css';
     lk.rel = 'stylesheet';
-    lk.href = 'assets/v34_spatial_clean_and_transit_map.css?v=34';
+    lk.href = 'assets/v34_spatial_clean_and_transit_map.css?v=35';
     document.head.appendChild(lk);
   }
   if (!document.getElementById('v34-studio-js')) {
     const sc = document.createElement('script');
     sc.id = 'v34-studio-js';
-    sc.src = 'assets/v34_spatial_clean_and_transit_map.js?v=34';
+    sc.src = 'assets/v34_spatial_clean_and_transit_map.js?v=35';
     document.body.appendChild(sc);
   }
 })();
