@@ -181,7 +181,7 @@
     const btn = document.getElementById('v25-perf-toggle');
     if (btn) {
       btn.classList.toggle('off', !perfMode);
-      btn.textContent = perfMode ? '⚡ 流暢模式：開' : '✨ 畫質模式';
+      btn.textContent = perfMode ? '⚡ 極速引擎 V29：開' : '✨ 畫質模式';
     }
   }
 
@@ -199,7 +199,7 @@
         <div id="v25-dock-right">
           <button type="button" class="v25-dock-pill v25-stamp" id="v25-quick-stamps" title="打開環球車站打卡印章簿">🎫 車站印章簿</button>
           <button type="button" class="v25-dock-pill v25-quest" id="v25-quick-quests" title="打開旅遊博主聯乘挑戰任務">🎬 博主挑戰</button>
-          <button type="button" class="v25-perf-btn" id="v25-perf-toggle" title="切換流暢模式（開啟可啟用 30fps 節能渲染、DPR 最佳化與關閉耗能模糊）">⚡ 流暢模式：開</button>
+          <button type="button" class="v25-perf-btn" id="v25-perf-toggle" title="切換流暢模式（開啟可啟用 30fps 節能渲染、DPR 最佳化與關閉耗能模糊）">⚡ 極速引擎 V29：開</button>
         </div>
       `;
       header.insertAdjacentElement('afterend', dock);

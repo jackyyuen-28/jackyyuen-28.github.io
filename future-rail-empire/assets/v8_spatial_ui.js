@@ -1150,3 +1150,15 @@
     document.body.appendChild(sc);
   }
 })();
+
+/* === V29_SMOOTH_ENGINE_AUTOLOADER === */
+(function () {
+  if (window.__V29_AUTOLOADED) return;
+  window.__V29_AUTOLOADED = true;
+  if (!document.getElementById('v29-smooth-engine-js')) {
+    const sc = document.createElement('script');
+    sc.id = 'v29-smooth-engine-js';
+    sc.src = 'assets/v29_smooth_canvas_engine.js?v=29';
+    document.head.appendChild(sc);
+  }
+})();
