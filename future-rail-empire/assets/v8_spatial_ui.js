@@ -1131,3 +1131,22 @@
     document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
   }
 })();
+
+/* === V28_UNIFIED_ENCYCLOPEDIA_AUTOLOADER === */
+(function () {
+  if (window.__V28_AUTOLOADED) return;
+  window.__V28_AUTOLOADED = true;
+  if (!document.getElementById('v28-unified-css')) {
+    const lk = document.createElement('link');
+    lk.id = 'v28-unified-css';
+    lk.rel = 'stylesheet';
+    lk.href = 'assets/v28_unified_encyclopedia.css?v=28';
+    document.head.appendChild(lk);
+  }
+  if (!document.getElementById('v28-unified-js')) {
+    const sc = document.createElement('script');
+    sc.id = 'v28-unified-js';
+    sc.src = 'assets/v28_unified_encyclopedia.js?v=28';
+    document.body.appendChild(sc);
+  }
+})();
