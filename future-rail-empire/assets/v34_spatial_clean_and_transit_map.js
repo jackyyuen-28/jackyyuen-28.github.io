@@ -137,13 +137,17 @@
 
   function isEnglishUI() {
     try {
-      const docLang = (document.documentElement.lang || '').toLowerCase();
-      if (docLang.startsWith('en')) return true;
+      // 1. Explicit URL query/path always wins
+      if (/[?&]lang=zh\b/i.test(location.search)) return false;
       if (/[?&]lang=en\b/i.test(location.search) || /\/en(\.html|\/)?$/i.test(location.pathname)) return true;
-      const stored = (localStorage.getItem('lang') || localStorage.getItem('rail_lang') || localStorage.getItem('site_lang') || '').toLowerCase();
-      if (stored.startsWith('en')) return true;
-      // Also check if page title is purely Latin English (e.g. English version of index.html)
+      // 2. Authoritative <html lang="..."> attribute (NEVER fall through to stale cross-site localStorage!)
+      const docLang = (document.documentElement.lang || '').trim().toLowerCase();
+      if (docLang.startsWith('en')) return true;
+      if (docLang.startsWith('zh')) return false;
+      // 3. Fallback only if <html lang> is missing
       if (document.title && /[A-Za-z]{4,}/.test(document.title) && !/[\u4e00-\u9fff]/.test(document.title)) return true;
+      const stored = (localStorage.getItem('rail_lang') || '').toLowerCase();
+      if (stored.startsWith('en')) return true;
     } catch (e) {}
     return false;
   }
@@ -160,8 +164,8 @@
       studioSub: '真實大陸底圖・點路線聚焦・點擊任一車站滑出零變形名牌',
       switchDemo: '切換：世界示範幹線',
       switchLive: '切換：我的營運路網',
-      statusLive: (l, s, sz) => `V36 · 我的營運路網 · ${l} 條通車路線 · ${s} 座車站 · ${sz}`,
-      statusDemo: (l, s, sz) => `V36 · 世界示範幹線 · ${l} 條路線 · ${s} 座車站 · ${sz}`,
+      statusLive: (l, s, sz) => `V36.1 · 我的營運路網 · ${l} 條通車路線 · ${s} 座車站 · ${sz}`,
+      statusDemo: (l, s, sz) => `V36.1 · 世界示範幹線 · ${l} 條路線 · ${s} 座車站 · ${sz}`,
       legendTitle: (n) => `🚆 路線圖例（${n} 條路線）`,
       legendClear: '顯示全部',
       legendEmpty: '目前沒有列車通行的營運路線。',
@@ -231,8 +235,8 @@
       studioSub: 'Geographic world base · Click a line to focus · Click any station for its nameplate',
       switchDemo: 'Switch: World Demo',
       switchLive: 'Switch: My Active Network',
-      statusLive: (l, s, sz) => `V36 · My Active Network · ${l} active lines · ${s} stations · ${sz}`,
-      statusDemo: (l, s, sz) => `V36 · World Demo Network · ${l} lines · ${s} stations · ${sz}`,
+      statusLive: (l, s, sz) => `V36.1 · My Active Network · ${l} active lines · ${s} stations · ${sz}`,
+      statusDemo: (l, s, sz) => `V36.1 · World Demo Network · ${l} lines · ${s} stations · ${sz}`,
       legendTitle: (n) => `🚆 Route Directory (${n})`,
       legendClear: 'Show All',
       legendEmpty: 'No operating lines with running trains yet.',
@@ -1948,23 +1952,27 @@
     })
   };
 
-  function syncHUDLanguage() {
+  let lastAppliedLang = null;
+  function syncHUDLanguage(force) {
+    const curLang = isEnglishUI() ? 'en' : 'zh';
+    if (!force && curLang === lastAppliedLang) return;
+    lastAppliedLang = curLang;
     const tr = T();
     const hb = document.getElementById('v34-hdr-metro-btn');
-    if (hb) { hb.textContent = tr.hdrMetro; hb.title = tr.hdrMetroTitle; }
+    if (hb && hb.textContent !== tr.hdrMetro) { hb.textContent = tr.hdrMetro; hb.title = tr.hdrMetroTitle; }
     const mb = document.getElementById('v34-more-btn');
-    if (mb) { mb.textContent = tr.moreBtn; mb.title = tr.moreTitle; }
+    if (mb && mb.textContent !== tr.moreBtn) { mb.textContent = tr.moreBtn; mb.title = tr.moreTitle; }
     const ma = document.getElementById('v34-m-all');
-    if (ma) { ma.textContent = tr.miniAll; ma.title = tr.miniAll; }
+    if (ma && ma.textContent !== tr.miniAll) { ma.textContent = tr.miniAll; ma.title = tr.miniAll; }
     const mm = document.getElementById('v34-m-metro');
-    if (mm) { mm.textContent = tr.miniMap; mm.title = tr.hdrMetroTitle; }
+    if (mm && mm.textContent !== tr.miniMap) { mm.textContent = tr.miniMap; mm.title = tr.hdrMetroTitle; }
     const modal = document.getElementById('v34-transit-modal');
     if (modal && modal.classList.contains('open')) refreshStudioView(false);
   }
 
   function bootV34() {
     setupCleanSpatialHUD();
-    syncHUDLanguage();
+    syncHUDLanguage(true);
     setTimeout(tuckSecondaryDockButtons, 1500);
     setTimeout(tuckSecondaryDockButtons, 3200);
     try {

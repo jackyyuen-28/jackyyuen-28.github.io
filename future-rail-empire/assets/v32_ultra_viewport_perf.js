@@ -233,19 +233,24 @@
   /* ------------------------------------------------------------------------
      5. INTERCEPTOR E: Ultra-Lite Button Toggle (Syncs with #v25-perf-toggle)
      ------------------------------------------------------------------------ */
-  function syncUltraButton() {
+  function syncUltraButton(force) {
     const btn = document.getElementById('v25-perf-toggle');
     if (!btn) return;
-    const perfOn = document.body && document.body.classList.contains('v25-perf-mode');
-    if (perfOn) {
-      ultraMode = true;
-      btn.textContent = '🚀 極致順滑 V32：開';
-      btn.title = 'V32 極致順滑：110m 精簡地圖(-88%頂點) + 拖曳即時GPU縮放 + 1.0x畫布 + 零回流快取（點擊切換原畫）';
-    } else {
-      ultraMode = false;
-      btn.textContent = '✨ 原畫模式';
-    }
+    const perfOn = !!(document.body && document.body.classList.contains('v25-perf-mode'));
+    ultraMode = perfOn;
     try { localStorage.setItem(STORAGE_ULTRA, ultraMode ? '1' : '0'); } catch (e) {}
+    const stateKey = String(perfOn);
+    if (!force && btn.dataset.v32Ultra === stateKey) return;
+    btn.dataset.v32Ultra = stateKey;
+    const isEn = (document.documentElement.lang || '').toLowerCase().startsWith('en') || /[?&]lang=en\b/i.test(window.location.search || '');
+    if (perfOn) {
+      btn.textContent = isEn ? '🚀 Smooth Mode V32: ON' : '🚀 極致順滑 V32：開';
+      btn.title = isEn
+        ? 'V32 Ultra-Smooth: 110m simplified map (-88% vertices) + GPU pan/zoom + 1.0x canvas + zero-reflow cache (click to toggle)'
+        : 'V32 極致順滑：110m 精簡地圖(-88%頂點) + 拖曳即時GPU縮放 + 1.0x畫布 + 零回流快取（點擊切換原畫）';
+    } else {
+      btn.textContent = isEn ? '✨ Native Quality' : '✨ 原畫模式';
+    }
   }
 
   function installZeroBlurStyle() {
@@ -293,7 +298,7 @@
   document.addEventListener('click', (e) => {
     if (e.target && e.target.id === 'v25-perf-toggle') {
       setTimeout(() => {
-        syncUltraButton();
+        syncUltraButton(true);
         window.dispatchEvent(new Event('resize'));
       }, 40);
     }

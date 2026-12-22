@@ -384,7 +384,10 @@
         const conts = window.WORLD_CONTINENTS || [];
         const st = window.__RAIL_API ? window.__RAIL_API.getState() : null;
         const unlocked = (st && st.unlockedContinents) ? st.unlockedContinents : ['east_asia'];
-        const isSandbox = st && st.mode === 'sandbox';
+        const isSandbox = !!(st && st.mode === 'sandbox');
+        const sig = `${isSandbox ? 1 : 0}|${unlocked.join(',')}|${conts.length}`;
+        if (sel.dataset.v36Sig === sig) return;
+        sel.dataset.v36Sig = sig;
         const prevVal = sel.value || '__global__';
         sel.innerHTML = `<option value="__global__">🌍 全球總覽（縮放自動展開次級站）</option>`;
         conts.forEach(c => {
@@ -1110,7 +1113,7 @@
   if (!document.getElementById('v25-perf-header-js')) {
     const sc = document.createElement('script');
     sc.id = 'v25-perf-header-js';
-    sc.src = 'assets/v25_perf_and_header_fix.js?v=27';
+    sc.src = 'assets/v25_perf_and_header_fix.js?v=361';
     document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
   }
 })();
@@ -1158,7 +1161,7 @@
   if (!document.getElementById('v29-smooth-engine-js')) {
     const sc = document.createElement('script');
     sc.id = 'v29-smooth-engine-js';
-    sc.src = 'assets/v29_smooth_canvas_engine.js?v=29';
+    sc.src = 'assets/v29_smooth_canvas_engine.js?v=361';
     document.head.appendChild(sc);
   }
 })();
@@ -1223,7 +1226,7 @@
   if (!document.getElementById('v32-ultra-perf-js')) {
     const sc = document.createElement('script');
     sc.id = 'v32-ultra-perf-js';
-    sc.src = 'assets/v32_ultra_viewport_perf.js?v=32';
+    sc.src = 'assets/v32_ultra_viewport_perf.js?v=361';
     document.body.appendChild(sc);
   }
 })();
@@ -1255,13 +1258,13 @@
     const lk = document.createElement('link');
     lk.id = 'v34-studio-css';
     lk.rel = 'stylesheet';
-    lk.href = 'assets/v34_spatial_clean_and_transit_map.css?v=360';
+    lk.href = 'assets/v34_spatial_clean_and_transit_map.css?v=361';
     document.head.appendChild(lk);
   }
   if (!document.getElementById('v34-studio-js')) {
     const sc = document.createElement('script');
     sc.id = 'v34-studio-js';
-    sc.src = 'assets/v34_spatial_clean_and_transit_map.js?v=360';
+    sc.src = 'assets/v34_spatial_clean_and_transit_map.js?v=361';
     document.body.appendChild(sc);
   }
 })();

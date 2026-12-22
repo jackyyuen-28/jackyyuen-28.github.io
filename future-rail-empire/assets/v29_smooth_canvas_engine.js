@@ -254,12 +254,20 @@
     };
   }
 
-  function updatePerfButtonLabel() {
+  function updatePerfButtonLabel(force) {
     const btn = document.getElementById('v25-perf-toggle');
     if (!btn) return;
     const on = isTurboActive();
-    btn.textContent = on ? '⚡ 極速引擎 V29：開' : '✨ 畫質模式';
-    btn.title = 'V29 雙層離屏底圖快取＋字體測量快取＋城市標籤碰撞裁剪（點擊切換）';
+    const stateKey = String(on);
+    if (!force && btn.dataset.v29Turbo === stateKey) return;
+    btn.dataset.v29Turbo = stateKey;
+    const isEn = (document.documentElement.lang || '').toLowerCase().startsWith('en') || /[?&]lang=en\b/i.test(window.location.search || '');
+    btn.textContent = isEn
+      ? (on ? '⚡ Turbo Engine V29: ON' : '✨ Quality Mode')
+      : (on ? '⚡ 極速引擎 V29：開' : '✨ 畫質模式');
+    btn.title = isEn
+      ? 'V29 dual offscreen basemap cache + text metrics cache + label collision culling (click to toggle)'
+      : 'V29 雙層離屏底圖快取＋字體測量快取＋城市標籤碰撞裁剪（點擊切換）';
   }
 
   function bootV29() {
@@ -299,7 +307,7 @@
   // Keep button label synced when user toggles perf mode
   document.addEventListener('click', e => {
     if (e.target && e.target.id === 'v25-perf-toggle') {
-      setTimeout(updatePerfButtonLabel, 30);
+      setTimeout(() => updatePerfButtonLabel(true), 30);
     }
   });
 })();

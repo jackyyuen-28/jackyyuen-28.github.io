@@ -225,9 +225,9 @@
         window.dispatchEvent(new Event('resize'));
       });
 
+      applyPerfClass();
       setTimeout(() => window.dispatchEvent(new Event('resize')), 120);
     }
-    applyPerfClass();
     return dock;
   }
 
@@ -266,7 +266,7 @@
         relocateHeaderButtons();
       }, 120);
     });
-    obs.observe(header, { childList: true, subtree: true });
+    obs.observe(header, { childList: true });
   }
 
   function initV25() {
