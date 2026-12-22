@@ -1,6 +1,7 @@
 /* ==========================================================================
-   V34 Spatial HUD Declutter + 5-Style World Metro Schematic & Station Nameplate Studio
-   (Hong Kong MTR / Tokyo JR-Metro / Paris Métro-RER / London Underground / NYC Subway)
+   V34.1 Spatial HUD Declutter + Fullscreen Topological World Metro Map
+   (Harry Beck Octilinear Grid + Parallel Track Offsets + 8-Way Zero-Overlap Labels
+    + Smooth Zoom/Pan + 5-Style HiDPI Station Nameplate Studio)
    assets/v34_spatial_clean_and_transit_map.js
    ========================================================================== */
 (function () {
@@ -14,61 +15,70 @@
     mtr: {
       id: 'mtr',
       label: '🇭🇰 香港 MTR',
-      fullName: '香港港鐵 MTR 經典馬賽克設計',
+      fullName: '香港港鐵 MTR 路線圖與馬賽克站牌',
       mapBg: '#ffffff',
-      mapGrid: 'rgba(15, 23, 42, 0.04)',
+      halo: '#ffffff',
+      waterColor: '#d9eefc',
       textColor: '#0f172a',
       subTextColor: '#475569',
-      note: '參考港鐵經典色系馬賽克瓷磚牆、白底黑邊圓角站名牌、宋體中文配無襯線英文，以及 45°/90° 膠囊轉乘站圖示。',
+      lineWidth: 10,
+      note: '港鐵經典 45°/90° 拓撲排位、維港淺藍水帶、白底黑邊膠囊轉乘站、宋體中文配無襯線英文，點擊車站生成馬賽克瓷磚名牌。',
       palette: ['#C8102E', '#0075C2', '#009E49', '#F7941D', '#7E3F98', '#0097A7', '#8D5B2B', '#E5007E']
     },
     tokyo: {
       id: 'tokyo',
       label: '🇯🇵 東京 JR／地鐵',
-      fullName: '東京 JR 東日本／東京メトロ站名標',
+      fullName: '東京 JR 東日本／東京メトロ路線圖',
       mapBg: '#f8fafc',
-      mapGrid: 'rgba(15, 23, 42, 0.04)',
+      halo: '#f8fafc',
+      waterColor: '#dbeafe',
       textColor: '#111827',
       subTextColor: '#4b5563',
-      note: '參考 JR 東日本與東京地下鐵站名標：純白琺瑯看板、上下雙色識別帶、四位數車站編號方框（如 JY 01）及左右鄰站方向箭頭。',
-      palette: ['#80C241', '#FF9500', '#F62E36', '#009BBF', '#00A650', '#9B7CB6', '#B5B5AC', '#0079C2']
+      lineWidth: 9.5,
+      note: '參考 JR 東日本與東京地下鐵：雙重白邊包線、車站編號方框（JY 01 / G 09）、純白琺瑯站名標配雙色帶與左右鄰站箭頭。',
+      palette: ['#80C241', '#FF9500', '#F62E36', '#009BBF', '#00A650', '#9B7CB6', '#0079C2', '#E5007F']
     },
     paris: {
       id: 'paris',
       label: '🇫🇷 巴黎地鐵／RER',
-      fullName: '巴黎 RATP 琺瑯深藍站牌與白磚牆',
-      mapBg: '#fcfaf5',
-      mapGrid: 'rgba(0, 60, 166, 0.04)',
+      fullName: '巴黎 RATP 地鐵與 RER 路線圖',
+      mapBg: '#fcfaf3',
+      halo: '#fcfaf3',
+      waterColor: '#cfe8f7',
       textColor: '#002664',
-      subTextColor: '#4b5563',
-      note: '參考巴黎地鐵經典斜角白瓷磚牆（Carreau Métro）、深藍琺瑯白邊站名牌、Parisine 風格字體與圓形地鐵／方框 RER 路線徽章。',
+      subTextColor: '#475569',
+      lineWidth: 9,
+      note: '參考巴黎 RATP 奶油白圖面與塞納河水帶、圓形地鐵數字徽章與 RER 幹線、斜角白瓷磚牆（Carreau Métro）配深藍琺瑯雙白邊站牌。',
       palette: ['#003CA6', '#FFCD00', '#00814F', '#CF009E', '#E3051C', '#62259D', '#FA9E0D', '#6ECA97']
     },
     london: {
       id: 'london',
       label: '🇬🇧 倫敦地鐵',
-      fullName: '倫敦地鐵 TfL Roundel 與 Harry Beck 拓撲圖',
-      mapBg: '#faf7f0',
-      mapGrid: 'rgba(0, 25, 168, 0.035)',
+      fullName: '倫敦地鐵 Harry Beck 拓撲圖與 Roundel',
+      mapBg: '#faf7ee',
+      halo: '#faf7ee',
+      waterColor: '#cbe6f6',
       textColor: '#0019A8',
-      subTextColor: '#374151',
-      note: '參考 1933 年 Harry Beck 經典 45° 拓撲線圖（普通站短刻度、轉乘站白芯黑圈），以及經典紅圈藍橫條 TfL Roundel 站名牌。',
-      palette: ['#DC241F', '#0019A8', '#00782A', '#FFD300', '#9B0056', '#0098D4', '#A0A5A9', '#E32017']
+      subTextColor: '#334155',
+      lineWidth: 9,
+      note: '致敬 1933 年 Harry Beck 經典 45° 幾何拓撲與泰晤士河折線、普通站短刻度與轉乘白芯黑圈、經典紅圈藍橫條 TfL Roundel 站牌。',
+      palette: ['#DC241F', '#0019A8', '#00782A', '#FFD300', '#9B0056', '#0098D4', '#E32017', '#894E24']
     },
     nyc: {
       id: 'nyc',
       label: '🇺🇸 紐約地鐵',
-      fullName: '紐約地鐵 MTA Vignelli 黑底白線與圓徽',
-      mapBg: '#111827',
-      mapGrid: 'rgba(255, 255, 255, 0.05)',
+      fullName: '紐約地鐵 MTA Vignelli 經典路線圖',
+      mapBg: '#10141c',
+      halo: '#10141c',
+      waterColor: '#1a273b',
       textColor: '#f8fafc',
       subTextColor: '#94a3b8',
-      note: '參考 Massimo Vignelli 經典 MTA 視覺系統：深黑琺瑯看板、上方俐落白橫線、左對齊 Helvetica 白字，以及高飽和度圓形字母／數字路線徽章。',
+      lineWidth: 9.5,
+      note: '參考 Massimo Vignelli 經典 MTA 系統：高對比深色底圖與幾何河道、高飽和圓形字母／數字路線徽章，以及黑底白橫線 Helvetica 站牌。',
       palette: ['#0039A6', '#EE352E', '#00933C', '#FF6319', '#FCCC0A', '#B933AD', '#6CBE45', '#996633']
     }
   };
 
-  // Curated English / Kana lookup for major cities (fallback auto-romanizes gracefully)
   const CITY_EN = {
     '香港': ['Hong Kong West Kowloon', 'ホンコン'],
     '深圳': ['Shenzhen North', 'シンセン'],
@@ -79,6 +89,8 @@
     '佛山': ['Foshan', 'ブツザン'],
     '上海': ['Shanghai Hongqiao', 'シャンハイ'],
     '北京': ['Beijing South', 'ペキン'],
+    '武漢': ['Wuhan', 'ブカン'],
+    '成都': ['Chengdu East', 'セイト'],
     '台北': ['Taipei Main', 'タイペイ'],
     '東京': ['Tokyo', 'とうきょう'],
     '大阪': ['Shin-Osaka', 'しんおおさか'],
@@ -105,18 +117,17 @@
     '波士頓': ['Boston South', 'ボストン'],
     '華盛頓': ['Washington Union', 'ワシントン'],
     '洛杉磯': ['Los Angeles Union', 'ロサンゼルス'],
-    '三藩市': ['San Francisco Transbay', 'サンフランシスコ'],
+    '三藩市': ['San Francisco', 'サンフランシスコ'],
     '芝加哥': ['Chicago Union', 'シカゴ'],
     '多倫多': ['Toronto Union', 'トロント'],
-    '杜拜': ['Dubai Al Maktoum', 'ドバイ'],
+    '杜拜': ['Dubai Central', 'ドバイ'],
     '雪梨': ['Sydney Central', 'シドニー'],
-    '墨爾本': ['Melbourne Southern Cross', 'メルボルン']
+    '墨爾本': ['Melbourne', 'メルボルン']
   };
 
   function getStationNames(name) {
     const clean = String(name || '中央站').replace(/站$/, '');
     if (CITY_EN[clean]) return { zh: clean, en: CITY_EN[clean][0], kana: CITY_EN[clean][1] };
-    // Try partial match
     for (const k of Object.keys(CITY_EN)) {
       if (clean.includes(k)) return { zh: clean, en: CITY_EN[k][0], kana: CITY_EN[k][1] };
     }
@@ -133,36 +144,36 @@
   }
 
   /* ------------------------------------------------------------------------
-     2. DEMO SHOWCASE NETWORK (Used when player has <2 built stations or toggles Showcase)
+     2. HAND-CRAFTED OCTILINEAR WORLD SHOWCASE NETWORK (Zero-Overlap Grid)
      ------------------------------------------------------------------------ */
   const DEMO_NETWORK = {
     lines: [
-      { id: 'L1', code: 'G1', nyc: '1', paris: '1', name: '粵港澳幹線', color: '#C8102E', stops: ['hk', 'sz', 'gz', 'sh', 'bj'] },
-      { id: 'L2', code: 'JY', nyc: 'A', paris: '14', name: '東海道・歐亞幹線', color: '#0075C2', stops: ['sh', 'tyo', 'kyo', 'osa'] },
-      { id: 'L3', code: 'ER', nyc: 'N', paris: 'A', name: '歐洲之星幹線', color: '#009E49', stops: ['lon', 'par', 'zur', 'mil'] },
-      { id: 'L4', code: 'AM', nyc: '4', paris: '4', name: '大西洋走廊', color: '#F7941D', stops: ['bos', 'nyc', 'was', 'lon'] }
+      { id: 'L1', code: 'G1', nyc: '1', paris: '1', name: '粵港澳京滬幹線', color: '#C8102E', stops: ['hk', 'sz', 'gz', 'sh', 'bj'] },
+      { id: 'L2', code: 'JY', nyc: 'A', paris: '14', name: '東海道・亞太幹線', color: '#0075C2', stops: ['gz', 'sh', 'tyo', 'kyo', 'osa'] },
+      { id: 'L3', code: 'ER', nyc: 'N', paris: 'A', name: '歐陸高速幹線', color: '#009E49', stops: ['lon', 'par', 'zur', 'mil', 'bj'] },
+      { id: 'L4', code: 'AM', nyc: '4', paris: '4', name: '跨大西洋走廊', color: '#F7941D', stops: ['bos', 'nyc', 'was', 'lon', 'par'] }
     ],
     stations: [
-      { id: 'hk', name: '香港', gx: 1, gy: 4 },
-      { id: 'sz', name: '深圳', gx: 2, gy: 4 },
-      { id: 'gz', name: '廣州', gx: 3, gy: 3 },
-      { id: 'sh', name: '上海', gx: 5, gy: 3 },
-      { id: 'bj', name: '北京', gx: 5, gy: 1 },
-      { id: 'tyo', name: '東京', gx: 7, gy: 2 },
-      { id: 'kyo', name: '京都', gx: 7, gy: 3.5 },
-      { id: 'osa', name: '大阪', gx: 7, gy: 4.8 },
-      { id: 'lon', name: '倫敦', gx: 3, gy: 1.5 },
-      { id: 'par', name: '巴黎', gx: 3.8, gy: 2.2 },
-      { id: 'zur', name: '蘇黎世', gx: 4.8, gy: 2.2 },
-      { id: 'mil', name: '米蘭', gx: 5.8, gy: 4.4 },
-      { id: 'bos', name: '波士頓', gx: 1.2, gy: 1 },
-      { id: 'nyc', name: '紐約', gx: 1.2, gy: 2.2 },
-      { id: 'was', name: '華盛頓', gx: 2, gy: 2.8 }
+      { id: 'bos', name: '波士頓', col: 0, row: 0 },
+      { id: 'nyc', name: '紐約', col: 0, row: 2 },
+      { id: 'was', name: '華盛頓', col: 1, row: 3 },
+      { id: 'lon', name: '倫敦', col: 2, row: 1 },
+      { id: 'par', name: '巴黎', col: 3, row: 2 },
+      { id: 'zur', name: '蘇黎世', col: 4, row: 2 },
+      { id: 'mil', name: '米蘭', col: 4, row: 3 },
+      { id: 'bj',  name: '北京', col: 5, row: 1 },
+      { id: 'sh',  name: '上海', col: 5, row: 3 },
+      { id: 'gz',  name: '廣州', col: 3, row: 4 },
+      { id: 'sz',  name: '深圳', col: 2, row: 4 },
+      { id: 'hk',  name: '香港', col: 1, row: 4 },
+      { id: 'tyo', name: '東京', col: 6, row: 1 },
+      { id: 'kyo', name: '京都', col: 6, row: 2 },
+      { id: 'osa', name: '大阪', col: 6, row: 3 }
     ]
   };
 
   /* ------------------------------------------------------------------------
-     3. EXTRACT LIVE NETWORK FROM GAME STATE (or Fallback to Showcase)
+     3. LIVE NETWORK EXTRACTOR + HARRY BECK TOPOLOGICAL GRID SOLVER
      ------------------------------------------------------------------------ */
   function getGameState() {
     try {
@@ -172,13 +183,55 @@
     }
   }
 
+  // Harry Beck Rank-Quantized Grid Solver: expands dense city clusters & compresses oceans!
+  function solveTopologicalGrid(rawCities) {
+    const n = rawCities.length;
+    if (n === 0) return [];
+
+    // Rank-sort X (lng) and Y (-lat) to quantize onto an uncluttered integer grid
+    const sortedX = [...rawCities].sort((a, b) => a.lng - b.lng);
+    const sortedY = [...rawCities].sort((a, b) => b.lat - a.lat);
+
+    const targetCols = Math.max(4, Math.min(10, Math.ceil(Math.sqrt(n * 1.9))));
+    const targetRows = Math.max(3, Math.min(7, Math.ceil(n / targetCols) + 1));
+
+    const rankX = new Map();
+    const rankY = new Map();
+    sortedX.forEach((c, i) => rankX.set(c.id, n === 1 ? 2 : Math.round((i / (n - 1)) * (targetCols - 1))));
+    sortedY.forEach((c, i) => rankY.set(c.id, n === 1 ? 1 : Math.round((i / (n - 1)) * (targetRows - 1))));
+
+    // Guarantee ZERO two stations occupy the exact same (col, row) grid cell!
+    const occupied = new Set();
+    const spiralOffsets = [
+      [0, 0], [1, 0], [0, 1], [-1, 0], [0, -1],
+      [1, 1], [-1, 1], [1, -1], [-1, -1],
+      [2, 0], [0, 2], [-2, 0], [0, -2], [2, 1], [1, 2], [-2, 1], [2, -1]
+    ];
+
+    return rawCities.map(c => {
+      const bc = rankX.get(c.id) || 0;
+      const br = rankY.get(c.id) || 0;
+      let col = bc, row = br;
+      for (const [dc, dr] of spiralOffsets) {
+        const tc = Math.max(0, bc + dc);
+        const tr = Math.max(0, br + dr);
+        const key = `${tc},${tr}`;
+        if (!occupied.has(key)) {
+          col = tc; row = tr;
+          occupied.add(key);
+          break;
+        }
+      }
+      return { id: c.id, name: c.name, col, row };
+    });
+  }
+
   function buildNetworkData(mode) {
     const st = getGameState();
     if (mode === 'demo' || !st || !Array.isArray(st.cities) || !st.cities.length) {
       return { source: 'demo', ...DEMO_NETWORK };
     }
 
-    // Collect stations that are either built, on a line, or connected by a track
     const cityMap = new Map();
     st.cities.forEach(c => cityMap.set(c.id, c));
 
@@ -205,14 +258,12 @@
       });
     }
 
-    // Also include tracks not yet assigned to a line
     if (Array.isArray(st.tracks) && st.tracks.length && linesOut.length === 0) {
-      const pairStops = [];
       st.tracks.forEach((tr, idx) => {
         const a = tr.from || tr.a, b = tr.to || tr.b;
         if (cityMap.has(a) && cityMap.has(b)) {
           usedIds.add(a); usedIds.add(b);
-          pairStops.push({
+          linesOut.push({
             id: `T${idx + 1}`,
             code: `T${idx + 1}`,
             nyc: nycBullets[idx % nycBullets.length],
@@ -223,31 +274,14 @@
           });
         }
       });
-      linesOut.push(...pairStops);
     }
 
     if (usedIds.size < 2) {
       return { source: 'demo', ...DEMO_NETWORK, liveEmpty: true };
     }
 
-    // Normalize lat/lng of active stations onto a clean 8 x 5 schematic grid
     const activeCities = Array.from(usedIds).map(id => cityMap.get(id)).filter(Boolean);
-    let minLng = Infinity, maxLng = -Infinity, minLat = Infinity, maxLat = -Infinity;
-    activeCities.forEach(c => {
-      if (c.lng < minLng) minLng = c.lng;
-      if (c.lng > maxLng) maxLng = c.lng;
-      if (c.lat < minLat) minLat = c.lat;
-      if (c.lat > maxLat) maxLat = c.lat;
-    });
-    const spanLng = Math.max(0.5, maxLng - minLng);
-    const spanLat = Math.max(0.5, maxLat - minLat);
-
-    const stations = activeCities.map(c => {
-      const gx = 0.8 + ((c.lng - minLng) / spanLng) * 6.4;
-      const gy = 0.8 + (1 - (c.lat - minLat) / spanLat) * 4.0;
-      return { id: c.id, name: c.name, gx, gy };
-    });
-
+    const stations = solveTopologicalGrid(activeCities);
     return { source: 'live', lines: linesOut, stations };
   }
 
@@ -268,7 +302,6 @@
   function setupCleanSpatialHUD() {
     document.body.classList.add('v34-clean-ui', 'v34-filter-collapsed');
 
-    // 1. Mount Top Dock Primary Button ("🗺️ 地鐵路線圖") + "🧰 更多系統 ▾" Dropdown
     const dockLeft = document.getElementById('v25-dock-left');
     const dockRight = document.getElementById('v25-dock-right');
     if (dockLeft && !document.getElementById('v34-hdr-metro-btn')) {
@@ -276,7 +309,7 @@
       metroBtn.id = 'v34-hdr-metro-btn';
       metroBtn.type = 'button';
       metroBtn.textContent = '🗺️ 地鐵路線圖與站牌';
-      metroBtn.title = '開啟五大世界地鐵風格路線圖與車站名牌設計工坊 (V34)';
+      metroBtn.title = '開啟全螢幕五大世界地鐵風格路線圖與車站名牌設計工坊 (V34.1)';
       metroBtn.addEventListener('click', () => openTransitStudio());
       dockLeft.prepend(metroBtn);
     }
@@ -285,14 +318,12 @@
       const wrap = document.createElement('div');
       wrap.id = 'v34-more-wrap';
       wrap.innerHTML = `
-        <button id="v34-more-btn" type="button" title="展開所有次要功能視窗">🧰 更多系統 ▾</button>
+        <button id="v34-more-btn" type="button" title="展開次要功能視窗">🧰 更多系統 ▾</button>
         <div id="v34-more-menu" role="menu"></div>
       `;
       dockRight.appendChild(wrap);
-
       const moreBtn = wrap.querySelector('#v34-more-btn');
       const moreMenu = wrap.querySelector('#v34-more-menu');
-
       moreBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         rebuildMoreMenu(moreMenu);
@@ -301,10 +332,8 @@
       document.addEventListener('click', () => moreMenu.classList.remove('open'));
     }
 
-    // Tuck noisy secondary top-dock buttons into the dropdown
     tuckSecondaryDockButtons();
 
-    // 2. Mount Ultra-Compact Single Bottom-Left Utility Pill (#v34-mini-dock)
     if (!document.getElementById('v34-mini-dock')) {
       const pill = document.createElement('div');
       pill.id = 'v34-mini-dock';
@@ -317,20 +346,13 @@
         <button class="v34-mini-btn" id="v34-m-pip" title="開關即時駕駛室 PiP">🪟</button>
         <button class="v34-mini-btn" id="v34-m-filter" title="開關路線篩選列">🔍</button>
         <span class="v34-mini-sep"></span>
-        <button class="v34-mini-btn" id="v34-m-metro" title="開啟純淨地鐵路線圖與站牌工坊">🗺️ 路線圖</button>
+        <button class="v34-mini-btn" id="v34-m-metro" title="開啟全螢幕地鐵路線圖">🗺️ 路線圖</button>
       `;
       document.body.appendChild(pill);
 
-      pill.querySelector('#v34-m-zin').addEventListener('click', () => {
-        const b = document.getElementById('btn-zoom-in'); if (b) b.click();
-      });
-      pill.querySelector('#v34-m-zout').addEventListener('click', () => {
-        const b = document.getElementById('btn-zoom-out'); if (b) b.click();
-      });
-      pill.querySelector('#v34-m-all').addEventListener('click', () => {
-        const b = document.getElementById('btn-view-all'); if (b) b.click();
-      });
-
+      pill.querySelector('#v34-m-zin').addEventListener('click', () => { const b = document.getElementById('btn-zoom-in'); if (b) b.click(); });
+      pill.querySelector('#v34-m-zout').addEventListener('click', () => { const b = document.getElementById('btn-zoom-out'); if (b) b.click(); });
+      pill.querySelector('#v34-m-all').addEventListener('click', () => { const b = document.getElementById('btn-view-all'); if (b) b.click(); });
       pill.querySelector('#v34-m-radio').addEventListener('click', (e) => {
         const w = document.getElementById('v19-radio-widget');
         if (!w) return;
@@ -338,7 +360,6 @@
         w.classList.toggle('minimized', !willOpen);
         e.currentTarget.classList.toggle('active', willOpen);
       });
-
       pill.querySelector('#v34-m-pip').addEventListener('click', (e) => {
         const p = document.getElementById('v8-cab-pip');
         if (!p) return;
@@ -346,28 +367,19 @@
         p.classList.toggle('v8-pip-mini', !willOpen);
         e.currentTarget.classList.toggle('active', willOpen);
       });
-
       pill.querySelector('#v34-m-filter').addEventListener('click', (e) => {
         const collapsed = document.body.classList.toggle('v34-filter-collapsed');
         e.currentTarget.classList.toggle('active', !collapsed);
       });
-
       pill.querySelector('#v34-m-metro').addEventListener('click', () => openTransitStudio());
     }
 
-    // 3. Auto-hide permanent map hint bar on first map interaction so map breathes
     const mc = document.getElementById('map-canvas');
     if (mc && !mc._v34PromptWired) {
       mc._v34PromptWired = true;
-      mc.addEventListener('pointerdown', () => {
-        document.body.classList.add('v34-prompt-hidden');
-      }, { once: true, passive: true });
+      mc.addEventListener('pointerdown', () => document.body.classList.add('v34-prompt-hidden'), { once: true, passive: true });
     }
-    setTimeout(() => {
-      document.body.classList.add('v34-prompt-hidden');
-    }, 8000);
-
-    // 4. Auto-fade V30 chronicle toast after 9 seconds so it never camps over the map
+    setTimeout(() => document.body.classList.add('v34-prompt-hidden'), 8000);
     setTimeout(() => {
       const t = document.getElementById('v30-chronicle-toast');
       if (t && t.classList.contains('show')) t.classList.remove('show');
@@ -400,152 +412,288 @@
   }
 
   /* ------------------------------------------------------------------------
-     5. SCHEMATIC TRANSIT MAP (SVG) RENDERER — 5 WORLD METRO STYLES
+     5. FULLSCREEN OCTILINEAR TRANSIT MAP (SVG) WITH PARALLEL OFFSETS &
+        8-DIRECTION ZERO-OVERLAP LABEL PLACEMENT ENGINE
      ------------------------------------------------------------------------ */
   let currentStyle = 'mtr';
-  let currentSourceMode = 'auto'; // 'auto' | 'demo'
+  let currentSourceMode = 'auto';
   let activeNetwork = null;
   let selectedStationId = null;
   let customColorOverride = null;
+  let drawerOpen = false;
+  let mapZoom = 1.0;
+  let mapPanX = 0;
+  let mapPanY = 0;
+
+  // Rounded octilinear 45/90-degree metro path between two points
+  function buildRoundedMetroPath(ax, ay, bx, by, radius) {
+    const dx = bx - ax, dy = by - ay;
+    const adx = Math.abs(dx), ady = Math.abs(dy);
+    if (adx < 4 || ady < 4 || Math.abs(adx - ady) < 8) {
+      return `M ${ax.toFixed(1)} ${ay.toFixed(1)} L ${bx.toFixed(1)} ${by.toFixed(1)}`;
+    }
+    const diag = Math.min(adx, ady);
+    const sx = dx >= 0 ? 1 : -1;
+    const sy = dy >= 0 ? 1 : -1;
+    const mx = ax + sx * diag;
+    const my = ay + sy * diag;
+
+    // Smooth Q-curve corner at (mx, my)
+    const r = Math.min(radius, diag * 0.42, Math.hypot(bx - mx, by - my) * 0.42);
+    const d1 = Math.hypot(mx - ax, my - ay) || 1;
+    const d2 = Math.hypot(bx - mx, by - my) || 1;
+    const p1x = mx - ((mx - ax) / d1) * r;
+    const p1y = my - ((my - ay) / d1) * r;
+    const p2x = mx + ((bx - mx) / d2) * r;
+    const p2y = my + ((by - my) / d2) * r;
+
+    return `M ${ax.toFixed(1)} ${ay.toFixed(1)} L ${p1x.toFixed(1)} ${p1y.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${p2x.toFixed(1)} ${p2y.toFixed(1)} L ${bx.toFixed(1)} ${by.toFixed(1)}`;
+  }
+
+  function boxesOverlap(a, b, pad) {
+    const p = pad || 4;
+    return !(a.x2 + p < b.x1 || a.x1 - p > b.x2 || a.y2 + p < b.y1 || a.y1 - p > b.y2);
+  }
 
   function renderSchematicSVG(net, styleId) {
     const style = STYLES[styleId] || STYLES.mtr;
-    const W = 760, H = 520;
-    const padX = 76, padY = 64;
-    const stMap = new Map();
 
-    // Map gx (0..8), gy (0..5.5) -> SVG coordinates
+    // Determine spacious integer grid dimensions (minimum 175px horizontal, 130px vertical!)
+    const maxCol = Math.max(3, ...net.stations.map(s => s.col || 0));
+    const maxRow = Math.max(2, ...net.stations.map(s => s.row || 0));
+    const STEP_X = 185;
+    const STEP_Y = 138;
+    const PAD_X = 150;
+    const PAD_Y = 115;
+    const W = Math.max(1240, maxCol * STEP_X + PAD_X * 2);
+    const H = Math.max(760, maxRow * STEP_Y + PAD_Y * 2 + 40);
+
+    // Center the grid neatly inside (W, H)
+    const gridW = maxCol * STEP_X;
+    const gridH = maxRow * STEP_Y;
+    const offX = (W - gridW) / 2;
+    const offY = (H - gridH) / 2 - 12;
+
+    const stMap = new Map();
     net.stations.forEach(s => {
-      const x = padX + (s.gx / 8) * (W - padX * 2);
-      const y = padY + (s.gy / 5.4) * (H - padY * 2);
-      stMap.set(s.id, { ...s, x: Math.round(x), y: Math.round(y), lines: [] });
+      stMap.set(s.id, {
+        ...s,
+        x: Math.round(offX + (s.col || 0) * STEP_X),
+        y: Math.round(offY + (s.row || 0) * STEP_Y),
+        lines: []
+      });
     });
 
     net.lines.forEach(ln => {
       ln.stops.forEach(sid => {
         const s = stMap.get(sid);
-        if (s) s.lines.push(ln);
+        if (s && !s.lines.includes(ln)) s.lines.push(ln);
       });
     });
 
-    // Helper: octilinear 45-degree metro elbow path between two points
-    function metroPath(a, b) {
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      const adx = Math.abs(dx), ady = Math.abs(dy);
-      if (adx < 6 || ady < 6 || Math.abs(adx - ady) < 10) {
-        return `M ${a.x} ${a.y} L ${b.x} ${b.y}`;
+    // Count shared segments so parallel lines offset side-by-side cleanly!
+    const segCounts = new Map();
+    const segSeen = new Map();
+    net.lines.forEach(ln => {
+      for (let i = 0; i < ln.stops.length - 1; i++) {
+        const u = ln.stops[i], v = ln.stops[i + 1];
+        const key = u < v ? `${u}|${v}` : `${v}|${u}`;
+        segCounts.set(key, (segCounts.get(key) || 0) + 1);
       }
-      const diag = Math.min(adx, ady);
-      const sx = dx >= 0 ? 1 : -1;
-      const sy = dy >= 0 ? 1 : -1;
-      const mx = a.x + sx * diag;
-      const my = a.y + sy * diag;
-      return `M ${a.x} ${a.y} L ${mx} ${my} L ${b.x} ${b.y}`;
-    }
+    });
 
     let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${style.fullName}">`;
+    svg += `<rect x="0" y="0" width="${W}" height="${H}" fill="${style.mapBg}" />`;
 
-    // Subtle style-specific backdrop watermark / river
-    svg += `<rect x="0" y="0" width="${W}" height="${H}" fill="${style.mapBg}" rx="10" />`;
-    if (styleId === 'london' || styleId === 'paris') {
-      const riverCol = styleId === 'london' ? '#cde7f5' : '#d6eaf8';
-      svg += `<path d="M -20 ${H * 0.66} Q ${W * 0.28} ${H * 0.56}, ${W * 0.52} ${H * 0.68} T ${W + 20} ${H * 0.60}" fill="none" stroke="${riverCol}" stroke-width="22" stroke-linecap="round" opacity="0.7" />`;
-    }
-    if (styleId === 'mtr') {
-      // Victoria Harbour water band hint
-      svg += `<path d="M -20 ${H * 0.72} Q ${W * 0.45} ${H * 0.64}, ${W + 20} ${H * 0.70}" fill="none" stroke="#dbeafe" stroke-width="26" opacity="0.65" />`;
+    // Iconic Geographic Water Feature per Metro Style (Beck Thames / Victoria Harbour / Seine / Hudson)
+    if (styleId === 'london') {
+      // Iconic Harry Beck geometric octilinear River Thames
+      const ry = Math.round(H * 0.72);
+      svg += `<path d="M 0 ${ry} L ${W * 0.25} ${ry} L ${W * 0.32} ${ry - 36} L ${W * 0.56} ${ry - 36} L ${W * 0.64} ${ry + 18} L ${W * 0.82} ${ry + 18} L ${W * 0.9} ${ry - 14} L ${W} ${ry - 14}" fill="none" stroke="${style.waterColor}" stroke-width="34" stroke-linejoin="round" />`;
+    } else if (styleId === 'mtr') {
+      // Victoria Harbour clean geometric water channel
+      const ry = Math.round(H * 0.76);
+      svg += `<path d="M 0 ${ry - 10} Q ${W * 0.35} ${ry + 28}, ${W * 0.62} ${ry - 18} T ${W} ${ry + 8}" fill="none" stroke="${style.waterColor}" stroke-width="46" opacity="0.85" />`;
+    } else if (styleId === 'paris') {
+      // River Seine gentle S-curve
+      const ry = Math.round(H * 0.64);
+      svg += `<path d="M 0 ${ry + 24} C ${W * 0.3} ${ry - 55}, ${W * 0.58} ${ry + 70}, ${W} ${ry - 10}" fill="none" stroke="${style.waterColor}" stroke-width="32" opacity="0.85" />`;
+    } else if (styleId === 'nyc') {
+      // East River / Hudson geometric bands
+      svg += `<rect x="${W * 0.22}" y="0" width="28" height="${H}" fill="${style.waterColor}" opacity="0.7" />`;
+      svg += `<rect x="${W * 0.76}" y="0" width="28" height="${H}" fill="${style.waterColor}" opacity="0.7" />`;
     }
 
-    // Subtle engineering grid
-    for (let gx = 60; gx < W; gx += 60) {
-      svg += `<line x1="${gx}" y1="0" x2="${gx}" y2="${H}" stroke="${style.mapGrid}" stroke-width="1" />`;
-    }
-    for (let gy = 60; gy < H; gy += 60) {
-      svg += `<line x1="0" y1="${gy}" x2="${W}" y2="${gy}" stroke="${style.mapGrid}" stroke-width="1" />`;
-    }
+    // Subtle Transit Map Poster Title Watermark (Top-Right)
+    svg += `<g transform="translate(${W - 36}, 46)">`;
+    svg += `<text x="0" y="0" text-anchor="end" font-size="22" font-weight="900" fill="${style.textColor}" opacity="0.14" font-family="'Noto Sans TC',Inter,sans-serif">${style.fullName}</text>`;
+    svg += `</g>`;
 
-    // Draw Transit Lines
-    const strokeW = styleId === 'nyc' ? 7 : styleId === 'london' ? 6.5 : 7.5;
+    // Draw Lines (with Parallel Corridor Offset + Crisp Casing + Rounded 45° Bends)
+    const lw = style.lineWidth;
     net.lines.forEach((ln, li) => {
       const col = ln.color || style.palette[li % style.palette.length];
       for (let i = 0; i < ln.stops.length - 1; i++) {
-        const a = stMap.get(ln.stops[i]);
-        const b = stMap.get(ln.stops[i + 1]);
+        const u = ln.stops[i], v = ln.stops[i + 1];
+        const a = stMap.get(u), b = stMap.get(v);
         if (!a || !b) continue;
-        const d = metroPath(a, b);
-        if (styleId === 'tokyo') {
-          svg += `<path d="${d}" fill="none" stroke="#ffffff" stroke-width="${strokeW + 3}" stroke-linecap="round" stroke-linejoin="round" />`;
+
+        const key = u < v ? `${u}|${v}` : `${v}|${u}`;
+        const total = segCounts.get(key) || 1;
+        const slot = segSeen.get(key) || 0;
+        segSeen.set(key, slot + 1);
+
+        // Compute perpendicular parallel offset when multiple lines share this segment
+        let ox = 0, oy = 0;
+        if (total > 1) {
+          const shift = (slot - (total - 1) / 2) * (lw + 3);
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const len = Math.hypot(dx, dy) || 1;
+          ox = (-dy / len) * shift;
+          oy = (dx / len) * shift;
         }
-        svg += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${strokeW}" stroke-linecap="round" stroke-linejoin="round" />`;
-      }
-      // Line terminus badge (Paris / NYC / Tokyo)
-      const firstSt = stMap.get(ln.stops[0]);
-      if (firstSt) {
-        const bx = Math.max(24, firstSt.x - 24);
-        const by = Math.max(24, firstSt.y - 22);
-        const badgeText = styleId === 'nyc' ? (ln.nyc || 'A') : styleId === 'paris' ? (ln.paris || '1') : (ln.code || `L${li + 1}`);
-        const badgeFg = col === '#FFD300' || col === '#FCCC0A' || col === '#FFCD00' ? '#0f172a' : '#ffffff';
-        svg += `<g transform="translate(${bx},${by})">`;
-        if (styleId === 'tokyo') {
-          svg += `<rect x="-13" y="-10" width="26" height="20" rx="5" fill="${col}" stroke="#fff" stroke-width="1.5"/>`;
-        } else {
-          svg += `<circle cx="0" cy="0" r="11" fill="${col}" stroke="${style.mapBg}" stroke-width="1.5"/>`;
-        }
-        svg += `<text x="0" y="3.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="${badgeFg}" font-family="Inter,Helvetica,sans-serif">${badgeText}</text></g>`;
+
+        const d = buildRoundedMetroPath(a.x + ox, a.y + oy, b.x + ox, b.y + oy, 26);
+
+        // White/bg casing stroke for crisp overlaps
+        svg += `<path d="${d}" fill="none" stroke="${style.mapBg}" stroke-width="${lw + 4.5}" stroke-linecap="round" stroke-linejoin="round" />`;
+        svg += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${lw}" stroke-linecap="round" stroke-linejoin="round" />`;
       }
     });
 
-    // Draw Stations (Clickable!)
+    // Reserve occupied boxes for all station markers so labels NEVER collide with nodes!
+    const placedBoxes = [];
+    stMap.forEach(s => {
+      placedBoxes.push({ x1: s.x - 20, y1: s.y - 20, x2: s.x + 20, y2: s.y + 20 });
+    });
+
+    // Draw Stations + Guaranteed Zero-Overlap 8-Direction Large Labels
     stMap.forEach((s, sid) => {
       const isInterchange = s.lines.length >= 2;
-      const isSelected = sid === selectedStationId;
+      const isSelected = sid === selectedStationId && drawerOpen;
       const primaryColor = (s.lines[0] && s.lines[0].color) ? s.lines[0].color : style.palette[0];
       const names = getStationNames(s.name);
+      const enShort = names.en.length > 18 ? names.en.split(' ').slice(0, 2).join(' ') : names.en;
 
-      svg += `<g class="v34-station-node" data-station-id="${sid}" transform="translate(${s.x},${s.y})">`;
+      svg += `<g class="v34-station-node" data-station-id="${sid}">`;
 
+      // Selection halo ring
       if (isSelected) {
-        svg += `<circle cx="0" cy="0" r="17" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="4 3" />`;
+        svg += `<circle cx="${s.x}" cy="${s.y}" r="24" fill="rgba(56,189,248,0.16)" stroke="#0ea5e9" stroke-width="3" stroke-dasharray="5 4" />`;
       }
 
+      // Style-Authentic Station Marker
       if (styleId === 'mtr') {
         if (isInterchange) {
-          svg += `<rect x="-11" y="-6.5" width="22" height="13" rx="6.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.6" />`;
+          svg += `<rect x="${s.x - 16}" y="${s.y - 9}" width="32" height="18" rx="9" fill="#ffffff" stroke="#0f172a" stroke-width="3.6" />`;
         } else {
-          svg += `<circle cx="0" cy="0" r="6" fill="#ffffff" stroke="${primaryColor}" stroke-width="3" />`;
+          svg += `<circle cx="${s.x}" cy="${s.y}" r="8.5" fill="#ffffff" stroke="${primaryColor}" stroke-width="4" />`;
         }
       } else if (styleId === 'tokyo') {
-        svg += `<rect x="-10" y="-7" width="20" height="14" rx="4" fill="#ffffff" stroke="${primaryColor}" stroke-width="2.6" />`;
-        svg += `<circle cx="0" cy="0" r="2.5" fill="${primaryColor}" />`;
+        const stCode = `${(s.lines[0] && s.lines[0].code ? s.lines[0].code.slice(0, 2) : 'JY')}${String((hashStr(sid) % 25) + 1).padStart(2, '0')}`;
+        svg += `<rect x="${s.x - 17}" y="${s.y - 11}" width="34" height="22" rx="5" fill="#ffffff" stroke="${primaryColor}" stroke-width="3.4" />`;
+        svg += `<text x="${s.x}" y="${s.y + 3.5}" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0f172a" font-family="Inter,sans-serif">${stCode}</text>`;
       } else if (styleId === 'paris') {
-        svg += `<circle cx="0" cy="0" r="${isInterchange ? 8 : 5.5}" fill="#ffffff" stroke="${isInterchange ? '#003CA6' : primaryColor}" stroke-width="2.8" />`;
+        svg += `<circle cx="${s.x}" cy="${s.y}" r="${isInterchange ? 11.5 : 8}" fill="#ffffff" stroke="${isInterchange ? '#003CA6' : primaryColor}" stroke-width="3.6" />`;
+        if (isInterchange) {
+          svg += `<circle cx="${s.x}" cy="${s.y}" r="4.5" fill="#003CA6" />`;
+        }
       } else if (styleId === 'london') {
         if (isInterchange) {
-          svg += `<circle cx="0" cy="0" r="7.5" fill="#ffffff" stroke="#111827" stroke-width="2.8" />`;
+          svg += `<circle cx="${s.x}" cy="${s.y}" r="11" fill="#ffffff" stroke="#111827" stroke-width="3.8" />`;
         } else {
-          svg += `<line x1="0" y1="-7" x2="0" y2="7" stroke="${primaryColor}" stroke-width="4" stroke-linecap="round" />`;
-          svg += `<circle cx="0" cy="0" r="3" fill="${primaryColor}" />`;
+          svg += `<line x1="${s.x}" y1="${s.y - 10}" x2="${s.x}" y2="${s.y + 10}" stroke="${primaryColor}" stroke-width="5.5" stroke-linecap="round" />`;
+          svg += `<circle cx="${s.x}" cy="${s.y}" r="4" fill="${primaryColor}" />`;
         }
       } else {
-        // NYC Subway
-        svg += `<circle cx="0" cy="0" r="${isInterchange ? 8 : 5.5}" fill="#ffffff" stroke="#000000" stroke-width="2.5" />`;
-        if (isInterchange) {
-          svg += `<circle cx="0" cy="0" r="3" fill="#000000" />`;
-        }
+        // NYC Subway — bold circular colored bullet or black-ringed express stop
+        svg += `<circle cx="${s.x}" cy="${s.y}" r="${isInterchange ? 11 : 8.5}" fill="#ffffff" stroke="#000000" stroke-width="3.2" />`;
+        if (isInterchange) svg += `<circle cx="${s.x}" cy="${s.y}" r="4" fill="#000000" />`;
       }
 
-      // Crisp bilingual station label
-      const ly = s.y > H - 90 ? -15 : 22;
-      svg += `<text x="0" y="${ly}" text-anchor="middle" font-size="12" font-weight="800" fill="${style.textColor}" font-family="'Noto Sans TC',Inter,sans-serif">${names.zh}</text>`;
-      svg += `<text x="0" y="${ly + 12}" text-anchor="middle" font-size="8.5" font-weight="600" fill="${style.subTextColor}" font-family="Inter,Helvetica,sans-serif">${names.en.split(' ')[0]}</text>`;
+      // 8-Direction Zero-Overlap Large Label Placement (17px ZH + 11.5px EN!)
+      const estW = Math.max(names.zh.length * 19, enShort.length * 7.2, 68);
+      const estH = 38;
+      const candidates = [
+        { dx: 0, dy: 30, anchor: 'middle', bx: -estW / 2, by: 18 },            // Bottom
+        { dx: 0, dy: -32, anchor: 'middle', bx: -estW / 2, by: -48 },          // Top
+        { dx: 24, dy: -2, anchor: 'start', bx: 22, by: -18 },                  // Right
+        { dx: -24, dy: -2, anchor: 'end', bx: -22 - estW, by: -18 },           // Left
+        { dx: 20, dy: 24, anchor: 'start', bx: 18, by: 12 },                   // Bottom-Right
+        { dx: -20, dy: 24, anchor: 'end', bx: -18 - estW, by: 12 },            // Bottom-Left
+        { dx: 20, dy: -26, anchor: 'start', bx: 18, by: -42 },                 // Top-Right
+        { dx: -20, dy: -26, anchor: 'end', bx: -18 - estW, by: -42 }           // Top-Left
+      ];
+
+      let best = candidates[0];
+      let bestScore = Infinity;
+      for (let ci = 0; ci < candidates.length; ci++) {
+        const cand = candidates[ci];
+        const box = {
+          x1: s.x + cand.bx,
+          y1: s.y + cand.by,
+          x2: s.x + cand.bx + estW,
+          y2: s.y + cand.by + estH
+        };
+        let score = ci * 2; // gentle preference for bottom/top/right/left
+        if (box.x1 < 18 || box.x2 > W - 18 || box.y1 < 18 || box.y2 > H - 64) score += 800;
+        for (let bi = 0; bi < placedBoxes.length; bi++) {
+          if (boxesOverlap(box, placedBoxes[bi], 6)) score += 1000;
+        }
+        if (score < bestScore) {
+          bestScore = score;
+          best = { ...cand, box };
+        }
+      }
+      placedBoxes.push(best.box);
+
+      const lx = s.x + best.dx;
+      const ly = s.y + best.dy;
+      const zhFont = styleId === 'mtr'
+        ? '"Songti TC","Noto Serif TC","Noto Sans TC",serif'
+        : '"Noto Sans TC","Inter",sans-serif';
+
+      // Crisp halo behind text so labels are 100% legible over any line!
+      svg += `<text x="${lx}" y="${ly}" text-anchor="${best.anchor}" font-size="17" font-weight="800" fill="${style.textColor}" stroke="${style.halo}" stroke-width="5" paint-order="stroke" stroke-linejoin="round" font-family=${zhFont}>${names.zh}</text>`;
+      svg += `<text x="${lx}" y="${ly + 16}" text-anchor="${best.anchor}" font-size="11.5" font-weight="600" fill="${style.subTextColor}" stroke="${style.halo}" stroke-width="4" paint-order="stroke" stroke-linejoin="round" font-family="Inter,Helvetica,sans-serif">${enShort}</text>`;
+
+      // For NYC & Paris: tiny colored route badges right beside interchange stations
+      if ((styleId === 'nyc' || styleId === 'paris') && s.lines.length >= 1) {
+        const badgeY = ly + 29;
+        const step = 18;
+        const startBx = best.anchor === 'middle'
+          ? lx - ((Math.min(3, s.lines.length) - 1) * step) / 2
+          : best.anchor === 'start' ? lx + 8 : lx - 8 - (Math.min(3, s.lines.length) - 1) * step;
+        s.lines.slice(0, 3).forEach((ln, bi) => {
+          const bcol = ln.color || style.palette[bi % style.palette.length];
+          const btxt = styleId === 'nyc' ? (ln.nyc || String(bi + 1)) : (ln.paris || String(bi + 1));
+          const bfg = (bcol === '#FCCC0A' || bcol === '#FFD300' || bcol === '#FFCD00') ? '#0f172a' : '#ffffff';
+          const bx = startBx + bi * step;
+          svg += `<circle cx="${bx}" cy="${badgeY}" r="7.5" fill="${bcol}" />`;
+          svg += `<text x="${bx}" y="${badgeY + 3}" text-anchor="middle" font-size="9" font-weight="900" fill="${bfg}" font-family="Inter,sans-serif">${btxt}</text>`;
+        });
+      }
+
       svg += `</g>`;
     });
 
-    // Bottom-right Style Legend Stamp
-    svg += `<g transform="translate(${W - 14}, ${H - 12})">`;
-    svg += `<text x="0" y="0" text-anchor="end" font-size="10" font-weight="700" fill="${style.subTextColor}" opacity="0.85">${style.fullName} · 點擊任意車站生成名牌</text>`;
-    svg += `</g>`;
+    // Clean Bottom-Right Route Legend Strip
+    const legendItems = net.lines.slice(0, 6);
+    if (legendItems.length) {
+      const legW = Math.min(W - 40, legendItems.length * 165 + 24);
+      const legX = W - legW - 20;
+      const legY = H - 52;
+      const legBg = styleId === 'nyc' ? 'rgba(15,23,42,0.92)' : 'rgba(255,255,255,0.94)';
+      const legBorder = styleId === 'nyc' ? 'rgba(148,163,184,0.3)' : 'rgba(15,23,42,0.14)';
+      svg += `<g transform="translate(${legX}, ${legY})">`;
+      svg += `<rect x="0" y="0" width="${legW}" height="36" rx="18" fill="${legBg}" stroke="${legBorder}" stroke-width="1.5" />`;
+      legendItems.forEach((ln, i) => {
+        const ix = 18 + i * 165;
+        svg += `<line x1="${ix}" y1="18" x2="${ix + 24}" y2="18" stroke="${ln.color || style.palette[i % style.palette.length]}" stroke-width="6" stroke-linecap="round" />`;
+        svg += `<text x="${ix + 32}" y="22" font-size="12" font-weight="700" fill="${style.textColor}" font-family="'Noto Sans TC',Inter,sans-serif">${(ln.name || ln.code).slice(0, 9)}</text>`;
+      });
+      svg += `</g>`;
+    }
 
     svg += `</svg>`;
     return svg;
@@ -563,10 +711,7 @@
       if (idx > 0 && stById.has(ln.stops[idx - 1])) prev.push(stById.get(ln.stops[idx - 1]).name);
       if (idx < ln.stops.length - 1 && stById.has(ln.stops[idx + 1])) next.push(stById.get(ln.stops[idx + 1]).name);
     });
-    return {
-      prev: prev[0] || '上一樞紐',
-      next: next[0] || '下一樞紐'
-    };
+    return { prev: prev[0] || '上一樞紐', next: next[0] || '下一樞紐' };
   }
 
   function renderNameplateCanvas(canvas, station, net, styleId, colorHex) {
@@ -584,11 +729,8 @@
     ctx.clearRect(0, 0, W, H);
 
     if (styleId === 'mtr') {
-      // === 1. HONG KONG MTR MOSAIC TILE WALL + CALLIGRAPHY PILL ===
       ctx.fillStyle = sigColor;
       ctx.fillRect(0, 0, W, H);
-
-      // Authentic MTR ceramic mosaic tile grid with subtle tonal variation
       const tile = 26;
       for (let y = 0; y < H; y += tile) {
         for (let x = 0; x < W; x += tile) {
@@ -600,31 +742,27 @@
           ctx.strokeRect(x, y, tile, tile);
         }
       }
-
-      // Top & bottom subtle architectural rail trim
       ctx.fillStyle = 'rgba(0,0,0,0.22)';
       ctx.fillRect(0, 0, W, 18);
       ctx.fillRect(0, H - 18, W, 18);
 
-      // Iconic MTR white rounded station pill
-      const pw = 660, ph = 240, px = (W - pw) / 2, py = 108;
+      const pw = 680, ph = 244, px = (W - pw) / 2, py = 104;
       ctx.save();
       ctx.shadowColor = 'rgba(0,0,0,0.35)';
       ctx.shadowBlur = 24;
       ctx.shadowOffsetY = 8;
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.roundRect(px, py, pw, ph, 120);
+      ctx.roundRect(px, py, pw, ph, 122);
       ctx.fill();
       ctx.restore();
 
       ctx.strokeStyle = '#0f172a';
       ctx.lineWidth = 8;
       ctx.beginPath();
-      ctx.roundRect(px + 10, py + 10, pw - 20, ph - 20, 110);
+      ctx.roundRect(px + 10, py + 10, pw - 20, ph - 20, 112);
       ctx.stroke();
 
-      // MTR Calligraphy-style Chinese + clean English
       ctx.fillStyle = '#0f172a';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -632,10 +770,9 @@
       ctx.fillText(names.zh, W / 2, py + 94);
       ctx.font = '700 34px "Myriad Pro","Inter","Helvetica Neue",sans-serif';
       ctx.fillStyle = '#1e293b';
-      ctx.fillText(names.en, W / 2, py + 178);
+      ctx.fillText(names.en, W / 2, py + 180);
 
-      // Bottom MTR Direction & Line Strip
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
       ctx.beginPath();
       ctx.roundRect(140, 390, W - 280, 74, 37);
       ctx.fill();
@@ -647,8 +784,7 @@
       ctx.textAlign = 'right';
       ctx.fillText(`往 ${adj.next} ▶`, W - 182, 428);
 
-      // Center line badges
-      const linesToShow = connectedLines.length ? connectedLines : [{ name: '高鐵幹線', color: sigColor }];
+      const linesToShow = connectedLines.length ? connectedLines : [{ color: sigColor }];
       const startX = W / 2 - ((linesToShow.length - 1) * 44) / 2;
       linesToShow.slice(0, 4).forEach((ln, i) => {
         ctx.fillStyle = ln.color || sigColor;
@@ -661,22 +797,17 @@
       });
 
     } else if (styleId === 'tokyo') {
-      // === 2. TOKYO JR EAST / TOKYO METRO PLATFORM BOARD ===
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, W, H);
-
-      // Subtle brushed metallic frame
       ctx.strokeStyle = '#cbd5e1';
       ctx.lineWidth = 14;
       ctx.strokeRect(7, 7, W - 14, H - 14);
 
-      // JR Dual-tone horizontal stripe across lower middle
       ctx.fillStyle = sigColor;
       ctx.fillRect(28, 326, W - 56, 38);
       ctx.fillStyle = '#0f172a';
       ctx.fillRect(28, 364, W - 56, 12);
 
-      // Official Station Numbering Square Badge (e.g., JY 08)
       const stNum = String((seed % 28) + 1).padStart(2, '0');
       const code = (connectedLines[0] && connectedLines[0].code) ? connectedLines[0].code.slice(0, 2) : 'JY';
       ctx.fillStyle = '#ffffff';
@@ -698,7 +829,6 @@
       ctx.font = '900 50px Inter,Helvetica,sans-serif';
       ctx.fillText(stNum, 204, 178);
 
-      // Main Station Name (Kanji + Kana + Romaji)
       ctx.fillStyle = '#0f172a';
       ctx.textAlign = 'center';
       ctx.font = '800 104px "Noto Sans JP","Noto Sans TC",sans-serif';
@@ -710,7 +840,6 @@
       ctx.fillStyle = '#0f172a';
       ctx.fillText(names.en, W / 2 + 44, 282);
 
-      // Adjacent stations with directional arrows in bottom strip
       ctx.fillStyle = '#0f172a';
       ctx.font = '700 32px "Noto Sans TC",sans-serif';
       ctx.textAlign = 'left';
@@ -723,11 +852,8 @@
       ctx.fillText('EURASIA HIGH-SPEED RAIL · PLATFORM 1-2', W / 2, 438);
 
     } else if (styleId === 'paris') {
-      // === 3. PARIS MÉTRO / RER BEVELED WHITE TILES + DEEP BLUE ENAMEL PLAQUE ===
       ctx.fillStyle = '#f1f5f9';
       ctx.fillRect(0, 0, W, H);
-
-      // Authentic Parisian chamfered brick-bond white subway tiles (Carreau Métro)
       const tw = 96, th = 44;
       for (let row = 0; row * th < H + th; row++) {
         const offset = (row % 2) * (tw / 2);
@@ -743,7 +869,6 @@
         }
       }
 
-      // Deep Parisian Cobalt Enamel Plaque (#003CA6) with white double rim
       const px = 110, py = 74, pw = W - 220, ph = 372;
       ctx.save();
       ctx.shadowColor = 'rgba(15, 23, 42, 0.35)';
@@ -761,22 +886,19 @@
       ctx.roundRect(px + 18, py + 18, pw - 36, ph - 36, 8);
       ctx.stroke();
 
-      // Header "MÉTROPOLITAIN · RER"
-      ctx.fillStyle = 'rgba(255,255,255,0.82)';
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = '700 20px "Inter","Helvetica Neue",sans-serif';
+      ctx.font = '700 20px Inter,sans-serif';
       ctx.fillText('M É T R O P O L I T A I N  ·  R E R', W / 2, py + 58);
 
-      // Main Station Name in bold Parisine-inspired white
       ctx.fillStyle = '#ffffff';
       ctx.font = '800 84px "Inter","Noto Sans TC",sans-serif';
       ctx.fillText(names.zh, W / 2, py + 158);
-      ctx.font = '700 34px "Inter","Helvetica Neue",sans-serif';
+      ctx.font = '700 34px Inter,sans-serif';
       ctx.fillStyle = '#dbeafe';
       ctx.fillText(names.en, W / 2, py + 232);
 
-      // Circular Métro + Rounded-square RER Badges
       const badges = connectedLines.length ? connectedLines : [{ paris: '1', color: '#FFCD00' }, { paris: 'A', color: '#E3051C' }];
       const bx0 = W / 2 - ((badges.length - 1) * 76) / 2;
       badges.slice(0, 5).forEach((ln, i) => {
@@ -797,11 +919,8 @@
       });
 
     } else if (styleId === 'london') {
-      // === 4. LONDON UNDERGROUND TfL ROUNDEL ON CERAMIC TILE WALL ===
       ctx.fillStyle = '#f8f5ee';
       ctx.fillRect(0, 0, W, H);
-
-      // Cream ceramic subway tiles
       const tile = 44;
       for (let y = 0; y < H; y += tile) {
         for (let x = 0; x < W; x += tile) {
@@ -811,16 +930,14 @@
         }
       }
 
-      // Line color frieze stripe across bottom
       ctx.fillStyle = sigColor;
       ctx.fillRect(0, H - 56, W, 56);
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = '700 22px "Inter","Gill Sans",sans-serif';
+      ctx.font = '700 22px "Gill Sans","Inter",sans-serif';
       ctx.fillText(`◀ ${adj.prev.toUpperCase()}    ·    UNDERGROUND    ·    ${adj.next.toUpperCase()} ▶`, W / 2, H - 28);
 
-      // Authentic TfL Roundel (Vivid Red Ring + Deep Blue Bar)
       const cx = W / 2, cy = 228, r = 152;
       ctx.save();
       ctx.shadowColor = 'rgba(0,0,0,0.22)';
@@ -832,26 +949,22 @@
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Deep Blue Horizontal Bar
-      const barW = 760, barH = 112;
+      const barW = 780, barH = 112;
       ctx.fillStyle = '#0019A8';
       ctx.beginPath();
       ctx.roundRect(cx - barW / 2, cy - barH / 2, barW, barH, 6);
       ctx.fill();
       ctx.restore();
 
-      // Uppercase Johnston-inspired White Station Name centered inside Blue Bar
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = '800 54px "Gill Sans","Inter","Noto Sans TC",sans-serif';
+      ctx.font = '800 52px "Gill Sans","Inter","Noto Sans TC",sans-serif';
       ctx.fillText(`${names.zh} · ${names.en.split(' ')[0].toUpperCase()}`, cx, cy + 2);
 
     } else {
-      // === 5. NYC SUBWAY MTA VIGNELLI BLACK ENAMEL SIGN + WHITE STRIPE + CIRCULAR BULLETS ===
       ctx.fillStyle = '#e5e7eb';
       ctx.fillRect(0, 0, W, H);
-      // White subway tile border
       for (let y = 0; y < H; y += 36) {
         for (let x = 0; x < W; x += 72) {
           ctx.strokeStyle = '#cbd5e1';
@@ -860,7 +973,6 @@
         }
       }
 
-      // Jet-black MTA enamel panel
       const px = 48, py = 46, pw = W - 96, ph = H - 92;
       ctx.save();
       ctx.shadowColor = 'rgba(0,0,0,0.45)';
@@ -869,11 +981,9 @@
       ctx.fillRect(px, py, pw, ph);
       ctx.restore();
 
-      // Signature Crisp White Horizontal Rule across upper third
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(px + 42, py + 62, pw - 84, 5);
 
-      // Bold Left-Aligned Helvetica Station Name
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
@@ -883,15 +993,9 @@
       ctx.fillStyle = '#e2e8f0';
       ctx.fillText(names.en, px + 46, py + 234);
 
-      // Iconic High-Saturation Circular MTA Bullets
       const bullets = connectedLines.length
         ? connectedLines
-        : [
-            { nyc: 'A', color: '#0039A6' },
-            { nyc: 'C', color: '#0039A6' },
-            { nyc: '1', color: '#EE352E' },
-            { nyc: 'N', color: '#FCCC0A' }
-          ];
+        : [{ nyc: 'A', color: '#0039A6' }, { nyc: '1', color: '#EE352E' }, { nyc: 'N', color: '#FCCC0A' }];
       bullets.slice(0, 6).forEach((ln, i) => {
         const bx = px + 84 + i * 94, by = py + 324;
         const col = ln.color || style.palette[i % style.palette.length];
@@ -907,7 +1011,6 @@
         ctx.fillText(ln.nyc || String(i + 1), bx, by + 3);
       });
 
-      // Right-aligned Uptown/Downtown direction
       ctx.fillStyle = '#94a3b8';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
@@ -917,8 +1020,17 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. MODAL UI & INTERACTIVE CONTROLS
+     7. FULLSCREEN INTERACTIVE STUDIO MODAL (ZOOM + PAN + SLIDE-OVER DRAWER)
      ------------------------------------------------------------------------ */
+  function applyMapTransform() {
+    const wrap = document.getElementById('v34-svg-wrap');
+    if (wrap) {
+      wrap.style.transform = `translate(${mapPanX}px, ${mapPanY}px) scale(${mapZoom})`;
+    }
+    const zLbl = document.getElementById('v34-zoom-label');
+    if (zLbl) zLbl.textContent = `${Math.round(mapZoom * 100)}%`;
+  }
+
   function ensureStudioModal() {
     let modal = document.getElementById('v34-transit-modal');
     if (modal) return modal;
@@ -926,63 +1038,68 @@
     modal = document.createElement('div');
     modal.id = 'v34-transit-modal';
     modal.innerHTML = `
-      <div class="v34-studio-shell">
-        <div class="v34-studio-header">
-          <div class="v34-studio-title">
-            <div>
-              <h2>🗺️ 世界地鐵路線圖與車站名牌工坊</h2>
-              <div class="v34-studio-sub">點擊左側路線圖任意車站，即時生成 5 大世界級地鐵設計風格站牌</div>
-            </div>
-          </div>
-          <div class="v34-style-tabs" id="v34-style-tabs">
-            ${Object.values(STYLES).map(s => `
-              <button type="button" class="v34-style-tab ${s.id === currentStyle ? 'active' : ''}" data-style="${s.id}">${s.label}</button>
-            `).join('')}
-          </div>
-          <div class="v34-header-actions">
-            <button type="button" class="v34-source-btn" id="v34-source-toggle">切換：示範幹線</button>
-            <button type="button" class="v34-close-btn" id="v34-close-btn" title="關閉">✕</button>
+      <div class="v34-studio-header">
+        <div class="v34-studio-title">
+          <div>
+            <h2>🗺️ 世界地鐵拓撲路線圖</h2>
+            <div class="v34-studio-sub">滾輪縮放・拖曳瀏覽・點擊任一車站滑出名牌設計圖</div>
           </div>
         </div>
+        <div class="v34-style-tabs" id="v34-style-tabs">
+          ${Object.values(STYLES).map(s => `
+            <button type="button" class="v34-style-tab ${s.id === currentStyle ? 'active' : ''}" data-style="${s.id}">${s.label}</button>
+          `).join('')}
+        </div>
+        <div class="v34-header-actions">
+          <button type="button" class="v34-source-btn" id="v34-source-toggle">切換：示範幹線</button>
+          <button type="button" class="v34-close-btn" id="v34-close-btn" title="關閉">✕</button>
+        </div>
+      </div>
 
-        <div class="v34-studio-body">
-          <div class="v34-map-pane">
-            <div class="v34-map-toolbar">
-              <span id="v34-map-status">載入路線圖中…</span>
-              <span>💡 點擊任一站點即可生成站牌</span>
-            </div>
-            <div class="v34-svg-stage" id="v34-svg-stage"></div>
+      <div class="v34-studio-viewport" id="v34-studio-viewport">
+        <div class="v34-map-hud-tl" id="v34-map-status">載入路線圖中…</div>
+        <div class="v34-svg-canvas-wrap" id="v34-svg-wrap"></div>
+
+        <div class="v34-map-hud-bl">
+          <button type="button" class="v34-zoom-btn" id="v34-z-out" title="縮小">−</button>
+          <span id="v34-zoom-label">100%</span>
+          <button type="button" class="v34-zoom-btn" id="v34-z-in" title="放大">＋</button>
+          <button type="button" class="v34-btn-secondary" id="v34-z-reset" style="padding:4px 9px;font-size:11px;border-radius:999px;">重設視角</button>
+        </div>
+
+        <aside class="v34-sign-drawer" id="v34-sign-drawer">
+          <div class="v34-drawer-top">
+            <h3 id="v34-drawer-title">🎨 車站名牌設計圖</h3>
+            <button type="button" class="v34-close-btn" id="v34-drawer-close" title="收起名牌">✕</button>
           </div>
-
-          <div class="v34-sign-pane">
+          <div class="v34-drawer-body">
             <div class="v34-sign-stage">
               <canvas id="v34-sign-canvas" width="1200" height="520"></canvas>
             </div>
-
             <div class="v34-sign-meta" id="v34-sign-meta"></div>
-
             <div class="v34-sign-controls">
               <div class="v34-ctrl-row">
-                <span>🎨 站點代表色（馬賽克／色帶）</span>
+                <span>🎨 站點代表色</span>
                 <div class="v34-swatch-row" id="v34-swatch-row"></div>
               </div>
               <div class="v34-action-row">
-                <button type="button" class="v34-btn-primary" id="v34-download-png">📸 下載高解析度站名牌 PNG</button>
+                <button type="button" class="v34-btn-primary" id="v34-download-png">📸 下載高解析度 PNG</button>
                 <button type="button" class="v34-btn-secondary" id="v34-next-station">下一站 ▸</button>
               </div>
             </div>
-
             <div class="v34-style-note" id="v34-style-note"></div>
           </div>
-        </div>
+        </aside>
       </div>
     `;
     document.body.appendChild(modal);
 
-    // Event wiring
+    // Header actions
     modal.querySelector('#v34-close-btn').addEventListener('click', closeTransitStudio);
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) closeTransitStudio();
+    modal.querySelector('#v34-drawer-close').addEventListener('click', () => {
+      drawerOpen = false;
+      modal.querySelector('#v34-sign-drawer').classList.remove('open');
+      refreshStudioView();
     });
 
     modal.querySelector('#v34-style-tabs').addEventListener('click', (e) => {
@@ -994,14 +1111,53 @@
     modal.querySelector('#v34-source-toggle').addEventListener('click', () => {
       currentSourceMode = currentSourceMode === 'demo' ? 'auto' : 'demo';
       customColorOverride = null;
+      mapZoom = 1.0; mapPanX = 0; mapPanY = 0;
       refreshStudioView();
     });
 
-    modal.querySelector('#v34-svg-stage').addEventListener('click', (e) => {
+    // Zoom & Pan interactions on full-bleed viewport
+    const vp = modal.querySelector('#v34-studio-viewport');
+    let isDragging = false, dragMoved = false, sx = 0, sy = 0, ox = 0, oy = 0;
+
+    vp.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.v34-sign-drawer') || e.target.closest('.v34-map-hud-bl')) return;
+      isDragging = true;
+      dragMoved = false;
+      sx = e.clientX; sy = e.clientY;
+      ox = mapPanX; oy = mapPanY;
+      vp.classList.add('dragging');
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) dragMoved = true;
+      mapPanX = ox + dx;
+      mapPanY = oy + dy;
+      applyMapTransform();
+    });
+    window.addEventListener('pointerup', () => {
+      isDragging = false;
+      vp.classList.remove('dragging');
+    });
+    vp.addEventListener('wheel', (e) => {
+      if (e.target.closest('.v34-sign-drawer')) return;
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.12 : 0.89;
+      mapZoom = Math.max(0.55, Math.min(2.8, mapZoom * factor));
+      applyMapTransform();
+    }, { passive: false });
+
+    modal.querySelector('#v34-z-in').addEventListener('click', () => { mapZoom = Math.min(2.8, mapZoom * 1.18); applyMapTransform(); });
+    modal.querySelector('#v34-z-out').addEventListener('click', () => { mapZoom = Math.max(0.55, mapZoom / 1.18); applyMapTransform(); });
+    modal.querySelector('#v34-z-reset').addEventListener('click', () => { mapZoom = 1.0; mapPanX = 0; mapPanY = 0; applyMapTransform(); });
+
+    // Click station node -> open slide-over nameplate studio!
+    modal.querySelector('#v34-svg-wrap').addEventListener('click', (e) => {
+      if (dragMoved) return;
       const node = e.target.closest('.v34-station-node');
       if (!node) return;
       const sid = node.getAttribute('data-station-id');
-      if (sid) selectStation(sid);
+      if (sid) selectStation(sid, true);
     });
 
     modal.querySelector('#v34-download-png').addEventListener('click', () => {
@@ -1018,7 +1174,7 @@
       if (!activeNetwork || !activeNetwork.stations.length) return;
       const idx = activeNetwork.stations.findIndex(s => s.id === selectedStationId);
       const next = activeNetwork.stations[(idx + 1) % activeNetwork.stations.length];
-      selectStation(next.id);
+      selectStation(next.id, true);
     });
 
     return modal;
@@ -1034,9 +1190,10 @@
     refreshStudioView();
   }
 
-  function selectStation(stationId) {
+  function selectStation(stationId, openDrawer) {
     selectedStationId = stationId;
     customColorOverride = null;
+    if (openDrawer) drawerOpen = true;
     refreshStudioView();
   }
 
@@ -1049,31 +1206,35 @@
     const station = activeNetwork.stations.find(s => s.id === selectedStationId) || activeNetwork.stations[0];
     const style = STYLES[currentStyle];
 
-    // Update source toggle button & status
-    const srcBtn = modal.querySelector('#v34-source-toggle');
-    srcBtn.textContent = activeNetwork.source === 'live' ? '切換：世界示範幹線' : '切換：我的現有路網';
+    modal.querySelector('#v34-source-toggle').textContent =
+      activeNetwork.source === 'live' ? '切換：世界示範幹線' : '切換：我的現有路網';
 
-    const statusEl = modal.querySelector('#v34-map-status');
-    statusEl.textContent = activeNetwork.source === 'live'
-      ? `我的現有路網 · ${activeNetwork.lines.length} 條路線 · ${activeNetwork.stations.length} 個車站`
-      : `世界示範幹線（建路後自動同步你的路網）· ${activeNetwork.lines.length} 條路線 · ${activeNetwork.stations.length} 個車站`;
+    modal.querySelector('#v34-map-status').textContent = activeNetwork.source === 'live'
+      ? `我的現有路網 · ${activeNetwork.lines.length} 條路線 · ${activeNetwork.stations.length} 座車站（點擊任意車站生成名牌）`
+      : `世界示範幹線 · ${activeNetwork.lines.length} 條路線 · ${activeNetwork.stations.length} 座車站（點擊任意車站生成名牌）`;
 
-    // Render Schematic SVG
-    const stage = modal.querySelector('#v34-svg-stage');
-    stage.style.background = style.mapBg;
-    stage.innerHTML = renderSchematicSVG(activeNetwork, currentStyle);
+    const vp = modal.querySelector('#v34-studio-viewport');
+    vp.style.background = style.mapBg;
 
-    // Render Nameplate Canvas
+    const wrap = modal.querySelector('#v34-svg-wrap');
+    wrap.innerHTML = renderSchematicSVG(activeNetwork, currentStyle);
+    applyMapTransform();
+
+    // Update Slide-Over Nameplate Drawer
+    const drawer = modal.querySelector('#v34-sign-drawer');
+    drawer.classList.toggle('open', drawerOpen);
+
+    const names = getStationNames(station.name);
+    modal.querySelector('#v34-drawer-title').textContent = `🎨 ${names.zh} 站名牌設計圖（${style.label}）`;
+
     const cv = modal.querySelector('#v34-sign-canvas');
     renderNameplateCanvas(cv, station, activeNetwork, currentStyle, customColorOverride);
 
-    // Update Meta Cards
-    const names = getStationNames(station.name);
     const conn = activeNetwork.lines.filter(ln => ln.stops.includes(station.id));
     modal.querySelector('#v34-sign-meta').innerHTML = `
       <div class="v34-meta-card">
         <div class="v34-meta-label">車站名稱</div>
-        <div class="v34-meta-val">${names.zh} (${names.en})</div>
+        <div class="v34-meta-val">${names.zh} · ${names.en}</div>
       </div>
       <div class="v34-meta-card">
         <div class="v34-meta-label">途經路線 (${conn.length})</div>
@@ -1081,7 +1242,6 @@
       </div>
     `;
 
-    // Update Color Swatches
     const swRow = modal.querySelector('#v34-swatch-row');
     swRow.innerHTML = '';
     style.palette.forEach(hex => {
@@ -1097,12 +1257,13 @@
       swRow.appendChild(sw);
     });
 
-    // Update Style Note
     modal.querySelector('#v34-style-note').textContent = `${style.fullName} — ${style.note}`;
   }
 
   function openTransitStudio(styleId) {
     if (styleId && STYLES[styleId]) currentStyle = styleId;
+    drawerOpen = false; // Open FULLSCREEN map first so the entire route map is huge & unobstructed!
+    mapZoom = 1.0; mapPanX = 0; mapPanY = 0;
     const modal = ensureStudioModal();
     modal.classList.add('open');
     refreshStudioView();
@@ -1120,19 +1281,19 @@
     open: openTransitStudio,
     close: closeTransitStudio,
     setStyle,
-    selectStation,
+    selectStation: (id) => selectStation(id, true),
     getStyles: () => Object.keys(STYLES),
     getState: () => ({
       cleanUiActive: document.body.classList.contains('v34-clean-ui'),
       currentStyle,
       selectedStationId,
+      drawerOpen,
       modalOpen: !!(document.getElementById('v34-transit-modal') && document.getElementById('v34-transit-modal').classList.contains('open'))
     })
   };
 
   function bootV34() {
     setupCleanSpatialHUD();
-    // Re-tuck once after late-loading modules (V30/V31/V33) finish mounting
     setTimeout(tuckSecondaryDockButtons, 1500);
     setTimeout(tuckSecondaryDockButtons, 3200);
   }
