@@ -1,11 +1,12 @@
 /* ==========================================================================
-   V34.1 Spatial HUD Declutter + Fullscreen Topological World Metro Map
-   & 5-Style Station Nameplate Studio (MTR / Tokyo / Paris / London / NYC)
+   V35 Spatial HUD Declutter + Geographic Schematic World Transit Map
+   & Zero-Distortion 5-Style Station Nameplate Studio
+   (Hong Kong MTR / Tokyo JR-Metro / Paris Métro-RER / London Underground / NYC Subway)
    assets/v34_spatial_clean_and_transit_map.css
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   1. SPATIAL HUD DECLUTTER — Eliminate bottom-left bubble pile & top overlaps
+   1. SPATIAL HUD DECLUTTER — Clean Top Dock & Single Bottom-Left Pill
    -------------------------------------------------------------------------- */
 body.v34-clean-ui #v25-feature-dock {
   display: flex !important;
@@ -27,8 +28,25 @@ body.v34-clean-ui #v25-dock-right {
   overflow: visible !important;
 }
 
-body.v34-clean-ui .v34-tucked-btn {
+body.v34-clean-ui #v25-feature-dock .v34-tucked-btn,
+body.v34-clean-ui #v25-feature-dock #v16-hdr-portal-btn,
+body.v34-clean-ui #v25-feature-dock #v22-hdr-cabin-btn,
+body.v34-clean-ui #v25-feature-dock #v23-hdr-rd-btn,
+body.v34-clean-ui #v25-feature-dock #v23-hdr-air-btn,
+body.v34-clean-ui #v25-feature-dock #v24-hdr-mag-btn,
+body.v34-clean-ui #v25-feature-dock #v24-hdr-soc-btn,
+body.v34-clean-ui #v25-feature-dock #v30-quick-passport,
+body.v34-clean-ui #v25-feature-dock #v25-quick-stamps,
+body.v34-clean-ui #v25-feature-dock #v25-quick-quests,
+body.v34-clean-ui #v25-feature-dock #v25-perf-toggle {
   display: none !important;
+}
+body.v34-clean-ui #v25-feature-dock button {
+  height: 26px !important;
+  padding: 0 10px !important;
+  font-size: 11.5px !important;
+  line-height: 1 !important;
+  flex-shrink: 0 !important;
 }
 
 body.v34-clean-ui #map-prompt-bar {
@@ -36,7 +54,6 @@ body.v34-clean-ui #map-prompt-bar {
   font-size: 11px !important;
   padding: 3px 11px !important;
   opacity: 0.82 !important;
-  transition: opacity 0.25s ease !important;
 }
 body.v34-clean-ui.v34-prompt-hidden #map-prompt-bar {
   display: none !important;
@@ -45,7 +62,7 @@ body.v34-clean-ui.v34-prompt-hidden #map-prompt-bar {
 body.v34-clean-ui #v16-map-line-filter {
   top: 98px !important;
   left: 14px !important;
-  background: rgba(15, 23, 42, 0.9) !important;
+  background: rgba(15, 23, 42, 0.92) !important;
   border: 1px solid rgba(148, 163, 184, 0.28) !important;
   border-radius: 999px !important;
   padding: 2px 8px !important;
@@ -154,9 +171,6 @@ body.v34-clean-ui #v19-radio-widget:not(.minimized) {
   cursor: pointer;
   white-space: nowrap;
 }
-#v34-hdr-metro-btn:hover {
-  filter: brightness(1.1);
-}
 
 #v34-more-wrap {
   position: relative;
@@ -222,7 +236,8 @@ body.v34-clean-ui #v19-radio-widget:not(.minimized) {
 }
 
 /* --------------------------------------------------------------------------
-   3. FULLSCREEN TOPOLOGICAL TRANSIT MAP + SLIDE-OVER STATION NAMEPLATE STUDIO
+   3. V35 FULLSCREEN GEOGRAPHIC SCHEMATIC TRANSIT MAP + LINE DIRECTORY +
+      ZERO-DISTORTION STATION NAMEPLATE DRAWER
    -------------------------------------------------------------------------- */
 #v34-transit-modal {
   position: fixed;
@@ -248,13 +263,9 @@ body.v34-clean-ui #v19-radio-widget:not(.minimized) {
   background: #0f172a;
   border-bottom: 1px solid rgba(148, 163, 184, 0.22);
   z-index: 20;
+  flex-shrink: 0;
 }
 
-.v34-studio-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
 .v34-studio-title h2 {
   margin: 0;
   font-size: 15.5px;
@@ -316,6 +327,7 @@ body.v34-clean-ui #v19-radio-widget:not(.minimized) {
   color: #e2e8f0;
   font-size: 16px;
   cursor: pointer;
+  flex-shrink: 0;
 }
 .v34-close-btn:hover {
   background: #ef4444;
@@ -323,7 +335,6 @@ body.v34-clean-ui #v19-radio-widget:not(.minimized) {
   color: #fff;
 }
 
-/* Full-bleed Map Viewport */
 .v34-studio-viewport {
   position: relative;
   flex: 1;
@@ -358,18 +369,121 @@ body.v34-clean-ui #v19-radio-widget:not(.minimized) {
   filter: drop-shadow(0 0 8px rgba(14, 165, 233, 0.95));
 }
 
-/* Floating Map Status & Zoom Controls */
+/* Official Interactive Route Directory / Legend Card (Bottom-Left) */
+.v34-legend-panel {
+  position: absolute;
+  left: 16px;
+  bottom: 62px;
+  z-index: 16;
+  width: 248px;
+  max-height: 40vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.93);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  box-shadow: 0 14px 36px rgba(2, 6, 23, 0.45);
+  overflow: hidden;
+  color: #f8fafc;
+}
+.v34-legend-panel.light {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(15, 23, 42, 0.16);
+  color: #0f172a;
+}
+.v34-legend-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+  font-size: 12px;
+  font-weight: 800;
+}
+.v34-legend-list {
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.v34-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+}
+.v34-legend-item:hover {
+  background: rgba(56, 189, 248, 0.14);
+}
+.v34-legend-item.active {
+  background: rgba(14, 165, 233, 0.2);
+  border-color: rgba(56, 189, 248, 0.55);
+}
+.v34-legend-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+.v34-legend-badge.circle {
+  min-width: 24px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  padding: 0;
+}
+.v34-legend-badge.bar {
+  min-width: 26px;
+  width: 26px;
+  height: 9px;
+  border-radius: 999px;
+  padding: 0;
+}
+.v34-legend-info {
+  min-width: 0;
+  flex: 1;
+}
+.v34-legend-name {
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v34-legend-route {
+  font-size: 10.5px;
+  opacity: 0.72;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Floating Zoom Controls (Bottom-Left) */
 .v34-map-hud-bl {
   position: absolute;
   left: 16px;
   bottom: 16px;
-  z-index: 15;
+  z-index: 16;
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 10px;
+  padding: 5px 10px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.9);
+  background: rgba(15, 23, 42, 0.92);
   border: 1px solid rgba(148, 163, 184, 0.3);
   color: #e2e8f0;
   font-size: 12px;
@@ -377,8 +491,8 @@ body.v34-clean-ui #v19-radio-widget:not(.minimized) {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 .v34-zoom-btn {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   border: 1px solid rgba(148, 163, 184, 0.32);
   background: rgba(30, 41, 59, 0.9);
@@ -389,7 +503,6 @@ body.v34-clean-ui #v19-radio-widget:not(.minimized) {
 }
 .v34-zoom-btn:hover {
   background: #0284c7;
-  border-color: #38bdf8;
 }
 
 .v34-map-hud-tl {
@@ -407,13 +520,13 @@ body.v34-clean-ui #v19-radio-widget:not(.minimized) {
   pointer-events: none;
 }
 
-/* Slide-Over Station Nameplate Drawer (Opens ONLY when a station is clicked!) */
+/* Slide-Over Station Nameplate Drawer — ZERO DISTORTION GUARANTEED! */
 .v34-sign-drawer {
   position: absolute;
   top: 16px;
   right: 16px;
   bottom: 16px;
-  width: min(500px, calc(100vw - 32px));
+  width: min(520px, calc(100vw - 32px));
   z-index: 30;
   background: #0f172a;
   border: 1px solid rgba(148, 163, 184, 0.35);
@@ -436,6 +549,7 @@ body.v34-clean-ui #v19-radio-widget:not(.minimized) {
   padding: 12px 16px;
   border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   background: #111827;
+  flex-shrink: 0;
 }
 .v34-drawer-top h3 {
   margin: 0;
@@ -445,6 +559,7 @@ body.v34-clean-ui #v19-radio-widget:not(.minimized) {
 }
 .v34-drawer-body {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: 14px 16px;
   display: flex;
@@ -452,22 +567,27 @@ body.v34-clean-ui #v19-radio-widget:not(.minimized) {
   gap: 12px;
 }
 
+/* CRITICAL FIX FOR V35 POINT 2: flex-shrink: 0 + exact aspect ratio so nameplate NEVER squishes! */
 .v34-sign-stage {
+  flex-shrink: 0;
   width: 100%;
-  aspect-ratio: 1200 / 520;
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid rgba(148, 163, 184, 0.32);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
   background: #020617;
+  line-height: 0;
 }
 .v34-sign-stage canvas {
   width: 100%;
-  height: 100%;
+  height: auto !important;
+  aspect-ratio: 1200 / 520;
+  object-fit: contain;
   display: block;
 }
 
 .v34-sign-meta {
+  flex-shrink: 0;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 8px;
@@ -490,6 +610,7 @@ body.v34-clean-ui #v19-radio-widget:not(.minimized) {
 }
 
 .v34-sign-controls {
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -551,6 +672,7 @@ body.v34-clean-ui #v19-radio-widget:not(.minimized) {
   cursor: pointer;
 }
 .v34-style-note {
+  flex-shrink: 0;
   font-size: 11.5px;
   line-height: 1.55;
   color: #94a3b8;

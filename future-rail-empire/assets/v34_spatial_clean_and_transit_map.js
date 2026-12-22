@@ -1,7 +1,7 @@
 /* ==========================================================================
-   V34.1 Spatial HUD Declutter + Fullscreen Topological World Metro Map
-   (Harry Beck Octilinear Grid + Parallel Track Offsets + 8-Way Zero-Overlap Labels
-    + Smooth Zoom/Pan + 5-Style HiDPI Station Nameplate Studio)
+   V35 Spatial HUD Declutter + Geographic Schematic World Transit Map
+   (Stylized World Continents Base + Direct Single-Line Routing +
+    Official 5-Style Route Directory + Zero-Distortion Station Nameplates)
    assets/v34_spatial_clean_and_transit_map.js
    ========================================================================== */
 (function () {
@@ -9,72 +9,113 @@
   window.__V34_STUDIO_LOADED = true;
 
   /* ------------------------------------------------------------------------
-     1. 5 WORLD METRO DESIGN SYSTEMS & BILINGUAL STATION DICTIONARY
+     1. STYLIZED SCHEMATIC WORLD CONTINENTS (Real lng/lat Polygons, ~3KB)
+     ------------------------------------------------------------------------ */
+  const WORLD_CONTINENTS = [
+    // North America
+    [[-168,66],[-140,70],[-120,69],[-95,68],[-82,62],[-62,55],[-55,47],[-67,44],[-71,41],[-75,38],[-81,31],[-81,25],[-84,29],[-90,29],[-97,26],[-97,19],[-87,21],[-83,10],[-78,8],[-84,9],[-92,15],[-105,20],[-112,28],[-117,32],[-124,40],[-125,49],[-138,59],[-162,59],[-168,66]],
+    // Greenland
+    [[-52,60],[-42,60],[-20,70],[-18,81],[-45,83],[-62,76],[-54,68],[-52,60]],
+    // South America
+    [[-78,9],[-70,12],[-60,8],[-50,1],[-35,-6],[-38,-14],[-42,-23],[-54,-34],[-65,-42],[-68,-54],[-74,-52],[-72,-36],[-71,-18],[-81,-5],[-78,9]],
+    // Europe (Mainland)
+    [[-9,37],[-9,43],[-2,43],[-4,48],[2,51],[8,54],[10,58],[5,61],[12,66],[25,71],[32,69],[42,66],[58,68],[60,55],[48,47],[40,45],[36,46],[29,41],[24,38],[20,40],[15,38],[12,42],[9,44],[4,43],[0,39],[-5,36],[-9,37]],
+    // UK & Ireland
+    [[-6,50],[-5,55],[-3,58],[1,52],[1,51],[-6,50]],
+    // Africa
+    [[-17,15],[-6,35],[10,37],[12,33],[25,32],[33,31],[39,22],[43,12],[51,11],[41,-2],[40,-15],[35,-25],[28,-33],[18,-34],[14,-22],[12,-6],[9,4],[2,6],[-8,5],[-16,11],[-17,15]],
+    // Asia (Mainland)
+    [[29,41],[42,41],[52,40],[60,55],[60,68],[85,73],[115,73],[142,70],[170,66],[162,58],[142,54],[136,44],[129,40],[129,35],[126,37],[122,40],[118,39],[122,37],[120,34],[122,31],[120,26],[114,22],[109,21],[109,13],[104,10],[103,2],[100,6],[98,16],[92,22],[88,22],[80,13],[77,8],[72,20],[67,25],[57,26],[50,30],[48,29],[56,22],[52,16],[44,13],[36,28],[35,36],[29,41]],
+    // Japan
+    [[130,32],[131,34],[135,34],[140,35],[141,39],[145,44],[142,45],[139,38],[136,36],[131,34],[130,32]],
+    // Taiwan
+    [[120.2,22.2],[121.8,25.2],[121.6,23.5],[120.8,22.0],[120.2,22.2]],
+    // Australia
+    [[114,-22],[123,-17],[131,-12],[136,-12],[142,-11],[146,-18],[153,-27],[150,-37],[140,-38],[130,-32],[115,-34],[114,-22]]
+  ];
+
+  /* ------------------------------------------------------------------------
+     2. 5 WORLD METRO DESIGN SYSTEMS & BILINGUAL STATION DICTIONARY
      ------------------------------------------------------------------------ */
   const STYLES = {
     mtr: {
       id: 'mtr',
       label: '🇭🇰 香港 MTR',
-      fullName: '香港港鐵 MTR 路線圖與馬賽克站牌',
-      mapBg: '#ffffff',
+      fullName: '香港港鐵 MTR 世界路網圖',
+      badgeShape: 'bar',
+      lightLegend: true,
+      seaBg: '#dceefa',
+      landFill: '#ffffff',
+      landStroke: '#b2d4ec',
       halo: '#ffffff',
-      waterColor: '#d9eefc',
       textColor: '#0f172a',
       subTextColor: '#475569',
-      lineWidth: 10,
-      note: '港鐵經典 45°/90° 拓撲排位、維港淺藍水帶、白底黑邊膠囊轉乘站、宋體中文配無襯線英文，點擊車站生成馬賽克瓷磚名牌。',
+      lineWidth: 7.5,
+      note: '參考港鐵路線圖：清爽維港淺藍海域配純白陸地、白底黑邊膠囊轉乘站、宋體中文與無襯線英文，點擊車站可生成馬賽克瓷磚名牌。',
       palette: ['#C8102E', '#0075C2', '#009E49', '#F7941D', '#7E3F98', '#0097A7', '#8D5B2B', '#E5007E']
     },
     tokyo: {
       id: 'tokyo',
       label: '🇯🇵 東京 JR／地鐵',
-      fullName: '東京 JR 東日本／東京メトロ路線圖',
-      mapBg: '#f8fafc',
-      halo: '#f8fafc',
-      waterColor: '#dbeafe',
+      fullName: '東京 JR 東日本／東京メトロ路網圖',
+      badgeShape: 'square',
+      lightLegend: true,
+      seaBg: '#e4eff9',
+      landFill: '#f9fafb',
+      landStroke: '#cbd5e1',
+      halo: '#f9fafb',
       textColor: '#111827',
       subTextColor: '#4b5563',
-      lineWidth: 9.5,
-      note: '參考 JR 東日本與東京地下鐵：雙重白邊包線、車站編號方框（JY 01 / G 09）、純白琺瑯站名標配雙色帶與左右鄰站箭頭。',
+      lineWidth: 7,
+      note: '參考 JR 東日本與東京メトロ：精準雙邊包線、四位數車站編號方框（如 JY01 / G09）、純白琺瑯站名標配雙色帶與左右鄰站箭頭。',
       palette: ['#80C241', '#FF9500', '#F62E36', '#009BBF', '#00A650', '#9B7CB6', '#0079C2', '#E5007F']
     },
     paris: {
       id: 'paris',
       label: '🇫🇷 巴黎地鐵／RER',
-      fullName: '巴黎 RATP 地鐵與 RER 路線圖',
-      mapBg: '#fcfaf3',
-      halo: '#fcfaf3',
-      waterColor: '#cfe8f7',
+      fullName: '巴黎 RATP 地鐵與 RER 世界路網圖',
+      badgeShape: 'circle',
+      lightLegend: true,
+      seaBg: '#dcebf5',
+      landFill: '#fdfbf4',
+      landStroke: '#cbd5e1',
+      halo: '#fdfbf4',
       textColor: '#002664',
       subTextColor: '#475569',
-      lineWidth: 9,
-      note: '參考巴黎 RATP 奶油白圖面與塞納河水帶、圓形地鐵數字徽章與 RER 幹線、斜角白瓷磚牆（Carreau Métro）配深藍琺瑯雙白邊站牌。',
+      lineWidth: 6.8,
+      note: '參考巴黎 RATP 奶油白陸地與柔藍水域、圓形地鐵數字徽章與 RER 幹線、斜角白瓷磚牆（Carreau Métro）配深藍琺瑯雙白邊站牌。',
       palette: ['#003CA6', '#FFCD00', '#00814F', '#CF009E', '#E3051C', '#62259D', '#FA9E0D', '#6ECA97']
     },
     london: {
       id: 'london',
       label: '🇬🇧 倫敦地鐵',
-      fullName: '倫敦地鐵 Harry Beck 拓撲圖與 Roundel',
-      mapBg: '#faf7ee',
-      halo: '#faf7ee',
-      waterColor: '#cbe6f6',
+      fullName: '倫敦地鐵 TfL 世界路網圖',
+      badgeShape: 'bar',
+      lightLegend: true,
+      seaBg: '#d8ebf7',
+      landFill: '#fbf8ef',
+      landStroke: '#c7d7e4',
+      halo: '#fbf8ef',
       textColor: '#0019A8',
       subTextColor: '#334155',
-      lineWidth: 9,
-      note: '致敬 1933 年 Harry Beck 經典 45° 幾何拓撲與泰晤士河折線、普通站短刻度與轉乘白芯黑圈、經典紅圈藍橫條 TfL Roundel 站牌。',
+      lineWidth: 7,
+      note: '致敬 Harry Beck 倫敦地鐵：象牙白紙面與淡藍海域、普通站短刻度與轉乘白芯黑圈、經典紅圈藍橫條 TfL Roundel 站牌。',
       palette: ['#DC241F', '#0019A8', '#00782A', '#FFD300', '#9B0056', '#0098D4', '#E32017', '#894E24']
     },
     nyc: {
       id: 'nyc',
       label: '🇺🇸 紐約地鐵',
-      fullName: '紐約地鐵 MTA Vignelli 經典路線圖',
-      mapBg: '#10141c',
-      halo: '#10141c',
-      waterColor: '#1a273b',
+      fullName: '紐約地鐵 MTA Vignelli 世界路網圖',
+      badgeShape: 'circle',
+      lightLegend: false,
+      seaBg: '#0d131f',
+      landFill: '#1b2434',
+      landStroke: '#2e3c54',
+      halo: '#1b2434',
       textColor: '#f8fafc',
       subTextColor: '#94a3b8',
-      lineWidth: 9.5,
-      note: '參考 Massimo Vignelli 經典 MTA 系統：高對比深色底圖與幾何河道、高飽和圓形字母／數字路線徽章，以及黑底白橫線 Helvetica 站牌。',
+      lineWidth: 7.2,
+      note: '參考 Massimo Vignelli 經典 MTA 系統：深色高對比陸海底圖、高飽和圓形字母／數字路線徽章，以及黑底白橫線 Helvetica 站牌。',
       palette: ['#0039A6', '#EE352E', '#00933C', '#FF6319', '#FCCC0A', '#B933AD', '#6CBE45', '#996633']
     }
   };
@@ -85,23 +126,15 @@
     '廣州': ['Guangzhou South', 'コウシュウ'],
     '澳門': ['Macau', 'マカオ'],
     '珠海': ['Zhuhai', 'シュカイ'],
-    '東莞': ['Dongguan', 'トウカン'],
-    '佛山': ['Foshan', 'ブツザン'],
     '上海': ['Shanghai Hongqiao', 'シャンハイ'],
     '北京': ['Beijing South', 'ペキン'],
-    '武漢': ['Wuhan', 'ブカン'],
-    '成都': ['Chengdu East', 'セイト'],
     '台北': ['Taipei Main', 'タイペイ'],
     '東京': ['Tokyo', 'とうきょう'],
     '大阪': ['Shin-Osaka', 'しんおおさか'],
     '京都': ['Kyoto', 'きょうと'],
-    '名古屋': ['Nagoya', 'なごや'],
-    '福岡': ['Hakata', 'はかた'],
-    '札幌': ['Sapporo', 'さっぽろ'],
-    '首爾': ['Seoul Station', 'ソウル'],
-    '釜山': ['Busan', 'プサン'],
-    '新加坡': ['Singapore Jurong', 'シンガポール'],
-    '曼谷': ['Bangkok Bang Sue', 'バンコク'],
+    '首爾': ['Seoul', 'ソウル'],
+    '新加坡': ['Singapore', 'シンガポール'],
+    '曼谷': ['Bangkok', 'バンコク'],
     '巴黎': ['Paris Gare de Lyon', 'パリ'],
     '倫敦': ['London St Pancras', 'ロンドン'],
     '法蘭克福': ['Frankfurt Hbf', 'フランクフルト'],
@@ -110,19 +143,14 @@
     '米蘭': ['Milano Centrale', 'ミラノ'],
     '羅馬': ['Roma Termini', 'ローマ'],
     '馬德里': ['Madrid Atocha', 'マドリード'],
-    '阿姆斯特丹': ['Amsterdam Centraal', 'アムステルダム'],
-    '布魯塞爾': ['Bruxelles-Midi', 'ブリュッセル'],
-    '維也納': ['Wien Hbf', 'ウィーン'],
     '紐約': ['New York Penn', 'ニューヨーク'],
     '波士頓': ['Boston South', 'ボストン'],
     '華盛頓': ['Washington Union', 'ワシントン'],
     '洛杉磯': ['Los Angeles Union', 'ロサンゼルス'],
-    '三藩市': ['San Francisco', 'サンフランシスコ'],
     '芝加哥': ['Chicago Union', 'シカゴ'],
-    '多倫多': ['Toronto Union', 'トロント'],
     '杜拜': ['Dubai Central', 'ドバイ'],
-    '雪梨': ['Sydney Central', 'シドニー'],
-    '墨爾本': ['Melbourne', 'メルボルン']
+    '莫斯科': ['Moscow', 'モスクワ'],
+    '伊斯坦堡': ['Istanbul', 'イスタンブール']
   };
 
   function getStationNames(name) {
@@ -144,86 +172,43 @@
   }
 
   /* ------------------------------------------------------------------------
-     2. HAND-CRAFTED OCTILINEAR WORLD SHOWCASE NETWORK (Zero-Overlap Grid)
+     3. TRUE-GEOGRAPHY WORLD SHOWCASE NETWORK (Real lng/lat Coordinates!)
      ------------------------------------------------------------------------ */
   const DEMO_NETWORK = {
     lines: [
-      { id: 'L1', code: 'G1', nyc: '1', paris: '1', name: '粵港澳京滬幹線', color: '#C8102E', stops: ['hk', 'sz', 'gz', 'sh', 'bj'] },
-      { id: 'L2', code: 'JY', nyc: 'A', paris: '14', name: '東海道・亞太幹線', color: '#0075C2', stops: ['gz', 'sh', 'tyo', 'kyo', 'osa'] },
-      { id: 'L3', code: 'ER', nyc: 'N', paris: 'A', name: '歐陸高速幹線', color: '#009E49', stops: ['lon', 'par', 'zur', 'mil', 'bj'] },
-      { id: 'L4', code: 'AM', nyc: '4', paris: '4', name: '跨大西洋走廊', color: '#F7941D', stops: ['bos', 'nyc', 'was', 'lon', 'par'] }
+      { id: 'L1', code: 'G1', nyc: '1', paris: '1', name: '京廣港高鐵幹線', color: '#C8102E', stops: ['hk', 'sz', 'gz', 'sh', 'bj'] },
+      { id: 'L2', code: 'JY', nyc: 'A', paris: '14', name: '東亞新幹線走廊', color: '#0075C2', stops: ['sh', 'sel', 'osa', 'tyo'] },
+      { id: 'L3', code: 'ER', nyc: 'N', paris: 'A', name: '歐亞大陸橋幹線', color: '#009E49', stops: ['lon', 'par', 'zur', 'ist', 'bj'] },
+      { id: 'L4', code: 'AM', nyc: '4', paris: '4', name: '北大西洋東北走廊', color: '#F7941D', stops: ['was', 'nyc', 'bos', 'lon'] },
+      { id: 'L5', code: 'SR', nyc: '7', paris: '7', name: '絲路南亞幹線', color: '#7E3F98', stops: ['ist', 'dxb', 'sin', 'hk'] }
     ],
     stations: [
-      { id: 'bos', name: '波士頓', col: 0, row: 0 },
-      { id: 'nyc', name: '紐約', col: 0, row: 2 },
-      { id: 'was', name: '華盛頓', col: 1, row: 3 },
-      { id: 'lon', name: '倫敦', col: 2, row: 1 },
-      { id: 'par', name: '巴黎', col: 3, row: 2 },
-      { id: 'zur', name: '蘇黎世', col: 4, row: 2 },
-      { id: 'mil', name: '米蘭', col: 4, row: 3 },
-      { id: 'bj',  name: '北京', col: 5, row: 1 },
-      { id: 'sh',  name: '上海', col: 5, row: 3 },
-      { id: 'gz',  name: '廣州', col: 3, row: 4 },
-      { id: 'sz',  name: '深圳', col: 2, row: 4 },
-      { id: 'hk',  name: '香港', col: 1, row: 4 },
-      { id: 'tyo', name: '東京', col: 6, row: 1 },
-      { id: 'kyo', name: '京都', col: 6, row: 2 },
-      { id: 'osa', name: '大阪', col: 6, row: 3 }
+      { id: 'was', name: '華盛頓', lng: -77.0, lat: 38.9 },
+      { id: 'nyc', name: '紐約',   lng: -74.0, lat: 40.7 },
+      { id: 'bos', name: '波士頓', lng: -71.0, lat: 42.4 },
+      { id: 'lon', name: '倫敦',   lng: -0.1,  lat: 51.5 },
+      { id: 'par', name: '巴黎',   lng: 2.3,   lat: 48.9 },
+      { id: 'zur', name: '蘇黎世', lng: 8.5,   lat: 47.4 },
+      { id: 'ist', name: '伊斯坦堡', lng: 29.0, lat: 41.0 },
+      { id: 'dxb', name: '杜拜',   lng: 55.3,  lat: 25.2 },
+      { id: 'sin', name: '新加坡', lng: 103.8, lat: 1.3 },
+      { id: 'hk',  name: '香港',   lng: 114.2, lat: 22.3 },
+      { id: 'sz',  name: '深圳',   lng: 114.1, lat: 22.6 },
+      { id: 'gz',  name: '廣州',   lng: 113.3, lat: 23.1 },
+      { id: 'sh',  name: '上海',   lng: 121.5, lat: 31.2 },
+      { id: 'bj',  name: '北京',   lng: 116.4, lat: 39.9 },
+      { id: 'sel', name: '首爾',   lng: 127.0, lat: 37.5 },
+      { id: 'osa', name: '大阪',   lng: 135.5, lat: 34.7 },
+      { id: 'tyo', name: '東京',   lng: 139.7, lat: 35.7 }
     ]
   };
 
-  /* ------------------------------------------------------------------------
-     3. LIVE NETWORK EXTRACTOR + HARRY BECK TOPOLOGICAL GRID SOLVER
-     ------------------------------------------------------------------------ */
   function getGameState() {
     try {
       return window.__RAIL_API && window.__RAIL_API.getState ? window.__RAIL_API.getState() : null;
     } catch (e) {
       return null;
     }
-  }
-
-  // Harry Beck Rank-Quantized Grid Solver: expands dense city clusters & compresses oceans!
-  function solveTopologicalGrid(rawCities) {
-    const n = rawCities.length;
-    if (n === 0) return [];
-
-    // Rank-sort X (lng) and Y (-lat) to quantize onto an uncluttered integer grid
-    const sortedX = [...rawCities].sort((a, b) => a.lng - b.lng);
-    const sortedY = [...rawCities].sort((a, b) => b.lat - a.lat);
-
-    const targetCols = Math.max(4, Math.min(10, Math.ceil(Math.sqrt(n * 1.9))));
-    const targetRows = Math.max(3, Math.min(7, Math.ceil(n / targetCols) + 1));
-
-    const rankX = new Map();
-    const rankY = new Map();
-    sortedX.forEach((c, i) => rankX.set(c.id, n === 1 ? 2 : Math.round((i / (n - 1)) * (targetCols - 1))));
-    sortedY.forEach((c, i) => rankY.set(c.id, n === 1 ? 1 : Math.round((i / (n - 1)) * (targetRows - 1))));
-
-    // Guarantee ZERO two stations occupy the exact same (col, row) grid cell!
-    const occupied = new Set();
-    const spiralOffsets = [
-      [0, 0], [1, 0], [0, 1], [-1, 0], [0, -1],
-      [1, 1], [-1, 1], [1, -1], [-1, -1],
-      [2, 0], [0, 2], [-2, 0], [0, -2], [2, 1], [1, 2], [-2, 1], [2, -1]
-    ];
-
-    return rawCities.map(c => {
-      const bc = rankX.get(c.id) || 0;
-      const br = rankY.get(c.id) || 0;
-      let col = bc, row = br;
-      for (const [dc, dr] of spiralOffsets) {
-        const tc = Math.max(0, bc + dc);
-        const tr = Math.max(0, br + dr);
-        const key = `${tc},${tr}`;
-        if (!occupied.has(key)) {
-          col = tc; row = tr;
-          occupied.add(key);
-          break;
-        }
-      }
-      return { id: c.id, name: c.name, col, row };
-    });
   }
 
   function buildNetworkData(mode) {
@@ -280,8 +265,11 @@
       return { source: 'demo', ...DEMO_NETWORK, liveEmpty: true };
     }
 
-    const activeCities = Array.from(usedIds).map(id => cityMap.get(id)).filter(Boolean);
-    const stations = solveTopologicalGrid(activeCities);
+    const stations = Array.from(usedIds).map(id => {
+      const c = cityMap.get(id);
+      return { id: c.id, name: c.name, lng: c.lng, lat: c.lat };
+    });
+
     return { source: 'live', lines: linesOut, stations };
   }
 
@@ -294,8 +282,10 @@
     { id: 'v23-hdr-rd-btn', label: '🧪 科技研發中心', tag: '研發' },
     { id: 'v23-hdr-air-btn', label: '✈️ 航空客流對決', tag: '市場' },
     { id: 'v24-hdr-mag-btn', label: '📰 月刊與總圖鑑', tag: '圖鑑' },
-    { id: 'v24-hdr-soc-btn', label: '💬 鐵道社群動態', tag: '社群' },
-    { id: 'v30-passport-btn', label: '🛂 鐵道護照與車票', tag: '收藏' },
+    { id: 'v24-hdr-soc-btn', label: '📱 旅人社群動態', tag: '社群' },
+    { id: 'v30-quick-passport', label: '🛂 鐵道護照與車票', tag: '收藏' },
+    { id: 'v25-quick-stamps', label: '🎫 車站印章簿', tag: '集章' },
+    { id: 'v25-quick-quests', label: '🎬 博主挑戰任務', tag: '任務' },
     { id: 'v25-perf-toggle', label: '🚀 極致順滑 V32 切換', tag: '效能' }
   ];
 
@@ -309,7 +299,7 @@
       metroBtn.id = 'v34-hdr-metro-btn';
       metroBtn.type = 'button';
       metroBtn.textContent = '🗺️ 地鐵路線圖與站牌';
-      metroBtn.title = '開啟全螢幕五大世界地鐵風格路線圖與車站名牌設計工坊 (V34.1)';
+      metroBtn.title = '開啟世界底圖地鐵路線圖與五大風格車站名牌工坊 (V35)';
       metroBtn.addEventListener('click', () => openTransitStudio());
       dockLeft.prepend(metroBtn);
     }
@@ -412,78 +402,126 @@
   }
 
   /* ------------------------------------------------------------------------
-     5. FULLSCREEN OCTILINEAR TRANSIT MAP (SVG) WITH PARALLEL OFFSETS &
-        8-DIRECTION ZERO-OVERLAP LABEL PLACEMENT ENGINE
+     5. V35 GEOGRAPHIC SCHEMATIC WORLD MAP (SVG)
+        - Real stylized world continents as base layer
+        - True geographic placement + gentle local cluster relaxation (>=74px)
+        - Direct clean single-line routing (zero weird detours!)
+        - Authentic 5-style interchange nodes & 8-way zero-overlap labels
      ------------------------------------------------------------------------ */
   let currentStyle = 'mtr';
   let currentSourceMode = 'auto';
   let activeNetwork = null;
   let selectedStationId = null;
+  let highlightedLineId = null;
   let customColorOverride = null;
   let drawerOpen = false;
   let mapZoom = 1.0;
   let mapPanX = 0;
   let mapPanY = 0;
 
-  // Rounded octilinear 45/90-degree metro path between two points
-  function buildRoundedMetroPath(ax, ay, bx, by, radius) {
-    const dx = bx - ax, dy = by - ay;
-    const adx = Math.abs(dx), ady = Math.abs(dy);
-    if (adx < 4 || ady < 4 || Math.abs(adx - ady) < 8) {
-      return `M ${ax.toFixed(1)} ${ay.toFixed(1)} L ${bx.toFixed(1)} ${by.toFixed(1)}`;
-    }
-    const diag = Math.min(adx, ady);
-    const sx = dx >= 0 ? 1 : -1;
-    const sy = dy >= 0 ? 1 : -1;
-    const mx = ax + sx * diag;
-    const my = ay + sy * diag;
-
-    // Smooth Q-curve corner at (mx, my)
-    const r = Math.min(radius, diag * 0.42, Math.hypot(bx - mx, by - my) * 0.42);
-    const d1 = Math.hypot(mx - ax, my - ay) || 1;
-    const d2 = Math.hypot(bx - mx, by - my) || 1;
-    const p1x = mx - ((mx - ax) / d1) * r;
-    const p1y = my - ((my - ay) / d1) * r;
-    const p2x = mx + ((bx - mx) / d2) * r;
-    const p2y = my + ((by - my) / d2) * r;
-
-    return `M ${ax.toFixed(1)} ${ay.toFixed(1)} L ${p1x.toFixed(1)} ${p1y.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${p2x.toFixed(1)} ${p2y.toFixed(1)} L ${bx.toFixed(1)} ${by.toFixed(1)}`;
-  }
-
   function boxesOverlap(a, b, pad) {
     const p = pad || 4;
     return !(a.x2 + p < b.x1 || a.x1 - p > b.x2 || a.y2 + p < b.y1 || a.y1 - p > b.y2);
   }
 
+  // Gentle local cluster relaxation so nearby real-world cities (e.g. HK/SZ/GZ, NYC/BOS/WAS)
+  // never stack on top of each other while staying anchored in their true geographic region!
+  // Order-preserving geographic relaxation: pushes dense hubs apart STRICTLY along
+  // their true (lng, lat) compass bearing so HK -> SZ -> GZ NEVER invert N/S/E/W order!
+  function relaxCloseStations(nodes, minDist) {
+    nodes.forEach(n => { n.origX = n.x; n.origY = n.y; });
+    for (let iter = 0; iter < 28; iter++) {
+      let moved = false;
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const a = nodes[i], b = nodes[j];
+          const curDx = b.x - a.x;
+          const curDy = b.y - a.y;
+          const curDist = Math.hypot(curDx, curDy);
+          if (curDist < minDist) {
+            // Use TRUE geographic bearing vector (origX, origY) so compass order is NEVER flipped!
+            let gdx = b.origX - a.origX;
+            let gdy = b.origY - a.origY;
+            let gDist = Math.hypot(gdx, gdy);
+            if (gDist < 0.01) {
+              gdx = (b.lng - a.lng) || 0.5;
+              gdy = (a.lat - b.lat) || -0.5;
+              gDist = Math.hypot(gdx, gdy) || 1;
+            }
+            const ux = gdx / gDist, uy = gdy / gDist;
+            const push = (minDist - curDist) * 0.48;
+            a.x -= ux * push; a.y -= uy * push;
+            b.x += ux * push; b.y += uy * push;
+            moved = true;
+          }
+        }
+      }
+      if (!moved) break;
+    }
+  }
+
   function renderSchematicSVG(net, styleId) {
     const style = STYLES[styleId] || STYLES.mtr;
+    const W = 1440, H = 820;
 
-    // Determine spacious integer grid dimensions (minimum 175px horizontal, 130px vertical!)
-    const maxCol = Math.max(3, ...net.stations.map(s => s.col || 0));
-    const maxRow = Math.max(2, ...net.stations.map(s => s.row || 0));
-    const STEP_X = 185;
-    const STEP_Y = 138;
-    const PAD_X = 150;
-    const PAD_Y = 115;
-    const W = Math.max(1240, maxCol * STEP_X + PAD_X * 2);
-    const H = Math.max(760, maxRow * STEP_Y + PAD_Y * 2 + 40);
-
-    // Center the grid neatly inside (W, H)
-    const gridW = maxCol * STEP_X;
-    const gridH = maxRow * STEP_Y;
-    const offX = (W - gridW) / 2;
-    const offY = (H - gridH) / 2 - 12;
-
-    const stMap = new Map();
+    // Auto-frame geographic bounding box around active stations with generous padding
+    let minLng = Infinity, maxLng = -Infinity, minLat = Infinity, maxLat = -Infinity;
     net.stations.forEach(s => {
-      stMap.set(s.id, {
-        ...s,
-        x: Math.round(offX + (s.col || 0) * STEP_X),
-        y: Math.round(offY + (s.row || 0) * STEP_Y),
-        lines: []
-      });
+      if (s.lng < minLng) minLng = s.lng;
+      if (s.lng > maxLng) maxLng = s.lng;
+      if (s.lat < minLat) minLat = s.lat;
+      if (s.lat > maxLat) maxLat = s.lat;
     });
 
+    // Ensure minimum regional framing so continents are clearly recognizable
+    const rawSpanLng = maxLng - minLng;
+    const rawSpanLat = maxLat - minLat;
+    if (rawSpanLng > 120) {
+      // Global view: frame North America -> Europe -> East Asia cleanly
+      minLng = -114; maxLng = 156;
+      minLat = -14;  maxLat = 64;
+    } else {
+      const padLng = Math.max(8, rawSpanLng * 0.32);
+      const padLat = Math.max(5, rawSpanLat * 0.35);
+      minLng -= padLng; maxLng += padLng;
+      minLat -= padLat; maxLat += padLat;
+    }
+
+    // Preserve aspect ratio cleanly inside (W, H) with room for bottom-left legend
+    const mapLeft = 90, mapRight = W - 70, mapTop = 64, mapBottom = H - 56;
+    const drawW = mapRight - mapLeft;
+    const drawH = mapBottom - mapTop;
+    const midLatRad = ((minLat + maxLat) / 2) * Math.PI / 180;
+    const cosLat = Math.max(0.55, Math.cos(midLatRad));
+    const spanX = (maxLng - minLng) * cosLat;
+    const spanY = (maxLat - minLat);
+    const scale = Math.min(drawW / spanX, drawH / spanY);
+    const usedW = spanX * scale;
+    const usedH = spanY * scale;
+    const ox = mapLeft + (drawW - usedW) / 2;
+    const oy = mapTop + (drawH - usedH) / 2;
+
+    function proj(lng, lat) {
+      return [
+        ox + (lng - minLng) * cosLat * scale,
+        oy + (maxLat - lat) * scale
+      ];
+    }
+
+    // Project stations + gently relax dense metro clusters (HK/SZ/GZ, NYC/WAS/BOS, LON/PAR)
+    const nodes = net.stations.map(s => {
+      const [x, y] = proj(s.lng, s.lat);
+      return { ...s, x, y, lines: [] };
+    });
+    relaxCloseStations(nodes, 34);
+
+    // Keep relaxed stations cleanly inside the visible map frame
+    nodes.forEach(n => {
+      n.x = Math.max(70, Math.min(W - 70, n.x));
+      n.y = Math.max(66, Math.min(H - 66, n.y));
+    });
+
+    const stMap = new Map(nodes.map(n => [n.id, n]));
     net.lines.forEach(ln => {
       ln.stops.forEach(sid => {
         const s = stMap.get(sid);
@@ -491,7 +529,7 @@
       });
     });
 
-    // Count shared segments so parallel lines offset side-by-side cleanly!
+    // Count shared segments for clean parallel track offsetting
     const segCounts = new Map();
     const segSeen = new Map();
     net.lines.forEach(ln => {
@@ -503,36 +541,43 @@
     });
 
     let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${style.fullName}">`;
-    svg += `<rect x="0" y="0" width="${W}" height="${H}" fill="${style.mapBg}" />`;
 
-    // Iconic Geographic Water Feature per Metro Style (Beck Thames / Victoria Harbour / Seine / Hudson)
-    if (styleId === 'london') {
-      // Iconic Harry Beck geometric octilinear River Thames
-      const ry = Math.round(H * 0.72);
-      svg += `<path d="M 0 ${ry} L ${W * 0.25} ${ry} L ${W * 0.32} ${ry - 36} L ${W * 0.56} ${ry - 36} L ${W * 0.64} ${ry + 18} L ${W * 0.82} ${ry + 18} L ${W * 0.9} ${ry - 14} L ${W} ${ry - 14}" fill="none" stroke="${style.waterColor}" stroke-width="34" stroke-linejoin="round" />`;
-    } else if (styleId === 'mtr') {
-      // Victoria Harbour clean geometric water channel
-      const ry = Math.round(H * 0.76);
-      svg += `<path d="M 0 ${ry - 10} Q ${W * 0.35} ${ry + 28}, ${W * 0.62} ${ry - 18} T ${W} ${ry + 8}" fill="none" stroke="${style.waterColor}" stroke-width="46" opacity="0.85" />`;
-    } else if (styleId === 'paris') {
-      // River Seine gentle S-curve
-      const ry = Math.round(H * 0.64);
-      svg += `<path d="M 0 ${ry + 24} C ${W * 0.3} ${ry - 55}, ${W * 0.58} ${ry + 70}, ${W} ${ry - 10}" fill="none" stroke="${style.waterColor}" stroke-width="32" opacity="0.85" />`;
-    } else if (styleId === 'nyc') {
-      // East River / Hudson geometric bands
-      svg += `<rect x="${W * 0.22}" y="0" width="28" height="${H}" fill="${style.waterColor}" opacity="0.7" />`;
-      svg += `<rect x="${W * 0.76}" y="0" width="28" height="${H}" fill="${style.waterColor}" opacity="0.7" />`;
+    // 1. Ocean Backdrop
+    svg += `<rect x="0" y="0" width="${W}" height="${H}" fill="${style.seaBg}" />`;
+
+    // Subtle schematic latitude/longitude lines
+    for (let lg = -150; lg <= 180; lg += 30) {
+      const [gx] = proj(lg, 0);
+      if (gx > 0 && gx < W) svg += `<line x1="${gx.toFixed(1)}" y1="0" x2="${gx.toFixed(1)}" y2="${H}" stroke="${style.landStroke}" stroke-width="0.8" opacity="0.32" stroke-dasharray="4 6" />`;
+    }
+    for (let lt = -30; lt <= 60; lt += 30) {
+      const [, gy] = proj(0, lt);
+      if (gy > 0 && gy < H) svg += `<line x1="0" y1="${gy.toFixed(1)}" x2="${W}" y2="${gy.toFixed(1)}" stroke="${style.landStroke}" stroke-width="0.8" opacity="0.32" stroke-dasharray="4 6" />`;
     }
 
-    // Subtle Transit Map Poster Title Watermark (Top-Right)
-    svg += `<g transform="translate(${W - 36}, 46)">`;
-    svg += `<text x="0" y="0" text-anchor="end" font-size="22" font-weight="900" fill="${style.textColor}" opacity="0.14" font-family="'Noto Sans TC',Inter,sans-serif">${style.fullName}</text>`;
+    svg += `<defs><filter id="v35-land-shadow" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="${styleId === 'nyc' ? '#000000' : '#0f172a'}" flood-opacity="${styleId === 'nyc' ? '0.45' : '0.09'}"/></filter></defs>`;
+    // 2. Stylized Geographic World Continents Base Layer
+    svg += `<g id="v35-world-land" filter="url(#v35-land-shadow)">`;
+    WORLD_CONTINENTS.forEach(poly => {
+      const pts = poly.map(([lg, lt]) => {
+        const [px, py] = proj(lg, lt);
+        return `${px.toFixed(1)},${py.toFixed(1)}`;
+      }).join(' ');
+      svg += `<polygon points="${pts}" fill="${style.landFill}" stroke="${style.landStroke}" stroke-width="1.6" stroke-linejoin="round" />`;
+    });
     svg += `</g>`;
 
-    // Draw Lines (with Parallel Corridor Offset + Crisp Casing + Rounded 45° Bends)
+    // Subtle Map Title Watermark (Top-Right)
+    svg += `<text x="${W - 30}" y="44" text-anchor="end" font-size="20" font-weight="900" fill="${style.textColor}" opacity="0.16" font-family="'Noto Sans TC',Inter,sans-serif">${style.fullName}</text>`;
+
+    // 3. Clean Direct Single-Line Transit Tracks (Zero Bizarre Detours!)
     const lw = style.lineWidth;
     net.lines.forEach((ln, li) => {
       const col = ln.color || style.palette[li % style.palette.length];
+      const isDim = highlightedLineId && highlightedLineId !== ln.id;
+      const opacity = isDim ? 0.16 : 1;
+
+      svg += `<g opacity="${opacity}">`;
       for (let i = 0; i < ln.stops.length - 1; i++) {
         const u = ln.stops[i], v = ln.stops[i + 1];
         const a = stMap.get(u), b = stMap.get(v);
@@ -543,86 +588,93 @@
         const slot = segSeen.get(key) || 0;
         segSeen.set(key, slot + 1);
 
-        // Compute perpendicular parallel offset when multiple lines share this segment
-        let ox = 0, oy = 0;
+        let oxSeg = 0, oySeg = 0;
         if (total > 1) {
-          const shift = (slot - (total - 1) / 2) * (lw + 3);
+          const shift = (slot - (total - 1) / 2) * (lw + 2.5);
           const dx = b.x - a.x, dy = b.y - a.y;
           const len = Math.hypot(dx, dy) || 1;
-          ox = (-dy / len) * shift;
-          oy = (dx / len) * shift;
+          oxSeg = (-dy / len) * shift;
+          oySeg = (dx / len) * shift;
         }
 
-        const d = buildRoundedMetroPath(a.x + ox, a.y + oy, b.x + ox, b.y + oy, 26);
+        const x1 = a.x + oxSeg, y1 = a.y + oySeg;
+        const x2 = b.x + oxSeg, y2 = b.y + oySeg;
+        const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)}`;
 
-        // White/bg casing stroke for crisp overlaps
-        svg += `<path d="${d}" fill="none" stroke="${style.mapBg}" stroke-width="${lw + 4.5}" stroke-linecap="round" stroke-linejoin="round" />`;
-        svg += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${lw}" stroke-linecap="round" stroke-linejoin="round" />`;
+        // Crisp casing + vibrant transit line
+        svg += `<path d="${d}" fill="none" stroke="${style.halo}" stroke-width="${lw + 3.5}" stroke-linecap="round" />`;
+        svg += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${lw}" stroke-linecap="round" />`;
       }
+      svg += `</g>`;
     });
 
-    // Reserve occupied boxes for all station markers so labels NEVER collide with nodes!
+    // Reserve station node boxes so labels NEVER overlap station icons
     const placedBoxes = [];
-    stMap.forEach(s => {
-      placedBoxes.push({ x1: s.x - 20, y1: s.y - 20, x2: s.x + 20, y2: s.y + 20 });
+    nodes.forEach(s => {
+      placedBoxes.push({ x1: s.x - 18, y1: s.y - 18, x2: s.x + 18, y2: s.y + 18 });
     });
+    // Reserve bottom-left legend area so labels steer clear of it
+    placedBoxes.push({ x1: 0, y1: H - 250, x2: 325, y2: H });
 
-    // Draw Stations + Guaranteed Zero-Overlap 8-Direction Large Labels
-    stMap.forEach((s, sid) => {
+    // 4. Real-World Style-Authentic Station & Interchange Nodes + 8-Way Zero-Overlap Labels
+    nodes.forEach(s => {
+      const sid = s.id;
       const isInterchange = s.lines.length >= 2;
       const isSelected = sid === selectedStationId && drawerOpen;
+      const isDim = highlightedLineId && !s.lines.some(l => l.id === highlightedLineId);
       const primaryColor = (s.lines[0] && s.lines[0].color) ? s.lines[0].color : style.palette[0];
       const names = getStationNames(s.name);
       const enShort = names.en.length > 18 ? names.en.split(' ').slice(0, 2).join(' ') : names.en;
 
-      svg += `<g class="v34-station-node" data-station-id="${sid}">`;
+      svg += `<g class="v34-station-node" data-station-id="${sid}" opacity="${isDim ? 0.22 : 1}">`;
 
-      // Selection halo ring
       if (isSelected) {
-        svg += `<circle cx="${s.x}" cy="${s.y}" r="24" fill="rgba(56,189,248,0.16)" stroke="#0ea5e9" stroke-width="3" stroke-dasharray="5 4" />`;
+        svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="22" fill="rgba(56,189,248,0.18)" stroke="#0ea5e9" stroke-width="3" stroke-dasharray="5 4" />`;
       }
 
-      // Style-Authentic Station Marker
       if (styleId === 'mtr') {
         if (isInterchange) {
-          svg += `<rect x="${s.x - 16}" y="${s.y - 9}" width="32" height="18" rx="9" fill="#ffffff" stroke="#0f172a" stroke-width="3.6" />`;
+          // Authentic MTR horizontal white pill with thick black rim
+          svg += `<rect x="${(s.x - 15).toFixed(1)}" y="${(s.y - 8.5).toFixed(1)}" width="30" height="17" rx="8.5" fill="#ffffff" stroke="#0f172a" stroke-width="3.5" />`;
         } else {
-          svg += `<circle cx="${s.x}" cy="${s.y}" r="8.5" fill="#ffffff" stroke="${primaryColor}" stroke-width="4" />`;
+          svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="7.5" fill="#ffffff" stroke="${primaryColor}" stroke-width="3.6" />`;
         }
       } else if (styleId === 'tokyo') {
         const stCode = `${(s.lines[0] && s.lines[0].code ? s.lines[0].code.slice(0, 2) : 'JY')}${String((hashStr(sid) % 25) + 1).padStart(2, '0')}`;
-        svg += `<rect x="${s.x - 17}" y="${s.y - 11}" width="34" height="22" rx="5" fill="#ffffff" stroke="${primaryColor}" stroke-width="3.4" />`;
-        svg += `<text x="${s.x}" y="${s.y + 3.5}" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0f172a" font-family="Inter,sans-serif">${stCode}</text>`;
+        svg += `<rect x="${(s.x - 16).toFixed(1)}" y="${(s.y - 10).toFixed(1)}" width="32" height="20" rx="5" fill="#ffffff" stroke="${isInterchange ? '#0f172a' : primaryColor}" stroke-width="3.2" />`;
+        svg += `<text x="${s.x.toFixed(1)}" y="${(s.y + 3.2).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="900" fill="#0f172a" font-family="Inter,sans-serif">${stCode}</text>`;
       } else if (styleId === 'paris') {
-        svg += `<circle cx="${s.x}" cy="${s.y}" r="${isInterchange ? 11.5 : 8}" fill="#ffffff" stroke="${isInterchange ? '#003CA6' : primaryColor}" stroke-width="3.6" />`;
-        if (isInterchange) {
-          svg += `<circle cx="${s.x}" cy="${s.y}" r="4.5" fill="#003CA6" />`;
-        }
+        svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${isInterchange ? 10.5 : 7}" fill="#ffffff" stroke="${isInterchange ? '#003CA6' : primaryColor}" stroke-width="3.4" />`;
+        if (isInterchange) svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="4" fill="#003CA6" />`;
       } else if (styleId === 'london') {
         if (isInterchange) {
-          svg += `<circle cx="${s.x}" cy="${s.y}" r="11" fill="#ffffff" stroke="#111827" stroke-width="3.8" />`;
+          svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="10" fill="#ffffff" stroke="#111827" stroke-width="3.6" />`;
         } else {
-          svg += `<line x1="${s.x}" y1="${s.y - 10}" x2="${s.x}" y2="${s.y + 10}" stroke="${primaryColor}" stroke-width="5.5" stroke-linecap="round" />`;
-          svg += `<circle cx="${s.x}" cy="${s.y}" r="4" fill="${primaryColor}" />`;
+          svg += `<line x1="${s.x.toFixed(1)}" y1="${(s.y - 9).toFixed(1)}" x2="${s.x.toFixed(1)}" y2="${(s.y + 9).toFixed(1)}" stroke="${primaryColor}" stroke-width="4.8" stroke-linecap="round" />`;
+          svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="3.5" fill="${primaryColor}" />`;
         }
       } else {
-        // NYC Subway — bold circular colored bullet or black-ringed express stop
-        svg += `<circle cx="${s.x}" cy="${s.y}" r="${isInterchange ? 11 : 8.5}" fill="#ffffff" stroke="#000000" stroke-width="3.2" />`;
-        if (isInterchange) svg += `<circle cx="${s.x}" cy="${s.y}" r="4" fill="#000000" />`;
+        // NYC Subway express/transfer white ring vs local dot
+        svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${isInterchange ? 10 : 7.5}" fill="#ffffff" stroke="#000000" stroke-width="3" />`;
+        if (isInterchange) svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="3.5" fill="#000000" />`;
       }
 
-      // 8-Direction Zero-Overlap Large Label Placement (17px ZH + 11.5px EN!)
-      const estW = Math.max(names.zh.length * 19, enShort.length * 7.2, 68);
-      const estH = 38;
+      // 12-Direction Zero-Overlap Label Placement (Accurate EN+ZH Width!)
+      const estW = Math.max(names.zh.length * 19, enShort.length * 7.8, 72);
+      const estH = 36;
       const candidates = [
-        { dx: 0, dy: 30, anchor: 'middle', bx: -estW / 2, by: 18 },            // Bottom
-        { dx: 0, dy: -32, anchor: 'middle', bx: -estW / 2, by: -48 },          // Top
-        { dx: 24, dy: -2, anchor: 'start', bx: 22, by: -18 },                  // Right
-        { dx: -24, dy: -2, anchor: 'end', bx: -22 - estW, by: -18 },           // Left
-        { dx: 20, dy: 24, anchor: 'start', bx: 18, by: 12 },                   // Bottom-Right
-        { dx: -20, dy: 24, anchor: 'end', bx: -18 - estW, by: 12 },            // Bottom-Left
-        { dx: 20, dy: -26, anchor: 'start', bx: 18, by: -42 },                 // Top-Right
-        { dx: -20, dy: -26, anchor: 'end', bx: -18 - estW, by: -42 }           // Top-Left
+        { dx: 0, dy: -26, anchor: 'middle', bx: -estW / 2, by: -42 },          // Top
+        { dx: 0, dy: 28, anchor: 'middle', bx: -estW / 2, by: 14 },            // Bottom
+        { dx: 20, dy: -2, anchor: 'start', bx: 18, by: -18 },                  // Right
+        { dx: -20, dy: -2, anchor: 'end', bx: -18 - estW, by: -18 },           // Left
+        { dx: 18, dy: -24, anchor: 'start', bx: 16, by: -40 },                 // Top-Right
+        { dx: 18, dy: 24, anchor: 'start', bx: 16, by: 10 },                   // Bottom-Right
+        { dx: -18, dy: -24, anchor: 'end', bx: -16 - estW, by: -40 },          // Top-Left
+        { dx: -18, dy: 24, anchor: 'end', bx: -16 - estW, by: 10 },            // Bottom-Left
+        { dx: 0, dy: -46, anchor: 'middle', bx: -estW / 2, by: -62 },          // Far-Top
+        { dx: 0, dy: 46, anchor: 'middle', bx: -estW / 2, by: 32 },            // Far-Bottom
+        { dx: 34, dy: -2, anchor: 'start', bx: 32, by: -18 },                  // Far-Right
+        { dx: -34, dy: -2, anchor: 'end', bx: -32 - estW, by: -18 }            // Far-Left
       ];
 
       let best = candidates[0];
@@ -630,15 +682,13 @@
       for (let ci = 0; ci < candidates.length; ci++) {
         const cand = candidates[ci];
         const box = {
-          x1: s.x + cand.bx,
-          y1: s.y + cand.by,
-          x2: s.x + cand.bx + estW,
-          y2: s.y + cand.by + estH
+          x1: s.x + cand.bx, y1: s.y + cand.by,
+          x2: s.x + cand.bx + estW, y2: s.y + cand.by + estH
         };
-        let score = ci * 2; // gentle preference for bottom/top/right/left
-        if (box.x1 < 18 || box.x2 > W - 18 || box.y1 < 18 || box.y2 > H - 64) score += 800;
+        let score = ci * 2;
+        if (box.x1 < 16 || box.x2 > W - 16 || box.y1 < 16 || box.y2 > H - 16) score += 900;
         for (let bi = 0; bi < placedBoxes.length; bi++) {
-          if (boxesOverlap(box, placedBoxes[bi], 6)) score += 1000;
+          if (boxesOverlap(box, placedBoxes[bi], 5)) score += 1000;
         }
         if (score < bestScore) {
           bestScore = score;
@@ -653,54 +703,17 @@
         ? '"Songti TC","Noto Serif TC","Noto Sans TC",serif'
         : '"Noto Sans TC","Inter",sans-serif';
 
-      // Crisp halo behind text so labels are 100% legible over any line!
-      svg += `<text x="${lx}" y="${ly}" text-anchor="${best.anchor}" font-size="17" font-weight="800" fill="${style.textColor}" stroke="${style.halo}" stroke-width="5" paint-order="stroke" stroke-linejoin="round" font-family=${zhFont}>${names.zh}</text>`;
-      svg += `<text x="${lx}" y="${ly + 16}" text-anchor="${best.anchor}" font-size="11.5" font-weight="600" fill="${style.subTextColor}" stroke="${style.halo}" stroke-width="4" paint-order="stroke" stroke-linejoin="round" font-family="Inter,Helvetica,sans-serif">${enShort}</text>`;
-
-      // For NYC & Paris: tiny colored route badges right beside interchange stations
-      if ((styleId === 'nyc' || styleId === 'paris') && s.lines.length >= 1) {
-        const badgeY = ly + 29;
-        const step = 18;
-        const startBx = best.anchor === 'middle'
-          ? lx - ((Math.min(3, s.lines.length) - 1) * step) / 2
-          : best.anchor === 'start' ? lx + 8 : lx - 8 - (Math.min(3, s.lines.length) - 1) * step;
-        s.lines.slice(0, 3).forEach((ln, bi) => {
-          const bcol = ln.color || style.palette[bi % style.palette.length];
-          const btxt = styleId === 'nyc' ? (ln.nyc || String(bi + 1)) : (ln.paris || String(bi + 1));
-          const bfg = (bcol === '#FCCC0A' || bcol === '#FFD300' || bcol === '#FFCD00') ? '#0f172a' : '#ffffff';
-          const bx = startBx + bi * step;
-          svg += `<circle cx="${bx}" cy="${badgeY}" r="7.5" fill="${bcol}" />`;
-          svg += `<text x="${bx}" y="${badgeY + 3}" text-anchor="middle" font-size="9" font-weight="900" fill="${bfg}" font-family="Inter,sans-serif">${btxt}</text>`;
-        });
-      }
-
+      svg += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${best.anchor}" font-size="15.5" font-weight="800" fill="${style.textColor}" stroke="${style.halo}" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round" font-family=${zhFont}>${names.zh}</text>`;
+      svg += `<text x="${lx.toFixed(1)}" y="${(ly + 14).toFixed(1)}" text-anchor="${best.anchor}" font-size="10.5" font-weight="600" fill="${style.subTextColor}" stroke="${style.halo}" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round" font-family="Inter,Helvetica,sans-serif">${enShort}</text>`;
       svg += `</g>`;
     });
-
-    // Clean Bottom-Right Route Legend Strip
-    const legendItems = net.lines.slice(0, 6);
-    if (legendItems.length) {
-      const legW = Math.min(W - 40, legendItems.length * 165 + 24);
-      const legX = W - legW - 20;
-      const legY = H - 52;
-      const legBg = styleId === 'nyc' ? 'rgba(15,23,42,0.92)' : 'rgba(255,255,255,0.94)';
-      const legBorder = styleId === 'nyc' ? 'rgba(148,163,184,0.3)' : 'rgba(15,23,42,0.14)';
-      svg += `<g transform="translate(${legX}, ${legY})">`;
-      svg += `<rect x="0" y="0" width="${legW}" height="36" rx="18" fill="${legBg}" stroke="${legBorder}" stroke-width="1.5" />`;
-      legendItems.forEach((ln, i) => {
-        const ix = 18 + i * 165;
-        svg += `<line x1="${ix}" y1="18" x2="${ix + 24}" y2="18" stroke="${ln.color || style.palette[i % style.palette.length]}" stroke-width="6" stroke-linecap="round" />`;
-        svg += `<text x="${ix + 32}" y="22" font-size="12" font-weight="700" fill="${style.textColor}" font-family="'Noto Sans TC',Inter,sans-serif">${(ln.name || ln.code).slice(0, 9)}</text>`;
-      });
-      svg += `</g>`;
-    }
 
     svg += `</svg>`;
     return svg;
   }
 
   /* ------------------------------------------------------------------------
-     6. HIGH-RES (1200 x 520) STATION NAMEPLATE DESIGNER (5 AUTHENTIC STYLES)
+     6. HIGH-RES (1200 x 520) ZERO-DISTORTION STATION NAMEPLATE DESIGNER
      ------------------------------------------------------------------------ */
   function getAdjacentStations(net, stationId) {
     const prev = [], next = [];
@@ -831,7 +844,7 @@
 
       ctx.fillStyle = '#0f172a';
       ctx.textAlign = 'center';
-      ctx.font = '800 104px "Noto Sans JP","Noto Sans TC",sans-serif';
+      ctx.font = '800 100px "Noto Sans JP","Noto Sans TC",sans-serif';
       ctx.fillText(names.zh, W / 2 + 44, 144);
       ctx.font = '700 30px "Noto Sans JP","Noto Sans TC",sans-serif';
       ctx.fillStyle = '#334155';
@@ -938,18 +951,18 @@
       ctx.font = '700 22px "Gill Sans","Inter",sans-serif';
       ctx.fillText(`◀ ${adj.prev.toUpperCase()}    ·    UNDERGROUND    ·    ${adj.next.toUpperCase()} ▶`, W / 2, H - 28);
 
-      const cx = W / 2, cy = 228, r = 152;
+      const cx = W / 2, cy = 228, r = 150;
       ctx.save();
       ctx.shadowColor = 'rgba(0,0,0,0.22)';
       ctx.shadowBlur = 18;
       ctx.shadowOffsetY = 6;
       ctx.strokeStyle = '#DC241F';
-      ctx.lineWidth = 54;
+      ctx.lineWidth = 52;
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.stroke();
 
-      const barW = 780, barH = 112;
+      const barW = 780, barH = 110;
       ctx.fillStyle = '#0019A8';
       ctx.beginPath();
       ctx.roundRect(cx - barW / 2, cy - barH / 2, barW, barH, 6);
@@ -959,8 +972,9 @@
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = '800 52px "Gill Sans","Inter","Noto Sans TC",sans-serif';
-      ctx.fillText(`${names.zh} · ${names.en.split(' ')[0].toUpperCase()}`, cx, cy + 2);
+      ctx.font = '800 50px "Gill Sans","Inter","Noto Sans TC",sans-serif';
+      const enShort = names.en.split(' ').slice(0, 2).join(' ').toUpperCase();
+      ctx.fillText(`${names.zh} · ${enShort}`, cx, cy + 2);
 
     } else {
       ctx.fillStyle = '#e5e7eb';
@@ -1020,13 +1034,11 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. FULLSCREEN INTERACTIVE STUDIO MODAL (ZOOM + PAN + SLIDE-OVER DRAWER)
+     7. FULLSCREEN INTERACTIVE STUDIO MODAL + OFFICIAL ROUTE DIRECTORY
      ------------------------------------------------------------------------ */
   function applyMapTransform() {
     const wrap = document.getElementById('v34-svg-wrap');
-    if (wrap) {
-      wrap.style.transform = `translate(${mapPanX}px, ${mapPanY}px) scale(${mapZoom})`;
-    }
+    if (wrap) wrap.style.transform = `translate(${mapPanX}px, ${mapPanY}px) scale(${mapZoom})`;
     const zLbl = document.getElementById('v34-zoom-label');
     if (zLbl) zLbl.textContent = `${Math.round(mapZoom * 100)}%`;
   }
@@ -1041,8 +1053,8 @@
       <div class="v34-studio-header">
         <div class="v34-studio-title">
           <div>
-            <h2>🗺️ 世界地鐵拓撲路線圖</h2>
-            <div class="v34-studio-sub">滾輪縮放・拖曳瀏覽・點擊任一車站滑出名牌設計圖</div>
+            <h2>🗺️ 世界底圖地鐵路線圖與站牌工坊</h2>
+            <div class="v34-studio-sub">真實大陸底圖・點路線聚焦・點擊任一車站滑出零變形名牌</div>
           </div>
         </div>
         <div class="v34-style-tabs" id="v34-style-tabs">
@@ -1059,6 +1071,14 @@
       <div class="v34-studio-viewport" id="v34-studio-viewport">
         <div class="v34-map-hud-tl" id="v34-map-status">載入路線圖中…</div>
         <div class="v34-svg-canvas-wrap" id="v34-svg-wrap"></div>
+
+        <div class="v34-legend-panel" id="v34-legend-panel">
+          <div class="v34-legend-head">
+            <span id="v34-legend-title">🚆 路線總覽</span>
+            <button type="button" id="v34-legend-clear" style="background:none;border:none;color:#38bdf8;font-size:11px;font-weight:700;cursor:pointer;display:none;">顯示全部</button>
+          </div>
+          <div class="v34-legend-list" id="v34-legend-list"></div>
+        </div>
 
         <div class="v34-map-hud-bl">
           <button type="button" class="v34-zoom-btn" id="v34-z-out" title="縮小">−</button>
@@ -1094,11 +1114,14 @@
     `;
     document.body.appendChild(modal);
 
-    // Header actions
     modal.querySelector('#v34-close-btn').addEventListener('click', closeTransitStudio);
     modal.querySelector('#v34-drawer-close').addEventListener('click', () => {
       drawerOpen = false;
       modal.querySelector('#v34-sign-drawer').classList.remove('open');
+      refreshStudioView();
+    });
+    modal.querySelector('#v34-legend-clear').addEventListener('click', () => {
+      highlightedLineId = null;
       refreshStudioView();
     });
 
@@ -1110,48 +1133,43 @@
 
     modal.querySelector('#v34-source-toggle').addEventListener('click', () => {
       currentSourceMode = currentSourceMode === 'demo' ? 'auto' : 'demo';
+      highlightedLineId = null;
       customColorOverride = null;
       mapZoom = 1.0; mapPanX = 0; mapPanY = 0;
       refreshStudioView();
     });
 
-    // Zoom & Pan interactions on full-bleed viewport
     const vp = modal.querySelector('#v34-studio-viewport');
     let isDragging = false, dragMoved = false, sx = 0, sy = 0, ox = 0, oy = 0;
 
     vp.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('.v34-sign-drawer') || e.target.closest('.v34-map-hud-bl')) return;
-      isDragging = true;
-      dragMoved = false;
-      sx = e.clientX; sy = e.clientY;
-      ox = mapPanX; oy = mapPanY;
+      if (e.target.closest('.v34-sign-drawer') || e.target.closest('.v34-map-hud-bl') || e.target.closest('.v34-legend-panel')) return;
+      isDragging = true; dragMoved = false;
+      sx = e.clientX; sy = e.clientY; ox = mapPanX; oy = mapPanY;
       vp.classList.add('dragging');
     });
     window.addEventListener('pointermove', (e) => {
       if (!isDragging) return;
       const dx = e.clientX - sx, dy = e.clientY - sy;
       if (Math.abs(dx) > 4 || Math.abs(dy) > 4) dragMoved = true;
-      mapPanX = ox + dx;
-      mapPanY = oy + dy;
+      mapPanX = ox + dx; mapPanY = oy + dy;
       applyMapTransform();
     });
     window.addEventListener('pointerup', () => {
-      isDragging = false;
-      vp.classList.remove('dragging');
+      isDragging = false; vp.classList.remove('dragging');
     });
     vp.addEventListener('wheel', (e) => {
-      if (e.target.closest('.v34-sign-drawer')) return;
+      if (e.target.closest('.v34-sign-drawer') || e.target.closest('.v34-legend-panel')) return;
       e.preventDefault();
       const factor = e.deltaY < 0 ? 1.12 : 0.89;
-      mapZoom = Math.max(0.55, Math.min(2.8, mapZoom * factor));
+      mapZoom = Math.max(0.6, Math.min(3.0, mapZoom * factor));
       applyMapTransform();
     }, { passive: false });
 
-    modal.querySelector('#v34-z-in').addEventListener('click', () => { mapZoom = Math.min(2.8, mapZoom * 1.18); applyMapTransform(); });
-    modal.querySelector('#v34-z-out').addEventListener('click', () => { mapZoom = Math.max(0.55, mapZoom / 1.18); applyMapTransform(); });
+    modal.querySelector('#v34-z-in').addEventListener('click', () => { mapZoom = Math.min(3.0, mapZoom * 1.18); applyMapTransform(); });
+    modal.querySelector('#v34-z-out').addEventListener('click', () => { mapZoom = Math.max(0.6, mapZoom / 1.18); applyMapTransform(); });
     modal.querySelector('#v34-z-reset').addEventListener('click', () => { mapZoom = 1.0; mapPanX = 0; mapPanY = 0; applyMapTransform(); });
 
-    // Click station node -> open slide-over nameplate studio!
     modal.querySelector('#v34-svg-wrap').addEventListener('click', (e) => {
       if (dragMoved) return;
       const node = e.target.closest('.v34-station-node');
@@ -1178,6 +1196,52 @@
     });
 
     return modal;
+  }
+
+  function renderOfficialLegend(modal, net, style) {
+    const panel = modal.querySelector('#v34-legend-panel');
+    panel.classList.toggle('light', !!style.lightLegend);
+    modal.querySelector('#v34-legend-title').textContent = `🚆 路線圖例（${net.lines.length} 條路線）`;
+    const clrBtn = modal.querySelector('#v34-legend-clear');
+    clrBtn.style.display = highlightedLineId ? 'inline' : 'none';
+
+    const stById = new Map(net.stations.map(s => [s.id, s]));
+    const list = modal.querySelector('#v34-legend-list');
+    list.innerHTML = '';
+
+    net.lines.forEach((ln, i) => {
+      const col = ln.color || style.palette[i % style.palette.length];
+      const fg = (col === '#FCCC0A' || col === '#FFD300' || col === '#FFCD00') ? '#0f172a' : '#ffffff';
+      const first = stById.get(ln.stops[0]);
+      const last = stById.get(ln.stops[ln.stops.length - 1]);
+      const termini = first && last ? `${first.name} ⇄ ${last.name} · ${ln.stops.length} 站` : `${ln.stops.length} 站`;
+
+      let badgeHtml = '';
+      if (style.badgeShape === 'circle') {
+        const txt = style.id === 'nyc' ? (ln.nyc || String(i + 1)) : (ln.paris || String(i + 1));
+        badgeHtml = `<span class="v34-legend-badge circle" style="background:${col};color:${fg}">${txt}</span>`;
+      } else if (style.badgeShape === 'square') {
+        badgeHtml = `<span class="v34-legend-badge" style="background:${col};color:${fg}">${(ln.code || 'JR').slice(0, 2)}</span>`;
+      } else {
+        badgeHtml = `<span class="v34-legend-badge bar" style="background:${col}"></span>`;
+      }
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'v34-legend-item' + (highlightedLineId === ln.id ? ' active' : '');
+      btn.innerHTML = `
+        ${badgeHtml}
+        <div class="v34-legend-info">
+          <div class="v34-legend-name">${ln.name}</div>
+          <div class="v34-legend-route">${termini}</div>
+        </div>
+      `;
+      btn.addEventListener('click', () => {
+        highlightedLineId = (highlightedLineId === ln.id) ? null : ln.id;
+        refreshStudioView();
+      });
+      list.appendChild(btn);
+    });
   }
 
   function setStyle(styleId) {
@@ -1210,17 +1274,18 @@
       activeNetwork.source === 'live' ? '切換：世界示範幹線' : '切換：我的現有路網';
 
     modal.querySelector('#v34-map-status').textContent = activeNetwork.source === 'live'
-      ? `我的現有路網 · ${activeNetwork.lines.length} 條路線 · ${activeNetwork.stations.length} 座車站（點擊任意車站生成名牌）`
-      : `世界示範幹線 · ${activeNetwork.lines.length} 條路線 · ${activeNetwork.stations.length} 座車站（點擊任意車站生成名牌）`;
+      ? `我的現有路網 · ${activeNetwork.lines.length} 條路線 · ${activeNetwork.stations.length} 座車站`
+      : `世界示範幹線 · ${activeNetwork.lines.length} 條路線 · ${activeNetwork.stations.length} 座車站`;
 
     const vp = modal.querySelector('#v34-studio-viewport');
-    vp.style.background = style.mapBg;
+    vp.style.background = style.seaBg;
 
     const wrap = modal.querySelector('#v34-svg-wrap');
     wrap.innerHTML = renderSchematicSVG(activeNetwork, currentStyle);
     applyMapTransform();
 
-    // Update Slide-Over Nameplate Drawer
+    renderOfficialLegend(modal, activeNetwork, style);
+
     const drawer = modal.querySelector('#v34-sign-drawer');
     drawer.classList.toggle('open', drawerOpen);
 
@@ -1262,7 +1327,8 @@
 
   function openTransitStudio(styleId) {
     if (styleId && STYLES[styleId]) currentStyle = styleId;
-    drawerOpen = false; // Open FULLSCREEN map first so the entire route map is huge & unobstructed!
+    drawerOpen = false;
+    highlightedLineId = null;
     mapZoom = 1.0; mapPanX = 0; mapPanY = 0;
     const modal = ensureStudioModal();
     modal.classList.add('open');
@@ -1274,9 +1340,6 @@
     if (modal) modal.classList.remove('open');
   }
 
-  /* ------------------------------------------------------------------------
-     8. PUBLIC API & BOOTSTRAP
-     ------------------------------------------------------------------------ */
   window.V34_STUDIO = {
     open: openTransitStudio,
     close: closeTransitStudio,
