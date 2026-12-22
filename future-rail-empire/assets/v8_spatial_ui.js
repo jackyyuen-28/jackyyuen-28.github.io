@@ -1162,3 +1162,87 @@
     document.head.appendChild(sc);
   }
 })();
+
+/* === V30_IMMERSION_AUTOLOADER === */
+(function () {
+  if (window.__V30_AUTOLOADED) return;
+  window.__V30_AUTOLOADED = true;
+  if (!document.getElementById('v30-immersion-css')) {
+    const lk = document.createElement('link');
+    lk.id = 'v30-immersion-css';
+    lk.rel = 'stylesheet';
+    lk.href = 'assets/v30_immersion_gimmicks.css?v=30';
+    document.head.appendChild(lk);
+  }
+  if (!document.getElementById('v30-immersion-js')) {
+    const sc = document.createElement('script');
+    sc.id = 'v30-immersion-js';
+    sc.src = 'assets/v30_immersion_gimmicks.js?v=30';
+    document.body.appendChild(sc);
+  }
+})();
+
+/* === V31_REPLAYABILITY_AUTOLOADER === */
+(function () {
+  if (window.__V31_AUTOLOADED) return;
+  window.__V31_AUTOLOADED = true;
+  if (!document.getElementById('v31-ops-css')) {
+    const lk = document.createElement('link');
+    lk.id = 'v31-ops-css';
+    lk.rel = 'stylesheet';
+    lk.href = 'assets/v31_replayability_ops.css?v=31';
+    document.head.appendChild(lk);
+  }
+  if (!document.getElementById('v31-ops-js')) {
+    const sc = document.createElement('script');
+    sc.id = 'v31-ops-js';
+    sc.src = 'assets/v31_replayability_ops.js?v=31';
+    document.body.appendChild(sc);
+  }
+})();
+
+/* === V32_ULTRA_VIEWPORT_PERF_AUTOLOADER === */
+(function () {
+  if (window.__V32_AUTOLOADED) return;
+  window.__V32_AUTOLOADED = true;
+  // Synchronous fetch downgrader: swap heavy 110,000-vertex countries-50m.json -> lightweight 13,000-vertex countries-110m.json (-88% vertices!)
+  try {
+    const ultraOn = localStorage.getItem('orbit_v32_ultra_mode') !== '0';
+    if (ultraOn && typeof window.fetch === 'function' && !window.__V32_FETCH_WRAPPED) {
+      window.__V32_FETCH_WRAPPED = true;
+      const origFetch = window.fetch.bind(window);
+      window.fetch = function (input, init) {
+        if (typeof input === 'string' && input.includes('countries-50m.json')) {
+          window.__V32_FETCH_DOWNGRADED = true;
+          return origFetch(input.replace('countries-50m.json', 'countries-110m.json'), init);
+        }
+        return origFetch(input, init);
+      };
+    }
+  } catch (e) {}
+  if (!document.getElementById('v32-ultra-perf-js')) {
+    const sc = document.createElement('script');
+    sc.id = 'v32-ultra-perf-js';
+    sc.src = 'assets/v32_ultra_viewport_perf.js?v=32';
+    document.body.appendChild(sc);
+  }
+})();
+
+/* === V33_HISTORY_BOOK_AUTOLOADER === */
+(function () {
+  if (window.__V33_AUTOLOADED) return;
+  window.__V33_AUTOLOADED = true;
+  if (!document.getElementById('v33-history-css')) {
+    const lk = document.createElement('link');
+    lk.id = 'v33-history-css';
+    lk.rel = 'stylesheet';
+    lk.href = 'assets/v33_world_history_timeline.css?v=33';
+    document.head.appendChild(lk);
+  }
+  if (!document.getElementById('v33-history-js')) {
+    const sc = document.createElement('script');
+    sc.id = 'v33-history-js';
+    sc.src = 'assets/v33_world_history_timeline.js?v=33';
+    document.body.appendChild(sc);
+  }
+})();
