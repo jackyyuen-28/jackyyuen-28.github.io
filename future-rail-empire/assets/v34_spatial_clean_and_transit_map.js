@@ -50,7 +50,7 @@
       halo: '#ffffff',
       textColor: '#0f172a',
       subTextColor: '#475569',
-      lineWidth: 7.5,
+      lineWidth: 5.4,
       note: '參考港鐵路線圖：清爽維港淺藍海域配純白陸地、白底黑邊膠囊轉乘站、宋體中文與無襯線英文，點擊車站可生成馬賽克瓷磚名牌。',
       palette: ['#C8102E', '#0075C2', '#009E49', '#F7941D', '#7E3F98', '#0097A7', '#8D5B2B', '#E5007E']
     },
@@ -66,7 +66,7 @@
       halo: '#f9fafb',
       textColor: '#111827',
       subTextColor: '#4b5563',
-      lineWidth: 7,
+      lineWidth: 5.2,
       note: '參考 JR 東日本與東京メトロ：精準雙邊包線、四位數車站編號方框（如 JY01 / G09）、純白琺瑯站名標配雙色帶與左右鄰站箭頭。',
       palette: ['#80C241', '#FF9500', '#F62E36', '#009BBF', '#00A650', '#9B7CB6', '#0079C2', '#E5007F']
     },
@@ -82,7 +82,7 @@
       halo: '#fdfbf4',
       textColor: '#002664',
       subTextColor: '#475569',
-      lineWidth: 6.8,
+      lineWidth: 5.0,
       note: '參考巴黎 RATP 奶油白陸地與柔藍水域、圓形地鐵數字徽章與 RER 幹線、斜角白瓷磚牆（Carreau Métro）配深藍琺瑯雙白邊站牌。',
       palette: ['#003CA6', '#FFCD00', '#00814F', '#CF009E', '#E3051C', '#62259D', '#FA9E0D', '#6ECA97']
     },
@@ -98,7 +98,7 @@
       halo: '#fbf8ef',
       textColor: '#0019A8',
       subTextColor: '#334155',
-      lineWidth: 7,
+      lineWidth: 5.2,
       note: '致敬 Harry Beck 倫敦地鐵：象牙白紙面與淡藍海域、普通站短刻度與轉乘白芯黑圈、經典紅圈藍橫條 TfL Roundel 站牌。',
       palette: ['#DC241F', '#0019A8', '#00782A', '#FFD300', '#9B0056', '#0098D4', '#E32017', '#894E24']
     },
@@ -114,7 +114,7 @@
       halo: '#1b2434',
       textColor: '#f8fafc',
       subTextColor: '#94a3b8',
-      lineWidth: 7.2,
+      lineWidth: 5.2,
       note: '參考 Massimo Vignelli 經典 MTA 系統：深色高對比陸海底圖、高飽和圓形字母／數字路線徽章，以及黑底白橫線 Helvetica 站牌。',
       palette: ['#0039A6', '#EE352E', '#00933C', '#FF6319', '#FCCC0A', '#B933AD', '#6CBE45', '#996633']
     }
@@ -243,22 +243,62 @@
       });
     }
 
-    if (Array.isArray(st.tracks) && st.tracks.length && linesOut.length === 0) {
-      st.tracks.forEach((tr, idx) => {
+    // Also merge any player-built physical tracks not yet inside a named train line
+    const coveredEdges = new Set();
+    linesOut.forEach(ln => {
+      for (let i = 0; i < ln.stops.length - 1; i++) {
+        const u = ln.stops[i], v = ln.stops[i + 1];
+        coveredEdges.add(u < v ? `${u}|${v}` : `${v}|${u}`);
+      }
+    });
+    if (Array.isArray(st.tracks) && st.tracks.length) {
+      const extraAdj = new Map();
+      st.tracks.forEach(tr => {
+        if (tr.owner === 'rival' && st.rivalStatus === 'hostile') return;
         const a = tr.from || tr.a, b = tr.to || tr.b;
-        if (cityMap.has(a) && cityMap.has(b)) {
-          usedIds.add(a); usedIds.add(b);
-          linesOut.push({
-            id: `T${idx + 1}`,
-            code: `T${idx + 1}`,
-            nyc: nycBullets[idx % nycBullets.length],
-            paris: String(idx + 1),
-            name: `${cityMap.get(a).name}—${cityMap.get(b).name}`,
-            color: defaultColors[idx % defaultColors.length],
-            stops: [a, b]
-          });
-        }
+        if (!cityMap.has(a) || !cityMap.has(b)) return;
+        const ek = a < b ? `${a}|${b}` : `${b}|${a}`;
+        if (coveredEdges.has(ek)) return;
+        coveredEdges.add(ek);
+        if (!extraAdj.has(a)) extraAdj.set(a, []);
+        if (!extraAdj.has(b)) extraAdj.set(b, []);
+        extraAdj.get(a).push(b);
+        extraAdj.get(b).push(a);
+        usedIds.add(a); usedIds.add(b);
       });
+      // Trace clean linear chains from unassigned tracks (no messy duplicate segments!)
+      const visitedEdge = new Set();
+      let chainIdx = linesOut.length;
+      for (const [startNode, nbrs] of extraAdj.entries()) {
+        for (const nxt of nbrs) {
+          const ek = startNode < nxt ? `${startNode}|${nxt}` : `${nxt}|${startNode}`;
+          if (visitedEdge.has(ek)) continue;
+          const chain = [startNode, nxt];
+          visitedEdge.add(ek);
+          let cur = nxt;
+          while (extraAdj.has(cur)) {
+            const nextCand = extraAdj.get(cur).find(nb => {
+              const k2 = cur < nb ? `${cur}|${nb}` : `${nb}|${cur}`;
+              return !visitedEdge.has(k2) && !chain.includes(nb);
+            });
+            if (!nextCand) break;
+            visitedEdge.add(cur < nextCand ? `${cur}|${nextCand}` : `${nextCand}|${cur}`);
+            chain.push(nextCand);
+            cur = nextCand;
+          }
+          const cA = cityMap.get(chain[0]), cB = cityMap.get(chain[chain.length - 1]);
+          linesOut.push({
+            id: `TR${chainIdx + 1}`,
+            code: `R${chainIdx + 1}`,
+            nyc: nycBullets[chainIdx % nycBullets.length],
+            paris: String(chainIdx + 1),
+            name: `${cA.name}—${cB.name}線`,
+            color: defaultColors[chainIdx % defaultColors.length],
+            stops: chain
+          });
+          chainIdx++;
+        }
+      }
     }
 
     if (usedIds.size < 2) {
@@ -611,100 +651,120 @@
     // Reserve station node boxes so labels NEVER overlap station icons
     const placedBoxes = [];
     nodes.forEach(s => {
-      placedBoxes.push({ x1: s.x - 18, y1: s.y - 18, x2: s.x + 18, y2: s.y + 18 });
+      placedBoxes.push({ x1: s.x - 12, y1: s.y - 12, x2: s.x + 12, y2: s.y + 12 });
     });
     // Reserve bottom-left legend area so labels steer clear of it
     placedBoxes.push({ x1: 0, y1: H - 250, x2: 325, y2: H });
 
-    // 4. Real-World Style-Authentic Station & Interchange Nodes + 8-Way Zero-Overlap Labels
-    nodes.forEach(s => {
+    // 4. Real-World Style-Authentic Station & Interchange Nodes + STRICT ZERO-OVERLAP 16-WAY LABELS
+    // Sort so interchanges & termini get first priority for clean label slots
+    const sortedNodes = [...nodes].sort((a, b) => (b.lines.length - a.lines.length));
+
+    sortedNodes.forEach(s => {
       const sid = s.id;
       const isInterchange = s.lines.length >= 2;
       const isSelected = sid === selectedStationId && drawerOpen;
       const isDim = highlightedLineId && !s.lines.some(l => l.id === highlightedLineId);
       const primaryColor = (s.lines[0] && s.lines[0].color) ? s.lines[0].color : style.palette[0];
       const names = getStationNames(s.name);
-      const enShort = names.en.length > 18 ? names.en.split(' ').slice(0, 2).join(' ') : names.en;
+      const enShort = names.en.startsWith('Hong Kong') ? 'Hong Kong' : (names.en.length > 14 ? names.en.split(' ')[0] : names.en);
 
-      svg += `<g class="v34-station-node" data-station-id="${sid}" opacity="${isDim ? 0.22 : 1}">`;
+      svg += `<g class="v34-station-node" data-station-id="${sid}" opacity="${isDim ? 0.2 : 1}">`;
+      svg += `<title>${names.zh} (${names.en})</title>`;
 
       if (isSelected) {
-        svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="22" fill="rgba(56,189,248,0.18)" stroke="#0ea5e9" stroke-width="3" stroke-dasharray="5 4" />`;
+        svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="17" fill="rgba(56,189,248,0.18)" stroke="#0ea5e9" stroke-width="2.4" stroke-dasharray="4 3" />`;
       }
 
       if (styleId === 'mtr') {
         if (isInterchange) {
-          // Authentic MTR horizontal white pill with thick black rim
-          svg += `<rect x="${(s.x - 15).toFixed(1)}" y="${(s.y - 8.5).toFixed(1)}" width="30" height="17" rx="8.5" fill="#ffffff" stroke="#0f172a" stroke-width="3.5" />`;
+          svg += `<rect x="${(s.x - 11).toFixed(1)}" y="${(s.y - 6.5).toFixed(1)}" width="22" height="13" rx="6.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.6" />`;
         } else {
-          svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="7.5" fill="#ffffff" stroke="${primaryColor}" stroke-width="3.6" />`;
+          svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="5.5" fill="#ffffff" stroke="${primaryColor}" stroke-width="2.8" />`;
         }
       } else if (styleId === 'tokyo') {
         const stCode = `${(s.lines[0] && s.lines[0].code ? s.lines[0].code.slice(0, 2) : 'JY')}${String((hashStr(sid) % 25) + 1).padStart(2, '0')}`;
-        svg += `<rect x="${(s.x - 16).toFixed(1)}" y="${(s.y - 10).toFixed(1)}" width="32" height="20" rx="5" fill="#ffffff" stroke="${isInterchange ? '#0f172a' : primaryColor}" stroke-width="3.2" />`;
-        svg += `<text x="${s.x.toFixed(1)}" y="${(s.y + 3.2).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="900" fill="#0f172a" font-family="Inter,sans-serif">${stCode}</text>`;
+        svg += `<rect x="${(s.x - 12).toFixed(1)}" y="${(s.y - 7.5).toFixed(1)}" width="24" height="15" rx="3.5" fill="#ffffff" stroke="${isInterchange ? '#0f172a' : primaryColor}" stroke-width="2.4" />`;
+        svg += `<text x="${s.x.toFixed(1)}" y="${(s.y + 2.6).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="900" fill="#0f172a" font-family="Inter,sans-serif">${stCode}</text>`;
       } else if (styleId === 'paris') {
-        svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${isInterchange ? 10.5 : 7}" fill="#ffffff" stroke="${isInterchange ? '#003CA6' : primaryColor}" stroke-width="3.4" />`;
-        if (isInterchange) svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="4" fill="#003CA6" />`;
+        svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${isInterchange ? 8 : 5.2}" fill="#ffffff" stroke="${isInterchange ? '#003CA6' : primaryColor}" stroke-width="2.6" />`;
+        if (isInterchange) svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="3" fill="#003CA6" />`;
       } else if (styleId === 'london') {
         if (isInterchange) {
-          svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="10" fill="#ffffff" stroke="#111827" stroke-width="3.6" />`;
+          svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="7.5" fill="#ffffff" stroke="#111827" stroke-width="2.8" />`;
         } else {
-          svg += `<line x1="${s.x.toFixed(1)}" y1="${(s.y - 9).toFixed(1)}" x2="${s.x.toFixed(1)}" y2="${(s.y + 9).toFixed(1)}" stroke="${primaryColor}" stroke-width="4.8" stroke-linecap="round" />`;
-          svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="3.5" fill="${primaryColor}" />`;
+          svg += `<line x1="${s.x.toFixed(1)}" y1="${(s.y - 7).toFixed(1)}" x2="${s.x.toFixed(1)}" y2="${(s.y + 7).toFixed(1)}" stroke="${primaryColor}" stroke-width="3.6" stroke-linecap="round" />`;
+          svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="2.6" fill="${primaryColor}" />`;
         }
       } else {
-        // NYC Subway express/transfer white ring vs local dot
-        svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${isInterchange ? 10 : 7.5}" fill="#ffffff" stroke="#000000" stroke-width="3" />`;
-        if (isInterchange) svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="3.5" fill="#000000" />`;
+        svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${isInterchange ? 7.5 : 5.5}" fill="#ffffff" stroke="#000000" stroke-width="2.4" />`;
+        if (isInterchange) svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="2.6" fill="#000000" />`;
       }
 
-      // 12-Direction Zero-Overlap Label Placement (Accurate EN+ZH Width!)
-      const estW = Math.max(names.zh.length * 19, enShort.length * 7.8, 72);
-      const estH = 36;
+      // Sleek, refined compact typography (11.5px / 12.5px ZH — NEVER oversized!)
+      const zhSize = isInterchange ? 12.5 : 11.2;
+      const showEn = nodes.length <= 20;
+      const estW = Math.max(names.zh.length * (zhSize + 1.2), showEn ? enShort.length * 5.8 : 0, 40);
+      const estH = showEn ? 24 : 15;
+
+      // 16-Direction Strict Zero-Overlap Candidate Slots (8 near + 8 staggered with leader tick)
       const candidates = [
-        { dx: 0, dy: -26, anchor: 'middle', bx: -estW / 2, by: -42 },          // Top
-        { dx: 0, dy: 28, anchor: 'middle', bx: -estW / 2, by: 14 },            // Bottom
-        { dx: 20, dy: -2, anchor: 'start', bx: 18, by: -18 },                  // Right
-        { dx: -20, dy: -2, anchor: 'end', bx: -18 - estW, by: -18 },           // Left
-        { dx: 18, dy: -24, anchor: 'start', bx: 16, by: -40 },                 // Top-Right
-        { dx: 18, dy: 24, anchor: 'start', bx: 16, by: 10 },                   // Bottom-Right
-        { dx: -18, dy: -24, anchor: 'end', bx: -16 - estW, by: -40 },          // Top-Left
-        { dx: -18, dy: 24, anchor: 'end', bx: -16 - estW, by: 10 },            // Bottom-Left
-        { dx: 0, dy: -46, anchor: 'middle', bx: -estW / 2, by: -62 },          // Far-Top
-        { dx: 0, dy: 46, anchor: 'middle', bx: -estW / 2, by: 32 },            // Far-Bottom
-        { dx: 34, dy: -2, anchor: 'start', bx: 32, by: -18 },                  // Far-Right
-        { dx: -34, dy: -2, anchor: 'end', bx: -32 - estW, by: -18 }            // Far-Left
+        { dx: 0, dy: -16, anchor: 'middle', bx: -estW / 2, by: -16 - estH, far: false },
+        { dx: 0, dy: 21,  anchor: 'middle', bx: -estW / 2, by: 10, far: false },
+        { dx: 15, dy: 3,  anchor: 'start',  bx: 13, by: -10, far: false },
+        { dx: -15, dy: 3, anchor: 'end',    bx: -13 - estW, by: -10, far: false },
+        { dx: 14, dy: -14, anchor: 'start', bx: 12, by: -14 - estH, far: false },
+        { dx: 14, dy: 18,  anchor: 'start', bx: 12, by: 8, far: false },
+        { dx: -14, dy: -14, anchor: 'end',  bx: -12 - estW, by: -14 - estH, far: false },
+        { dx: -14, dy: 18,  anchor: 'end',  bx: -12 - estW, by: 8, far: false },
+        // Staggered tier (uses subtle hairline leader tick so dense hubs stay 100% collision-free!)
+        { dx: 0, dy: -36, anchor: 'middle', bx: -estW / 2, by: -36 - estH, far: true },
+        { dx: 0, dy: 39,  anchor: 'middle', bx: -estW / 2, by: 28, far: true },
+        { dx: 30, dy: -20, anchor: 'start', bx: 28, by: -20 - estH, far: true },
+        { dx: -30, dy: -20, anchor: 'end',  bx: -28 - estW, by: -20 - estH, far: true },
+        { dx: 30, dy: 26,  anchor: 'start', bx: 28, by: 16, far: true },
+        { dx: -30, dy: 26, anchor: 'end',   bx: -28 - estW, by: 16, far: true },
+        { dx: 36, dy: 3,   anchor: 'start', bx: 34, by: -10, far: true },
+        { dx: -36, dy: 3,  anchor: 'end',   bx: -34 - estW, by: -10, far: true }
       ];
 
-      let best = candidates[0];
-      let bestScore = Infinity;
+      let chosen = null;
       for (let ci = 0; ci < candidates.length; ci++) {
         const cand = candidates[ci];
         const box = {
           x1: s.x + cand.bx, y1: s.y + cand.by,
           x2: s.x + cand.bx + estW, y2: s.y + cand.by + estH
         };
-        let score = ci * 2;
-        if (box.x1 < 16 || box.x2 > W - 16 || box.y1 < 16 || box.y2 > H - 16) score += 900;
+        if (box.x1 < 14 || box.x2 > W - 14 || box.y1 < 14 || box.y2 > H - 14) continue;
+        let hit = false;
         for (let bi = 0; bi < placedBoxes.length; bi++) {
-          if (boxesOverlap(box, placedBoxes[bi], 5)) score += 1000;
+          if (boxesOverlap(box, placedBoxes[bi], 4)) { hit = true; break; }
         }
-        if (score < bestScore) {
-          bestScore = score;
-          best = { ...cand, box };
+        if (!hit) {
+          chosen = { ...cand, box };
+          break;
         }
       }
-      placedBoxes.push(best.box);
 
-      const lx = s.x + best.dx;
-      const ly = s.y + best.dy;
-      const zhFont = styleId === 'mtr'
-        ? '"Songti TC","Noto Serif TC","Noto Sans TC",serif'
-        : '"Noto Sans TC","Inter",sans-serif';
+      // STRICT ZERO-OVERLAP GUARANTEE: Only draw label if a 100% collision-free slot exists!
+      if (chosen) {
+        placedBoxes.push(chosen.box);
+        const lx = s.x + chosen.dx;
+        const ly = s.y + chosen.dy;
+        const zhFont = styleId === 'mtr'
+          ? '"Songti TC","Noto Serif TC","Noto Sans TC",serif'
+          : '"Noto Sans TC","Inter",sans-serif';
 
-      svg += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${best.anchor}" font-size="15.5" font-weight="800" fill="${style.textColor}" stroke="${style.halo}" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round" font-family=${zhFont}>${names.zh}</text>`;
-      svg += `<text x="${lx.toFixed(1)}" y="${(ly + 14).toFixed(1)}" text-anchor="${best.anchor}" font-size="10.5" font-weight="600" fill="${style.subTextColor}" stroke="${style.halo}" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round" font-family="Inter,Helvetica,sans-serif">${enShort}</text>`;
+        if (chosen.far) {
+          svg += `<line x1="${s.x.toFixed(1)}" y1="${s.y.toFixed(1)}" x2="${(lx - chosen.dx * 0.22).toFixed(1)}" y2="${(ly - chosen.dy * 0.22).toFixed(1)}" stroke="${style.subTextColor}" stroke-width="0.9" opacity="0.45" />`;
+        }
+
+        svg += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${chosen.anchor}" font-size="${zhSize}" font-weight="${isInterchange ? 800 : 700}" fill="${style.textColor}" stroke="${style.halo}" stroke-width="3.6" paint-order="stroke" stroke-linejoin="round" font-family=${zhFont}>${names.zh}</text>`;
+        if (showEn) {
+          svg += `<text x="${lx.toFixed(1)}" y="${(ly + 10.5).toFixed(1)}" text-anchor="${chosen.anchor}" font-size="8.5" font-weight="600" fill="${style.subTextColor}" stroke="${style.halo}" stroke-width="2.8" paint-order="stroke" stroke-linejoin="round" font-family="Inter,Helvetica,sans-serif">${enShort}</text>`;
+        }
+      }
+
       svg += `</g>`;
     });
 
