@@ -212,97 +212,61 @@
   }
 
   function buildNetworkData(mode) {
+    if (mode === 'demo') {
+      return { source: 'demo', ...DEMO_NETWORK, isEmpty: false };
+    }
+
     const st = getGameState();
-    if (mode === 'demo' || !st || !Array.isArray(st.cities) || !st.cities.length) {
-      return { source: 'demo', ...DEMO_NETWORK };
+    if (!st || !Array.isArray(st.cities) || !st.cities.length) {
+      return { source: 'live', lines: [], stations: [], isEmpty: true, builtTrackCount: 0, idleLineCount: 0 };
     }
 
     const cityMap = new Map();
     st.cities.forEach(c => cityMap.set(c.id, c));
 
+    // Strictly count ONLY lines that currently have >= 1 active running train (t.lineId === ln.id)
+    const activeTrainCounts = new Map();
+    if (Array.isArray(st.trains)) {
+      st.trains.forEach(tr => {
+        if (!tr || !tr.lineId) return;
+        activeTrainCounts.set(tr.lineId, (activeTrainCounts.get(tr.lineId) || 0) + 1);
+      });
+    }
+
     const usedIds = new Set();
     const linesOut = [];
+    let idleLineCount = 0;
     const defaultColors = ['#C8102E', '#0075C2', '#009E49', '#F7941D', '#7E3F98', '#0097A7', '#E5007E', '#8D5B2B'];
     const nycBullets = ['1', 'A', '4', 'N', 'E', '7', 'F', 'Q', 'B', 'D'];
 
     if (Array.isArray(st.lines) && st.lines.length) {
       st.lines.forEach((ln, idx) => {
         const stops = (ln.stops || []).filter(id => cityMap.has(id));
-        if (stops.length >= 2) {
-          stops.forEach(id => usedIds.add(id));
-          linesOut.push({
-            id: ln.id || `L${idx + 1}`,
-            code: (ln.code || ln.name || `L${idx + 1}`).slice(0, 3).toUpperCase(),
-            nyc: nycBullets[idx % nycBullets.length],
-            paris: String(idx + 1),
-            name: ln.name || `幹線 ${idx + 1}`,
-            color: ln.color || defaultColors[idx % defaultColors.length],
-            stops
-          });
+        if (stops.length < 2) return;
+        const trainCount = activeTrainCounts.get(ln.id) || 0;
+        if (trainCount < 1) {
+          idleLineCount++;
+          return;
         }
+        stops.forEach(id => usedIds.add(id));
+        const realName = (ln.name && String(ln.name).trim()) ? String(ln.name).trim() : `路線 ${idx + 1}`;
+        linesOut.push({
+          id: ln.id || `L${idx + 1}`,
+          code: (ln.code || realName.slice(0, 2) || `L${idx + 1}`).slice(0, 3).toUpperCase(),
+          nyc: nycBullets[linesOut.length % nycBullets.length],
+          paris: String(linesOut.length + 1),
+          name: realName,
+          trainCount,
+          color: ln.color || defaultColors[linesOut.length % defaultColors.length],
+          stops
+        });
       });
     }
 
-    // Also merge any player-built physical tracks not yet inside a named train line
-    const coveredEdges = new Set();
-    linesOut.forEach(ln => {
-      for (let i = 0; i < ln.stops.length - 1; i++) {
-        const u = ln.stops[i], v = ln.stops[i + 1];
-        coveredEdges.add(u < v ? `${u}|${v}` : `${v}|${u}`);
-      }
-    });
-    if (Array.isArray(st.tracks) && st.tracks.length) {
-      const extraAdj = new Map();
-      st.tracks.forEach(tr => {
-        if (tr.owner === 'rival' && st.rivalStatus === 'hostile') return;
-        const a = tr.from || tr.a, b = tr.to || tr.b;
-        if (!cityMap.has(a) || !cityMap.has(b)) return;
-        const ek = a < b ? `${a}|${b}` : `${b}|${a}`;
-        if (coveredEdges.has(ek)) return;
-        coveredEdges.add(ek);
-        if (!extraAdj.has(a)) extraAdj.set(a, []);
-        if (!extraAdj.has(b)) extraAdj.set(b, []);
-        extraAdj.get(a).push(b);
-        extraAdj.get(b).push(a);
-        usedIds.add(a); usedIds.add(b);
-      });
-      // Trace clean linear chains from unassigned tracks (no messy duplicate segments!)
-      const visitedEdge = new Set();
-      let chainIdx = linesOut.length;
-      for (const [startNode, nbrs] of extraAdj.entries()) {
-        for (const nxt of nbrs) {
-          const ek = startNode < nxt ? `${startNode}|${nxt}` : `${nxt}|${startNode}`;
-          if (visitedEdge.has(ek)) continue;
-          const chain = [startNode, nxt];
-          visitedEdge.add(ek);
-          let cur = nxt;
-          while (extraAdj.has(cur)) {
-            const nextCand = extraAdj.get(cur).find(nb => {
-              const k2 = cur < nb ? `${cur}|${nb}` : `${nb}|${cur}`;
-              return !visitedEdge.has(k2) && !chain.includes(nb);
-            });
-            if (!nextCand) break;
-            visitedEdge.add(cur < nextCand ? `${cur}|${nextCand}` : `${nextCand}|${cur}`);
-            chain.push(nextCand);
-            cur = nextCand;
-          }
-          const cA = cityMap.get(chain[0]), cB = cityMap.get(chain[chain.length - 1]);
-          linesOut.push({
-            id: `TR${chainIdx + 1}`,
-            code: `R${chainIdx + 1}`,
-            nyc: nycBullets[chainIdx % nycBullets.length],
-            paris: String(chainIdx + 1),
-            name: `${cA.name}—${cB.name}線`,
-            color: defaultColors[chainIdx % defaultColors.length],
-            stops: chain
-          });
-          chainIdx++;
-        }
-      }
-    }
+    const builtTrackCount = Array.isArray(st.tracks) ? st.tracks.length : 0;
 
-    if (usedIds.size < 2) {
-      return { source: 'demo', ...DEMO_NETWORK, liveEmpty: true };
+    if (!linesOut.length || usedIds.size < 2) {
+      return { source: 'live', lines: [], stations: [], isEmpty: true, builtTrackCount, idleLineCount };
     }
 
     const stations = Array.from(usedIds).map(id => {
@@ -310,7 +274,7 @@
       return { id: c.id, name: c.name, lng: c.lng, lat: c.lat };
     });
 
-    return { source: 'live', lines: linesOut, stations };
+    return { source: 'live', lines: linesOut, stations, isEmpty: false, builtTrackCount, idleLineCount };
   }
 
   /* ------------------------------------------------------------------------
@@ -521,19 +485,24 @@
     const W = sizeCfg.w, H = sizeCfg.h;
     const sc = sizeCfg.scale;
 
-    // Auto-frame geographic bounding box around active stations with generous padding
+    // Auto-frame geographic bounding box around active stations (or clean world view if empty)
     let minLng = Infinity, maxLng = -Infinity, minLat = Infinity, maxLat = -Infinity;
-    net.stations.forEach(s => {
-      if (s.lng < minLng) minLng = s.lng;
-      if (s.lng > maxLng) maxLng = s.lng;
-      if (s.lat < minLat) minLat = s.lat;
-      if (s.lat > maxLat) maxLat = s.lat;
-    });
+    if (net.stations && net.stations.length) {
+      net.stations.forEach(s => {
+        if (s.lng < minLng) minLng = s.lng;
+        if (s.lng > maxLng) maxLng = s.lng;
+        if (s.lat < minLat) minLat = s.lat;
+        if (s.lat > maxLat) maxLat = s.lat;
+      });
+    } else {
+      minLng = -114; maxLng = 156;
+      minLat = -14;  maxLat = 64;
+    }
 
     // Ensure minimum regional framing so continents are clearly recognizable
     const rawSpanLng = maxLng - minLng;
     const rawSpanLat = maxLat - minLat;
-    if (rawSpanLng > 120) {
+    if (!net.stations || !net.stations.length || rawSpanLng > 120) {
       // Global view: frame North America -> Europe -> East Asia cleanly
       minLng = -114; maxLng = 156;
       minLat = -14;  maxLat = 64;
@@ -1230,6 +1199,15 @@
         <div class="v34-map-hud-tl" id="v34-map-status">載入路線圖中…</div>
         <div class="v34-svg-canvas-wrap" id="v34-svg-wrap"></div>
 
+        <div class="v34-empty-overlay" id="v34-empty-overlay">
+          <div class="v34-empty-card">
+            <div class="v34-empty-icon">🛤️</div>
+            <h3 class="v34-empty-title">暫無開通營運的鐵路路線</h3>
+            <p class="v34-empty-desc" id="v34-empty-desc">即使已鋪設路軌，若尚未在「交路調度」開行路線並派駐列車通行，系統將不會顯示該路段。</p>
+            <button type="button" class="v34-btn-primary" id="v34-empty-demo-btn" style="max-width:220px;">預覽世界示範幹線</button>
+          </div>
+        </div>
+
         <div class="v34-legend-panel" id="v34-legend-panel">
           <div class="v34-legend-head">
             <span id="v34-legend-title">🚆 路線總覽</span>
@@ -1288,7 +1266,12 @@
     });
     modal.querySelector('#v34-legend-clear').addEventListener('click', () => {
       highlightedLineId = null;
-      refreshStudioView();
+      refreshStudioView(false);
+    });
+    modal.querySelector('#v34-empty-demo-btn').addEventListener('click', () => {
+      currentSourceMode = 'demo';
+      highlightedLineId = null;
+      refreshStudioView(true);
     });
 
     modal.querySelector('#v34-style-tabs').addEventListener('click', (e) => {
@@ -1380,12 +1363,21 @@
     const list = modal.querySelector('#v34-legend-list');
     list.innerHTML = '';
 
+    if (!net.lines.length) {
+      const emptyRow = document.createElement('div');
+      emptyRow.style.cssText = 'padding:10px 8px;font-size:11.5px;opacity:0.72;line-height:1.5;';
+      emptyRow.textContent = '目前沒有列車通行的營運路線。';
+      list.appendChild(emptyRow);
+      return;
+    }
+
     net.lines.forEach((ln, i) => {
       const col = ln.color || style.palette[i % style.palette.length];
       const fg = (col === '#FCCC0A' || col === '#FFD300' || col === '#FFCD00') ? '#0f172a' : '#ffffff';
       const first = stById.get(ln.stops[0]);
       const last = stById.get(ln.stops[ln.stops.length - 1]);
-      const termini = first && last ? `${first.name} ⇄ ${last.name} · ${ln.stops.length} 站` : `${ln.stops.length} 站`;
+      const trInfo = ln.trainCount ? ` · ${ln.trainCount} 列行駛` : '';
+      const termini = first && last ? `${first.name} ⇄ ${last.name} · ${ln.stops.length} 站${trInfo}` : `${ln.stops.length} 站${trInfo}`;
 
       let badgeHtml = '';
       if (style.badgeShape === 'circle') {
@@ -1453,10 +1445,16 @@
   function refreshStudioView(recenter) {
     const modal = ensureStudioModal();
     activeNetwork = buildNetworkData(currentSourceMode);
-    if (!activeNetwork.stations.some(s => s.id === selectedStationId)) {
+    const hasStations = activeNetwork.stations.length > 0;
+    if (hasStations && !activeNetwork.stations.some(s => s.id === selectedStationId)) {
       selectedStationId = activeNetwork.stations[0].id;
+    } else if (!hasStations) {
+      selectedStationId = null;
+      drawerOpen = false;
     }
-    const station = activeNetwork.stations.find(s => s.id === selectedStationId) || activeNetwork.stations[0];
+    const station = hasStations
+      ? (activeNetwork.stations.find(s => s.id === selectedStationId) || activeNetwork.stations[0])
+      : null;
     const style = STYLES[currentStyle];
     const sizeCfg = MAP_SIZES[currentMapSize] || MAP_SIZES['2x'];
 
@@ -1464,7 +1462,7 @@
       activeNetwork.source === 'live' ? '切換：世界示範幹線' : '切換：我的現有路網';
 
     modal.querySelector('#v34-map-status').textContent = activeNetwork.source === 'live'
-      ? `我的現有路網 · ${activeNetwork.lines.length} 條路線 · ${activeNetwork.stations.length} 座車站 · ${sizeCfg.label} (${sizeCfg.w}×${sizeCfg.h})`
+      ? `我的營運路網 · ${activeNetwork.lines.length} 條通車路線 · ${activeNetwork.stations.length} 座車站 · ${sizeCfg.label} (${sizeCfg.w}×${sizeCfg.h})`
       : `世界示範幹線 · ${activeNetwork.lines.length} 條路線 · ${activeNetwork.stations.length} 座車站 · ${sizeCfg.label} (${sizeCfg.w}×${sizeCfg.h})`;
 
     modal.querySelectorAll('.v34-size-btn').forEach(b => {
@@ -1477,15 +1475,34 @@
     const wrap = modal.querySelector('#v34-svg-wrap');
     wrap.innerHTML = renderSchematicSVG(activeNetwork, currentStyle);
     if (recenter) {
-      focusActiveNetworkView();
+      if (hasStations) focusActiveNetworkView();
+      else fitMapToViewport();
     } else {
       applyMapTransform();
+    }
+
+    const emptyEl = modal.querySelector('#v34-empty-overlay');
+    if (emptyEl) {
+      emptyEl.classList.toggle('show', !!activeNetwork.isEmpty);
+      if (activeNetwork.isEmpty) {
+        const parts = [];
+        if (activeNetwork.builtTrackCount > 0) {
+          parts.push(`偵測到已鋪設 ${activeNetwork.builtTrackCount} 段路軌`);
+        }
+        if (activeNetwork.idleLineCount > 0) {
+          parts.push(`${activeNetwork.idleLineCount} 條路線暫無列車通行`);
+        }
+        const prefix = parts.length ? parts.join('、') + '。' : '';
+        modal.querySelector('#v34-empty-desc').textContent =
+          prefix + '為貼近真實營運狀態，只有已開通並有列車實際行駛的路線（連同其真實名稱）才會顯示於路線圖上。';
+      }
     }
 
     renderOfficialLegend(modal, activeNetwork, style);
 
     const drawer = modal.querySelector('#v34-sign-drawer');
-    drawer.classList.toggle('open', drawerOpen);
+    drawer.classList.toggle('open', drawerOpen && !!station);
+    if (!station) return;
 
     const names = getStationNames(station.name);
     modal.querySelector('#v34-drawer-title').textContent = `🎨 ${names.zh} 站名牌設計圖（${style.label}）`;
