@@ -1246,3 +1246,22 @@
     document.body.appendChild(sc);
   }
 })();
+
+/* === V34_TRANSIT_STUDIO_AUTOLOADER === */
+(function () {
+  if (window.__V34_AUTOLOADED) return;
+  window.__V34_AUTOLOADED = true;
+  if (!document.getElementById('v34-studio-css')) {
+    const lk = document.createElement('link');
+    lk.id = 'v34-studio-css';
+    lk.rel = 'stylesheet';
+    lk.href = 'assets/v34_spatial_clean_and_transit_map.css?v=34';
+    document.head.appendChild(lk);
+  }
+  if (!document.getElementById('v34-studio-js')) {
+    const sc = document.createElement('script');
+    sc.id = 'v34-studio-js';
+    sc.src = 'assets/v34_spatial_clean_and_transit_map.js?v=34';
+    document.body.appendChild(sc);
+  }
+})();

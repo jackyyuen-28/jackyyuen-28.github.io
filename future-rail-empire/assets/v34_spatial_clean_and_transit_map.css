@@ -1,0 +1,557 @@
+/* ==========================================================================
+   V34 Spatial HUD Declutter + 5-Style World Metro Schematic & Station Nameplate Studio
+   (Hong Kong MTR / Tokyo JR-Metro / Paris Métro-RER / London Underground / NYC Subway)
+   assets/v34_spatial_clean_and_transit_map.css
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. SPATIAL HUD DECLUTTER — Eliminate bottom-left bubble pile & top overlaps
+   -------------------------------------------------------------------------- */
+
+/* Keep top header & single-row clean dock crisp and never overlapping */
+body.v34-clean-ui #v25-feature-dock {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+  padding: 4px 12px !important;
+  height: 36px !important;
+  overflow: visible !important;
+}
+
+body.v34-clean-ui #v25-dock-left,
+body.v34-clean-ui #v25-dock-right {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-wrap: nowrap !important;
+  overflow: visible !important;
+}
+
+/* Hide noisy redundant top-bar pills (relocated cleanly into "🧰 更多系統" menu) */
+body.v34-clean-ui .v34-tucked-btn {
+  display: none !important;
+}
+
+/* Push map prompt bar safely below the dock & auto-fade when idle */
+body.v34-clean-ui #map-prompt-bar {
+  margin-top: 88px !important;
+  font-size: 11px !important;
+  padding: 3px 11px !important;
+  opacity: 0.82 !important;
+  transition: opacity 0.25s ease !important;
+}
+body.v34-clean-ui.v34-prompt-hidden #map-prompt-bar {
+  display: none !important;
+}
+
+/* Relocate V16 line filter cleanly out of the top-left corner collision zone */
+body.v34-clean-ui #v16-map-line-filter {
+  top: 98px !important;
+  left: 14px !important;
+  background: rgba(15, 23, 42, 0.88) !important;
+  border: 1px solid rgba(148, 163, 184, 0.28) !important;
+  border-radius: 999px !important;
+  padding: 2px 8px !important;
+  font-size: 11px !important;
+  transition: opacity 0.2s ease, transform 0.2s ease !important;
+}
+body.v34-clean-ui.v34-filter-collapsed #v16-map-line-filter {
+  display: none !important;
+}
+
+/* Move V30 chronicle toast to top-right below dock so bottom-left stays spotless */
+body.v34-clean-ui #v30-chronicle-toast {
+  left: auto !important;
+  bottom: auto !important;
+  right: 16px !important;
+  top: 100px !important;
+  max-width: 310px !important;
+  padding: 10px 12px !important;
+  border-radius: 12px !important;
+  font-size: 11.5px !important;
+}
+
+/* Hide legacy bulky minimized boxes (PiP & Radio) when collapsed — replaced by tiny 30px icons in #v34-mini-dock */
+body.v34-clean-ui #v8-cab-pip.v8-pip-mini {
+  display: none !important;
+}
+body.v34-clean-ui #v8-cab-pip:not(.v8-pip-mini) {
+  left: 14px !important;
+  bottom: 60px !important;
+  z-index: 9830 !important;
+}
+
+body.v34-clean-ui #v19-radio-widget.minimized {
+  display: none !important;
+}
+body.v34-clean-ui #v19-radio-widget:not(.minimized) {
+  left: 14px !important;
+  bottom: 60px !important;
+  width: 268px !important;
+  z-index: 9860 !important;
+}
+
+/* Hide the old stacked bottom-left zoom cluster — unified into #v34-mini-dock */
+body.v34-clean-ui #map-container > .absolute.bottom-3.left-3 {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. V34 UNIFIED MINI BOTTOM UTILITY PILL (Zoom + Music + PiP + Filter + Metro Map)
+   -------------------------------------------------------------------------- */
+#v34-mini-dock {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 9840;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.45);
+  color: #e2e8f0;
+  font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+  user-select: none;
+}
+
+.v34-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 28px;
+  min-width: 28px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+}
+.v34-mini-btn:hover {
+  background: rgba(56, 189, 248, 0.18);
+  color: #f8fafc;
+}
+.v34-mini-btn.active {
+  background: rgba(14, 165, 233, 0.28);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #7dd3fc;
+}
+.v34-mini-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(148, 163, 184, 0.24);
+  margin: 0 2px;
+}
+
+/* Primary V34 Transit Map Pill in Top Dock */
+#v34-hdr-metro-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 10px rgba(2, 132, 199, 0.35);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+#v34-hdr-metro-btn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+/* Clean "More Systems" Dropdown in Top Dock */
+#v34-more-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+#v34-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.9);
+  color: #e2e8f0;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#v34-more-btn:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #fff;
+}
+#v34-more-menu {
+  position: absolute;
+  top: 32px;
+  right: 0;
+  min-width: 210px;
+  background: #0f172a;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: 0 16px 36px rgba(2, 6, 23, 0.65);
+  display: none;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 9950;
+}
+#v34-more-menu.open {
+  display: flex;
+}
+.v34-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.v34-menu-item:hover {
+  background: rgba(56, 189, 248, 0.16);
+  color: #ffffff;
+}
+.v34-menu-tag {
+  font-size: 10px;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+/* --------------------------------------------------------------------------
+   3. V34 SCHEMATIC TRANSIT MAP + 5-STYLE STATION NAMEPLATE STUDIO MODAL
+   -------------------------------------------------------------------------- */
+#v34-transit-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10040;
+  background: rgba(2, 6, 23, 0.82);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+}
+#v34-transit-modal.open {
+  display: flex;
+}
+
+.v34-studio-shell {
+  width: min(1320px, 96vw);
+  height: min(840px, 92vh);
+  background: #0b1120;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+  color: #f8fafc;
+}
+
+.v34-studio-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 18px;
+  background: #0f172a;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.v34-studio-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.v34-studio-title h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #f8fafc;
+}
+.v34-studio-sub {
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+.v34-style-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.v34-style-tab {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.85);
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.v34-style-tab:hover {
+  border-color: #38bdf8;
+  color: #fff;
+}
+.v34-style-tab.active {
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: #f8fafc;
+}
+
+.v34-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.v34-source-btn {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: rgba(14, 165, 233, 0.15);
+  color: #7dd3fc;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.v34-close-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.9);
+  color: #e2e8f0;
+  font-size: 16px;
+  cursor: pointer;
+}
+.v34-close-btn:hover {
+  background: #ef4444;
+  border-color: #ef4444;
+  color: #fff;
+}
+
+/* Main Split Workspace: Left Schematic Route Map + Right Station Nameplate Designer */
+.v34-studio-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+}
+
+@media (max-width: 960px) {
+  .v34-studio-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+}
+
+.v34-map-pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid rgba(148, 163, 184, 0.2);
+  overflow: hidden;
+}
+
+.v34-map-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: rgba(15, 23, 42, 0.95);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+.v34-svg-stage {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  transition: background 0.25s ease;
+}
+.v34-svg-stage svg {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  display: block;
+}
+
+.v34-station-node {
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.v34-station-node:hover circle,
+.v34-station-node:hover rect {
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.85));
+}
+
+/* Right Pane: Live Station Nameplate Designer */
+.v34-sign-pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 18px;
+  background: #0f172a;
+  gap: 14px;
+}
+
+.v34-sign-stage {
+  width: 100%;
+  aspect-ratio: 1200 / 520;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+  background: #111827;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.v34-sign-stage canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.v34-sign-meta {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.v34-meta-card {
+  background: rgba(30, 41, 59, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.v34-meta-label {
+  font-size: 10px;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.v34-meta-val {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #f1f5f9;
+  margin-top: 2px;
+}
+
+.v34-sign-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 12px;
+  padding: 12px;
+}
+.v34-ctrl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+.v34-swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.v34-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.v34-swatch.active {
+  border-color: #ffffff;
+  transform: scale(1.18);
+  box-shadow: 0 0 0 2px #38bdf8;
+}
+
+.v34-action-row {
+  display: flex;
+  gap: 8px;
+}
+.v34-btn-primary {
+  flex: 1;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.v34-btn-primary:hover {
+  filter: brightness(1.1);
+}
+.v34-btn-secondary {
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.9);
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.v34-btn-secondary:hover {
+  border-color: #38bdf8;
+  color: #fff;
+}
+
+.v34-style-note {
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #94a3b8;
+  background: rgba(30, 41, 59, 0.45);
+  border-left: 3px solid #38bdf8;
+  padding: 8px 10px;
+  border-radius: 0 8px 8px 0;
+}
