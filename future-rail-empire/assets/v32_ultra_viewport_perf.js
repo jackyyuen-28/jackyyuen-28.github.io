@@ -248,7 +248,27 @@
     try { localStorage.setItem(STORAGE_ULTRA, ultraMode ? '1' : '0'); } catch (e) {}
   }
 
+  function installZeroBlurStyle() {
+    if (document.getElementById('v32-zero-blur-css')) return;
+    const st = document.createElement('style');
+    st.id = 'v32-zero-blur-css';
+    st.textContent = `
+      body.v25-perf-mode,
+      body.v25-perf-mode *,
+      body.v25-perf-mode *::before,
+      body.v25-perf-mode *::after {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      body.v25-perf-mode #map-canvas {
+        will-change: transform;
+      }
+    `;
+    document.head.appendChild(st);
+  }
+
   function bootV32() {
+    installZeroBlurStyle();
     installRectCache();
     wireInteractionSensors();
     installUltraCoastlineBlitter();

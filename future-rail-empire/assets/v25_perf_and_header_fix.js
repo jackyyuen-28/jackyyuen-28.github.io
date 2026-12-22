@@ -151,11 +151,15 @@
         if (isOpaqueModalOpen()) {
           return setTimeout(() => origRaf(cb), 220); // ~4fps behind fullscreen modals
         }
-        const recentlyInteracting = (performance.now() - lastInteractTs) < 450;
-        if (isSimPaused() && !recentlyInteracting) {
-          return setTimeout(() => origRaf(cb), 80); // ~12fps when paused & idle
+        const recentlyInteracting = (performance.now() - lastInteractTs) < 420;
+        if (recentlyInteracting) {
+          // V32.1: Full native 60fps during active pan/zoom so dragging feels butter-smooth!
+          return origRaf(cb);
         }
-        // Steady 30fps during normal gameplay (cuts CPU/GPU work in HALF!)
+        if (isSimPaused()) {
+          return setTimeout(() => origRaf(cb), 90); // ~11fps when paused & idle
+        }
+        // Steady 30fps during hands-off gameplay (cuts idle CPU/GPU work in half)
         return setTimeout(() => origRaf(cb), 30);
       }
       return origRaf(cb);
