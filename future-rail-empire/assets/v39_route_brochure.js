@@ -331,7 +331,7 @@
                         <div class="v39-stop-node">
                           <span class="v39-stop-dot ${isTerm ? 'term' : ''}" style="border-color:${color};${isTerm ? `background:${color}` : ''}"></span>
                           <div>
-                            <div style="font-weight:700;color:#0f172a">${escHtml(pair.primary)}</div>
+                            <div class="v40-stop-link" data-station="${escHtml(r.rawName)}" style="font-weight:700;color:#0f172a" title="${en ? 'Open station guide' : '閱讀本站深度專文'}">${escHtml(pair.primary)} <span style="font-size:10px;opacity:0.75">📖</span></div>
                             ${pair.secondary ? `<div class="v39-stop-sub">${escHtml(pair.secondary)}</div>` : ''}
                           </div>
                         </div>
@@ -375,6 +375,11 @@
     `;
 
     sheet.querySelector('#v39-close-btn').addEventListener('click', closeBrochure);
+    sheet.querySelectorAll('.v40-stop-link').forEach(el => {
+      el.addEventListener('click', () => {
+        if (window.V40_STATION_GUIDE) window.V40_STATION_GUIDE.open(el.dataset.station);
+      });
+    });
     sheet.querySelector('#v39-tone-toggle').addEventListener('click', () => {
       currentTone = currentTone === 'official' ? 'magazine' : 'official';
       renderBrochure();

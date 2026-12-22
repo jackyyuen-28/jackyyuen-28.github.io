@@ -1264,7 +1264,7 @@
   if (!document.getElementById('v34-studio-js')) {
     const sc = document.createElement('script');
     sc.id = 'v34-studio-js';
-    sc.src = 'assets/v34_spatial_clean_and_transit_map.js?v=390';
+    sc.src = 'assets/v34_spatial_clean_and_transit_map.js?v=400';
     document.body.appendChild(sc);
   }
 })();
@@ -1321,7 +1321,32 @@
   if (!document.getElementById('v39-brochure-js')) {
     const sc = document.createElement('script');
     sc.id = 'v39-brochure-js';
-    sc.src = 'assets/v39_route_brochure.js?v=390';
+    sc.src = 'assets/v39_route_brochure.js?v=400';
+    document.head.appendChild(sc);
+  }
+})();
+
+/* === V40_STATION_GUIDE_AUTOLOADER === */
+(function () {
+  if (window.__V40_AUTOLOADED) return;
+  window.__V40_AUTOLOADED = true;
+  if (!document.getElementById('v40-guide-css')) {
+    const lk = document.createElement('link');
+    lk.id = 'v40-guide-css';
+    lk.rel = 'stylesheet';
+    lk.href = 'assets/v40_station_guide.css?v=400';
+    document.head.appendChild(lk);
+  }
+  if (!document.getElementById('v40-guide-db-js')) {
+    const db = document.createElement('script');
+    db.id = 'v40-guide-db-js';
+    db.src = 'assets/v40_station_guide_db.js?v=400';
+    document.head.appendChild(db);
+  }
+  if (!document.getElementById('v40-guide-js')) {
+    const sc = document.createElement('script');
+    sc.id = 'v40-guide-js';
+    sc.src = 'assets/v40_station_guide.js?v=400';
     document.head.appendChild(sc);
   }
 })();

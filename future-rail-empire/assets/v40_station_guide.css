@@ -1,0 +1,287 @@
+/* ==========================================================================
+   V40.0 Global 296-Station Unique Editorial Guide & Live Photo Modal
+   assets/v40_station_guide.css
+   ========================================================================== */
+
+#v40-guide-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99996;
+  background: rgba(2, 6, 23, 0.8);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+}
+#v40-guide-backdrop.open { display: flex; }
+
+#v40-guide-sheet {
+  width: min(940px, 96vw);
+  max-height: 90vh;
+  background: #fcfaf5;
+  color: #1e293b;
+  border-radius: 16px;
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+}
+
+/* Top Search & Navigation Strip */
+.v40-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 18px;
+  background: #0f172a;
+  color: #e2e8f0;
+}
+.v40-search-wrap {
+  position: relative;
+  flex: 1;
+  max-width: 360px;
+}
+.v40-search-input {
+  width: 100%;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.9);
+  color: #f8fafc;
+  font-size: 12.5px;
+  outline: none;
+}
+.v40-search-input:focus { border-color: #38bdf8; }
+.v40-search-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 240px;
+  overflow-y: auto;
+  background: #1e293b;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  z-index: 20;
+  display: none;
+}
+.v40-search-dropdown.open { display: block; }
+.v40-search-item {
+  padding: 7px 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+.v40-search-item:hover { background: rgba(56, 189, 248, 0.18); }
+.v40-search-item span:last-child { color: #94a3b8; font-size: 11px; }
+
+.v40-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.v40-top-btn {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.85);
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.v40-top-btn:hover { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; }
+
+/* Hero Photo Banner */
+.v40-hero {
+  position: relative;
+  min-height: 210px;
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #0f766e 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+.v40-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.v40-hero-img.loaded { opacity: 1; }
+.v40-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.18) 0%, rgba(15, 23, 42, 0.82) 100%);
+}
+.v40-hero-content {
+  position: relative;
+  z-index: 2;
+  padding: 20px 24px 18px;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.v40-country-pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.25);
+  border: 1px solid rgba(125, 211, 252, 0.55);
+  color: #e0f2fe;
+  margin-bottom: 6px;
+}
+.v40-hero-title {
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.15;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+.v40-hero-sub {
+  font-size: 13px;
+  color: #e2e8f0;
+  margin-top: 3px;
+}
+.v40-photo-credit {
+  font-size: 10.5px;
+  color: rgba(226, 232, 240, 0.8);
+  background: rgba(15, 23, 42, 0.55);
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+/* Scrollable Editorial Article Body */
+.v40-body {
+  padding: 20px 26px 28px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.v40-lead-article {
+  background: #ffffff;
+  border: 1px solid #e2dccf;
+  border-left: 4px solid #0284c7;
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+.v40-lead-article h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.v40-lead-article p {
+  margin: 0;
+  font-size: 13.8px;
+  line-height: 1.8;
+  color: #334155;
+}
+.v40-lead-article p + p { margin-top: 10px; }
+
+.v40-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+.v40-info-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.v40-info-card h4 {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.v40-info-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #334155;
+}
+
+.v40-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.v40-tag {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #e2e8f0;
+}
+
+.v40-wiki-box {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 13px 16px;
+  font-size: 12.8px;
+  line-height: 1.68;
+  color: #475569;
+}
+.v40-wiki-box a {
+  color: #0284c7;
+  font-weight: 700;
+  text-decoration: none;
+}
+.v40-wiki-box a:hover { text-decoration: underline; }
+
+/* Entry button inside V34 Nameplate Drawer */
+.v40-drawer-guide-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  background: linear-gradient(135deg, #0284c7, #0369a1);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.v40-drawer-guide-btn:hover { filter: brightness(1.1); }
+
+/* Clickable station link inside V39 Route Brochure */
+.v40-stop-link {
+  cursor: pointer;
+  text-decoration: underline dotted rgba(2, 132, 199, 0.55);
+  text-underline-offset: 3px;
+}
+.v40-stop-link:hover { color: #0284c7 !important; }
+
+@media (max-width: 720px) {
+  .v40-grid-2 { grid-template-columns: 1fr; }
+}

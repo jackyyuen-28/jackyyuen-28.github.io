@@ -1622,6 +1622,7 @@
                 <button type="button" class="v34-btn-primary" id="v34-download-png">📸 下載高解析度 PNG</button>
                 <button type="button" class="v34-btn-secondary" id="v34-next-station">下一站 ▸</button>
               </div>
+              <button type="button" class="v40-drawer-guide-btn" id="v40-open-guide-btn">📖 閱讀本站深度專文與實景</button>
             </div>
             <div class="v34-style-note" id="v34-style-note"></div>
           </div>
@@ -1631,6 +1632,14 @@
     document.body.appendChild(modal);
 
     modal.querySelector('#v34-close-btn').addEventListener('click', closeTransitStudio);
+    const v40Btn = modal.querySelector('#v40-open-guide-btn');
+    if (v40Btn) {
+      v40Btn.addEventListener('click', () => {
+        if (!window.V40_STATION_GUIDE || !activeNetwork) return;
+        const st = (activeNetwork.stations || []).find(s => s.id === selectedStationId);
+        if (st) window.V40_STATION_GUIDE.open(st.name);
+      });
+    }
     modal.querySelector('#v34-drawer-close').addEventListener('click', () => {
       drawerOpen = false;
       modal.querySelector('#v34-sign-drawer').classList.remove('open');
