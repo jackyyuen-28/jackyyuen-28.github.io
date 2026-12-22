@@ -120,46 +120,230 @@
     }
   };
 
-  const CITY_EN = {
-    '香港': ['Hong Kong West Kowloon', 'ホンコン'],
-    '深圳': ['Shenzhen North', 'シンセン'],
-    '廣州': ['Guangzhou South', 'コウシュウ'],
-    '澳門': ['Macau', 'マカオ'],
-    '珠海': ['Zhuhai', 'シュカイ'],
-    '上海': ['Shanghai Hongqiao', 'シャンハイ'],
-    '北京': ['Beijing South', 'ペキン'],
-    '台北': ['Taipei Main', 'タイペイ'],
-    '東京': ['Tokyo', 'とうきょう'],
-    '大阪': ['Shin-Osaka', 'しんおおさか'],
-    '京都': ['Kyoto', 'きょうと'],
-    '首爾': ['Seoul', 'ソウル'],
-    '新加坡': ['Singapore', 'シンガポール'],
-    '曼谷': ['Bangkok', 'バンコク'],
-    '巴黎': ['Paris Gare de Lyon', 'パリ'],
-    '倫敦': ['London St Pancras', 'ロンドン'],
-    '法蘭克福': ['Frankfurt Hbf', 'フランクフルト'],
-    '柏林': ['Berlin Hbf', 'ベルリン'],
-    '蘇黎世': ['Zürich HB', 'チューリッヒ'],
-    '米蘭': ['Milano Centrale', 'ミラノ'],
-    '羅馬': ['Roma Termini', 'ローマ'],
-    '馬德里': ['Madrid Atocha', 'マドリード'],
-    '紐約': ['New York Penn', 'ニューヨーク'],
-    '波士頓': ['Boston South', 'ボストン'],
-    '華盛頓': ['Washington Union', 'ワシントン'],
-    '洛杉磯': ['Los Angeles Union', 'ロサンゼルス'],
-    '芝加哥': ['Chicago Union', 'シカゴ'],
-    '杜拜': ['Dubai Central', 'ドバイ'],
-    '莫斯科': ['Moscow', 'モスクワ'],
-    '伊斯坦堡': ['Istanbul', 'イスタンブール']
+  /* ------------------------------------------------------------------------
+     2B. COMPLETE VERIFIED 296-CITY MULTILINGUAL STATION DICTIONARY
+         Format: zhKey -> [en, fr, ja, kana, romaji]
+     ------------------------------------------------------------------------ */
+  const CITY_I18N = {"香港":["Hong Kong","Hong Kong","香港","ホンコン","Honkon"],"香港西九龍":["Hong Kong West Kowloon","Hong Kong West Kowloon","香港西九龍","ホンコンにしきゅうりゅう","Honkon Nishi-Kyūryū"],"深圳":["Shenzhen","Shenzhen","深圳","シンセン","Shinsen"],"深圳北":["Shenzhen North","Shenzhen-Nord","深圳北","シンセンきた","Shinsen-Kita"],"廣州":["Guangzhou","Canton","広州","コウシュウ","Kōshū"],"廣州南":["Guangzhou South","Canton-Sud","広州南","コウシュウみなみ","Kōshū-Minami"],"東莞虎門":["Dongguan Humen","Dongguan Humen","東莞虎門","トウカンこもん","Tōkan-Komon"],"佛山西":["Foshan West","Foshan-Ouest","仏山西","ブッサンにし","Bussan-Nishi"],"惠州南":["Huizhou South","Huizhou-Sud","恵州南","ケイシュウみなみ","Keishū-Minami"],"澳門":["Macau","Macao","マカオ","マカオ","Makao"],"珠海":["Zhuhai","Zhuhai","珠海","シュカイ","Shukai"],"潮汕":["Chaoshan","Chaoshan","潮汕","チョウサン","Chōsan"],"汕頭":["Shantou","Shantou","汕頭","スワトウ","Suwatō"],"韶關":["Shaoguan","Shaoguan","韶関","ショウカン","Shōkan"],"北京":["Beijing","Pékin","北京","ペキン","Pekin"],"上海":["Shanghai","Shanghai","上海","シャンハイ","Shanhai"],"天津":["Tianjin","Tianjin","天津","テンシン","Tenshin"],"重慶北":["Chongqing North","Chongqing-Nord","重慶北","ジュウケイきた","Jūkei-Kita"],"重慶西":["Chongqing West","Chongqing-Ouest","重慶西","ジュウケイにし","Jūkei-Nishi"],"成都東":["Chengdu East","Chengdu-Est","成都東","セイトひがし","Seito-Higashi"],"武漢":["Wuhan","Wuhan","武漢","ブカン","Bukan"],"西安北":["Xi'an North","Xi'an-Nord","西安北","セイアンきた","Seian-Kita"],"南京南":["Nanjing South","Nankin-Sud","南京南","ナンキンみなみ","Nankin-Minami"],"蘇州北":["Suzhou North","Suzhou-Nord","蘇州北","ソシュウきた","Soshū-Kita"],"杭州東":["Hangzhou East","Hangzhou-Est","杭州東","コウシュウひがし","Kōshū-Higashi"],"寧波":["Ningbo","Ningbo","寧波","ニンポー","Ninpō"],"合肥南":["Hefei South","Hefei-Sud","合肥南","ゴウヒみなみ","Gōhi-Minami"],"長沙南":["Changsha South","Changsha-Sud","長沙南","チョウサみなみ","Chōsa-Minami"],"鄭州東":["Zhengzhou East","Zhengzhou-Est","鄭州東","テイシュウひがし","Teishū-Higashi"],"濟南西":["Jinan West","Jinan-Ouest","済南西","サイナンにし","Sainan-Nishi"],"青島":["Qingdao","Qingdao","青島","チンタオ","Chintao"],"青島北":["Qingdao North","Qingdao-Nord","青島北","チンタオきた","Chintao-Kita"],"大連北":["Dalian North","Dalian-Nord","大連北","ダイレンきた","Dairen-Kita"],"瀋陽北":["Shenyang North","Shenyang-Nord","瀋陽北","シンヨウきた","Shin'yō-Kita"],"長春":["Changchun","Changchun","長春","チョウシュン","Chōshun"],"哈爾濱":["Harbin","Harbin","ハルビン","ハルビン","Harubin"],"福州":["Fuzhou","Fuzhou","福州","フクシュウ","Fukushū"],"廈門北":["Xiamen North","Xiamen-Nord","廈門北","アモイきた","Amoi-Kita"],"南昌西":["Nanchang West","Nanchang-Ouest","南昌西","ナンショウにし","Nanshō-Nishi"],"南寧東":["Nanning East","Nanning-Est","南寧東","ナンネイひがし","Nannei-Higashi"],"桂林":["Guilin","Guilin","桂林","ケイリン","Keirin"],"桂林北":["Guilin North","Guilin-Nord","桂林北","ケイリンきた","Keirin-Kita"],"貴陽北":["Guiyang North","Guiyang-Nord","貴陽北","キヨウきた","Kiyō-Kita"],"昆明南":["Kunming South","Kunming-Sud","昆明南","コンメイみなみ","Konmei-Minami"],"麗江":["Lijiang","Lijiang","麗江","レイコウ","Reikō"],"蘭州西":["Lanzhou West","Lanzhou-Ouest","蘭州西","ランシュウにし","Ranshū-Nishi"],"烏魯木齊":["Ürümqi","Ouroumtsi","ウルムチ","ウルムチ","Urumuchi"],"喀什":["Kashgar","Kachgar","カシュガル","カシュガル","Kashugaru"],"拉薩":["Lhasa","Lhassa","ラサ","ラサ","Rasa"],"台北":["Taipei","Taipei","台北","タイペイ","Taipei"],"基隆":["Keelung","Keelung","基隆","キールン","Kīrun"],"新竹":["Hsinchu","Hsinchu","新竹","シンチク","Shinchiku"],"台中":["Taichung","Taichung","台中","タイチュウ","Taichū"],"嘉義":["Chiayi","Chiayi","嘉義","カギ","Kagi"],"台南":["Tainan","Tainan","台南","タイナン","Tainan"],"高雄左營":["Kaohsiung Zuoying","Kaohsiung Zuoying","高雄左営","タカオさえい","Takao-Saei"],"花蓮太魯閣":["Hualien Taroko","Hualien Taroko","花蓮タロコ","カレンタロコ","Karen-Taroko"],"台東":["Taitung","Taitung","台東","タイトウ","Taitō"],"烏蘭巴托":["Ulaanbaatar","Oulan-Bator","ウランバートル","ウランバートル","Uranbātoru"],"首爾":["Seoul","Séoul","ソウル","ソウル","Sōru"],"釜山":["Busan","Pusan","釜山","プサン","Pusan"],"慶州":["Gyeongju","Gyeongju","慶州","キョンジュ","Kyonju"],"東京":["Tokyo","Tokyo","東京","とうきょう","Tōkyō"],"橫濱":["Yokohama","Yokohama","横浜","よこはま","Yokohama"],"新橫濱":["Shin-Yokohama","Shin-Yokohama","新横浜","しんよこはま","Shin-Yokohama"],"靜岡":["Shizuoka","Shizuoka","静岡","しずおか","Shizuoka"],"濱松":["Hamamatsu","Hamamatsu","浜松","はままつ","Hamamatsu"],"名古屋":["Nagoya","Nagoya","名古屋","なごや","Nagoya"],"京都":["Kyoto","Kyoto","京都","きょうと","Kyōto"],"大阪":["Osaka","Osaka","大阪","おおさか","Ōsaka"],"新大阪":["Shin-Osaka","Shin-Osaka","新大阪","しんおおさか","Shin-Ōsaka"],"神戶":["Kobe","Kobe","神戸","こうべ","Kōbe"],"神戶明石":["Kobe Akashi","Kobe Akashi","神戸明石","こうべあかし","Kōbe-Akashi"],"岡山":["Okayama","Okayama","岡山","おかやま","Okayama"],"高松":["Takamatsu","Takamatsu","高松","たかまつ","Takamatsu"],"廣島":["Hiroshima","Hiroshima","広島","ひろしま","Hiroshima"],"博多":["Hakata","Hakata","博多","はかた","Hakata"],"福岡博多":["Fukuoka Hakata","Fukuoka Hakata","福岡博多","ふくおかはかた","Fukuoka-Hakata"],"熊本":["Kumamoto","Kumamoto","熊本","くまもと","Kumamoto"],"長崎":["Nagasaki","Nagasaki","長崎","ながさき","Nagasaki"],"鹿兒島中央":["Kagoshima-Chuo","Kagoshima-Chūō","鹿児島中央","かごしまちゅうおう","Kagoshima-Chūō"],"那霸":["Naha","Naha","那覇","なは","Naha"],"仙台":["Sendai","Sendai","仙台","せんだい","Sendai"],"青森":["Aomori","Aomori","青森","あおもり","Aomori"],"函館":["Hakodate","Hakodate","函館","はこだて","Hakodate"],"札幌":["Sapporo","Sapporo","札幌","さっぽろ","Sapporo"],"新潟":["Niigata","Niigata","新潟","にいがた","Niigata"],"長野":["Nagano","Nagano","長野","ながの","Nagano"],"輕井澤":["Karuizawa","Karuizawa","軽井沢","かるいざわ","Karuizawa"],"金澤":["Kanazawa","Kanazawa","金沢","かなざわ","Kanazawa"],"甲府":["Kofu","Kōfu","甲府","こうふ","Kōfu"],"日光":["Nikko","Nikkō","日光","にっこう","Nikkō"],"新加坡":["Singapore","Singapour","シンガポール","シンガポール","Shingapōru"],"吉隆坡":["Kuala Lumpur","Kuala Lumpur","クアラルンプール","クアラルンプール","Kuararunpūru"],"檳城北海":["Penang Butterworth","Penang Butterworth","ペナン・バタワース","ペナン","Penan"],"曼谷":["Bangkok","Bangkok","バンコク","バンコク","Bankoku"],"清邁":["Chiang Mai","Chiang Mai","チェンマイ","チェンマイ","Chenmai"],"河內":["Hanoi","Hanoï","ハノイ","ハノイ","Hanoi"],"峴港":["Da Nang","Đà Nẵng","ダナン","ダナン","Danan"],"胡志明市":["Ho Chi Minh City","Hô Chi Minh-Ville","ホーチミン","ホーチミン","Hōchimin"],"吳哥暹粒":["Siem Reap Angkor","Siem Reap Angkor","シェムリアップ","シェムリアップ","Shemuriappu"],"金邊":["Phnom Penh","Phnom Penh","プノンペン","プノンペン","Punonpen"],"萬象":["Vientiane","Vientiane","ビエンチャン","ビエンチャン","Bienchan"],"仰光":["Yangon","Rangoun","ヤンゴン","ヤンゴン","Yangon"],"雅加達":["Jakarta","Djakarta","ジャカルタ","ジャカルタ","Jakaruta"],"峇里島":["Bali","Bali","バリ島","バリとう","Bari-tō"],"馬尼拉":["Manila","Manille","マニラ","マニラ","Manira"],"宿霧":["Cebu","Cebu","セブ","セブ","Sebu"],"新德里":["New Delhi","New Delhi","ニューデリー","ニューデリー","Nyūderī"],"孟買":["Mumbai","Bombay","ムンバイ","ムンバイ","Munbai"],"加爾各答":["Kolkata","Calcutta","コルカタ","コルカタ","Korukata"],"班加羅爾":["Bengaluru","Bangalore","ベンガルール","ベンガルール","Bengarūru"],"清奈":["Chennai","Chennai","チェンナイ","チェンナイ","Chennai"],"齋浦爾":["Jaipur","Jaipur","ジャイプール","ジャイプール","Jaipūru"],"阿格拉泰姬陵":["Agra Taj Mahal","Agra Taj Mahal","アグラ","アグラ","Agura"],"瓦拉納西":["Varanasi","Bénarès","バラナシ","バラナシ","Baranashi"],"果阿":["Goa","Goa","ゴア","ゴア","Goa"],"科欽":["Kochi","Cochin","コーチ","コーチ","Kōchi"],"拉合爾":["Lahore","Lahore","ラホール","ラホール","Rahōru"],"達卡":["Dhaka","Dacca","ダッカ","ダッカ","Dakka"],"加德滿都":["Kathmandu","Katmandou","カトマンズ","カトマンズ","Katomanzu"],"科倫坡":["Colombo","Colombo","コロンボ","コロンボ","Koronbo"],"倫敦":["London","Londres","ロンドン","ロンドン","Rondon"],"曼徹斯特":["Manchester","Manchester","マンチェスター","マンチェスター","Manchesutā"],"愛丁堡":["Edinburgh","Édimbourg","エディンバラ","エディンバラ","Edinbara"],"都柏林":["Dublin","Dublin","ダブリン","ダブリン","Daburin"],"巴黎":["Paris","Paris","パリ","パリ","Pari"],"里昂":["Lyon","Lyon","リヨン","リヨン","Riyon"],"馬賽":["Marseille","Marseille","マルセイユ","マルセイユ","Maruseiyu"],"尼斯蔚藍海岸":["Nice Côte d'Azur","Nice Côte d'Azur","ニース","ニース","Nīsu"],"布魯塞爾":["Brussels","Bruxelles","ブリュッセル","ブリュッセル","Buryusseru"],"盧森堡":["Luxembourg","Luxembourg","ルクセンブルク","ルクセンブルク","Rukusenburuku"],"阿姆斯特丹":["Amsterdam","Amsterdam","アムステルダム","アムステルダム","Amusuterudamu"],"柏林":["Berlin","Berlin","ベルリン","ベルリン","Berurin"],"法蘭克福":["Frankfurt","Francfort","フランクフルト","フランクフルト","Furankufuruto"],"慕尼黑":["Munich","Munich","ミュンヘン","ミュンヘン","Myunhen"],"漢堡":["Hamburg","Hambourg","ハンブルク","ハンブルク","Hanburuku"],"科隆":["Cologne","Cologne","ケルン","ケルン","Kerun"],"蘇黎世":["Zurich","Zurich","チューリッヒ","チューリッヒ","Chūrihhi"],"日內瓦":["Geneva","Genève","ジュネーブ","ジュネーブ","Junēbu"],"因特拉肯":["Interlaken","Interlaken","インターラーケン","インターラーケン","Intārāken"],"維也納":["Vienna","Vienne","ウィーン","ウィーン","Wīn"],"薩爾茨堡":["Salzburg","Salzbourg","ザルツブルク","ザルツブルク","Zarutsuburuku"],"米蘭":["Milan","Milan","ミラノ","ミラノ","Mirano"],"羅馬":["Rome","Rome","ローマ","ローマ","Rōma"],"威尼斯":["Venice","Venise","ヴェネツィア","ヴェネツィア","Venetsia"],"佛羅倫斯":["Florence","Florence","フィレンツェ","フィレンツェ","Firentse"],"博洛尼亞":["Bologna","Bologne","ボローニャ","ボローニャ","Borōnya"],"拿坡里":["Naples","Naples","ナポリ","ナポリ","Napori"],"馬德里":["Madrid","Madrid","マドリード","マドリード","Madorīdo"],"巴塞隆拿":["Barcelona","Barcelone","バルセロナ","バルセロナ","Baruserona"],"塞維利亞":["Seville","Séville","セビリア","セビリア","Sebiria"],"里斯本":["Lisbon","Lisbonne","リスボン","リスボン","Risubon"],"波爾圖":["Porto","Porto","ポルト","ポルト","Poruto"],"布拉格":["Prague","Prague","プラハ","プラハ","Puraha"],"布達佩斯":["Budapest","Budapest","ブダペスト","ブダペスト","Budapesuto"],"布拉迪斯拉發":["Bratislava","Bratislava","ブラチスラヴァ","ブラチスラヴァ","Burachisurava"],"華沙":["Warsaw","Varsovie","ワルシャワ","ワルシャワ","Warushawa"],"克拉科夫":["Krakow","Cracovie","クラクフ","クラクフ","Kurakufu"],"格但斯克":["Gdansk","Gdańsk","グダニスク","グダニスク","Gudanīsuku"],"哥本哈根":["Copenhagen","Copenhague","コペンハーゲン","コペンハーゲン","Kopenhāgen"],"斯德哥爾摩":["Stockholm","Stockholm","ストックホルム","ストックホルム","Sutokkuhorumu"],"奧斯陸":["Oslo","Oslo","オスロ","オスロ","Osuro"],"赫爾辛基":["Helsinki","Helsinki","ヘルシンキ","ヘルシンキ","Herushinki"],"雷克雅未克":["Reykjavik","Reykjavik","レイキャビク","レイキャビク","Reikyabiku"],"塔林":["Tallinn","Tallinn","タリン","タリン","Tarin"],"里加":["Riga","Riga","リガ","リガ","Riga"],"維爾紐斯":["Vilnius","Vilnius","ヴィリニュス","ヴィリニュス","Virinyusu"],"盧布爾雅那":["Ljubljana","Ljubljana","リュブリャナ","リュブリャナ","Ryuburyana"],"薩格勒布":["Zagreb","Zagreb","ザグレブ","ザグレブ","Zagurebu"],"杜布羅夫尼克":["Dubrovnik","Dubrovnik","ドゥブロヴニク","ドゥブロヴニク","Duburobuniku"],"貝爾格萊德":["Belgrade","Belgrade","ベオグラード","ベオグラード","Beogurādo"],"布加勒斯特":["Bucharest","Bucarest","ブカレスト","ブカレスト","Bukaresuto"],"索菲亞":["Sofia","Sofia","ソフィア","ソフィア","Sofia"],"雅典":["Athens","Athènes","アテネ","アテネ","Atene"],"聖托里尼":["Santorini","Santorin","サントリーニ","サントリーニ","Santorīni"],"莫斯科":["Moscow","Moscou","モスクワ","モスクワ","Mosukuwa"],"聖彼得堡":["Saint Petersburg","Saint-Pétersbourg","サンクトペテルブルク","サンクトペテルブルク","Sankuto-Peteruburuku"],"伊斯坦堡":["Istanbul","Istanbul","イスタンブール","イスタンブール","Isutanbūru"],"安卡拉":["Ankara","Ankara","アンカラ","アンカラ","Ankara"],"伊茲密爾":["Izmir","Izmir","イズミル","イズミル","Izumiru"],"第比利斯":["Tbilisi","Tbilissi","トビリシ","トビリシ","Tobirishi"],"巴庫":["Baku","Bakou","バクー","バクー","Bakū"],"德黑蘭":["Tehran","Téhéran","テヘラン","テヘラン","Teheran"],"伊斯法罕":["Isfahan","Ispahan","イスファハン","イスファハン","Isufahan"],"巴格達":["Baghdad","Bagdad","バグダッド","バグダッド","Bagudaddo"],"安曼":["Amman","Amman","アンマン","アンマン","Anman"],"佩特拉":["Petra","Pétra","ペトラ","ペトラ","Petora"],"耶路撒冷":["Jerusalem","Jérusalem","エルサレム","エルサレム","Erusaremu"],"利雅德":["Riyadh","Riyad","リヤド","リヤド","Riyado"],"吉達":["Jeddah","Djeddah","ジェッダ","ジェッダ","Jedda"],"杜拜":["Dubai","Dubaï","ドバイ","ドバイ","Dobai"],"阿布扎比":["Abu Dhabi","Abou Dabi","アブダビ","アブダビ","Abudabi"],"多哈":["Doha","Doha","ドーハ","ドーハ","Dōha"],"馬斯喀特":["Muscat","Mascate","マスカット","マスカット","Masukatto"],"塔什干":["Tashkent","Tachkent","タシュケント","タシュケント","Tashukento"],"撒馬爾罕":["Samarkand","Samarcande","サマルカンド","サマルカンド","Samarukando"],"布哈拉":["Bukhara","Boukhara","ブハラ","ブハラ","Buhara"],"希瓦":["Khiva","Khiva","ヒヴァ","ヒヴァ","Hiva"],"阿拉木圖":["Almaty","Almaty","アルマトイ","アルマトイ","Arumatoi"],"開羅":["Cairo","Le Caire","カイロ","カイロ","Kairo"],"亞歷山大":["Alexandria","Alexandrie","アレクサンドリア","アレクサンドリア","Arekusandoria"],"盧克索":["Luxor","Louxor","ルクソール","ルクソール","Rukusōru"],"卡薩布蘭卡":["Casablanca","Casablanca","カサブランカ","カサブランカ","Kasaburanka"],"拉巴特":["Rabat","Rabat","ラバト","ラバト","Rabato"],"馬拉喀什":["Marrakesh","Marrakech","マラケシュ","マラケシュ","Marakeshu"],"阿爾及爾":["Algiers","Alger","アルジェ","アルジェ","Aruje"],"突尼斯":["Tunis","Tunis","チュニス","チュニス","Chunisu"],"達喀爾":["Dakar","Dakar","ダカール","ダカール","Dakāru"],"廷巴克圖":["Timbuktu","Tombouctou","トンブクトゥ","トンブクトゥ","Tonbukutu"],"阿比讓":["Abidjan","Abidjan","アビジャン","アビジャン","Abijan"],"阿克拉":["Accra","Accra","アクラ","アクラ","Akura"],"拉各斯":["Lagos","Lagos","ラゴス","ラゴス","Ragosu"],"阿布賈":["Abuja","Abuja","アブジャ","アブジャ","Abuja"],"雅溫得":["Yaounde","Yaoundé","ヤウンデ","ヤウンデ","Yaunde"],"金沙薩":["Kinshasa","Kinshasa","キンシャサ","キンシャサ","Kinshasa"],"羅安達":["Luanda","Luanda","ルアンダ","ルアンダ","Ruanda"],"喀土穆":["Khartoum","Khartoum","ハルツーム","ハルツーム","Harutsūmu"],"阿迪斯阿貝巴":["Addis Ababa","Addis-Abeba","アディスアベバ","アディスアベバ","Adisuabeba"],"奈洛比":["Nairobi","Nairobi","ナイロビ","ナイロビ","Nairobi"],"蒙巴薩":["Mombasa","Mombasa","モンバサ","モンバサ","Monbasa"],"坎帕拉":["Kampala","Kampala","カンパラ","カンパラ","Kanpara"],"基加利":["Kigali","Kigali","キガリ","キガリ","Kigari"],"達累斯薩拉姆":["Dar es Salaam","Dar es Salam","ダルエスサラーム","ダルエスサラーム","Daruesusarāmu"],"桑給巴爾":["Zanzibar","Zanzibar","ザンジバル","ザンジバル","Zanjibaru"],"盧薩卡":["Lusaka","Lusaka","ルサカ","ルサカ","Rusaka"],"哈拉雷":["Harare","Harare","ハラレ","ハラレ","Harare"],"維多利亞瀑布":["Victoria Falls","Chutes Victoria","ビクトリアフォールズ","ビクトリアフォールズ","Bikutoria-Fōruzu"],"嘉柏隆里":["Gaborone","Gaborone","ハボローネ","ハボローネ","Haborōne"],"溫得和克":["Windhoek","Windhoek","ウィントフック","ウィントフック","Wintofukku"],"馬普托":["Maputo","Maputo","マプト","マプト","Maputo"],"約翰尼斯堡":["Johannesburg","Johannesbourg","ヨハネスブルグ","ヨハネスブルグ","Yohanesuburugu"],"德班":["Durban","Durban","ダーバン","ダーバン","Dāban"],"開普敦":["Cape Town","Le Cap","ケープタウン","ケープタウン","Kēputaun"],"塔那那利佛":["Antananarivo","Antananarivo","アンタナナリボ","アンタナナリボ","Antananaribo"],"紐約":["New York","New York","ニューヨーク","ニューヨーク","Nyūyōku"],"紐約中央":["New York Grand Central","New York Grand Central","ニューヨーク中央","ニューヨークちゅうおう","Nyūyōku-Chūō"],"紐約大中央":["New York Grand Central","New York Grand Central","ニューヨーク・グランドセントラル","ニューヨーク","Nyūyōku"],"波士頓":["Boston","Boston","ボストン","ボストン","Bosuton"],"波士頓南站":["Boston South","Boston South","ボストン南","ボストンみなみ","Bosuton-Minami"],"費城30街站":["Philadelphia 30th St","Philadelphie 30th St","フィラデルフィア","フィラデルフィア","Firaderufia"],"華盛頓":["Washington","Washington","ワシントン","ワシントン","Washinton"],"亞特蘭大":["Atlanta","Atlanta","アトランタ","アトランタ","Atoranta"],"邁阿密":["Miami","Miami","マイアミ","マイアミ","Maiami"],"新奧爾良":["New Orleans","La Nouvelle-Orléans","ニューオーリンズ","ニューオーリンズ","Nyūōrinzu"],"芝加哥":["Chicago","Chicago","シカゴ","シカゴ","Shikago"],"達拉斯":["Dallas","Dallas","ダラス","ダラス","Darasu"],"休士頓":["Houston","Houston","ヒューストン","ヒューストン","Hyūsuton"],"丹佛聯合站":["Denver Union","Denver Union","デンバー","デンバー","Denbā"],"拉斯維加斯":["Las Vegas","Las Vegas","ラスベガス","ラスベガス","Rasubegasu"],"洛杉磯":["Los Angeles","Los Angeles","ロサンゼルス","ロサンゼルス","Rosanzerusu"],"三藩市":["San Francisco","San Francisco","サンフランシスコ","サンフランシスコ","Sanfuranshisuko"],"西雅圖":["Seattle","Seattle","シアトル","シアトル","Shiatoru"],"檀香山":["Honolulu","Honolulu","ホノルル","ホノルル","Honoruru"],"多倫多":["Toronto","Toronto","トロント","トロント","Toronto"],"渥太華":["Ottawa","Ottawa","オタワ","オタワ","Otawa"],"滿地可":["Montreal","Montréal","モントリオール","モントリオール","Montoriōru"],"蒙特利爾":["Montreal","Montréal","モントリオール","モントリオール","Montoriōru"],"魁北克古城":["Quebec City","Québec","ケベック・シティ","ケベック","Kebekku"],"溫哥華":["Vancouver","Vancouver","バンクーバー","バンクーバー","Bankūbā"],"卡加利":["Calgary","Calgary","カルガリー","カルガリー","Karugarī"],"班夫雪山":["Banff","Banff","バンフ","バンフ","Banfu"],"墨西哥城":["Mexico City","Mexico","メキシコシティ","メキシコシティ","Mekishiko-Shiti"],"坎昆瑪雅":["Cancun","Cancún","カンクン","カンクン","Kankun"],"夏灣拿":["Havana","La Havane","ハバナ","ハバナ","Habana"],"危地馬拉城":["Guatemala City","Guatemala","グアテマラシティ","グアテマラシティ","Guatemara-Shiti"],"聖荷西":["San Jose","San José","サンホセ","サンホセ","Sanhose"],"巴拿馬城":["Panama City","Panama","パナマシティ","パナマシティ","Panama-Shiti"],"波哥大":["Bogota","Bogota","ボゴタ","ボゴタ","Bogota"],"麥德林":["Medellin","Medellín","メデジン","メデジン","Medejin"],"加拉加斯":["Caracas","Caracas","カラカス","カラカス","Karakasu"],"基多":["Quito","Quito","キト","キト","Kito"],"利馬":["Lima","Lima","リマ","リマ","Rima"],"馬丘比丘":["Machu Picchu","Machu Picchu","マチュピチュ","マチュピチュ","Machupichu"],"庫斯科馬丘比丘":["Cusco Machu Picchu","Cuzco Machu Picchu","クスコ・マチュピチュ","クスコ","Kusuko"],"拉巴斯":["La Paz","La Paz","ラパス","ラパス","Rapasu"],"聖地牙哥":["Santiago","Santiago","サンティアゴ","サンティアゴ","Santiagu"],"布宜諾斯艾利斯":["Buenos Aires","Buenos Aires","ブエノスアイレス","ブエノスアイレス","Buenosu-Airesu"],"蒙得維的亞":["Montevideo","Montevideo","モンテビデオ","モンテビデオ","Montebideo"],"亞松森":["Asuncion","Asunción","アスンシオン","アスンシオン","Asunshion"],"聖保羅":["Sao Paulo","São Paulo","サンパウロ","サンパウロ","Sanpauro"],"里約熱內盧":["Rio de Janeiro","Rio de Janeiro","リオデジャネイロ","リオデジャネイロ","Riodejaneiro"],"巴西利亞":["Brasilia","Brasilia","ブラジリア","ブラジリア","Burajiria"],"雪梨":["Sydney","Sydney","シドニー","シドニー","Shidonī"],"雪梨白帆港":["Sydney Harbour","Sydney Harbour","シドニー","シドニー","Shidonī"],"墨爾本":["Melbourne","Melbourne","メルボルン","メルボルン","Meruborun"],"布里斯本":["Brisbane","Brisbane","ブリスベン","ブリスベン","Burisuben"],"坎培拉":["Canberra","Canberra","キャンベラ","キャンベラ","Kyanbera"],"柏斯":["Perth","Perth","パース","パース","Pāsu"],"阿德萊德":["Adelaide","Adélaïde","アデレード","アデレード","Aderēdo"],"奧克蘭":["Auckland","Auckland","オークランド","オークランド","Ōkurando"],"威靈頓":["Wellington","Wellington","ウェリントン","ウェリントン","Werinton"],"基督城":["Christchurch","Christchurch","クライストチャーチ","クライストチャーチ","Kuraisutochāchi"],"皇后鎮":["Queenstown","Queenstown","クイーンズタウン","クイーンズタウン","Kuīnzutaun"],"蘇瓦":["Suva","Suva","スバ","スバ","Suba"],"奇琴伊察":["Chichen Itza","Chichén Itzá","チチェン・イッツァ","チチェン・イッツァ","Chichen-Ittsa"]};
+
+  const CITY_EN_LOOKUP = new Map();
+  Object.keys(CITY_I18N).forEach(zhKey => {
+    const rec = CITY_I18N[zhKey];
+    const obj = { zh: zhKey, en: rec[0], fr: rec[1], ja: rec[2], kana: rec[3], romaji: rec[4] };
+    CITY_EN_LOOKUP.set(rec[0].toLowerCase(), obj);
+    CITY_EN_LOOKUP.set(rec[1].toLowerCase(), obj);
+    CITY_EN_LOOKUP.set(rec[2].toLowerCase(), obj);
+  });
+
+  function isEnglishUI() {
+    try {
+      const docLang = (document.documentElement.lang || '').toLowerCase();
+      if (docLang.startsWith('en')) return true;
+      if (/[?&]lang=en\b/i.test(location.search) || /\/en(\.html|\/)?$/i.test(location.pathname)) return true;
+      const stored = (localStorage.getItem('lang') || localStorage.getItem('rail_lang') || localStorage.getItem('site_lang') || '').toLowerCase();
+      if (stored.startsWith('en')) return true;
+      // Also check if page title is purely Latin English (e.g. English version of index.html)
+      if (document.title && /[A-Za-z]{4,}/.test(document.title) && !/[\u4e00-\u9fff]/.test(document.title)) return true;
+    } catch (e) {}
+    return false;
+  }
+
+  const UI_TEXT = {
+    zh: {
+      hdrMetro: '🗺️ 地鐵路線圖與站牌',
+      hdrMetroTitle: '開啟世界底圖地鐵路線圖與五大風格車站名牌工坊',
+      moreBtn: '🧰 更多系統 ▾',
+      moreTitle: '展開次要功能視窗',
+      miniAll: '全圖',
+      miniMap: '🗺️ 路線圖',
+      studioTitle: '🗺️ 世界底圖地鐵路線圖與站牌工坊',
+      studioSub: '真實大陸底圖・點路線聚焦・點擊任一車站滑出零變形名牌',
+      switchDemo: '切換：世界示範幹線',
+      switchLive: '切換：我的營運路網',
+      statusLive: (l, s, sz) => `我的營運路網 · ${l} 條通車路線 · ${s} 座車站 · ${sz}`,
+      statusDemo: (l, s, sz) => `世界示範幹線 · ${l} 條路線 · ${s} 座車站 · ${sz}`,
+      legendTitle: (n) => `🚆 路線圖例（${n} 條路線）`,
+      legendClear: '顯示全部',
+      legendEmpty: '目前沒有列車通行的營運路線。',
+      stopsTrains: (st, tr) => `${st} 站${tr ? ` · ${tr} 列行駛` : ''}`,
+      emptyTitle: '暫無開通營運的鐵路路線',
+      emptyBtn: '預覽世界示範幹線',
+      emptyDesc: (tracks, idle) => {
+        const parts = [];
+        if (tracks > 0) parts.push(`偵測到已鋪設 ${tracks} 段路軌`);
+        if (idle > 0) parts.push(`${idle} 條路線暫無列車通行`);
+        const prefix = parts.length ? parts.join('、') + '。' : '';
+        return prefix + '為貼近真實營運狀態，只有已開通並有列車實際行駛的路線（連同其真實名稱）才會顯示於路線圖上。';
+      },
+      fitBtn: '全圖',
+      oneToOneBtn: '1:1',
+      sizeLbl: '🗺️ 地圖大小',
+      sizes: { '1x': '1× 標準', '2x': '2× 寬幅', '3x': '3× 巨幅', '4x': '4× 超大' },
+      drawerTitle: (n, st) => `🎨 ${n} 站名牌設計圖（${st}）`,
+      metaStation: '車站名稱',
+      metaLines: (n) => `途經路線 (${n})`,
+      metaHub: '樞紐車站',
+      colorLabel: '🎨 站點代表色',
+      downloadBtn: '📸 下載高解析度 PNG',
+      nextBtn: '下一站 ▸',
+      styleLabels: {
+        mtr: '🇭🇰 香港 MTR',
+        tokyo: '🇯🇵 東京 JR／地鐵',
+        paris: '🇫🇷 巴黎地鐵／RER',
+        london: '🇬🇧 倫敦地鐵',
+        nyc: '🇺🇸 紐約地鐵'
+      },
+      styleFullNames: {
+        mtr: '香港港鐵 MTR 世界路網圖',
+        tokyo: '東京 JR 東日本／東京メトロ路網圖',
+        paris: '巴黎 RATP 地鐵與 RER 世界路網圖',
+        london: '倫敦地鐵 TfL 世界路網圖',
+        nyc: '紐約地鐵 MTA Vignelli 世界路網圖'
+      },
+      styleNotes: {
+        mtr: '參考港鐵路線圖：清爽維港淺藍海域配純白陸地、白底黑邊膠囊轉乘站、宋體中文與無襯線英文，點擊車站可生成馬賽克瓷磚名牌。',
+        tokyo: '參考 JR 東日本與東京メトロ：精準雙邊包線、四位數車站編號方框、純白琺瑯站名標配日文站名、假名與羅馬字拼音。',
+        paris: '參考巴黎 RATP 奶油白陸地與柔藍水域、圓形地鐵數字徽章與 RER 幹線、斜角白瓷磚牆配深藍琺瑯雙白邊法英站牌。',
+        london: '致敬 Harry Beck 倫敦地鐵：象牙白紙面與淡藍海域、普通站短刻度與轉乘白芯黑圈、經典紅圈藍橫條 TfL Roundel 英文站牌。',
+        nyc: '參考 Massimo Vignelli 經典 MTA 系統：深色高對比底圖、高飽和圓形徽章，全英文 Helvetica 站名與黑底白橫線站牌。'
+      },
+      tuckLabels: {
+        'v16-hdr-portal-btn': ['🎫 官方訂票與追蹤', '入口'],
+        'v22-hdr-cabin-btn': ['🪟 車廂實景影院', '體驗'],
+        'v23-hdr-rd-btn': ['🧪 科技研發中心', '研發'],
+        'v23-hdr-air-btn': ['✈️ 航空客流對決', '市場'],
+        'v24-hdr-mag-btn': ['📰 月刊與總圖鑑', '圖鑑'],
+        'v24-hdr-soc-btn': ['📱 旅人社群動態', '社群'],
+        'v30-quick-passport': ['🛂 鐵道護照與車票', '收藏'],
+        'v25-quick-stamps': ['🎫 車站印章簿', '集章'],
+        'v25-quick-quests': ['🎬 博主挑戰任務', '任務'],
+        'v25-perf-toggle': ['🚀 極致順滑 V32 切換', '效能']
+      }
+    },
+    en: {
+      hdrMetro: '🗺️ Transit Map & Signs',
+      hdrMetroTitle: 'Open World Transit Map & 5-Style Station Nameplate Studio',
+      moreBtn: '🧰 More Systems ▾',
+      moreTitle: 'Expand secondary tools',
+      miniAll: 'Fit',
+      miniMap: '🗺️ Map',
+      studioTitle: '🗺️ World Transit Map & Station Sign Studio',
+      studioSub: 'Geographic world base · Click a line to focus · Click any station for its nameplate',
+      switchDemo: 'Switch: World Demo',
+      switchLive: 'Switch: My Active Network',
+      statusLive: (l, s, sz) => `My Active Network · ${l} active lines · ${s} stations · ${sz}`,
+      statusDemo: (l, s, sz) => `World Demo Network · ${l} lines · ${s} stations · ${sz}`,
+      legendTitle: (n) => `🚆 Route Directory (${n})`,
+      legendClear: 'Show All',
+      legendEmpty: 'No operating lines with running trains yet.',
+      stopsTrains: (st, tr) => `${st} stops${tr ? ` · ${tr} ${tr === 1 ? 'train' : 'trains'}` : ''}`,
+      emptyTitle: 'No Active Operating Rail Lines',
+      emptyBtn: 'Preview World Demo',
+      emptyDesc: (tracks, idle) => {
+        const parts = [];
+        if (tracks > 0) parts.push(`${tracks} built track segment(s) detected`);
+        if (idle > 0) parts.push(`${idle} line(s) currently have no trains running`);
+        const prefix = parts.length ? parts.join(', ') + '. ' : '';
+        return prefix + 'Only opened lines with at least one active train running are displayed on the transit map under their exact line names.';
+      },
+      fitBtn: 'Fit',
+      oneToOneBtn: '1:1',
+      sizeLbl: '🗺️ Map Size',
+      sizes: { '1x': '1× Standard', '2x': '2× Wide', '3x': '3× Giant', '4x': '4× Poster' },
+      drawerTitle: (n, st) => `🎨 ${n} Station Sign (${st})`,
+      metaStation: 'Station Name',
+      metaLines: (n) => `Serving Lines (${n})`,
+      metaHub: 'Transit Hub',
+      colorLabel: '🎨 Station Accent Color',
+      downloadBtn: '📸 Download Hi-Res PNG',
+      nextBtn: 'Next ▸',
+      styleLabels: {
+        mtr: '🇭🇰 HK MTR',
+        tokyo: '🇯🇵 Tokyo JR',
+        paris: '🇫🇷 Paris Métro',
+        london: '🇬🇧 London Tube',
+        nyc: '🇺🇸 NYC Subway'
+      },
+      styleFullNames: {
+        mtr: 'Hong Kong MTR World Network Map',
+        tokyo: 'Tokyo JR East / Tokyo Metro World Map',
+        paris: 'Paris RATP Métro & RER World Map',
+        london: 'London Underground TfL World Map',
+        nyc: 'New York City Subway MTA Vignelli Map'
+      },
+      styleNotes: {
+        mtr: 'Hong Kong MTR system: Victoria Harbour blue sea, white land, pill interchanges, Songti Chinese + clean English, and mosaic tile station signs.',
+        tokyo: 'JR East / Tokyo Metro system: double-cased routes, numbered station badges, authentic Japanese Kanji/Katakana, Furigana kana, and Hepburn Romaji.',
+        paris: 'Paris RATP Métro / RER system: cream land, circular line bullets, beveled white metro tile wall, and deep-blue enamel French & English plaques.',
+        london: 'Harry Beck London Underground system: ivory backdrop, short station ticks, white-core interchange rings, and classic red-and-blue TfL Roundel signs.',
+        nyc: 'Massimo Vignelli MTA NYC Subway system: high-contrast dark backdrop, bold circular line bullets, and pure English Helvetica signage.'
+      },
+      tuckLabels: {
+        'v16-hdr-portal-btn': ['🎫 Official Booking & Tracker', 'Portal'],
+        'v22-hdr-cabin-btn': ['🪟 Cabin Cinema View', 'View'],
+        'v23-hdr-rd-btn': ['🧪 R&D Tech Center', 'R&D'],
+        'v23-hdr-air-btn': ['✈️ Air vs. Rail Market', 'Market'],
+        'v24-hdr-mag-btn': ['📰 Magazine & Codex', 'Codex'],
+        'v24-hdr-soc-btn': ['📱 Traveler Social Feed', 'Social'],
+        'v30-quick-passport': ['🛂 Rail Passport & Tickets', 'Pass'],
+        'v25-quick-stamps': ['🎫 Station Stamp Book', 'Stamps'],
+        'v25-quick-quests': ['🎬 Creator Challenges', 'Quests'],
+        'v25-perf-toggle': ['🚀 Smooth Engine V32', 'Perf']
+      }
+    }
   };
 
+  function T() {
+    return isEnglishUI() ? UI_TEXT.en : UI_TEXT.zh;
+  }
+
   function getStationNames(name) {
-    const clean = String(name || '中央站').replace(/站$/, '');
-    if (CITY_EN[clean]) return { zh: clean, en: CITY_EN[clean][0], kana: CITY_EN[clean][1] };
-    for (const k of Object.keys(CITY_EN)) {
-      if (clean.includes(k)) return { zh: clean, en: CITY_EN[k][0], kana: CITY_EN[k][1] };
+    const raw = String(name || '香港西九龍').trim();
+    const clean = raw.replace(/站$/, '');
+    if (CITY_I18N[raw]) {
+      const r = CITY_I18N[raw];
+      return { zh: raw, en: r[0], fr: r[1], ja: r[2], kana: r[3], romaji: r[4] };
     }
-    return { zh: clean, en: clean + ' Central', kana: 'セントラル' };
+    if (CITY_I18N[clean]) {
+      const r = CITY_I18N[clean];
+      return { zh: clean, en: r[0], fr: r[1], ja: r[2], kana: r[3], romaji: r[4] };
+    }
+    const rev = CITY_EN_LOOKUP.get(raw.toLowerCase()) || CITY_EN_LOOKUP.get(clean.toLowerCase());
+    if (rev) return rev;
+    // Partial prefix match for variant station names (e.g. "北京西" -> "北京", "上海虹橋" -> "上海")
+    const keys = Object.keys(CITY_I18N).sort((a, b) => b.length - a.length);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      if (clean.includes(k)) {
+        const r = CITY_I18N[k];
+        return { zh: clean, en: r[0], fr: r[1], ja: r[2], kana: r[3], romaji: r[4] };
+      }
+    }
+    return { zh: clean, en: clean, fr: clean, ja: clean, kana: clean, romaji: clean };
+  }
+
+  // Style-authentic map label formatter:
+  // - MTR: Chinese + English
+  // - Tokyo: Japanese + Romaji
+  // - Paris: French + English (if different)
+  // - London: Pure English
+  // - NYC: Strictly English ONLY
+  function getMapLabelPair(names, styleId) {
+    if (styleId === 'mtr') {
+      return { primary: names.zh, secondary: names.en };
+    }
+    if (styleId === 'tokyo') {
+      return { primary: names.ja, secondary: names.romaji };
+    }
+    if (styleId === 'paris') {
+      const sec = names.fr.toLowerCase() !== names.en.toLowerCase() ? names.en : '';
+      return { primary: names.fr, secondary: sec };
+    }
+    if (styleId === 'london') {
+      return { primary: names.en, secondary: '' };
+    }
+    // NYC Subway: strictly English only
+    return { primary: names.en, secondary: '' };
   }
 
   function hashStr(s) {
@@ -302,8 +486,8 @@
       const metroBtn = document.createElement('button');
       metroBtn.id = 'v34-hdr-metro-btn';
       metroBtn.type = 'button';
-      metroBtn.textContent = '🗺️ 地鐵路線圖與站牌';
-      metroBtn.title = '開啟世界底圖地鐵路線圖與五大風格車站名牌工坊 (V35)';
+      metroBtn.textContent = T().hdrMetro;
+      metroBtn.title = T().hdrMetroTitle;
       metroBtn.addEventListener('click', () => openTransitStudio());
       dockLeft.prepend(metroBtn);
     }
@@ -312,7 +496,7 @@
       const wrap = document.createElement('div');
       wrap.id = 'v34-more-wrap';
       wrap.innerHTML = `
-        <button id="v34-more-btn" type="button" title="展開次要功能視窗">🧰 更多系統 ▾</button>
+        <button id="v34-more-btn" type="button" title="${T().moreTitle}">${T().moreBtn}</button>
         <div id="v34-more-menu" role="menu"></div>
       `;
       dockRight.appendChild(wrap);
@@ -334,13 +518,13 @@
       pill.innerHTML = `
         <button class="v34-mini-btn" id="v34-m-zin" title="放大地圖">＋</button>
         <button class="v34-mini-btn" id="v34-m-zout" title="縮小地圖">－</button>
-        <button class="v34-mini-btn" id="v34-m-all" title="顯示全圖">全圖</button>
+        <button class="v34-mini-btn" id="v34-m-all" title="${T().miniAll}">${T().miniAll}</button>
         <span class="v34-mini-sep"></span>
         <button class="v34-mini-btn" id="v34-m-radio" title="開關鐵道音樂電台">🎵</button>
         <button class="v34-mini-btn" id="v34-m-pip" title="開關即時駕駛室 PiP">🪟</button>
         <button class="v34-mini-btn" id="v34-m-filter" title="開關路線篩選列">🔍</button>
         <span class="v34-mini-sep"></span>
-        <button class="v34-mini-btn" id="v34-m-metro" title="開啟全螢幕地鐵路線圖">🗺️ 路線圖</button>
+        <button class="v34-mini-btn" id="v34-m-metro" title="${T().hdrMetroTitle}">${T().miniMap}</button>
       `;
       document.body.appendChild(pill);
 
@@ -395,8 +579,9 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'v34-menu-item';
-      const dynamicLabel = item.id === 'v25-perf-toggle' ? (orig.textContent.trim() || item.label) : item.label;
-      btn.innerHTML = `<span>${dynamicLabel}</span><span class="v34-menu-tag">${item.tag}</span>`;
+      const loc = T().tuckLabels[item.id] || [item.label, item.tag];
+      const dynamicLabel = (item.id === 'v25-perf-toggle' && !isEnglishUI()) ? (orig.textContent.trim() || loc[0]) : loc[0];
+      btn.innerHTML = `<span>${dynamicLabel}</span><span class="v34-menu-tag">${loc[1]}</span>`;
       btn.addEventListener('click', () => {
         menuEl.classList.remove('open');
         orig.click();
@@ -602,7 +787,8 @@
     svg += `</g>`;
 
     // Subtle Map Title Watermark (Top-Right)
-    svg += `<text x="${W - 30}" y="44" text-anchor="end" font-size="20" font-weight="900" fill="${style.textColor}" opacity="0.16" font-family="'Noto Sans TC',Inter,sans-serif">${style.fullName}</text>`;
+    const wmTitle = T().styleFullNames[styleId] || style.fullName;
+    svg += `<text x="${W - 30}" y="44" text-anchor="end" font-size="20" font-weight="900" fill="${style.textColor}" opacity="0.16" font-family="'Noto Sans TC',Inter,sans-serif">${wmTitle}</text>`;
 
     // 3. Clean Direct Single-Line Transit Tracks (Zero Bizarre Detours!)
     const lw = style.lineWidth;
@@ -663,10 +849,12 @@
       const isDim = highlightedLineId && !s.lines.some(l => l.id === highlightedLineId);
       const primaryColor = (s.lines[0] && s.lines[0].color) ? s.lines[0].color : style.palette[0];
       const names = getStationNames(s.name);
-      const enShort = names.en.startsWith('Hong Kong') ? 'Hong Kong' : (names.en.length > 14 ? names.en.split(' ')[0] : names.en);
+      const lblPair = getMapLabelPair(names, styleId);
+      const primaryTxt = lblPair.primary;
+      const secondaryTxt = lblPair.secondary;
 
       svg += `<g class="v34-station-node" data-station-id="${sid}" opacity="${isDim ? 0.2 : 1}">`;
-      svg += `<title>${names.zh} (${names.en})</title>`;
+      svg += `<title>${primaryTxt}${secondaryTxt ? ' (' + secondaryTxt + ')' : ''}</title>`;
 
       if (isSelected) {
         svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="17" fill="rgba(56,189,248,0.18)" stroke="#0ea5e9" stroke-width="2.4" stroke-dasharray="4 3" />`;
@@ -697,11 +885,13 @@
         if (isInterchange) svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="2.6" fill="#000000" />`;
       }
 
-      // Sleek, refined compact typography (11.5px / 12.5px ZH — NEVER oversized!)
-      const zhSize = isInterchange ? 12.8 : 11.5;
-      const showEn = sc >= 2 ? (nodes.length <= 140) : (nodes.length <= 20);
-      const estW = Math.max(names.zh.length * (zhSize + 1.2), showEn ? enShort.length * 5.8 : 0, 40);
-      const estH = showEn ? 24 : 15;
+      // Sleek, refined compact typography tailored to each transit system's script
+      const isLatinPrimary = (styleId === 'nyc' || styleId === 'london' || styleId === 'paris');
+      const zhSize = isLatinPrimary ? (isInterchange ? 12.2 : 11.0) : (isInterchange ? 12.8 : 11.5);
+      const showSub = !!secondaryTxt && (sc >= 2 ? (nodes.length <= 140) : (nodes.length <= 20));
+      const priCharW = isLatinPrimary ? (zhSize * 0.62) : (zhSize + 1.1);
+      const estW = Math.max(primaryTxt.length * priCharW, showSub ? secondaryTxt.length * 5.6 : 0, 42);
+      const estH = showSub ? 24 : 15;
 
       // 16-Direction Strict Zero-Overlap Candidate Slots (8 near + 8 staggered with leader tick)
       const candidates = [
@@ -747,17 +937,17 @@
         placedBoxes.push(chosen.box);
         const lx = s.x + chosen.dx;
         const ly = s.y + chosen.dy;
-        const zhFont = styleId === 'mtr'
+        const priFont = styleId === 'mtr'
           ? '"Songti TC","Noto Serif TC","Noto Sans TC",serif'
-          : '"Noto Sans TC","Inter",sans-serif';
+          : (styleId === 'nyc' ? '"Helvetica Neue","Inter",Arial,sans-serif' : '"Noto Sans JP","Noto Sans TC","Inter",sans-serif');
 
         if (chosen.far) {
           svg += `<line x1="${s.x.toFixed(1)}" y1="${s.y.toFixed(1)}" x2="${(lx - chosen.dx * 0.22).toFixed(1)}" y2="${(ly - chosen.dy * 0.22).toFixed(1)}" stroke="${style.subTextColor}" stroke-width="0.9" opacity="0.45" />`;
         }
 
-        svg += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${chosen.anchor}" font-size="${zhSize}" font-weight="${isInterchange ? 800 : 700}" fill="${style.textColor}" stroke="${style.halo}" stroke-width="3.6" paint-order="stroke" stroke-linejoin="round" font-family=${zhFont}>${names.zh}</text>`;
-        if (showEn) {
-          svg += `<text x="${lx.toFixed(1)}" y="${(ly + 10.5).toFixed(1)}" text-anchor="${chosen.anchor}" font-size="8.5" font-weight="600" fill="${style.subTextColor}" stroke="${style.halo}" stroke-width="2.8" paint-order="stroke" stroke-linejoin="round" font-family="Inter,Helvetica,sans-serif">${enShort}</text>`;
+        svg += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${chosen.anchor}" font-size="${zhSize}" font-weight="${isInterchange ? 800 : 700}" fill="${style.textColor}" stroke="${style.halo}" stroke-width="3.6" paint-order="stroke" stroke-linejoin="round" font-family=${priFont}>${primaryTxt}</text>`;
+        if (showSub) {
+          svg += `<text x="${lx.toFixed(1)}" y="${(ly + 10.5).toFixed(1)}" text-anchor="${chosen.anchor}" font-size="8.5" font-weight="600" fill="${style.subTextColor}" stroke="${style.halo}" stroke-width="2.8" paint-order="stroke" stroke-linejoin="round" font-family="Inter,Helvetica,sans-serif">${secondaryTxt}</text>`;
         }
       }
 
@@ -771,16 +961,31 @@
   /* ------------------------------------------------------------------------
      6. HIGH-RES (1200 x 520) ZERO-DISTORTION STATION NAMEPLATE DESIGNER
      ------------------------------------------------------------------------ */
-  function getAdjacentStations(net, stationId) {
+  function getAdjacentStations(net, stationId, styleId) {
     const prev = [], next = [];
     const stById = new Map(net.stations.map(s => [s.id, s]));
     net.lines.forEach(ln => {
       const idx = ln.stops.indexOf(stationId);
       if (idx === -1) return;
-      if (idx > 0 && stById.has(ln.stops[idx - 1])) prev.push(stById.get(ln.stops[idx - 1]).name);
-      if (idx < ln.stops.length - 1 && stById.has(ln.stops[idx + 1])) next.push(stById.get(ln.stops[idx + 1]).name);
+      if (idx > 0 && stById.has(ln.stops[idx - 1])) prev.push(getStationNames(stById.get(ln.stops[idx - 1]).name));
+      if (idx < ln.stops.length - 1 && stById.has(ln.stops[idx + 1])) next.push(getStationNames(stById.get(ln.stops[idx + 1]).name));
     });
-    return { prev: prev[0] || '上一樞紐', next: next[0] || '下一樞紐' };
+    const pick = (obj, fallbackZh, fallbackEn, fallbackJa, fallbackFr) => {
+      if (!obj) {
+        if (styleId === 'tokyo') return fallbackJa;
+        if (styleId === 'paris') return fallbackFr;
+        if (styleId === 'london' || styleId === 'nyc') return fallbackEn;
+        return isEnglishUI() ? fallbackEn : fallbackZh;
+      }
+      if (styleId === 'tokyo') return obj.ja;
+      if (styleId === 'paris') return obj.fr;
+      if (styleId === 'london' || styleId === 'nyc') return obj.en;
+      return isEnglishUI() ? obj.en : obj.zh;
+    };
+    return {
+      prev: pick(prev[0], '總站', 'Terminus', '始発', 'Terminus'),
+      next: pick(next[0], '總站', 'Terminus', '終点', 'Terminus')
+    };
   }
 
   function renderNameplateCanvas(canvas, station, net, styleId, colorHex) {
@@ -791,7 +996,7 @@
     const style = STYLES[styleId] || STYLES.mtr;
     const names = getStationNames(station.name);
     const connectedLines = net.lines.filter(ln => ln.stops.includes(station.id));
-    const adj = getAdjacentStations(net, station.id);
+    const adj = getAdjacentStations(net, station.id, styleId);
     const seed = hashStr(station.id + station.name);
     const sigColor = colorHex || (connectedLines[0] && connectedLines[0].color) || style.palette[seed % style.palette.length];
 
@@ -848,10 +1053,11 @@
 
       ctx.fillStyle = '#f8fafc';
       ctx.font = '700 22px "Noto Sans TC",Inter,sans-serif';
+      const toLbl = isEnglishUI() ? 'To ' : '往 ';
       ctx.textAlign = 'left';
-      ctx.fillText(`◀ 往 ${adj.prev}`, 182, 428);
+      ctx.fillText(`◀ ${toLbl}${adj.prev}`, 182, 428);
       ctx.textAlign = 'right';
-      ctx.fillText(`往 ${adj.next} ▶`, W - 182, 428);
+      ctx.fillText(`${toLbl}${adj.next} ▶`, W - 182, 428);
 
       const linesToShow = connectedLines.length ? connectedLines : [{ color: sigColor }];
       const startX = W / 2 - ((linesToShow.length - 1) * 44) / 2;
@@ -900,14 +1106,15 @@
 
       ctx.fillStyle = '#0f172a';
       ctx.textAlign = 'center';
-      ctx.font = '800 100px "Noto Sans JP","Noto Sans TC",sans-serif';
-      ctx.fillText(names.zh, W / 2 + 44, 144);
-      ctx.font = '700 30px "Noto Sans JP","Noto Sans TC",sans-serif';
+      const jaSize = names.ja.length > 7 ? 62 : (names.ja.length > 5 ? 76 : 96);
+      ctx.font = `800 ${jaSize}px "Noto Sans JP","Noto Sans TC",sans-serif`;
+      ctx.fillText(names.ja, W / 2 + 44, 144);
+      ctx.font = '700 28px "Noto Sans JP","Noto Sans TC",sans-serif';
       ctx.fillStyle = '#334155';
-      ctx.fillText(names.kana, W / 2 + 44, 232);
-      ctx.font = '700 32px Inter,Helvetica,sans-serif';
+      ctx.fillText(names.kana, W / 2 + 44, 228);
+      ctx.font = '700 30px Inter,Helvetica,sans-serif';
       ctx.fillStyle = '#0f172a';
-      ctx.fillText(names.en, W / 2 + 44, 282);
+      ctx.fillText(names.romaji, W / 2 + 44, 278);
 
       ctx.fillStyle = '#0f172a';
       ctx.font = '700 32px "Noto Sans TC",sans-serif';
@@ -962,11 +1169,12 @@
       ctx.fillText('M É T R O P O L I T A I N  ·  R E R', W / 2, py + 58);
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 84px "Inter","Noto Sans TC",sans-serif';
-      ctx.fillText(names.zh, W / 2, py + 158);
-      ctx.font = '700 34px Inter,sans-serif';
+      const frSize = names.fr.length > 16 ? 54 : (names.fr.length > 11 ? 66 : 80);
+      ctx.font = `800 ${frSize}px "Inter","Helvetica Neue",sans-serif`;
+      ctx.fillText(names.fr, W / 2, py + 158);
+      ctx.font = '700 30px Inter,sans-serif';
       ctx.fillStyle = '#dbeafe';
-      ctx.fillText(names.en, W / 2, py + 232);
+      ctx.fillText(names.en, W / 2, py + 228);
 
       const badges = connectedLines.length ? connectedLines : [{ paris: '1', color: '#FFCD00' }, { paris: 'A', color: '#E3051C' }];
       const bx0 = W / 2 - ((badges.length - 1) * 76) / 2;
@@ -1028,9 +1236,10 @@
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = '800 50px "Gill Sans","Inter","Noto Sans TC",sans-serif';
-      const enShort = names.en.split(' ').slice(0, 2).join(' ').toUpperCase();
-      ctx.fillText(`${names.zh} · ${enShort}`, cx, cy + 2);
+      const lonTxt = names.en.toUpperCase();
+      const lonSize = lonTxt.length > 18 ? 38 : (lonTxt.length > 13 ? 46 : 56);
+      ctx.font = `800 ${lonSize}px "Gill Sans","Inter","Helvetica Neue",sans-serif`;
+      ctx.fillText(lonTxt, cx, cy + 2);
 
     } else {
       ctx.fillStyle = '#e5e7eb';
@@ -1057,11 +1266,14 @@
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
-      ctx.font = '800 84px "Helvetica Neue","Inter","Noto Sans TC",sans-serif';
-      ctx.fillText(names.zh, px + 44, py + 178);
-      ctx.font = '700 38px "Helvetica Neue","Inter",sans-serif';
-      ctx.fillStyle = '#e2e8f0';
-      ctx.fillText(names.en, px + 46, py + 234);
+      const nycSize = names.en.length > 18 ? 58 : (names.en.length > 13 ? 70 : 82);
+      ctx.font = `800 ${nycSize}px "Helvetica Neue","Inter",Arial,sans-serif`;
+      ctx.fillText(names.en, px + 44, py + 178);
+      ctx.font = '700 26px "Helvetica Neue","Inter",Arial,sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      const enLines = connectedLines.map(l => l.name).filter(n => n && !/[\u3000-\u9fff]/.test(n));
+      const lineSub = enLines.length ? enLines.join(' · ') : 'MTA NEW YORK CITY SUBWAY';
+      ctx.fillText(lineSub.slice(0, 48), px + 46, py + 228);
 
       const bullets = connectedLines.length
         ? connectedLines
@@ -1355,7 +1567,8 @@
   function renderOfficialLegend(modal, net, style) {
     const panel = modal.querySelector('#v34-legend-panel');
     panel.classList.toggle('light', !!style.lightLegend);
-    modal.querySelector('#v34-legend-title').textContent = `🚆 路線圖例（${net.lines.length} 條路線）`;
+    modal.querySelector('#v34-legend-title').textContent = T().legendTitle(net.lines.length);
+    modal.querySelector('#v34-legend-clear').textContent = T().legendClear;
     const clrBtn = modal.querySelector('#v34-legend-clear');
     clrBtn.style.display = highlightedLineId ? 'inline' : 'none';
 
@@ -1366,7 +1579,7 @@
     if (!net.lines.length) {
       const emptyRow = document.createElement('div');
       emptyRow.style.cssText = 'padding:10px 8px;font-size:11.5px;opacity:0.72;line-height:1.5;';
-      emptyRow.textContent = '目前沒有列車通行的營運路線。';
+      emptyRow.textContent = T().legendEmpty;
       list.appendChild(emptyRow);
       return;
     }
@@ -1376,8 +1589,9 @@
       const fg = (col === '#FCCC0A' || col === '#FFD300' || col === '#FFCD00') ? '#0f172a' : '#ffffff';
       const first = stById.get(ln.stops[0]);
       const last = stById.get(ln.stops[ln.stops.length - 1]);
-      const trInfo = ln.trainCount ? ` · ${ln.trainCount} 列行駛` : '';
-      const termini = first && last ? `${first.name} ⇄ ${last.name} · ${ln.stops.length} 站${trInfo}` : `${ln.stops.length} 站${trInfo}`;
+      const fName = first ? getMapLabelPair(getStationNames(first.name), style.id).primary : '';
+      const lName = last ? getMapLabelPair(getStationNames(last.name), style.id).primary : '';
+      const termini = first && last ? `${fName} ⇄ ${lName} · ${T().stopsTrains(ln.stops.length, ln.trainCount)}` : T().stopsTrains(ln.stops.length, ln.trainCount);
 
       let badgeHtml = '';
       if (style.badgeShape === 'circle') {
@@ -1458,16 +1672,33 @@
     const style = STYLES[currentStyle];
     const sizeCfg = MAP_SIZES[currentMapSize] || MAP_SIZES['2x'];
 
+    const tr = T();
+    const h2 = modal.querySelector('.v34-studio-title h2');
+    const sub = modal.querySelector('.v34-studio-sub');
+    if (h2) h2.textContent = tr.studioTitle;
+    if (sub) sub.textContent = tr.studioSub;
+
+    modal.querySelectorAll('.v34-style-tab').forEach(b => {
+      const sid = b.getAttribute('data-style');
+      if (tr.styleLabels[sid]) b.textContent = tr.styleLabels[sid];
+    });
+    modal.querySelector('#v34-z-fit').textContent = tr.fitBtn;
+    modal.querySelector('#v34-z-reset').textContent = tr.oneToOneBtn;
+    const szLblEl = modal.querySelector('.v34-size-lbl');
+    if (szLblEl) szLblEl.textContent = tr.sizeLbl;
+    modal.querySelectorAll('.v34-size-btn').forEach(b => {
+      const id = b.getAttribute('data-size');
+      if (tr.sizes[id]) b.textContent = tr.sizes[id];
+      b.classList.toggle('active', id === currentMapSize);
+    });
+
+    const szText = `${tr.sizes[currentMapSize] || sizeCfg.label} (${sizeCfg.w}×${sizeCfg.h})`;
     modal.querySelector('#v34-source-toggle').textContent =
-      activeNetwork.source === 'live' ? '切換：世界示範幹線' : '切換：我的現有路網';
+      activeNetwork.source === 'live' ? tr.switchDemo : tr.switchLive;
 
     modal.querySelector('#v34-map-status').textContent = activeNetwork.source === 'live'
-      ? `我的營運路網 · ${activeNetwork.lines.length} 條通車路線 · ${activeNetwork.stations.length} 座車站 · ${sizeCfg.label} (${sizeCfg.w}×${sizeCfg.h})`
-      : `世界示範幹線 · ${activeNetwork.lines.length} 條路線 · ${activeNetwork.stations.length} 座車站 · ${sizeCfg.label} (${sizeCfg.w}×${sizeCfg.h})`;
-
-    modal.querySelectorAll('.v34-size-btn').forEach(b => {
-      b.classList.toggle('active', b.getAttribute('data-size') === currentMapSize);
-    });
+      ? tr.statusLive(activeNetwork.lines.length, activeNetwork.stations.length, szText)
+      : tr.statusDemo(activeNetwork.lines.length, activeNetwork.stations.length, szText);
 
     const vp = modal.querySelector('#v34-studio-viewport');
     vp.style.background = style.seaBg;
@@ -1485,16 +1716,12 @@
     if (emptyEl) {
       emptyEl.classList.toggle('show', !!activeNetwork.isEmpty);
       if (activeNetwork.isEmpty) {
-        const parts = [];
-        if (activeNetwork.builtTrackCount > 0) {
-          parts.push(`偵測到已鋪設 ${activeNetwork.builtTrackCount} 段路軌`);
-        }
-        if (activeNetwork.idleLineCount > 0) {
-          parts.push(`${activeNetwork.idleLineCount} 條路線暫無列車通行`);
-        }
-        const prefix = parts.length ? parts.join('、') + '。' : '';
+        const et = modal.querySelector('.v34-empty-title');
+        const eb = modal.querySelector('#v34-empty-demo-btn');
+        if (et) et.textContent = tr.emptyTitle;
+        if (eb) eb.textContent = tr.emptyBtn;
         modal.querySelector('#v34-empty-desc').textContent =
-          prefix + '為貼近真實營運狀態，只有已開通並有列車實際行駛的路線（連同其真實名稱）才會顯示於路線圖上。';
+          tr.emptyDesc(activeNetwork.builtTrackCount, activeNetwork.idleLineCount);
       }
     }
 
@@ -1505,22 +1732,29 @@
     if (!station) return;
 
     const names = getStationNames(station.name);
-    modal.querySelector('#v34-drawer-title').textContent = `🎨 ${names.zh} 站名牌設計圖（${style.label}）`;
+    const pair = getMapLabelPair(names, currentStyle);
+    const dispName = pair.primary;
+    modal.querySelector('#v34-drawer-title').textContent = tr.drawerTitle(dispName, tr.styleLabels[currentStyle] || style.label);
 
     const cv = modal.querySelector('#v34-sign-canvas');
     renderNameplateCanvas(cv, station, activeNetwork, currentStyle, customColorOverride);
 
     const conn = activeNetwork.lines.filter(ln => ln.stops.includes(station.id));
+    const metaNameVal = pair.secondary ? `${pair.primary} · ${pair.secondary}` : pair.primary;
     modal.querySelector('#v34-sign-meta').innerHTML = `
       <div class="v34-meta-card">
-        <div class="v34-meta-label">車站名稱</div>
-        <div class="v34-meta-val">${names.zh} · ${names.en}</div>
+        <div class="v34-meta-label">${tr.metaStation}</div>
+        <div class="v34-meta-val">${metaNameVal}</div>
       </div>
       <div class="v34-meta-card">
-        <div class="v34-meta-label">途經路線 (${conn.length})</div>
-        <div class="v34-meta-val">${conn.map(l => l.name).join(' · ') || '樞紐車站'}</div>
+        <div class="v34-meta-label">${tr.metaLines(conn.length)}</div>
+        <div class="v34-meta-val">${conn.map(l => l.name).join(' · ') || tr.metaHub}</div>
       </div>
     `;
+    const cLbl = modal.querySelector('.v34-ctrl-row span');
+    if (cLbl) cLbl.textContent = tr.colorLabel;
+    modal.querySelector('#v34-download-png').textContent = tr.downloadBtn;
+    modal.querySelector('#v34-next-station').textContent = tr.nextBtn;
 
     const swRow = modal.querySelector('#v34-swatch-row');
     swRow.innerHTML = '';
@@ -1537,7 +1771,7 @@
       swRow.appendChild(sw);
     });
 
-    modal.querySelector('#v34-style-note').textContent = `${style.fullName} — ${style.note}`;
+    modal.querySelector('#v34-style-note').textContent = `${tr.styleFullNames[currentStyle] || style.fullName} — ${tr.styleNotes[currentStyle] || style.note}`;
   }
 
   function openTransitStudio(styleId) {
@@ -1575,10 +1809,28 @@
     })
   };
 
+  function syncHUDLanguage() {
+    const tr = T();
+    const hb = document.getElementById('v34-hdr-metro-btn');
+    if (hb) { hb.textContent = tr.hdrMetro; hb.title = tr.hdrMetroTitle; }
+    const mb = document.getElementById('v34-more-btn');
+    if (mb) { mb.textContent = tr.moreBtn; mb.title = tr.moreTitle; }
+    const ma = document.getElementById('v34-m-all');
+    if (ma) { ma.textContent = tr.miniAll; ma.title = tr.miniAll; }
+    const mm = document.getElementById('v34-m-metro');
+    if (mm) { mm.textContent = tr.miniMap; mm.title = tr.hdrMetroTitle; }
+    const modal = document.getElementById('v34-transit-modal');
+    if (modal && modal.classList.contains('open')) refreshStudioView(false);
+  }
+
   function bootV34() {
     setupCleanSpatialHUD();
+    syncHUDLanguage();
     setTimeout(tuckSecondaryDockButtons, 1500);
     setTimeout(tuckSecondaryDockButtons, 3200);
+    try {
+      new MutationObserver(syncHUDLanguage).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    } catch (e) {}
   }
 
   if (document.readyState === 'loading') {
