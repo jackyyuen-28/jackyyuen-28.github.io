@@ -44,14 +44,14 @@
       fullName: '香港港鐵 MTR 世界路網圖',
       badgeShape: 'bar',
       lightLegend: true,
-      seaBg: '#dceefa',
+      seaBg: '#cbe7f8',
       landFill: '#ffffff',
-      landStroke: '#b2d4ec',
+      landStroke: '#8ec2e6',
       halo: '#ffffff',
       textColor: '#0f172a',
       subTextColor: '#475569',
-      lineWidth: 5.4,
-      note: '參考港鐵路線圖：清爽維港淺藍海域配純白陸地、白底黑邊膠囊轉乘站、宋體中文與無襯線英文，點擊車站可生成馬賽克瓷磚名牌。',
+      lineWidth: 7.4,
+      note: '參考港鐵路線圖：維港淺藍海域、純白陸地、圓角粗軌與黑邊白色膠囊轉乘站、終點彩色路線牌與宋體中文＋英文站名。',
       palette: ['#C8102E', '#0075C2', '#009E49', '#F7941D', '#7E3F98', '#0097A7', '#8D5B2B', '#E5007E']
     },
     tokyo: {
@@ -60,14 +60,14 @@
       fullName: '東京 JR 東日本／東京メトロ路網圖',
       badgeShape: 'square',
       lightLegend: true,
-      seaBg: '#e4eff9',
+      seaBg: '#dcecf9',
       landFill: '#f9fafb',
-      landStroke: '#cbd5e1',
+      landStroke: '#b8cadb',
       halo: '#f9fafb',
       textColor: '#111827',
       subTextColor: '#4b5563',
-      lineWidth: 5.2,
-      note: '參考 JR 東日本與東京メトロ：精準雙邊包線、四位數車站編號方框（如 JY01 / G09）、純白琺瑯站名標配雙色帶與左右鄰站箭頭。',
+      lineWidth: 8.2,
+      note: '參考 JR 東日本與新幹線路網：經典白芯鐵道雙軌線條、白底黑框大樞紐站名框、車站編號方框，以及正確日文、假名與羅馬字。',
       palette: ['#80C241', '#FF9500', '#F62E36', '#009BBF', '#00A650', '#9B7CB6', '#0079C2', '#E5007F']
     },
     paris: {
@@ -76,14 +76,14 @@
       fullName: '巴黎 RATP 地鐵與 RER 世界路網圖',
       badgeShape: 'circle',
       lightLegend: true,
-      seaBg: '#dcebf5',
-      landFill: '#fdfbf4',
-      landStroke: '#cbd5e1',
-      halo: '#fdfbf4',
+      seaBg: '#cfe2f0',
+      landFill: '#f8f4e8',
+      landStroke: '#b7c7d6',
+      halo: '#f8f4e8',
       textColor: '#002664',
-      subTextColor: '#475569',
-      lineWidth: 5.0,
-      note: '參考巴黎 RATP 奶油白陸地與柔藍水域、圓形地鐵數字徽章與 RER 幹線、斜角白瓷磚牆（Carreau Métro）配深藍琺瑯雙白邊站牌。',
+      subTextColor: '#425b84',
+      lineWidth: 6.4,
+      note: '參考巴黎 RATP 奶油象牙底圖、塞納藍水域、深海藍 Parisine 字體、終點與沿線圓形路線徽章，以及正確法文＋英文站名。',
       palette: ['#003CA6', '#FFCD00', '#00814F', '#CF009E', '#E3051C', '#62259D', '#FA9E0D', '#6ECA97']
     },
     london: {
@@ -92,14 +92,14 @@
       fullName: '倫敦地鐵 TfL 世界路網圖',
       badgeShape: 'bar',
       lightLegend: true,
-      seaBg: '#d8ebf7',
-      landFill: '#fbf8ef',
-      landStroke: '#c7d7e4',
-      halo: '#fbf8ef',
+      seaBg: '#cce4f4',
+      landFill: '#fbf9f2',
+      landStroke: '#b7cde0',
+      halo: '#fbf9f2',
       textColor: '#0019A8',
-      subTextColor: '#334155',
-      lineWidth: 5.2,
-      note: '致敬 Harry Beck 倫敦地鐵：象牙白紙面與淡藍海域、普通站短刻度與轉乘白芯黑圈、經典紅圈藍橫條 TfL Roundel 站牌。',
+      subTextColor: '#3b4f8c',
+      lineWidth: 6.8,
+      note: '致敬 Harry Beck 倫敦地鐵圖：45°／90° 八方向折線走線、經典垂直站點短刻度與白芯黑圈轉乘站、TfL Roundel 徽章與純英文標註。',
       palette: ['#DC241F', '#0019A8', '#00782A', '#FFD300', '#9B0056', '#0098D4', '#E32017', '#894E24']
     },
     nyc: {
@@ -108,14 +108,14 @@
       fullName: '紐約地鐵 MTA Vignelli 世界路網圖',
       badgeShape: 'circle',
       lightLegend: false,
-      seaBg: '#0d131f',
-      landFill: '#1b2434',
-      landStroke: '#2e3c54',
-      halo: '#1b2434',
+      seaBg: '#0b101b',
+      landFill: '#171f2e',
+      landStroke: '#2d3b54',
+      halo: '#171f2e',
       textColor: '#f8fafc',
       subTextColor: '#94a3b8',
-      lineWidth: 5.2,
-      note: '參考 Massimo Vignelli 經典 MTA 系統：深色高對比陸海底圖、高飽和圓形字母／數字路線徽章，以及黑底白橫線 Helvetica 站牌。',
+      lineWidth: 7.2,
+      note: '參考 Massimo Vignelli 經典 MTA 現代主義設計：深色高對比底圖、粗圓點快慢車分級（白芯快車／實心慢車）、高飽和圓形字母徽章與純英文 Helvetica 標註。',
       palette: ['#0039A6', '#EE352E', '#00933C', '#FF6319', '#FCCC0A', '#B933AD', '#6CBE45', '#996633']
     }
   };
@@ -160,8 +160,8 @@
       studioSub: '真實大陸底圖・點路線聚焦・點擊任一車站滑出零變形名牌',
       switchDemo: '切換：世界示範幹線',
       switchLive: '切換：我的營運路網',
-      statusLive: (l, s, sz) => `我的營運路網 · ${l} 條通車路線 · ${s} 座車站 · ${sz}`,
-      statusDemo: (l, s, sz) => `世界示範幹線 · ${l} 條路線 · ${s} 座車站 · ${sz}`,
+      statusLive: (l, s, sz) => `V36 · 我的營運路網 · ${l} 條通車路線 · ${s} 座車站 · ${sz}`,
+      statusDemo: (l, s, sz) => `V36 · 世界示範幹線 · ${l} 條路線 · ${s} 座車站 · ${sz}`,
       legendTitle: (n) => `🚆 路線圖例（${n} 條路線）`,
       legendClear: '顯示全部',
       legendEmpty: '目前沒有列車通行的營運路線。',
@@ -231,8 +231,8 @@
       studioSub: 'Geographic world base · Click a line to focus · Click any station for its nameplate',
       switchDemo: 'Switch: World Demo',
       switchLive: 'Switch: My Active Network',
-      statusLive: (l, s, sz) => `My Active Network · ${l} active lines · ${s} stations · ${sz}`,
-      statusDemo: (l, s, sz) => `World Demo Network · ${l} lines · ${s} stations · ${sz}`,
+      statusLive: (l, s, sz) => `V36 · My Active Network · ${l} active lines · ${s} stations · ${sz}`,
+      statusDemo: (l, s, sz) => `V36 · World Demo Network · ${l} lines · ${s} stations · ${sz}`,
       legendTitle: (n) => `🚆 Route Directory (${n})`,
       legendClear: 'Show All',
       legendEmpty: 'No operating lines with running trains yet.',
@@ -786,14 +786,86 @@
     });
     svg += `</g>`;
 
-    // Subtle Map Title Watermark (Top-Right)
+    // 2B. Style-Authentic Map Title Cartouche (Top-Right)
     const wmTitle = T().styleFullNames[styleId] || style.fullName;
-    svg += `<text x="${W - 30}" y="44" text-anchor="end" font-size="20" font-weight="900" fill="${style.textColor}" opacity="0.16" font-family="'Noto Sans TC',Inter,sans-serif">${wmTitle}</text>`;
+    if (styleId === 'london') {
+      // Classic TfL Red-Circle Blue-Bar Roundel Emblem + Johnston Title
+      const rx = W - 64, ry = 50;
+      svg += `<g opacity="0.92">`;
+      svg += `<circle cx="${rx}" cy="${ry}" r="20" fill="none" stroke="#DC241F" stroke-width="7.5" />`;
+      svg += `<rect x="${rx - 28}" y="${ry - 6.5}" width="56" height="13" rx="2" fill="#0019A8" />`;
+      svg += `<text x="${rx}" y="${ry + 3}" text-anchor="middle" font-size="7.5" font-weight="900" fill="#ffffff" font-family="'Gill Sans',Inter,sans-serif" letter-spacing="0.8">UNDERGROUND</text>`;
+      svg += `<text x="${rx - 38}" y="${ry + 6}" text-anchor="end" font-size="18" font-weight="800" fill="#0019A8" opacity="0.72" font-family="'Gill Sans',Inter,sans-serif">${wmTitle}</text>`;
+      svg += `</g>`;
+    } else if (styleId === 'nyc') {
+      // Massimo Vignelli Black-Bar White-Rule Modernist Title Block
+      svg += `<g opacity="0.94">`;
+      svg += `<rect x="${W - 390}" y="20" width="366" height="50" rx="4" fill="#05070c" stroke="#334155" stroke-width="1.2" />`;
+      svg += `<rect x="${W - 376}" y="30" width="338" height="2.2" fill="#ffffff" />`;
+      svg += `<text x="${W - 376}" y="54" font-size="16" font-weight="900" fill="#ffffff" font-family="'Helvetica Neue',Inter,Arial,sans-serif" letter-spacing="0.4">NEW YORK CITY SUBWAY · MTA</text>`;
+      svg += `</g>`;
+    } else if (styleId === 'paris') {
+      // Parisian RATP Navy Double-Bordered Cartouche
+      svg += `<g opacity="0.92">`;
+      svg += `<rect x="${W - 340}" y="22" width="316" height="42" rx="6" fill="#002664" />`;
+      svg += `<rect x="${W - 335}" y="27" width="306" height="32" rx="3" fill="none" stroke="#ffffff" stroke-width="1.6" />`;
+      svg += `<text x="${W - 182}" y="48" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff" font-family="Inter,sans-serif" letter-spacing="1.2">RATP · MÉTRO &amp; RER</text>`;
+      svg += `</g>`;
+    } else if (styleId === 'tokyo') {
+      // JR East / Tokyo Metro Green-Bar Crisp Header Badge
+      svg += `<g opacity="0.92">`;
+      svg += `<rect x="${W - 340}" y="22" width="316" height="40" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" />`;
+      svg += `<rect x="${W - 340}" y="55" width="316" height="7" rx="2" fill="#80C241" />`;
+      svg += `<text x="${W - 182}" y="45" text-anchor="middle" font-size="14.5" font-weight="900" fill="#0f172a" font-family="'Noto Sans JP',Inter,sans-serif">${wmTitle}</text>`;
+      svg += `</g>`;
+    } else {
+      // Hong Kong MTR Clean Rounded White Pill Cartouche with Red Accent
+      svg += `<g opacity="0.92">`;
+      svg += `<rect x="${W - 330}" y="22" width="306" height="40" rx="20" fill="#ffffff" stroke="#C8102E" stroke-width="2.4" />`;
+      svg += `<text x="${W - 177}" y="47" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a" font-family="'Songti TC','Noto Serif TC',serif">${wmTitle}</text>`;
+      svg += `</g>`;
+    }
 
-    // 3. Clean Direct Single-Line Transit Tracks (Zero Bizarre Detours!)
+    // Helper: Detour-free Harry Beck 45-degree / 90-degree Octilinear Segment (for London Tube & MTR feel)
+    function buildSegmentPath(x1, y1, x2, y2, octilinear) {
+      if (!octilinear) {
+        return `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+      }
+      const dx = x2 - x1, dy = y2 - y1;
+      const adx = Math.abs(dx), ady = Math.abs(dy);
+      if (adx < 12 || ady < 12 || Math.abs(adx - ady) < 12) {
+        return `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+      }
+      const sx = dx >= 0 ? 1 : -1;
+      const sy = dy >= 0 ? 1 : -1;
+      const diag = Math.min(adx, ady);
+      // Midpoint elbow strictly inside bounding box (straight along longer axis, then 45° diagonal)
+      let mx, my;
+      if (adx > ady) {
+        mx = x2 - sx * diag;
+        my = y1;
+      } else {
+        mx = x1;
+        my = y2 - sy * diag;
+      }
+      const len1 = Math.hypot(mx - x1, my - y1);
+      const len2 = Math.hypot(x2 - mx, y2 - my);
+      const r = Math.min(20, len1 * 0.42, len2 * 0.42);
+      const p1x = mx - ((mx - x1) / len1) * r;
+      const p1y = my - ((my - y1) / len1) * r;
+      const p2x = mx + ((x2 - mx) / len2) * r;
+      const p2y = my + ((y2 - my) / len2) * r;
+      return `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${p1x.toFixed(1)} ${p1y.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${p2x.toFixed(1)} ${p2y.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+    }
+
+    // 3. Style-Authentic Transit Tracks
     const lw = style.lineWidth;
+    const useOctilinear = (styleId === 'london' || styleId === 'mtr');
+    const lineBadgesSvg = [];
+
     net.lines.forEach((ln, li) => {
       const col = ln.color || style.palette[li % style.palette.length];
+      const fg = (col === '#FCCC0A' || col === '#FFD300' || col === '#FFCD00') ? '#0f172a' : '#ffffff';
       const isDim = highlightedLineId && highlightedLineId !== ln.id;
       const opacity = isDim ? 0.16 : 1;
 
@@ -810,7 +882,7 @@
 
         let oxSeg = 0, oySeg = 0;
         if (total > 1) {
-          const shift = (slot - (total - 1) / 2) * (lw + 2.5);
+          const shift = (slot - (total - 1) / 2) * (lw + 2.8);
           const dx = b.x - a.x, dy = b.y - a.y;
           const len = Math.hypot(dx, dy) || 1;
           oxSeg = (-dy / len) * shift;
@@ -819,14 +891,66 @@
 
         const x1 = a.x + oxSeg, y1 = a.y + oySeg;
         const x2 = b.x + oxSeg, y2 = b.y + oySeg;
-        const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+        const d = buildSegmentPath(x1, y1, x2, y2, useOctilinear);
 
-        // Crisp casing + vibrant transit line
-        svg += `<path d="${d}" fill="none" stroke="${style.halo}" stroke-width="${lw + 3.5}" stroke-linecap="round" />`;
-        svg += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${lw}" stroke-linecap="round" />`;
+        // Crisp outer casing + authentic transit line stroke
+        svg += `<path d="${d}" fill="none" stroke="${style.halo}" stroke-width="${lw + 3.8}" stroke-linecap="round" stroke-linejoin="round" />`;
+        svg += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${lw}" stroke-linecap="round" stroke-linejoin="round" />`;
+
+        // TOKYO JR SIGNATURE: crisp Shinkansen / JR East white inner rail stripe!
+        if (styleId === 'tokyo') {
+          svg += `<path d="${d}" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-dasharray="10 7" stroke-linecap="butt" opacity="0.92" />`;
+        }
+        // PARIS RER SIGNATURE: subtle white inner core line on trunk segments
+        if (styleId === 'paris' && ln.stops.length >= 4) {
+          svg += `<path d="${d}" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.4" stroke-linecap="round" />`;
+        }
+
+        // Inline Route Bullet Medallion on long segments for NYC & Paris!
+        const segLen = Math.hypot(x2 - x1, y2 - y1);
+        if ((styleId === 'nyc' || styleId === 'paris') && segLen > 120 && i === Math.floor((ln.stops.length - 1) / 2)) {
+          const bx = (x1 + x2) / 2, by = (y1 + y2) / 2;
+          const bTxt = styleId === 'nyc' ? (ln.nyc || String(li + 1)) : (ln.paris || String(li + 1));
+          lineBadgesSvg.push(
+            `<g opacity="${opacity}">` +
+            `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="10.5" fill="${col}" stroke="${styleId === 'nyc' ? '#0b101b' : '#ffffff'}" stroke-width="2.2" />` +
+            `<text x="${bx.toFixed(1)}" y="${(by + 3.8).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="900" fill="${fg}" font-family="'Helvetica Neue',Inter,sans-serif">${bTxt}</text>` +
+            `</g>`
+          );
+        }
       }
       svg += `</g>`;
+
+      // Terminus Line-Name Pill for MTR & Terminus Round Bullets for NYC/Paris
+      const startSt = stMap.get(ln.stops[0]);
+      const endSt = stMap.get(ln.stops[ln.stops.length - 1]);
+      if (styleId === 'mtr' && endSt) {
+        const pillTxt = ln.name.length > 10 ? ln.name.slice(0, 10) : ln.name;
+        const pw = Math.max(54, pillTxt.length * 10.5 + 16);
+        const px = Math.min(W - pw - 16, endSt.x + 18);
+        const py = Math.max(24, endSt.y - 28);
+        lineBadgesSvg.push(
+          `<g opacity="${opacity}">` +
+          `<rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${pw.toFixed(1)}" height="19" rx="9.5" fill="${col}" stroke="#ffffff" stroke-width="1.8" />` +
+          `<text x="${(px + pw / 2).toFixed(1)}" y="${(py + 13).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="${fg}" font-family="'Noto Sans TC',Inter,sans-serif">${pillTxt}</text>` +
+          `</g>`
+        );
+      } else if ((styleId === 'nyc' || styleId === 'paris') && startSt && endSt) {
+        const bTxt = styleId === 'nyc' ? (ln.nyc || String(li + 1)) : (ln.paris || String(li + 1));
+        [startSt, endSt].forEach(ts => {
+          const bx = ts.x + 15, by = ts.y - 15;
+          lineBadgesSvg.push(
+            `<g opacity="${opacity}">` +
+            `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="9.5" fill="${col}" stroke="${styleId === 'nyc' ? '#0b101b' : '#ffffff'}" stroke-width="2" />` +
+            `<text x="${bx.toFixed(1)}" y="${(by + 3.5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="900" fill="${fg}" font-family="'Helvetica Neue',Inter,sans-serif">${bTxt}</text>` +
+            `</g>`
+          );
+        });
+      }
     });
+    if (lineBadgesSvg.length) {
+      svg += `<g id="v36-line-badges">${lineBadgesSvg.join('')}</g>`;
+    }
 
     // Reserve station node boxes so labels NEVER overlap station icons
     const placedBoxes = [];
@@ -862,27 +986,42 @@
 
       if (styleId === 'mtr') {
         if (isInterchange) {
-          svg += `<rect x="${(s.x - 11).toFixed(1)}" y="${(s.y - 6.5).toFixed(1)}" width="22" height="13" rx="6.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.6" />`;
+          // Iconic MTR thick black-bordered white capsule interchange
+          svg += `<rect x="${(s.x - 13).toFixed(1)}" y="${(s.y - 7.5).toFixed(1)}" width="26" height="15" rx="7.5" fill="#ffffff" stroke="#0f172a" stroke-width="3.2" />`;
         } else {
-          svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="5.5" fill="#ffffff" stroke="${primaryColor}" stroke-width="2.8" />`;
+          svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="6" fill="#ffffff" stroke="${primaryColor}" stroke-width="3.2" />`;
         }
       } else if (styleId === 'tokyo') {
-        const stCode = `${(s.lines[0] && s.lines[0].code ? s.lines[0].code.slice(0, 2) : 'JY')}${String((hashStr(sid) % 25) + 1).padStart(2, '0')}`;
-        svg += `<rect x="${(s.x - 12).toFixed(1)}" y="${(s.y - 7.5).toFixed(1)}" width="24" height="15" rx="3.5" fill="#ffffff" stroke="${isInterchange ? '#0f172a' : primaryColor}" stroke-width="2.4" />`;
-        svg += `<text x="${s.x.toFixed(1)}" y="${(s.y + 2.6).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="900" fill="#0f172a" font-family="Inter,sans-serif">${stCode}</text>`;
+        // Iconic JR East / Tokyo Metro station code badge (colored top strip + bold number)
+        const rawCode = (s.lines[0] && s.lines[0].code) ? s.lines[0].code.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase() : '';
+        const stPrefix = rawCode.length >= 2 ? rawCode : 'JY';
+        const stNum = String((hashStr(sid) % 25) + 1).padStart(2, '0');
+        svg += `<rect x="${(s.x - 13).toFixed(1)}" y="${(s.y - 9).toFixed(1)}" width="26" height="18" rx="3.5" fill="#ffffff" stroke="${isInterchange ? '#0f172a' : primaryColor}" stroke-width="2.5" />`;
+        svg += `<rect x="${(s.x - 12).toFixed(1)}" y="${(s.y - 8).toFixed(1)}" width="24" height="6.5" rx="2" fill="${primaryColor}" />`;
+        svg += `<text x="${s.x.toFixed(1)}" y="${(s.y - 2.6).toFixed(1)}" text-anchor="middle" font-size="5.6" font-weight="900" fill="#ffffff" font-family="Inter,sans-serif">${stPrefix}</text>`;
+        svg += `<text x="${s.x.toFixed(1)}" y="${(s.y + 6.4).toFixed(1)}" text-anchor="middle" font-size="8.2" font-weight="900" fill="#0f172a" font-family="Inter,sans-serif">${stNum}</text>`;
       } else if (styleId === 'paris') {
-        svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${isInterchange ? 8 : 5.2}" fill="#ffffff" stroke="${isInterchange ? '#003CA6' : primaryColor}" stroke-width="2.6" />`;
-        if (isInterchange) svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="3" fill="#003CA6" />`;
-      } else if (styleId === 'london') {
+        // Iconic Paris RATP navy-ringed interchange vs crisp colored metro dot
         if (isInterchange) {
-          svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="7.5" fill="#ffffff" stroke="#111827" stroke-width="2.8" />`;
+          svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="9" fill="#ffffff" stroke="#002664" stroke-width="3.4" />`;
+          svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="3.4" fill="#002664" />`;
         } else {
-          svg += `<line x1="${s.x.toFixed(1)}" y1="${(s.y - 7).toFixed(1)}" x2="${s.x.toFixed(1)}" y2="${(s.y + 7).toFixed(1)}" stroke="${primaryColor}" stroke-width="3.6" stroke-linecap="round" />`;
-          svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="2.6" fill="${primaryColor}" />`;
+          svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="5.5" fill="#ffffff" stroke="${primaryColor}" stroke-width="3" />`;
+        }
+      } else if (styleId === 'london') {
+        // Iconic Harry Beck white-core black interchange ring vs perpendicular colored tick
+        if (isInterchange) {
+          svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="8.5" fill="#ffffff" stroke="#111827" stroke-width="3.4" />`;
+        } else {
+          svg += `<line x1="${s.x.toFixed(1)}" y1="${(s.y - 8.5).toFixed(1)}" x2="${s.x.toFixed(1)}" y2="${(s.y + 8.5).toFixed(1)}" stroke="${primaryColor}" stroke-width="4.2" stroke-linecap="butt" />`;
         }
       } else {
-        svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${isInterchange ? 7.5 : 5.5}" fill="#ffffff" stroke="#000000" stroke-width="2.4" />`;
-        if (isInterchange) svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="2.6" fill="#000000" />`;
+        // Iconic NYC MTA Express (white-filled) vs Local (solid black-filled) stops
+        if (isInterchange) {
+          svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="8.5" fill="#ffffff" stroke="#05070c" stroke-width="3" />`;
+        } else {
+          svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="5.5" fill="#05070c" stroke="#ffffff" stroke-width="2.4" />`;
+        }
       }
 
       // Sleek, refined compact typography tailored to each transit system's script
