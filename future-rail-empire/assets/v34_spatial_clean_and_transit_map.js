@@ -401,7 +401,19 @@
 
   function buildNetworkData(mode) {
     if (mode === 'demo') {
-      return { source: 'demo', ...DEMO_NETWORK, isEmpty: false };
+      const demoStocks = ['cr400af', 'n700s', 'ice4', 'tgv_m', 'cr450'];
+      return {
+        source: 'demo',
+        stations: DEMO_NETWORK.stations,
+        lines: DEMO_NETWORK.lines.map((l, di) => ({
+          ...l,
+          trainCount: l.trainCount || 3,
+          stockId: l.stockId || demoStocks[di % demoStocks.length],
+          serviceType: l.serviceType || 'express',
+          color: (window.V39_BROCHURE && window.V39_BROCHURE.getLineColor) ? window.V39_BROCHURE.getLineColor(l.id, l.color) : l.color
+        })),
+        isEmpty: false
+      };
     }
 
     const st = getGameState();
@@ -438,6 +450,9 @@
         }
         stops.forEach(id => usedIds.add(id));
         const realName = (ln.name && String(ln.name).trim()) ? String(ln.name).trim() : `路線 ${idx + 1}`;
+        const baseCol = ln.color || defaultColors[linesOut.length % defaultColors.length];
+        const finalCol = (window.V39_BROCHURE && typeof window.V39_BROCHURE.getLineColor === 'function')
+          ? window.V39_BROCHURE.getLineColor(ln.id || `L${idx + 1}`, baseCol) : baseCol;
         linesOut.push({
           id: ln.id || `L${idx + 1}`,
           code: (ln.code || realName.slice(0, 2) || `L${idx + 1}`).slice(0, 3).toUpperCase(),
@@ -445,7 +460,9 @@
           paris: String(linesOut.length + 1),
           name: realName,
           trainCount,
-          color: ln.color || defaultColors[linesOut.length % defaultColors.length],
+          stockId: ln.stockId || 'cr400af',
+          serviceType: ln.serviceType || 'express',
+          color: finalCol,
           stops
         });
       });
@@ -1749,13 +1766,38 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'v34-legend-item' + (highlightedLineId === ln.id ? ' active' : '');
+      const brochureLbl = isEnglishUI() ? '📄 Leaflet' : '📄 單張';
+      const colorTip = isEnglishUI() ? 'Pick custom line color' : '自訂此路線顏色';
       btn.innerHTML = `
         ${badgeHtml}
         <div class="v34-legend-info">
           <div class="v34-legend-name">${ln.name}</div>
           <div class="v34-legend-route">${termini}</div>
         </div>
+        <div class="v39-legend-tools">
+          <label class="v39-color-wrap" style="background:${col}" title="${colorTip}">
+            <input type="color" class="v39-color-input" value="${col}">
+          </label>
+          <button type="button" class="v39-brochure-btn">${brochureLbl}</button>
+        </div>
       `;
+      const colWrap = btn.querySelector('.v39-color-wrap');
+      const colInput = btn.querySelector('.v39-color-input');
+      const broBtn = btn.querySelector('.v39-brochure-btn');
+      if (colWrap) colWrap.addEventListener('click', (ev) => ev.stopPropagation());
+      if (colInput) {
+        colInput.addEventListener('click', (ev) => ev.stopPropagation());
+        colInput.addEventListener('input', (ev) => {
+          ev.stopPropagation();
+          if (window.V39_BROCHURE) window.V39_BROCHURE.setLineColor(ln.id, ev.target.value);
+        });
+      }
+      if (broBtn) {
+        broBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          if (window.V39_BROCHURE) window.V39_BROCHURE.openBrochure(ln, net, style.id);
+        });
+      }
       btn.addEventListener('click', () => {
         highlightedLineId = (highlightedLineId === ln.id) ? null : ln.id;
         refreshStudioView(false);
@@ -1933,6 +1975,8 @@
 
   window.V34_STUDIO = {
     open: openTransitStudio,
+    refresh: () => refreshStudioView(false),
+    getStationLabelPair: (rawName, sid) => getMapLabelPair(getStationNames(rawName), sid || currentStyle),
     close: closeTransitStudio,
     setStyle,
     setMapSize,
