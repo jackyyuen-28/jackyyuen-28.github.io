@@ -5,9 +5,9 @@
 const LabBlood = (() => {
   const BLOOD_SAMPLES = [
     { id: 'scene', name: '現場木箱血跡', nameEn: 'Scene Blood', sub: 'Crime Scene', hasA: true, hasB: true, hasD: true, type: 'AB⁺' },
-    { id: 'kenji', name: '倉管員 健司', nameEn: 'Kenji', sub: 'Claims O⁺', hasA: false, hasB: false, hasD: true, type: 'O⁺' },
-    { id: 'mika', name: '報關員 美佳', nameEn: 'Mika', sub: 'Claims A⁻', hasA: true, hasB: false, hasD: false, type: 'A⁻' },
-    { id: 'ryu', name: '搬運工 龍二', nameEn: 'Ryu', sub: 'Claims Type O!', hasA: true, hasB: true, hasD: true, type: 'AB⁺' }
+    { id: 'kenji', name: '倉管員 健司', nameEn: 'Kenji', sub: 'Suspect A (聲稱 O⁺)', hasA: false, hasB: false, hasD: true, type: 'O⁺' },
+    { id: 'mika', name: '報關員 美佳', nameEn: 'Mika', sub: 'Suspect B (聲稱 A⁻)', hasA: true, hasB: false, hasD: false, type: 'A⁻' },
+    { id: 'ryu', name: '搬運工 龍二', nameEn: 'Ryu', sub: 'Suspect C (聲稱 O 型)', hasA: true, hasB: true, hasD: true, type: 'AB⁺' }
   ];
 
   let activeSampleId = 'scene';
@@ -113,6 +113,9 @@ const LabBlood = (() => {
               <button id="btn-anti-b" class="p-2.5 rounded-xl border text-center transition-all ${slide.antiB ? 'bg-amber-500/25 border-amber-400 text-amber-200' : 'bg-slate-900 border-slate-700 hover:border-amber-400 text-slate-200'}"><div class="text-xs font-bold">Anti-B</div><div class="text-[9px] text-amber-300">${slide.antiB ? '✓' : 'Yellow'}</div></button>
               <button id="btn-anti-d" class="p-2.5 rounded-xl border text-center transition-all ${slide.antiD ? 'bg-slate-600/40 border-slate-300 text-white' : 'bg-slate-900 border-slate-700 hover:border-slate-300 text-slate-200'}"><div class="text-xs font-bold">Anti-D</div><div class="text-[9px] text-slate-300">${slide.antiD ? '✓' : 'Rh'}</div></button>
             </div>
+            <button id="btn-all-sera" class="w-full py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-400/40 text-indigo-200 font-bold text-[11px] transition-all">
+              ⚡ ${I18n.t('一鍵滴加全部三種血清', 'Add All 3 Antisera')}
+            </button>
             <button id="btn-stir-blood" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-bold text-xs shadow-lg">
               🔄 ${I18n.t('攪拌並判讀凝集反應', 'Mix & Read Agglutination')}
             </button>
@@ -194,6 +197,11 @@ const LabBlood = (() => {
     container.querySelector('#btn-anti-a').addEventListener('click', () => { slide.antiA = true; SoundFX.pipette(); render(); });
     container.querySelector('#btn-anti-b').addEventListener('click', () => { slide.antiB = true; SoundFX.pipette(); render(); });
     container.querySelector('#btn-anti-d').addEventListener('click', () => { slide.antiD = true; SoundFX.pipette(); render(); });
+    container.querySelector('#btn-all-sera').addEventListener('click', () => {
+      slide.antiA = true; slide.antiB = true; slide.antiD = true;
+      SoundFX.pipette();
+      render();
+    });
     container.querySelector('#btn-stir-blood').addEventListener('click', stirAndObserve);
     container.querySelector('#btn-blood-verify').addEventListener('click', verifyAndProceed);
   }

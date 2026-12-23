@@ -13,9 +13,9 @@ const LabGel = (() => {
   ];
 
   let pcrDone = false;
-  let pcrTemps = { denat: 95, anneal: 58, ext: 72 };
+  let pcrTemps = { denat: 70, anneal: 45, ext: 60 };
   let loadedLanes = new Set();
-  let polarity = 'correct';
+  let polarity = null;
   let gelRunState = 'idle';
   let uvOn = false;
   let selectedLane = null;
@@ -26,9 +26,9 @@ const LabGel = (() => {
     container = containerEl;
     onLabComplete = callbacks.onLabComplete;
     pcrDone = false;
-    pcrTemps = { denat: 95, anneal: 58, ext: 72 };
+    pcrTemps = { denat: 70, anneal: 45, ext: 60 };
     loadedLanes = new Set();
-    polarity = 'correct';
+    polarity = null;
     gelRunState = 'idle';
     uvOn = false;
     selectedLane = null;
@@ -77,6 +77,11 @@ const LabGel = (() => {
     if (!loadedLanes.has('ladder') || !loadedLanes.has('sample_x') || loadedLanes.size < 5) {
       SoundFX.error();
       App.showToast(I18n.t('請至少點樣 DNA Ladder、現場血跡 X 及嫌疑人 DNA 樣本！', 'Load Ladder, Sample X, and suspect DNA lanes first!'), 'warning');
+      return;
+    }
+    if (!polarity) {
+      SoundFX.error();
+      App.showToast(I18n.t('請先選擇電泳槽電極方向！', 'Please select electrode polarity first!'), 'warning');
       return;
     }
     if (polarity === 'reversed') {

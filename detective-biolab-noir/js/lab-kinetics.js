@@ -95,10 +95,10 @@ const LabKinetics = (() => {
             <h3 class="text-xs font-tech tracking-widest uppercase text-sky-400 font-bold">STEP 1 // ${I18n.t('酵素動力學掃描', 'Kinetic Spectrophotometry')}</h3>
             <p class="text-[11px] text-slate-400 leading-relaxed">${I18n.t('於 [S] = 1–20 mM 量測 AChE 初速率 v₀：', 'Measure AChE initial velocity v₀ across [S] = 1–20 mM:')}</p>
             <button id="btn-scan-ctrl" class="w-full py-2.5 rounded-xl font-bold text-xs transition-all ${measuredCtrl ? 'bg-sky-500/20 border border-sky-400 text-sky-200' : 'bg-sky-500 hover:bg-sky-400 text-slate-950 shadow-lg'}">
-              ${measuredCtrl ? `✓ ${I18n.t('對照組完成 (Km = 2.0)', 'Control Done (Km = 2.0)')}` : `▶ ${I18n.t('掃描 1：正常 AChE 對照組', 'Scan 1: Normal AChE')}`}
+              ${measuredCtrl ? `✓ ${I18n.t('正常對照組已掃描', 'Control Scanned')}` : `▶ ${I18n.t('掃描 1：正常 AChE 對照組', 'Scan 1: Normal AChE')}`}
             </button>
             <button id="btn-scan-toxin" class="w-full py-2.5 rounded-xl font-bold text-xs transition-all ${measuredToxin ? 'bg-rose-500/20 border border-rose-400 text-rose-200' : 'bg-rose-600 hover:bg-rose-500 text-white shadow-lg'}">
-              ${measuredToxin ? `✓ ${I18n.t('+NOIR-OMEGA 完成 (Km\' = 8.0)', '+NOIR-OMEGA Done (Km\' = 8.0)')}` : `▶ ${I18n.t('掃描 2：加入 NOIR-OMEGA', 'Scan 2: +NOIR-OMEGA')}`}
+              ${measuredToxin ? `✓ ${I18n.t('+NOIR-OMEGA 組已掃描', '+NOIR-OMEGA Scanned')}` : `▶ ${I18n.t('掃描 2：加入 NOIR-OMEGA', 'Scan 2: +NOIR-OMEGA')}`}
             </button>
           </div>
 
@@ -131,8 +131,8 @@ const LabKinetics = (() => {
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center pt-1">
               <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800"><div class="text-[10px] text-slate-400">Ctrl Vmax</div><div class="text-sm font-mono-sci font-bold text-sky-300">${measuredCtrl ? '100 μmol/min' : '---'}</div></div>
               <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800"><div class="text-[10px] text-slate-400">Ctrl Km</div><div class="text-sm font-mono-sci font-bold text-sky-300">${measuredCtrl ? '2.0 mM' : '---'}</div></div>
-              <div class="p-2.5 rounded-xl bg-slate-950/80 border border-rose-500/30"><div class="text-[10px] text-rose-300">+Toxin Vmax</div><div class="text-sm font-mono-sci font-bold text-amber-300">${measuredToxin ? '100 (Same!)' : '---'}</div></div>
-              <div class="p-2.5 rounded-xl bg-slate-950/80 border border-rose-500/30"><div class="text-[10px] text-rose-300">+Toxin Km'</div><div class="text-sm font-mono-sci font-bold text-rose-400">${measuredToxin ? '8.0 mM (4x!)' : '---'}</div></div>
+              <div class="p-2.5 rounded-xl bg-slate-950/80 border border-rose-500/30"><div class="text-[10px] text-rose-300">+Toxin Vmax</div><div class="text-sm font-mono-sci font-bold text-amber-300">${measuredToxin ? '100 μmol/min' : '---'}</div></div>
+              <div class="p-2.5 rounded-xl bg-slate-950/80 border border-rose-500/30"><div class="text-[10px] text-rose-300">+Toxin Km'</div><div class="text-sm font-mono-sci font-bold text-rose-400">${measuredToxin ? '8.0 mM' : '---'}</div></div>
             </div>
           </div>
         </div>

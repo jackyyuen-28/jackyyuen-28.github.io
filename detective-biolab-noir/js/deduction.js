@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Phase 3: Anime Deduction Showdown Engine (Bilingual)
+   Phase 3: Anime Deduction Showdown Engine (Shuffled Options + Game Over + Keys)
    ========================================================================== */
 
 const DeductionEngine = (() => {
@@ -8,8 +8,54 @@ const DeductionEngine = (() => {
   let mistakes = 0;
   let lastFeedback = null;
   let solved = false;
+  let failedOut = false;
+  let shuffledSteps = [];
   let container = null;
   let onCaseCleared = null;
+  let keyHandler = null;
+
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function prepareSteps() {
+    shuffledSteps = currentCase.deduction.steps.map(s => ({
+      ...s,
+      options: shuffleArray(s.options)
+    }));
+  }
+
+  function attachKeys() {
+    detachKeys();
+    keyHandler = (e) => {
+      if (solved || failedOut) return;
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      const vnBar = document.getElementById('vn-dialogue-bar');
+      if (vnBar && !vnBar.classList.contains('hidden')) return;
+      const modal = document.getElementById('modal-encyclopedia');
+      if (modal && !modal.classList.contains('hidden')) return;
+
+      const key = e.key.toLowerCase();
+      const idx = key === '1' || key === 'a' ? 0 : key === '2' || key === 'b' ? 1 : key === '3' || key === 'c' ? 2 : -1;
+      if (idx >= 0 && shuffledSteps[stepIdx] && shuffledSteps[stepIdx].options[idx]) {
+        e.preventDefault();
+        handleAnswer(shuffledSteps[stepIdx].options[idx]);
+      }
+    };
+    window.addEventListener('keydown', keyHandler);
+  }
+
+  function detachKeys() {
+    if (keyHandler) {
+      window.removeEventListener('keydown', keyHandler);
+      keyHandler = null;
+    }
+  }
 
   function mount(caseData, containerEl, callbacks) {
     currentCase = caseData;
@@ -18,7 +64,10 @@ const DeductionEngine = (() => {
     mistakes = 0;
     lastFeedback = null;
     solved = false;
+    failedOut = false;
     onCaseCleared = callbacks.onCaseCleared;
+    prepareSteps();
+    attachKeys();
     App.triggerCutIn(I18n.t('真相永遠只有一個！', 'There Is Only One Truth!'), `${caseData.code} // TRUTH DEDUCTION`);
     render();
   }
@@ -27,15 +76,27 @@ const DeductionEngine = (() => {
     if (currentCase && container) render();
   }
 
+  function retryShowdown() {
+    stepIdx = 0;
+    mistakes = 0;
+    lastFeedback = null;
+    failedOut = false;
+    if (App.resetShields) App.resetShields();
+    prepareSteps();
+    SoundFX.cutIn();
+    render();
+  }
+
   function handleAnswer(option) {
     if (option.correct) {
       SoundFX.clueFound();
       lastFeedback = { ok: true, zh: option.feedback, en: option.feedbackEn };
-      if (stepIdx < currentCase.deduction.steps.length - 1) {
+      if (stepIdx < shuffledSteps.length - 1) {
         stepIdx++;
         render();
       } else {
         solved = true;
+        detachKeys();
         SoundFX.victory();
         if (onCaseCleared) {
           const rank = mistakes === 0 ? 'S' : mistakes === 1 ? 'A' : 'B';
@@ -49,21 +110,64 @@ const DeductionEngine = (() => {
     } else {
       mistakes++;
       SoundFX.error();
-      App.damageShield();
+      const remaining = App.damageShield ? App.damageShield() : Math.max(0, 3 - mistakes);
       lastFeedback = { ok: false, zh: option.feedback, en: option.feedbackEn };
+      if (remaining <= 0) {
+        failedOut = true;
+      }
       render();
+      // Subtle shake on wrong answer
+      const card = container.querySelector('#deduction-question-card');
+      if (card) {
+        card.classList.remove('animate-shake');
+        void card.offsetWidth;
+        card.classList.add('animate-shake');
+      }
     }
   }
 
   function render() {
+    if (failedOut) {
+      container.innerHTML = `
+        <div class="max-w-2xl mx-auto anime-card rounded-3xl p-8 text-center border-2 border-rose-500/60 animate-fade-up">
+          <div class="text-5xl mb-3">💔</div>
+          <div class="text-xs font-mono-sci tracking-[0.25em] text-rose-400 uppercase mb-2">DEDUCTION BROKEN // 推理信心歸零</div>
+          <h2 class="text-2xl sm:text-3xl font-serif-jp font-black text-white mb-3">
+            ${I18n.t('兇手趁機脫身了……', 'The Culprit Slipped Away…')}
+          </h2>
+          <p class="text-sm text-slate-300 leading-relaxed mb-6">
+            ${I18n.block(lastFeedback ? lastFeedback.zh : '請重新檢視實驗數據，整理邏輯後再次挑戰！', lastFeedback ? lastFeedback.en : 'Review the lab data carefully and challenge the deduction again!')}
+          </p>
+          <div class="flex flex-wrap justify-center gap-3">
+            <button id="btn-retry-deduction" class="px-6 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-bold text-sm shadow-lg">
+              ↺ ${I18n.t('重整邏輯・再戰推理', 'Retry Deduction Showdown')}
+            </button>
+            <button id="btn-return-lab" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-sm">
+              🧪 ${I18n.t('返回實驗室覆核數據', 'Review Lab Data')}
+            </button>
+          </div>
+        </div>
+      `;
+      container.querySelector('#btn-retry-deduction').addEventListener('click', retryShowdown);
+      container.querySelector('#btn-return-lab').addEventListener('click', () => {
+        detachKeys();
+        if (App.jumpToPhase) App.jumpToPhase('lab');
+      });
+      return;
+    }
+
     if (solved) {
       const rank = mistakes === 0 ? 'S' : mistakes === 1 ? 'A' : 'B';
-      const rankColor = rank === 'S' ? 'text-amber-300 border-amber-400 bg-amber-500/20' : rank === 'A' ? 'text-sky-300 border-sky-400 bg-sky-500/20' : 'text-emerald-300 border-emerald-400 bg-emerald-500/20';
+      const rankColor = rank === 'S'
+        ? 'text-amber-300 border-amber-400 bg-amber-500/20 rank-s-glow'
+        : rank === 'A'
+        ? 'text-sky-300 border-sky-400 bg-sky-500/20'
+        : 'text-emerald-300 border-emerald-400 bg-emerald-500/20';
       const nextCaseIdx = CASES.findIndex(c => c.id === currentCase.id) + 1;
       const nextCase = CASES[nextCaseIdx] || null;
 
       container.innerHTML = `
-        <div class="max-w-4xl mx-auto anime-card anime-card-glow rounded-3xl p-6 sm:p-8 animate-fade-up">
+        <div class="max-w-4xl mx-auto anime-card anime-card-glow rounded-3xl p-6 sm:p-8 animate-fade-up relative">
           <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-slate-800 pb-6 mb-6">
             <div>
               <div class="text-xs font-mono-sci tracking-[0.25em] text-emerald-400 uppercase mb-1">CASE CLOSED // ${I18n.t('案件偵破', 'SOLVED')}</div>
@@ -109,8 +213,8 @@ const DeductionEngine = (() => {
       return;
     }
 
-    const step = currentCase.deduction.steps[stepIdx];
-    const total = currentCase.deduction.steps.length;
+    const step = shuffledSteps[stepIdx];
+    const total = shuffledSteps.length;
 
     container.innerHTML = `
       <div class="max-w-4xl mx-auto space-y-5 animate-fade-up">
@@ -142,7 +246,10 @@ const DeductionEngine = (() => {
           </div>
         ` : ''}
 
-        <div class="anime-card rounded-3xl p-6 sm:p-7">
+        <div id="deduction-question-card" class="anime-card rounded-3xl p-6 sm:p-7">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="text-[11px] font-mono-sci text-slate-400">⌨️ ${I18n.t('快捷鍵：按 1/2/3 或 A/B/C 作答', 'Shortcuts: 1/2/3 or A/B/C')}</span>
+          </div>
           <h3 class="text-base sm:text-lg font-bold text-sky-300 mb-5 leading-relaxed">${I18n.block(step.question, step.questionEn, 'text-xs sm:text-sm text-slate-300 mt-1 block font-normal')}</h3>
           <div class="space-y-3">
             ${step.options.map((opt, idx) => `
@@ -166,5 +273,5 @@ const DeductionEngine = (() => {
     });
   }
 
-  return { mount, rerender };
+  return { mount, rerender, detachKeys };
 })();

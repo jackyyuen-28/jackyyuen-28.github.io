@@ -15,7 +15,7 @@ const LabGCMS = (() => {
       fragments: [{ mz: 41, i: 45 }, { mz: 55, i: 52 }, { mz: 71, i: 100, label: 'Base 71' }, { mz: 93, i: 78 }, { mz: 121, i: 30 }, { mz: 154, i: 12, label: 'M⁺ 154' }]
     },
     {
-      id: 'p3', tr: 9.2, name: 'Peak 3 (9.2 min) ★', compound: '未知毒氣 (Unknown)', compoundEn: 'Unknown Gas',
+      id: 'p3', tr: 9.2, name: 'Peak 3 (9.2 min)', compound: '未知成分 (Unknown Peak)', compoundEn: 'Unknown Compound',
       mw: 152, basePeak: 120, isToxin: true,
       fragments: [{ mz: 39, i: 22 }, { mz: 65, i: 44, label: '65' }, { mz: 92, i: 68, label: '92' }, { mz: 120, i: 100, label: 'Base 120' }, { mz: 152, i: 56, label: 'M⁺ 152' }]
     }
@@ -24,7 +24,7 @@ const LabGCMS = (() => {
   const LIBRARY = [
     { id: 'chloroform', name: '氯仿 (Chloroform)', nameEn: 'Chloroform', mw: 119, base: 83, match: '12.4%' },
     { id: 'linalool', name: '薰衣草芳樟醇 (Linalool)', nameEn: 'Linalool', mw: 154, base: 71, match: '21.8%' },
-    { id: 'noir152', name: 'NOIR-GAS 152 (神經毒氣)', nameEn: 'NOIR-GAS 152 (Toxin)', mw: 152, base: 120, match: '99.8%' }
+    { id: 'noir152', name: 'NOIR-GAS 152 (氰基水楊酸甲酯)', nameEn: 'NOIR-GAS 152 (Methyl Cyanosalicylate)', mw: 152, base: 120, match: '99.8%' }
   ];
 
   let gcState = 'idle';
@@ -52,9 +52,9 @@ const LabGCMS = (() => {
     render();
     setTimeout(() => {
       gcState = 'done';
-      selectedPeakId = 'p3';
+      selectedPeakId = null;
       SoundFX.clueFound();
-      App.showToast(I18n.t('GC 分離完成！請用 MS 比對 Peak 3 (9.2 min) 質譜圖！', 'GC complete! Match Peak 3 (9.2 min) against the MS library!'), 'success');
+      App.showToast(I18n.t('GC 分離完成！請依序點選 3 個波峰檢視質譜並找出異常成分！', 'GC complete! Inspect the 3 peaks to identify the unknown compound!'), 'success');
       render();
     }, 900);
   }
@@ -141,8 +141,8 @@ const LabGCMS = (() => {
               <div class="space-y-1.5 pt-2 border-t border-slate-800">
                 <div class="text-[11px] font-bold text-slate-300">${I18n.t('選擇波峰檢視質譜', 'Inspect Peak MS')}:</div>
                 ${GC_PEAKS.map(p => `
-                  <button data-gc-peak="${p.id}" class="w-full p-2 rounded-lg border text-left text-xs transition-all flex justify-between items-center ${selectedPeakId === p.id ? (p.isToxin ? 'bg-rose-500/20 border-rose-400 text-rose-200 font-bold' : 'bg-sky-500/20 border-sky-400 text-sky-200 font-bold') : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500'}">
-                    <span>${p.name}</span><span class="font-mono-sci text-[10px]">M⁺ ${p.mw}</span>
+                  <button data-gc-peak="${p.id}" class="w-full p-2 rounded-lg border text-left text-xs transition-all flex justify-between items-center ${selectedPeakId === p.id ? 'bg-sky-500/20 border-sky-400 text-sky-200 font-bold' : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500'}">
+                    <span>${p.name}</span><span class="font-mono-sci text-[10px]">${selectedPeakId === p.id ? `M⁺ ${p.mw}` : 'MS ?'}</span>
                   </button>
                 `).join('')}
               </div>

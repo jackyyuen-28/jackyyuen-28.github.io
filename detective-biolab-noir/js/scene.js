@@ -59,7 +59,7 @@ const SceneEngine = (() => {
             </div>
           </div>
 
-          <div class="scene-mode-${visionMode} relative w-full aspect-video rounded-2xl overflow-hidden border-2 ${visionMode === 'uv' ? 'border-violet-500/70' : visionMode === 'luminol' ? 'border-cyan-400/70' : 'border-slate-700/80'} shadow-2xl bg-slate-950">
+          <div class="scene-mode-${visionMode} scene-reticle relative w-full aspect-video rounded-2xl overflow-hidden border-2 ${visionMode === 'uv' ? 'border-violet-500/70' : visionMode === 'luminol' ? 'border-cyan-400/70' : 'border-slate-700/80'} shadow-2xl bg-slate-950">
             ${AnimeArtwork.renderSceneBackdrop(currentCase.sceneKey, visionMode)}
 
             <div class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-mono-sci font-bold backdrop-blur-md border ${
@@ -99,7 +99,7 @@ const SceneEngine = (() => {
           <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-300">
             <div>
               <span class="text-sky-400 font-bold">💡 ${I18n.t('搜查提示', 'Tip')}：</span>
-              <span>${I18n.t('點擊閃爍標記採集物證；找不到隱藏線索時請切換 UV 紫外燈或魯米諾噴霧！', 'Click glowing markers to collect evidence. Switch to UV or Luminol for hidden traces!')}</span>
+              <span>${I18n.t('點擊閃爍標記採集物證；快捷鍵 Q / W / E 切換 肉眼 / UV / 魯米諾！', 'Click glowing markers. Keys Q / W / E switch Normal / UV / Luminol!')}</span>
             </div>
             <button id="btn-go-lab" class="px-5 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 ${
               allReqFound

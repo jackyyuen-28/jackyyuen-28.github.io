@@ -582,7 +582,7 @@ const CASES = [
     suspects: [
       { id: 'kenji', name: '倉管員 健司', nameEn: 'Kenji (Clerk)', role: '夜班倉庫主管', roleEn: 'Night Shift Clerk', alibi: '「我是 O 型 Rh⁺ 血，整晚都在警衛室！」', alibiEn: '"I’m O⁺ and stayed in the guard booth all night!"', motive: '體檢紀錄：O 型 Rh⁺。', motiveEn: 'Medical file: O⁺.' },
       { id: 'mika', name: '報關員 美佳', nameEn: 'Mika (Customs)', role: '物流協調員', roleEn: 'Customs Coordinator', alibi: '「我的血型是 A 型 Rh⁻，不可能留下別種血型。」', alibiEn: '"My blood is A⁻, it cannot match anything else."', motive: '體檢紀錄：A 型 Rh⁻。', motiveEn: 'Medical file: A⁻.' },
-      { id: 'ryu', name: '搬運工 龍二', nameEn: 'Ryu (Driver)', role: '外包司機', roleEn: 'Cargo Driver', alibi: '「我手上的傷是修卡車割到的，我明明是 O 型血啦！」', alibiEn: '"I cut my hand fixing a truck, and I swear I’m Type O!"', motive: '真實醫療卡顯示：AB 型 Rh⁺！他刻意隱瞞血型！', motiveEn: 'True medical card: AB⁺—he lied about his blood type!' }
+      { id: 'ryu', name: '搬運工 龍二', nameEn: 'Ryu (Driver)', role: '外包司機', roleEn: 'Cargo Driver', alibi: '「我手上的傷是修卡車割到的，我明明是 O 型血啦！」', alibiEn: '"I cut my hand fixing a truck, and I swear I’m Type O!"', motive: '醫療卡待實驗室核對！手上包著新鮮紗布。', motiveEn: 'Medical blood type pending lab verification; wearing a fresh bandage.' }
     ],
     deduction: {
       intro: '載玻片上的凝集反應已經一目了然！戳破那句拙劣的血型偽證吧！',

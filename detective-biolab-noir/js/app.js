@@ -101,8 +101,33 @@ const App = (() => {
       openHub();
     });
 
-    document.getElementById('btn-dialogue-next').addEventListener('click', advanceDialogue);
-    document.getElementById('btn-dialogue-skip').addEventListener('click', closeDialogue);
+    document.getElementById('btn-dialogue-next').addEventListener('click', (e) => { e.stopPropagation(); advanceDialogue(); });
+    document.getElementById('btn-dialogue-skip').addEventListener('click', (e) => { e.stopPropagation(); closeDialogue(); });
+    document.getElementById('vn-dialogue-bar').addEventListener('click', advanceDialogue);
+
+    // Global anti-fatigue keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      const encModal = document.getElementById('modal-encyclopedia');
+      if (e.key === 'Escape' && !encModal.classList.contains('hidden')) {
+        encModal.classList.add('hidden');
+        return;
+      }
+      const vnBar = document.getElementById('vn-dialogue-bar');
+      if (!vnBar.classList.contains('hidden') && (e.key === ' ' || e.key === 'Enter')) {
+        e.preventDefault();
+        advanceDialogue();
+        return;
+      }
+      if (state.view === 'case' && state.phase === 'scene') {
+        const k = e.key.toLowerCase();
+        const modeMap = { q: 'normal', w: 'uv', e: 'luminol' };
+        if (modeMap[k]) {
+          const btn = document.querySelector(`#vision-toolbar button[data-mode="${modeMap[k]}"]`);
+          if (btn) btn.click();
+        }
+      }
+    });
   }
 
   function openHub() {
@@ -119,8 +144,12 @@ const App = (() => {
 
   function renderHub() {
     const clearedCount = Object.keys(state.clearedCases).length;
+    const sCount = Object.values(state.clearedCases).filter(r => r === 'S').length;
     const grid = document.getElementById('case-cards-grid');
-    document.getElementById('hub-progress-badge').textContent = I18n.t(`已偵破案件：${clearedCount} / ${CASES.length}`, `Solved: ${clearedCount} / ${CASES.length}`);
+    document.getElementById('hub-progress-badge').textContent = I18n.t(
+      `已偵破：${clearedCount} / ${CASES.length} ｜ S級：${sCount}`,
+      `Solved: ${clearedCount} / ${CASES.length} | S-Rank: ${sCount}`
+    );
 
     grid.innerHTML = CASES.map((c, idx) => {
       const rank = state.clearedCases[c.id];
@@ -189,9 +218,15 @@ const App = (() => {
   }
 
   function setPhase(newPhase) {
+    if (DeductionEngine.detachKeys) DeductionEngine.detachKeys();
     state.phase = newPhase;
     updateHUD();
     mountCurrentPhase();
+  }
+
+  function resetShields() {
+    state.shields = 3;
+    updateHUD();
   }
 
   function updateHUD() {
@@ -316,6 +351,7 @@ const App = (() => {
   function damageShield() {
     state.shields = Math.max(0, state.shields - 1);
     updateHUD();
+    return state.shields;
   }
 
   function showToast(msg, type = 'info') {
@@ -366,6 +402,8 @@ const App = (() => {
     showDialogue,
     triggerCutIn,
     damageShield,
+    resetShields,
+    jumpToPhase: setPhase,
     showToast
   };
 })();

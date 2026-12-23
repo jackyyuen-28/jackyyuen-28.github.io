@@ -19,7 +19,7 @@ const LabTLC = (() => {
   ];
 
   let spotted = new Set();
-  let selectedEluent = 'optimal';
+  let selectedEluent = null;
   let tlcState = 'idle';
   let uv254 = false;
   let inspectedId = null;
@@ -30,7 +30,7 @@ const LabTLC = (() => {
     container = containerEl;
     onLabComplete = callbacks.onLabComplete;
     spotted = new Set();
-    selectedEluent = 'optimal';
+    selectedEluent = null;
     tlcState = 'idle';
     uv254 = false;
     inspectedId = null;
@@ -48,6 +48,11 @@ const LabTLC = (() => {
   }
 
   function runDeveloping() {
+    if (!selectedEluent) {
+      SoundFX.error();
+      App.showToast(I18n.t('請先選擇展開液（流動相）極性！', 'Please select a mobile-phase eluent first!'), 'warning');
+      return;
+    }
     if (spotted.size < 4 || !spotted.has('wine') || !spotted.has('std_noir')) {
       SoundFX.error();
       App.showToast(I18n.t('請先點樣 NOIR-V 標準品、毒酒萃取液及嫌疑瓶！', 'Spot NOIR-V Std, Wine Extract, and suspect vials first!'), 'warning');

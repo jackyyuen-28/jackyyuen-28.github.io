@@ -54,9 +54,9 @@ const LabTitration = (() => {
     history.push({ v: volNaOH, ph: calcPH(volNaOH) });
     SoundFX.pipette();
     if (volNaOH >= 30.0 && volNaOH <= 30.2) {
-      App.showToast(I18n.t('✨ 呈現持久微粉紅！已達滴定終點 (V_eq ≈ 30.0 mL)！', '✨ Faint persistent pink! Endpoint reached (V_eq ≈ 30.0 mL)!'), 'success');
+      App.showToast(I18n.t('✨ 溶液呈現持久微粉紅！觀察當量點體積並鎖定！', '✨ Faint persistent pink! Observe the equivalence volume and confirm!'), 'success');
     } else if (volNaOH > 30.4) {
-      App.showToast(I18n.t('⚠️ 過滴了！請重置後在 29 mL 附近改用 +0.1 mL 逐滴加入。', '⚠️ Over-titrated! Reset and use +0.1 mL drops near 29 mL.'), 'warning');
+      App.showToast(I18n.t('⚠️ 過滴了！可按「回退 1.0 mL」修正或重置後改用 +0.1 mL 逐滴加入。', '⚠️ Over-titrated! Use "Undo -1.0 mL" or reset and drop +0.1 mL near 29 mL.'), 'warning');
     }
     render();
   }
@@ -156,7 +156,10 @@ const LabTitration = (() => {
 
         <div class="xl:col-span-7 flex flex-col gap-4">
           <div class="anime-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-            <button id="btn-reset-titr" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200">↺ ${I18n.t('重置錐形瓶', 'Reset Flask')}</button>
+            <div class="flex gap-2">
+              <button id="btn-undo-titr" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-xs font-bold text-amber-200">↶ -1.0 mL</button>
+              <button id="btn-reset-titr" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200">↺ ${I18n.t('重置錐形瓶', 'Reset Flask')}</button>
+            </div>
             <button id="btn-verify-titr" class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-xs shadow-lg">✓ ${I18n.t('鎖定當量點 → 進入推理', 'Confirm Endpoint → Deduce')}</button>
           </div>
 
@@ -182,6 +185,13 @@ const LabTitration = (() => {
 
     container.querySelector('#btn-add-ind').addEventListener('click', () => { indicatorAdded = true; SoundFX.pipette(); render(); });
     container.querySelectorAll('[data-drip]').forEach(btn => btn.addEventListener('click', () => addNaOH(parseFloat(btn.getAttribute('data-drip')))));
+    container.querySelector('#btn-undo-titr').addEventListener('click', () => {
+      if (volNaOH <= 0) return;
+      volNaOH = Math.max(0, Math.round((volNaOH - 1.0) * 10) / 10);
+      history.push({ v: volNaOH, ph: calcPH(volNaOH) });
+      SoundFX.click();
+      render();
+    });
     container.querySelector('#btn-reset-titr').addEventListener('click', () => { SoundFX.wash(); resetFlask(); });
     container.querySelector('#btn-verify-titr').addEventListener('click', verifyAndProceed);
   }

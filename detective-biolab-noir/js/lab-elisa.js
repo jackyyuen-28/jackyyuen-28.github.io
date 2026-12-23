@@ -56,6 +56,9 @@ const LabELISA = (() => {
         return false;
       }
       w.sampleId = tool.id;
+      if (w.surface === 'empty') {
+        App.showToast(I18n.t('提醒：此孔尚未包被 Capture Ab，抗原無法牢固結合孔底！', 'Tip: Well is uncoated—antigen cannot bind firmly without Capture Ab!'), 'warning');
+      }
       if (tool.hasSweetX) {
         w.unboundAntigen = true;
         if (w.surface === 'capture') w.boundAntigen = true;
@@ -177,9 +180,23 @@ const LabELISA = (() => {
     return `<svg viewBox="0 0 100 100" class="w-full h-full bg-slate-950 rounded-xl">${svg}</svg>`;
   }
 
+  function getRecommendedReagentId() {
+    if (!wells.some(w => w.surface === 'capture')) return 'capture_ab';
+    if (!wells.some(w => w.isBlocked)) return 'bsa_block';
+    if (wells.some(w => w.unboundCapture)) return 'wash';
+    if (!wells.some(w => w.sampleId)) return null; // need samples
+    if (wells.some(w => w.unboundAntigen || w.unboundProteins)) return 'wash';
+    if (!wells.some(w => w.unboundDetect || w.boundDetect)) return 'detect_ab';
+    if (wells.some(w => w.unboundDetect)) return 'wash';
+    if (!wells.some(w => w.hasSubstrate)) return 'substrate';
+    if (!wells.some(w => w.isStopped)) return 'stop_acid';
+    return null;
+  }
+
   function render() {
     const anyStopped = wells.some(w => w.isStopped);
     const activeWellObj = hoveredWell !== null ? wells[hoveredWell] : wells[0];
+    const recId = getRecommendedReagentId();
 
     container.innerHTML = `
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 animate-fade-up">
@@ -298,9 +315,10 @@ const LabELISA = (() => {
               <div class="grid grid-cols-3 gap-2">
                 ${REAGENTS.map(r => {
                   const selected = activeTool && activeTool.id === r.id;
+                  const isRec = !selected && recId === r.id;
                   return `
-                    <button data-reagent="${r.id}" class="p-2.5 rounded-xl border text-left transition-all ${selected ? 'bg-sky-500/20 border-sky-400 scale-[1.03] shadow-lg' : 'bg-slate-900/90 border-slate-700 hover:border-slate-500'}">
-                      <div class="text-xs font-bold text-white">${I18n.t(r.name, r.nameEn)}</div>
+                    <button data-reagent="${r.id}" class="p-2.5 rounded-xl border text-left transition-all ${selected ? 'bg-sky-500/20 border-sky-400 scale-[1.03] shadow-lg' : isRec ? 'bg-slate-900/90 border-sky-400 step-next-glow' : 'bg-slate-900/90 border-slate-700 hover:border-slate-500'}">
+                      <div class="text-xs font-bold text-white flex items-center justify-between gap-1"><span>${I18n.t(r.name, r.nameEn)}</span>${isRec ? '<span class="text-[9px] text-sky-300 font-mono-sci">NEXT</span>' : ''}</div>
                       <div class="text-[10px] text-slate-400 font-mono-sci">${r.sub}</div>
                     </button>
                   `;
