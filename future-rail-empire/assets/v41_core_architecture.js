@@ -571,6 +571,27 @@
   function getQuickActions(en) {
     return [
       {
+        id: 'v44_rivals',
+        label: en ? '⚔️ AI Rival Showdown, Crisis Cards & Daily Seed (V44)' : '⚔️ AI 對決、危機決策卡與每日種子挑戰（V44）',
+        sub: 'V44',
+        keywords: 'ai rival codeshare crisis daily seed ironman sandbox 對手 危機 每日 種子 鐵人 沙盒',
+        run: () => { if (window.V44_RIVALS_DAILY) window.V44_RIVALS_DAILY.open('rivals'); }
+      },
+      {
+        id: 'v45_studio',
+        label: en ? '🎛️ Accessibility, Rail Soundscape & Scenario Workshop (V45)' : '🎛️ 無障礙主題、鐵道音景與自訂劇本工坊（V45）',
+        sub: 'V45',
+        keywords: 'a11y colorblind night dark sound chime workshop custom scenario tour 無障礙 色盲 夜間 音景 劇本 新手',
+        run: () => { if (window.V45_STUDIO) window.V45_STUDIO.open('a11y'); }
+      },
+      {
+        id: 'v43_econ',
+        label: en ? '📈 O-D Gravity Matrix, Tracks & Rail Bonds (V43)' : '📈 真實 O-D 客流、複線升級與鐵道債券（V43）',
+        sub: 'V43',
+        keywords: 'od gravity demand track quad etcs bond credit pnl 客流 複線 四線 債券 損益 票價',
+        run: () => { if (window.V43_SIM_ECON) window.V43_SIM_ECON.open('od'); }
+      },
+      {
         id: 'save',
         label: en ? '💾 Unified Save & Backup Manager' : '💾 統一存檔與跨裝置備份中心',
         sub: 'V41',

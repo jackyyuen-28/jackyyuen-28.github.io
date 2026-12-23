@@ -1,0 +1,261 @@
+/* ==========================================================================
+   V43.0 Gravity O-D Demand Matrix, Track/Signal Tier Upgrades,
+   Infrastructure Bonds & Per-Line P&L Ledger
+   assets/v43_od_tracks_bonds.css
+   ========================================================================== */
+
+#v43-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482900;
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(5px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Segoe UI", sans-serif;
+}
+
+#v43-overlay.open {
+  display: flex;
+}
+
+#v43-modal {
+  width: min(980px, 96vw);
+  max-height: 88vh;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 28px 64px rgba(15, 23, 42, 0.32);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.v43-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 22px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.v43-head h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.v43-head-sub {
+  font-size: 12.5px;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.v43-close {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.v43-close:hover {
+  background: #f1f5f9;
+}
+
+.v43-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 22px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.v43-tab {
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #334155;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.v43-tab.active {
+  background: #0369a1;
+  border-color: #0369a1;
+  color: #ffffff;
+}
+
+.v43-body {
+  padding: 18px 22px 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.v43-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.v43-kpi {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 3px solid #0369a1;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.v43-kpi.ok { border-left-color: #0f766e; }
+.v43-kpi.warn { border-left-color: #b91c1c; }
+
+.v43-kpi strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+}
+
+.v43-kpi span {
+  font-size: 12px;
+  color: #475569;
+}
+
+.v43-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.v43-table th {
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #475569;
+  padding: 8px 10px 8px 0;
+  border-bottom: 2px solid #cbd5e1;
+}
+
+.v43-table td {
+  padding: 10px 10px 10px 0;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: middle;
+  color: #1e293b;
+}
+
+.v43-pill {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.v43-pill.direct { background: #dcfce7; color: #166534; }
+.v43-pill.transfer { background: #e0f2fe; color: #075985; }
+.v43-pill.untapped { background: #fef3c7; color: #92400e; }
+.v43-pill.deficit { background: #fee2e2; color: #991b1b; }
+.v43-pill.profit { background: #dcfce7; color: #166534; }
+
+.v43-btn {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.v43-btn:hover { background: #f1f5f9; }
+.v43-btn.primary { background: #0369a1; border-color: #0369a1; color: #ffffff; }
+.v43-btn.primary:hover { background: #075985; }
+.v43-btn.ok { background: #0f766e; border-color: #0f766e; color: #ffffff; }
+.v43-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+.v43-select {
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 12px;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: inherit;
+}
+
+.v43-bond-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.v43-bond-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.v43-bond-card h4 {
+  margin: 0;
+  font-size: 15px;
+  color: #0f172a;
+}
+
+.v43-bond-card p {
+  margin: 0;
+  font-size: 12.5px;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.v43-msg {
+  font-size: 13px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #f0f9ff;
+  color: #075985;
+  border: 1px solid #bae6fd;
+  display: none;
+}
+
+.v43-msg.show { display: block; }
+.v43-msg.err { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+
+.v43-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+@media (max-width: 720px) {
+  .v43-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v43-bond-grid { grid-template-columns: 1fr; }
+}

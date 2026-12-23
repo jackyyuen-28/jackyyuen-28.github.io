@@ -959,7 +959,7 @@
   if (!document.getElementById('v41-core-js')) {
     const sc = document.createElement('script');
     sc.id = 'v41-core-js';
-    sc.src = 'assets/v41_core_architecture.js?v=410';
+    sc.src = 'assets/v41_core_architecture.js?v=450';
     document.head.appendChild(sc);
   }
 })();
@@ -1408,6 +1408,63 @@
     const sc = document.createElement('script');
     sc.id = 'v42-live-js';
     sc.src = 'assets/v42_live_map_and_export.js?v=420';
+    document.head.appendChild(sc);
+  }
+})();
+
+/* === V43_OD_TRACKS_BONDS_AUTOLOADER === */
+(function () {
+  if (window.__V43_AUTOLOADED) return;
+  window.__V43_AUTOLOADED = true;
+  if (!document.getElementById('v43-econ-css')) {
+    const lk = document.createElement('link');
+    lk.id = 'v43-econ-css';
+    lk.rel = 'stylesheet';
+    lk.href = 'assets/v43_od_tracks_bonds.css?v=430';
+    document.head.appendChild(lk);
+  }
+  if (!document.getElementById('v43-econ-js')) {
+    const sc = document.createElement('script');
+    sc.id = 'v43-econ-js';
+    sc.src = 'assets/v43_od_tracks_bonds.js?v=430';
+    document.head.appendChild(sc);
+  }
+})();
+
+/* === V44_RIVALS_DAILY_AUTOLOADER === */
+(function () {
+  if (window.__V44_AUTOLOADED) return;
+  window.__V44_AUTOLOADED = true;
+  if (!document.getElementById('v44-rivals-css')) {
+    const lk = document.createElement('link');
+    lk.id = 'v44-rivals-css';
+    lk.rel = 'stylesheet';
+    lk.href = 'assets/v44_rivals_crisis_daily.css?v=440';
+    document.head.appendChild(lk);
+  }
+  if (!document.getElementById('v44-rivals-js')) {
+    const sc = document.createElement('script');
+    sc.id = 'v44-rivals-js';
+    sc.src = 'assets/v44_rivals_crisis_daily.js?v=440';
+    document.head.appendChild(sc);
+  }
+})();
+
+/* === V45_STUDIO_AUTOLOADER === */
+(function () {
+  if (window.__V45_AUTOLOADED) return;
+  window.__V45_AUTOLOADED = true;
+  if (!document.getElementById('v45-studio-css')) {
+    const lk = document.createElement('link');
+    lk.id = 'v45-studio-css';
+    lk.rel = 'stylesheet';
+    lk.href = 'assets/v45_a11y_sound_workshop.css?v=450';
+    document.head.appendChild(lk);
+  }
+  if (!document.getElementById('v45-studio-js')) {
+    const sc = document.createElement('script');
+    sc.id = 'v45-studio-js';
+    sc.src = 'assets/v45_a11y_sound_workshop.js?v=450';
     document.head.appendChild(sc);
   }
 })();
