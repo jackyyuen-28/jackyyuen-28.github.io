@@ -182,6 +182,15 @@ input[type=range].throttle::-webkit-slider-thumb {
 }
 .modal-content { padding: 16px 18px 20px; }
 
+/* Single-cell 2x2 sprite viewport & Card Battle juice */
+.spr-crop { position:relative; width:138px; height:138px; overflow:hidden; display:flex; align-items:flex-start; justify-content:flex-start; filter:drop-shadow(0 10px 18px rgba(0,0,0,0.6)); }
+.spr-crop img { position:absolute; top:0; left:0; width:200% !important; height:200% !important; max-width:none !important; object-fit:contain; }
+.spr-crop.flash { animation: cbFlash 0.22s ease; }
+.spr-crop.shake { animation: cbShake 0.28s ease; }
+@keyframes cbFlash { 0%,100% { filter:drop-shadow(0 10px 18px rgba(0,0,0,0.6)); } 50% { filter:brightness(2.4) drop-shadow(0 0 18px #fff8e7); } }
+@keyframes cbShake { 0%,100% { transform:translateX(0); } 25% { transform:translateX(-10px); } 65% { transform:translateX(9px); } }
+.cb-float { position:absolute; top:8px; left:50%; transform:translateX(-50%); font-size:20px; font-weight:900; text-shadow:0 2px 6px rgba(0,0,0,0.9); pointer-events:none; animation: cbFloatUp 0.9s ease-out forwards; white-space:nowrap; z-index:20; }
+@keyframes cbFloatUp { 0% { opacity:1; transform:translate(-50%, 6px) scale(1.1); } 100% { opacity:0; transform:translate(-50%, -44px) scale(0.95); } }
 /* Walkable Town 16x12 Grid Layout */
 .walk-layout { display: grid; grid-template-columns: minmax(290px, 520px) 1fr; gap: 16px; align-items: start; }
 #walkCanvas {
@@ -446,18 +455,18 @@ input[type=range].throttle::-webkit-slider-thumb {
           <div class="battle-stage">
             <img class="bg" id="cbBg" alt="battlefield">
             <div class="battle-stage-scrim">
-              <div class="unit-stand">
+              <div class="unit-stand" id="cbHeroStand" style="position:relative;">
                 <div class="pill" style="font-size:11px;padding:3px 9px;" id="cbHeroStats">HP 100/100 · 🛡 0</div>
-                <img class="spr" id="cbHeroSpr" alt="hero">
+                <div class="spr-crop" id="cbHeroCrop"><img id="cbHeroSpr" alt="hero"></div>
               </div>
               <div class="unit-stand" id="cbPrismSlot" style="display:none;">
                 <div class="pill" style="font-size:10px;color:var(--cyan);">棱鏡已展開</div>
                 <img class="spr" id="cbPrismSpr" style="height:82px;" alt="prism">
               </div>
-              <div class="unit-stand">
+              <div class="unit-stand" id="cbEnemyStand" style="position:relative;">
                 <div class="intent-badge" id="cbEnemyIntent">⚔️ 下回合意圖：重擊 26</div>
                 <div class="pill" style="font-size:11px;padding:3px 9px;border-color:var(--rose);" id="cbEnemyStats">敵軍 HP 140/140</div>
-                <img class="spr" id="cbEnemySpr" alt="enemy">
+                <div class="spr-crop" id="cbEnemyCrop"><img id="cbEnemySpr" alt="enemy"></div>
               </div>
             </div>
           </div>
@@ -1619,16 +1628,43 @@ function switchBattleView(view) {
   }
 }
 
+function cbPopup(targetId, text, color = '#fde68a') {
+  const host = document.getElementById(targetId);
+  if (!host) return;
+  const el = document.createElement('div');
+  el.className = 'cb-float';
+  el.style.color = color;
+  el.textContent = text;
+  host.appendChild(el);
+  setTimeout(() => el.remove(), 920);
+}
+function cbFx(cropId, cls) {
+  const el = document.getElementById(cropId);
+  if (!el) return;
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+function rollNextIntent(st, turn) {
+  const cycle = turn % 3;
+  const base = 18 + st.level * 3;
+  if (cycle === 1) return { type: 'atk', val: base, label: `⚔️ 襲擊 ${base}` };
+  if (cycle === 2) return { type: 'heavy', val: Math.round(base * 1.28), label: `💥 蓄力重擊 ${Math.round(base * 1.28)}` };
+  return { type: 'ward', val: Math.round(base * 0.72), heal: 14, label: `🛡 攻擊 ${Math.round(base * 0.72)} + 回血 14` };
+}
+
 function initCardBattle(st) {
+  const maxHp = 128 + st.level * 16;
   CB = {
-    st, hp: Math.max(40, State.trainHp), maxHp: 100, shield: 0, ap: 3, maxAp: 3,
-    heat: 25, lockedCard: false, prism: State.attachedCars.includes('car_prism'),
-    enemyHp: 135 + st.level * 22, enemyMaxHp: 135 + st.level * 22,
+    st, turn: 1, hp: Math.max(55, State.trainHp), maxHp: 100, shield: 0, ap: 3, maxAp: 3,
+    heat: 35, lastCardId: null, lockedCard: false, prism: State.attachedCars.includes('car_prism'),
+    enemyHp: maxHp, enemyMaxHp: maxHp,
     caveShield: st.law === 'cave' || st.law === 'stasis',
     myceliumRegen: st.law === 'mycelium',
+    kantRule: st.law === 'kant',
     zenoArmor: st.law === 'zeno' || st.law === 'stasis',
     stasisNext: st.law === 'stasis',
-    intent: { type: 'atk', val: 22 + st.level * 3, label: `⚔️ 重擊 ${22 + st.level * 3}` },
+    intent: rollNextIntent(st, 1),
     hand: []
   };
   document.getElementById('cbBg').src = ASSETS[st.bg] || ASSETS.bg_emerald_meadow;
@@ -1637,7 +1673,7 @@ function initCardBattle(st) {
   document.getElementById('cbEnemySpr').src = ASSETS[st.bossSprite] || ASSETS.s_shadow_golem;
   drawCbHand();
   renderCb();
-  document.getElementById('cbLog').textContent = '觀察敵人頭頂意圖與硬核法則再出牌，亂按會吃 0 傷或鍋爐過熱懲罰！';
+  document.getElementById('cbLog').textContent = '觀察敵人意圖與鍋爐最佳效率區間（40%–75% 傷害 +25%），破盾可回復 +1 AP 與降溫！';
 }
 
 function drawCbHand() {
@@ -1658,15 +1694,16 @@ function renderCb() {
   document.getElementById('cbEnemyIntent').textContent = `下回合意圖：${CB.intent.label}`;
   document.getElementById('cbPrismSlot').style.display = CB.prism ? 'flex' : 'none';
   document.getElementById('cbApNum').textContent = `${CB.ap}/${CB.maxAp}`;
-  document.getElementById('cbHeatNum').textContent = `${CB.heat}%` + (CB.heat >= 90 ? ' (過熱懲罰!)' : '');
+  const sweet = CB.heat >= 40 && CB.heat <= 75;
+  document.getElementById('cbHeatNum').textContent = `${CB.heat}%` + (CB.heat >= 90 ? ' (過熱懲罰!)' : (sweet ? ' (最佳效率 +25%)' : ''));
   document.getElementById('cbHeatFill').style.width = `${Math.min(100, CB.heat)}%`;
 
   const lawMap = {
-    cave: '【洞穴幻象】直接攻擊會變 0 傷！必須先展開光學稜鏡再放斯涅耳折光，或用鐵壁反證破盾。',
-    mycelium: '【菌絲再生】敵人每回合回復 +20 HP，必須用「奧卡姆剃刀」斬斷再生！',
-    kant: '【卡諾熱壓】鍋爐超過 90% 會直接反噬 -15 HP 並鎖定出牌，務必適時用「菌絲冷卻」降溫！',
-    zeno: '【芝諾護甲】單段攻擊傷害減半，必須使用「芝諾流光斬」或「列車軌道砲」連擊擊破！',
-    stasis: '【終極靜滯】同時具有幻象與芝諾護甲，且會削弱 AP，善用「卡諾過載」衝破封鎖！'
+    cave: '【洞穴幻象】直擊 0 傷！先展開稜鏡再放斯涅耳折光，或用鐵壁反證／奧卡姆剃刀破盾（破盾返還 +1 AP）。',
+    mycelium: '【菌絲再生】敵人每回合回 +18 HP；用「奧卡姆剃刀」斬斷再生並返還 +1 AP！',
+    kant: '【康德絕對律令】連續出相同牌會觸發普遍化疲勞(-30%)；交替出牌享 +20% 律令共鳴！鍋爐維持 40%–75% 最佳效率！',
+    zeno: '【芝諾護甲】單擊傷害減半；用「芝諾流光斬」或「列車軌道砲」多段連擊粉碎護甲（返還 +1 AP）！',
+    stasis: '【終極靜滯】同時具幻象與芝諾護甲，每破一層護甲即返還 +1 AP 與降溫 -15%！'
   };
   document.getElementById('cbLawDesc').textContent = lawMap[CB.st.law] || lawMap.cave;
 
@@ -1701,35 +1738,60 @@ function playCbCard(idx) {
   if (c.heal) { CB.hp = Math.min(CB.maxHp, CB.hp + c.heal); AudioSys.sfx('win'); msg += ` +${c.heal}HP 並大幅降溫`; }
   if (c.gainAp) { CB.ap += c.gainAp; CB.stasisNext = false; AudioSys.sfx('whistle'); msg += ` +${c.gainAp}AP！`; }
 
+  const sweetSpot = CB.heat >= 40 && CB.heat <= 75;
+  let kantMult = 1.0;
+  if (CB.kantRule && CB.lastCardId) {
+    if (CB.lastCardId === c.id) { kantMult = 0.7; msg += ' [康德疲勞 -30%]'; }
+    else { kantMult = 1.2; msg += ' [律令共鳴 +20%]'; }
+  }
+  CB.lastCardId = c.id;
+
   if (c.dmg) {
-    let dmg = c.dmg * c.hits;
+    let dmg = c.dmg * c.hits * (sweetSpot ? 1.25 : 1.0) * kantMult;
+    let brokeNow = false;
     if (CB.caveShield) {
       if ((c.prism && CB.prism) || c.breaksCave || c.sever) {
-        CB.caveShield = false;
+        CB.caveShield = false; brokeNow = true;
         dmg = Math.round(dmg * (c.prism && CB.prism ? 1.5 : 1.0));
         AudioSys.sfx('prism');
         msg += ` 擊碎洞穴幻象！造成 ${dmg} 傷害！`;
       } else {
         dmg = 0; // HARDCORE PENALTY!
         AudioSys.sfx('demolish');
+        cbPopup('cbEnemyStand', '幻象偏折 0!', '#c4b5fd');
         msg += ' ❌ 遭到洞穴幻象完全偏折：0 傷害！（需先展開稜鏡或反證破盾）';
       }
     } else {
-      if (CB.myceliumRegen && c.sever) { CB.myceliumRegen = false; msg += ' ✂️ 奧卡姆剃刀斬斷再生！'; }
+      if (CB.myceliumRegen && c.sever) { CB.myceliumRegen = false; brokeNow = true; msg += ' ✂️ 奧卡姆剃刀斬斷再生！'; }
       if (CB.zenoArmor) {
-        if (c.hits >= 3) { CB.zenoArmor = false; msg += ' ⚡ 連擊粉碎芝諾護甲！'; }
+        if (c.hits >= 3) { CB.zenoArmor = false; brokeNow = true; msg += ' ⚡ 連擊粉碎芝諾護甲！'; }
         else { dmg = Math.floor(dmg * 0.5); msg += ' (芝諾減半)'; }
       }
+      dmg = Math.round(dmg);
       AudioSys.sfx('hit');
       msg += ` 造成 ${dmg} 傷害！`;
     }
+    if (brokeNow) {
+      CB.ap = Math.min(CB.maxAp + 2, CB.ap + 1);
+      CB.heat = Math.max(0, CB.heat - 15);
+      cbPopup('cbEnemyStand', 'BREAK! +1 AP', '#fde68a');
+    }
+    if (dmg > 0) {
+      cbFx('cbEnemyCrop', 'flash');
+      cbFx('cbEnemyCrop', 'shake');
+      cbPopup('cbEnemyStand', `-${dmg}`, sweetSpot ? '#fde68a' : '#fff8e7');
+    }
     CB.enemyHp = Math.max(0, CB.enemyHp - dmg);
   }
+  if (c.shield) cbPopup('cbHeroStand', `+${c.shield} 🛡`, '#67e8f9');
+  if (c.heal) cbPopup('cbHeroStand', `+${c.heal} HP`, '#6ee7b7');
 
   // HARDCORE OVERHEAT PENALTY
   if (CB.heat >= 90) {
     CB.hp = Math.max(0, CB.hp - 15);
     CB.lockedCard = true;
+    cbFx('cbHeroCrop', 'shake');
+    cbPopup('cbHeroStand', '過熱 -15!', '#fb7185');
     msg += ' 🔥【鍋爐過熱懲罰】反噬 -15 HP 並強制鎖定剩餘手牌！';
   }
 
@@ -1743,8 +1805,13 @@ function endCbTurn() {
   if (!CB) return;
   let log = '';
   if (CB.myceliumRegen) {
-    CB.enemyHp = Math.min(CB.enemyMaxHp, CB.enemyHp + 20);
-    log += '🍄 敵人菌絲再生 +20 HP！ ';
+    CB.enemyHp = Math.min(CB.enemyMaxHp, CB.enemyHp + 18);
+    cbPopup('cbEnemyStand', '+18 HP', '#6ee7b7');
+    log += '🍄 敵人菌絲再生 +18 HP！ ';
+  }
+  if (CB.intent.heal) {
+    CB.enemyHp = Math.min(CB.enemyMaxHp, CB.enemyHp + CB.intent.heal);
+    cbPopup('cbEnemyStand', `+${CB.intent.heal} HP`, '#6ee7b7');
   }
   const atk = CB.intent.val;
   const blk = Math.min(CB.shield, atk);
@@ -1752,14 +1819,17 @@ function endCbTurn() {
   CB.shield = 0;
   CB.hp = Math.max(0, CB.hp - loss);
   AudioSys.sfx('hit');
+  if (loss > 0) { cbFx('cbHeroCrop', 'shake'); cbPopup('cbHeroStand', `-${loss}`, '#fb7185'); }
+  else cbPopup('cbHeroStand', 'BLOCKED!', '#67e8f9');
   log += `敵軍發動【${CB.intent.label}】造成 ${loss} 傷害（格擋 ${blk}）！`;
 
   if (CB.hp <= 0) { finishDefeat(); return; }
+  CB.turn += 1;
   CB.heat = Math.max(0, CB.heat - 12);
   CB.lockedCard = false;
+  CB.lastCardId = null;
   CB.ap = CB.stasisNext ? 2 : CB.maxAp;
-  const nextAtk = 20 + CB.st.level * 4 + Math.floor(Math.random() * 8);
-  CB.intent = { type: 'atk', val: nextAtk, label: `⚔️ 重擊 ${nextAtk}` };
+  CB.intent = rollNextIntent(CB.st, CB.turn);
   drawCbHand();
   document.getElementById('cbLog').textContent = log;
   renderCb();
