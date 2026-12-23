@@ -143,8 +143,9 @@
 
         <div id="hdr-game-meta" class="hidden items-center gap-1.5 pl-1">
           <span class="px-2 py-0.5 rounded-lg bg-[#EFECE5] border border-[rgba(24,24,27,0.08)] text-[11px] font-mono-ed font-semibold text-[#18181B]">
-            <span data-i18n="lblReagents">牌庫</span> <span id="bh-deck-count" class="text-[#7A6342]">108</span>
+            <span data-i18n="lblReagents">牌庫</span> <span id="bh-deck-count" class="text-[#7A6342]">106</span>
           </span>
+          <span id="bh-round-label" class="px-2 py-0.5 rounded-lg bg-white border border-[rgba(24,24,27,0.08)] text-[10px] font-mono-ed font-semibold text-[#5C492E]">R1/12</span>
           <span id="bh-diff-label" class="px-2 py-0.5 rounded-lg bg-[#EFECE5] border border-[rgba(24,24,27,0.08)] text-[10px] font-mono-ed font-semibold uppercase text-[#57534E]">NORMAL</span>
         </div>
       </div>
@@ -961,12 +962,20 @@
     }
 
     function initBohnanza() {
+      // Scale reagent deck evenly by player count so every game ends on a full round (0% short-end bias)
+      const nP = gs.settings.players;
+      const deckCfg = nP === 2
+        ? { base: 24, w: 6, m: 4, rounds: 12 } // 106 cards: 10 dealt + 12*8
+        : nP === 3
+        ? { base: 28, w: 6, m: 5, rounds: 9 }  // 123 cards: 15 dealt + 9*12
+        : { base: 34, w: 6, m: 6, rounds: 8 }; // 148 cards: 20 dealt + 8*16
+
       let deck = [];
       ['A', 'T', 'C', 'G'].forEach(type => {
-        for (let i = 0; i < 24; i++) deck.push({ ...CARD_TYPES[type], uid: `${type}${i}` });
+        for (let i = 0; i < deckCfg.base; i++) deck.push({ ...CARD_TYPES[type], uid: `${type}${i}` });
       });
-      for (let i = 0; i < 6; i++) deck.push({ ...CARD_TYPES.W, uid: `W${i}` });
-      for (let i = 0; i < 6; i++) deck.push({ ...CARD_TYPES.M, uid: `M${i}` });
+      for (let i = 0; i < deckCfg.w; i++) deck.push({ ...CARD_TYPES.W, uid: `W${i}` });
+      for (let i = 0; i < deckCfg.m; i++) deck.push({ ...CARD_TYPES.M, uid: `M${i}` });
 
       for (let i = deck.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -974,7 +983,7 @@
       }
 
       const players = [];
-      for (let i = 0; i < gs.settings.players; i++) {
+      for (let i = 0; i < nP; i++) {
         players.push({
           id: i,
           isAI: i !== 0,
@@ -989,6 +998,8 @@
       gs.bh = {
         players, deck, market: [],
         turnIdx: 0, phase: 'PLAY1',
+        totalRounds: deckCfg.rounds,
+        currentRound: 1,
         mutagenTargeting: false,
         gameId: nextGameId
       };
@@ -1197,6 +1208,7 @@
         }
         if (bh.deck.length === 0) return handleGameOver();
         bh.turnIdx = (bh.turnIdx + 1) % bh.players.length;
+        if (bh.turnIdx === 0) bh.currentRound = (bh.currentRound || 1) + 1;
         bh.phase = 'PLAY1';
         processState(gameId);
         return;
@@ -1365,6 +1377,8 @@
       const dict = t();
 
       document.getElementById('bh-deck-count').innerText = bh.deck.length;
+      const rEl = document.getElementById('bh-round-label');
+      if (rEl && bh.totalRounds) rEl.innerText = `R${Math.min(bh.currentRound || 1, bh.totalRounds)}/${bh.totalRounds}`;
       document.getElementById('bh-player-bank').innerText = human.bank;
 
       // Render Compact Opponents
@@ -1413,6 +1427,17 @@
         const btnHarv = document.getElementById(`btn-harvest-s${i}`);
         btnHarv.disabled = !active || tb.left.length === 0;
         btnHarv.style.opacity = (!active || tb.left.length === 0) ? '0.45' : '1';
+        const yNow = getYield(tb.right.length);
+        if (tb.right.length >= 6) {
+          btnHarv.className = 'flex-1 py-1.5 bg-[#15803D] hover:bg-[#166534] text-white border border-[#15803D] rounded-xl text-xs font-bold transition-colors cursor-pointer';
+          btnHarv.textContent = `${dict.btnHarvest} (+6!)`;
+        } else if (tb.left.length > 0 && yNow === 0) {
+          btnHarv.className = 'flex-1 py-1.5 bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A] rounded-xl text-xs font-semibold transition-colors cursor-pointer';
+          btnHarv.textContent = `${dict.btnHarvest} (0)`;
+        } else {
+          btnHarv.className = 'flex-1 py-1.5 bg-[#FAF9F6] hover:bg-[#EFECE5] text-[#5C492E] border border-[#7A6342]/30 rounded-xl text-xs font-semibold transition-colors cursor-pointer';
+          btnHarv.textContent = yNow > 0 ? `${dict.btnHarvest} (+${yNow})` : dict.btnHarvest;
+        }
 
         if (active && (bh.phase === 'PLAY1' || bh.phase === 'PLAY2') && human.hand.length > 0 && !bh.mutagenTargeting) {
           btnExt.classList.toggle('hidden', !canExtend(human.hand[0], tb));
