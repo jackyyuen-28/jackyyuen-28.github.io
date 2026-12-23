@@ -42,6 +42,7 @@
   </style>
   <link rel="stylesheet" href="assets/v8_spatial_ui.css?v=473">
   <link rel="stylesheet" href="assets/v47_4_visual_polish.css?v=474">
+  <link rel="stylesheet" href="assets/v47_5_playtest_polish.css?v=475">
 </head>
 <body class="flex flex-col h-[100dvh] overflow-hidden bg-slate-950 text-slate-100">
 
@@ -52,7 +53,7 @@
         <img id="v7-cover-img" src="assets/bonus/cover_key_art.webp" alt="未來鐵路帝國主視覺" class="w-full h-full object-cover" onerror="this.style.display='none'">
         <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/45 to-transparent"></div>
         <div class="absolute top-3 left-3 flex items-center gap-2">
-          <span class="px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-200 text-[11px] font-bold backdrop-blur">V7 完整藝術版 · 114 素材</span>
+          <span class="px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-200 text-[11px] font-bold backdrop-blur">V47.5 統合旗艦版 · 273 城</span>
           <span class="px-2.5 py-1 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/50 text-fuchsia-200 text-[11px] font-bold backdrop-blur">66 座未來與文明地標</span>
         </div>
         <div class="absolute top-3 right-3 flex items-center gap-1.5 z-10">
@@ -658,6 +659,7 @@
   <script src="packs/world_civilizations_pack.js"></script>
   <script src="packs/world_global_map_pack.js?v=19"></script>
   <script src="assets/v8_spatial_ui.js?v=473"></script>
+  <script src="assets/v47_5_playtest_polish.js?v=475"></script>
   <!-- 如需擴充全球新大區，只需在此加入一行，例如： <script src="packs/region_middle_east.js"></script> -->
 
   <script>
@@ -1004,7 +1006,7 @@
       { id: 'cr400af',      name: 'CR400AF 復興標杆',  maxSpeed: 350, cost: 340, upkeep: 14.0, era: 2, accel: 1.6, maglev: false, multiSys: false, powerMW: 10.4, color: '#f43f5e' },
       { id: 'ice4',         name: 'ICE 4 / 紅箭1000',  maxSpeed: 360, cost: 365, upkeep: 15.0, era: 2, accel: 1.7, maglev: false, multiSys: true,  powerMW: 13.6, color: '#ef4444' },
       { id: 'cr450',        name: 'CR450 新一代高速',  maxSpeed: 400, cost: 460, upkeep: 19.0, era: 3, accel: 1.9, maglev: false, multiSys: true,  powerMW: 14.5, color: '#818cf8' },
-      { id: 'l0_maglev',    name: 'L0 系超導磁浮 ⚡',  maxSpeed: 505, cost: 580, upkeep: 25.0, era: 1, accel: 2.3, maglev: true,  multiSys: true,  powerMW: 28.0, color: '#d946ef' },
+      { id: 'l0_maglev',    name: 'L0 系超導磁浮 ⚡',  maxSpeed: 505, cost: 580, upkeep: 25.0, era: 2, accel: 2.3, maglev: true,  multiSys: true,  powerMW: 28.0, color: '#d946ef' },
       { id: 'cr600_maglev', name: 'CR600 歐亞磁浮 ⚡', maxSpeed: 600, cost: 690, upkeep: 31.0, era: 2, accel: 2.6, maglev: true,  multiSys: true,  powerMW: 34.0, color: '#c084fc' },
       { id: 'cruise_royal', name: '👑 歐亞四季東方郵輪號', maxSpeed: 160, cost: 480, upkeep: 18.0, era: 1, accel: 1.1, maglev: false, multiSys: true,  powerMW: 6.5,  color: '#fbbf24' }
     ];
@@ -1039,8 +1041,8 @@
     };
 
     const ERAS = [
-      { lv: 1, name: '紀元 I · 2008 高鐵與磁浮黎明', reqPax: 0, unlocks: 'SS8、CRH2A、N700S、TGV-M、L0 超導磁浮' },
-      { lv: 2, name: '紀元 II · 2016 跨國大網貫通', reqPax: 5000, unlocks: 'E5 隼號、CR400AF、ICE 4、CR600 磁浮、四線造價折讓' },
+      { lv: 1, name: '紀元 I · 2008 高鐵黎明', reqPax: 0, unlocks: 'SS8、CRH2A、N700S、TGV-M、四季郵輪號' },
+      { lv: 2, name: '紀元 II · 2016 跨國大網與磁浮', reqPax: 5000, unlocks: 'E5 隼號、CR400AF、ICE 4、L0／CR600 超導磁浮' },
       { lv: 3, name: '紀元 III · 2026 超速時代', reqPax: 18000, unlocks: 'CR450 新一代 400km/h、全網客流成長 +25%' }
     ];
 
@@ -1263,7 +1265,7 @@
       if (line.serviceType === 'cruise') {
         const ekCnt = line.stops.filter(id => getCity(id, st)?.ekibenUnlocked).length;
         const pcCnt = st.postcards.filter(p => p.unlocked).length;
-        const luxScore = 1.6 + ekCnt * 0.45 + pcCnt * 0.35;
+        const luxScore = Math.min(4.2, +(1.6 + ekCnt * 0.45 + pcCnt * 0.35).toFixed(2));
         return { hours: 0, status: 'win', label: `👑 郵輪觀光 (奢華倍率 ${luxScore.toFixed(1)}x)`, mul: luxScore };
       }
       let totalKm = 0;
@@ -1366,8 +1368,9 @@
       st.weather = w;
       st.activeEvent = ev;
 
-      // Random live incident trigger when track wear is high
-      if (!st.incident && st.tracks.some(t => t.owner === 'player' && t.wear >= 60) && Math.random() < 0.25) {
+      // Random live incident trigger when track wear is high (with 3-day anti-spam cooldown)
+      if (!st.incident && (st.day - (st._lastIncidentDay || -9)) >= 3 && st.tracks.some(t => t.owner === 'player' && t.wear >= 62) && Math.random() < 0.22) {
+        st._lastIncidentDay = st.day;
         triggerLiveIncident(st);
       }
       // Periodic Surge Event trigger (Spring Festival / Golden Week / Euro Cup)
@@ -1393,7 +1396,7 @@
 
     function renderSurgeCard() {
       const card = document.getElementById('surge-card');
-      if (!state.surge || state.incident) { card.classList.add('hidden'); return; }
+      if (!state.surge) { card.classList.add('hidden'); return; }
       card.classList.remove('hidden');
       const s = state.surge;
       const pct = Math.min(100, Math.round((s.movedPax / Math.max(1, s.targetPax)) * 100));
@@ -1410,9 +1413,13 @@
       const cost = 160;
       if (state.mode === 'career' && state.cash < cost) { showToast(`資金不足！插針加開臨客需 $${cost}M`, 'error'); return; }
       if (state.mode === 'career') state.cash -= cost;
-      // Pick the passenger line with most stops or highest demand
+      // Pick the passenger line with highest current waiting demand (smarter than longest stop count)
       const paxLines = state.lines.filter(l => l.serviceType !== 'cargo');
-      const targetLine = paxLines.sort((a, b) => b.stops.length - a.stops.length)[0] || state.lines[0];
+      const targetLine = paxLines.sort((a, b) => {
+        const wa = a.stops.reduce((s, id) => s + (getCity(id)?.totalWaiting || 0), 0);
+        const wb = b.stops.reduce((s, id) => s + (getCity(id)?.totalWaiting || 0), 0);
+        return (wb + b.paxMonth * 0.1) - (wa + a.paxMonth * 0.1);
+      })[0] || state.lines[0];
       const existing = state.trains.filter(t => t.lineId === targetLine.id).length;
       spawnTrainForLine(state, targetLine, existing, existing + 1, true);
       state.surge.reliefCount++;
@@ -1577,12 +1584,15 @@
         state.incident.hoursLeft -= simHoursDelta;
         if (state.incident.hoursLeft <= 0) {
           const otp = Math.round((state.onTimeArrivals / Math.max(1, state.totalArrivals)) * 100);
+          const playerActed = state.incident.mode && state.incident.mode !== 'pending';
           state.incident = null;
           renderIncidentCard();
-          if (otp >= 80) {
+          if (playerActed && otp >= 80) {
             if (state.mode === 'career') state.cash += 350;
             showToast('🏆 神級調度！成功化解事故並維持高準點（+$350M 保險與獎金）', 'success');
             playSfx('chime');
+          } else if (!playerActed) {
+            showToast('⚠️ 事故因未及時下達調度指令而自動恢復（無額外保險獎金）');
           } else {
             showToast('突發事故已排除，全線恢復正常運行。');
           }
@@ -1615,9 +1625,9 @@
       for (const tr of state.tracks) {
         if (tr.owner !== 'player') continue;
         if (isNightWindow && state.nightPolicy === 'maint') {
-          tr.wear = Math.max(0, tr.wear - simHoursDelta * 18);
+          tr.wear = Math.max(0, tr.wear - simHoursDelta * 8);
         } else {
-          const wearRate = (isNightWindow && state.nightPolicy === 'run') ? 2.4 : 0.42;
+          const wearRate = (isNightWindow && state.nightPolicy === 'run') ? 2.4 : 0.55;
           tr.wear = Math.min(100, tr.wear + simHoursDelta * wearRate);
         }
       }
@@ -4067,7 +4077,7 @@
       // Splash & Rebrand
       ['未來鐵路帝國', 'Future Rail Empire'],
       ['歐亞鐵道調度局', 'Future Rail Empire'],
-      ['V7 完整藝術版 · 114 素材', 'V7 Complete Art · 114 Assets'],
+      ['V47.5 統合旗艦版 · 273 城', 'V47.5 Unified Edition · 273 Cities'],
       ['66 座未來與文明地標', '66 Futuristic & Heritage Landmarks'],
       ['← 作品總覽', '← Archive'],
       ['橫跨華南、日本與歐洲的高速鐵路與 600 km/h 超導磁浮調度模擬——內建 11 款真實與未來列車、10 款視差駕駛室景觀、9 張鐵道攝影明信片、12 款駅弁名物與 66 座可建造奇觀車站。',

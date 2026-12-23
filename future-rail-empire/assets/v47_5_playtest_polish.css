@@ -1,0 +1,75 @@
+/* ==========================================================================
+   V47.5 Playtest-Driven Polish & Anti-Fatigue UI
+   ========================================================================== */
+
+/* Crisp tabular numerals across HUD & ledger for zero visual jitter */
+.font-mono-num,
+#hud-clock,
+#hud-cash,
+#hud-otp,
+#hud-pax,
+#active-lines-count,
+#avg-wear-badge {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Anti-fatigue Smart Night Scheduler toggle */
+.v475-auto-night-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  border: 1px dashed rgba(99, 102, 241, 0.45);
+  background: rgba(99, 102, 241, 0.08);
+  font-size: 11px;
+  cursor: pointer;
+  user-select: none;
+}
+html[data-v8-theme="daylight"] .v475-auto-night-row {
+  background: #eef2ff;
+  border-color: #818cf8;
+  color: #312e81;
+}
+.v475-auto-night-row input[type="checkbox"] {
+  accent-color: #4f46e5;
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}
+.v475-roi-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.v475-roi-high { background: rgba(16, 185, 129, 0.16); color: #047857; border: 1px solid rgba(16, 185, 129, 0.35); }
+.v475-roi-mid  { background: rgba(245, 158, 11, 0.16); color: #92400e; border: 1px solid rgba(245, 158, 11, 0.35); }
+.v475-roi-low  { background: rgba(244, 63, 94, 0.14);  color: #9f1239; border: 1px solid rgba(244, 63, 94, 0.32); }
+
+/* Keep dark-theme readability crisp for ROI pills */
+html:not([data-v8-theme="daylight"]) .v475-roi-high { color: #6ee7b7; }
+html:not([data-v8-theme="daylight"]) .v475-roi-mid  { color: #fcd34d; }
+html:not([data-v8-theme="daylight"]) .v475-roi-low  { color: #fda4af; }
+
+/* Subtle breathing room & crisp focus ring for right drawer cards */
+#active-lines-list > div {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+#active-lines-list > div:hover {
+  border-color: rgba(14, 165, 233, 0.55) !important;
+  box-shadow: 0 2px 10px rgba(14, 165, 233, 0.10);
+}
+
+/* Prevent toast clutter from blocking map zoom controls */
+#toast-container {
+  max-height: 45vh;
+  overflow: hidden;
+  gap: 6px;
+}
