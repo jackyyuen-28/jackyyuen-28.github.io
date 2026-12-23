@@ -1,0 +1,144 @@
+/* ==========================================================================
+   V47.4 Visual Polish Patch (3 Targeted Fixes)
+   1. Full-screen splash overlay z-index & hide bleeding header/zoom HUD
+   2. Right dispatch drawer contrast fixes (daylight mode)
+   3. V34 Transit Map Studio header button & bottom nameplate clearance
+   ========================================================================== */
+
+/* ---------- FIX 1: Splash screen fully covers header & bottom-left zoom bar ---------- */
+#v7-cover-splash:not(.hidden):not(.v21-portal-closed):not(.v47-portal-closed) {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483600 !important;
+  background: #f4f7fb !important;
+}
+body.v47-portal-open header,
+body.v21-portal-open header,
+body.v47-portal-open #v25-feature-dock,
+body.v21-portal-open #v25-feature-dock,
+body.v47-portal-open #v34-clean-dock,
+body.v21-portal-open #v34-clean-dock,
+body.v47-portal-open #v47-dock,
+body.v21-portal-open #v47-dock,
+body.v47-portal-open #map-container > .absolute.bottom-3,
+body.v21-portal-open #map-container > .absolute.bottom-3,
+body.v47-portal-open #v20-drawer-toggle-pill,
+body.v21-portal-open #v20-drawer-toggle-pill {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* ---------- FIX 2: Right dispatch drawer high-contrast readability (daylight) ---------- */
+/* Top dark tab/bar inside drawer */
+html[data-v8-theme="daylight"] aside > nav,
+html[data-v8-theme="daylight"] aside > nav button {
+  background-color: #e2e8f0 !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-v8-theme="daylight"] aside > nav button.active {
+  background-color: #ffffff !important;
+  color: #0369a1 !important;
+  border-bottom: 2px solid #0284c7 !important;
+}
+/* Ensure dark header bands inside aside always have crisp light text */
+html[data-v8-theme="daylight"] aside .v8-drawer-head,
+html[data-v8-theme="daylight"] aside .v20-drawer-hdr,
+html[data-v8-theme="daylight"] aside .v47-drawer-head {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+}
+html[data-v8-theme="daylight"] aside .v8-drawer-head *,
+html[data-v8-theme="daylight"] aside .v20-drawer-hdr *,
+html[data-v8-theme="daylight"] aside .v47-drawer-head * {
+  color: #f8fafc !important;
+}
+
+/* Superconducting Maglev / Hyperloop card subtitle contrast */
+html[data-v8-theme="daylight"] aside .text-fuchsia-200,
+html[data-v8-theme="daylight"] aside .text-fuchsia-300,
+html[data-v8-theme="daylight"] aside .text-purple-200,
+html[data-v8-theme="daylight"] aside .text-purple-300 {
+  color: #701a75 !important;
+}
+html[data-v8-theme="daylight"] aside .spec-btn.v23-spec-hyperloop-on {
+  background: linear-gradient(135deg, #f3e8ff, #e0f2fe) !important;
+  border-color: #9333ea !important;
+}
+html[data-v8-theme="daylight"] aside .spec-btn.v23-spec-hyperloop-on * {
+  color: #4a044e !important;
+}
+html[data-v8-theme="daylight"] aside .spec-btn.v23-spec-hsr450-on {
+  background: #e0f2fe !important;
+  border-color: #0284c7 !important;
+}
+html[data-v8-theme="daylight"] aside .spec-btn.v23-spec-hsr450-on * {
+  color: #0c4a6e !important;
+}
+
+/* Standard night maintenance window button (#btn-night-maint) */
+html[data-v8-theme="daylight"] aside #btn-night-maint,
+html[data-v8-theme="daylight"] aside .text-emerald-200,
+html[data-v8-theme="daylight"] aside .text-emerald-300,
+html[data-v8-theme="daylight"] aside .text-emerald-400 {
+  color: #065f46 !important;
+}
+html[data-v8-theme="daylight"] aside #btn-night-maint {
+  background-color: #d1fae5 !important;
+  border-color: #059669 !important;
+  font-weight: 700 !important;
+}
+
+/* Active lines heading & secondary accent labels */
+html[data-v8-theme="daylight"] aside #active-lines-count,
+html[data-v8-theme="daylight"] aside #tab-lines .uppercase,
+html[data-v8-theme="daylight"] aside #tab-ops .uppercase {
+  color: #0f172a !important;
+  font-weight: 700 !important;
+}
+html[data-v8-theme="daylight"] aside .text-cyan-200,
+html[data-v8-theme="daylight"] aside .text-cyan-300 {
+  color: #0e7490 !important;
+}
+html[data-v8-theme="daylight"] aside .text-rose-200,
+html[data-v8-theme="daylight"] aside .text-rose-300 {
+  color: #9f1239 !important;
+}
+
+/* ---------- FIX 3: V34 Transit Map Studio header & bottom nameplate clearance ---------- */
+.v34-header-actions .v42-hdr-btn:empty,
+.v34-header-actions button:empty:not(#v34-close-btn) {
+  display: none !important;
+}
+.v34-header-actions #v34-close-btn,
+#v34-transit-modal .v34-close-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(30, 41, 59, 0.96) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(148, 163, 184, 0.5) !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  padding: 0 !important;
+}
+.v34-header-actions #v34-close-btn:hover,
+#v34-transit-modal .v34-close-btn:hover {
+  background: #ef4444 !important;
+  border-color: #ef4444 !important;
+  color: #ffffff !important;
+}
+
+/* Give bottom station nameplates & drawer clean clearance above the zoom toolbar */
+#v34-transit-modal .v34-map-hud-bl,
+#v34-transit-modal .v34-map-hud-bc {
+  bottom: 10px !important;
+  padding: 4px 9px !important;
+}
+#v34-transit-modal .v34-sign-drawer {
+  bottom: 60px !important;
+}
+#v34-transit-modal .v34-studio-viewport {
+  padding-bottom: 58px !important;
+}
