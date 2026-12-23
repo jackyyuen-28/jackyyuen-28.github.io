@@ -5762,10 +5762,10 @@ const Transport = {
     {id:'east',    x:132,y:69, zh:'東岸郵局與露台站', en:'East Coast & Terrace',badge:3}
   ],
   trainStops: [
-    {id:'st_west',  x:20, y:61, zh:'舊海關港灣火車站',   en:'West Port Train Station'},
-    {id:'st_main',  x:56, y:61, zh:'塞薩洛尼基舊火車站', en:'Thessaloniki Central Station'},
-    {id:'st_east',  x:136,y:61, zh:'東岸漁村火車站',     en:'East Coast Train Station'},
-    {id:'st_north', x:57, y:14, zh:'品都斯雪山邊境站',   en:'Pindus Alpine Station'}
+    {id:'st_west',  x:20, y:61, zh:'舊海關港灣火車站',   en:'West Port Train Station',       badge:0},
+    {id:'st_main',  x:56, y:61, zh:'塞薩洛尼基舊火車站', en:'Thessaloniki Central Station',  badge:0},
+    {id:'st_north', x:57, y:14, zh:'品都斯雪山邊境站',   en:'Pindus Alpine Station',         badge:1},
+    {id:'st_east',  x:136,y:61, zh:'東岸漁村火車站',     en:'East Coast Train Station',      badge:3}
   ],
   open() {
     Game.openModal('m-trans');
@@ -5800,12 +5800,13 @@ const Transport = {
     trH.textContent = I18n.i('🚂 《奧林匹亞快車》巴爾幹蒸汽火車', '🚂 Olympia Express Steam Train');
     box.appendChild(trH);
     this.trainStops.forEach(st => {
+      const locked = st.badge >= 0 && !S.badges[st.badge] && !S.devNoFog;
       const row = document.createElement('div');
-      row.className = 'tstop';
-      row.innerHTML = `<span class="tdot" style="background:#d96248"></span>
+      row.className = 'tstop' + (locked ? ' locked' : '');
+      row.innerHTML = `<span class="tdot" style="background:${locked ? '#5a6472' : '#d96248'}"></span>
         <span style="flex:1">${I18n.i(st.zh, st.en)} <small style="color:var(--dim)">(${st.x}, ${st.y})</small></span>
-        <span>🎫 1</span>`;
-      row.onclick = () => {
+        <span>${locked ? '🔒' : '🎫 1'}</span>`;
+      if (!locked) row.onclick = () => {
         if ((S.inv.ticket || 0) <= 0) return Game.toast(I18n.i('⚠️ 車票不足！', '⚠️ Out of tickets!'));
         S.inv.ticket--; Game.hotbar();
         TransitRide.playTrain({ x: S.alex.x, y: S.alex.y, zh: '目前車站', en: 'Current Station' }, st);
@@ -6337,10 +6338,12 @@ const Game = {
     if (p.type === 'station') {
       const choices = Transport.trainStops
         .filter(st => st.id !== p.id)
-        .map(st => ({
-          label: `🚂 ${I18n.i('搭火車前往：' + st.zh, 'Train to ' + st.en)}`,
-          action: () => TransitRide.playTrain(p, st)
-        }));
+        .map(st => {
+          const locked = st.badge >= 0 && !S.badges[st.badge] && !S.devNoFog;
+          return locked
+            ? { label: `🔒 ${I18n.i(st.zh + '（未解鎖）', st.en + ' (Locked)')}`, action: () => this.toast(I18n.i('🚧 該車站區域仍被迷霧籠罩！', '🚧 This station is still locked by fog!')) }
+            : { label: `🚂 ${I18n.i('搭火車前往：' + st.zh, 'Train to ' + st.en)}`, action: () => TransitRide.playTrain(p, st) };
+        });
       choices.push({ label: `🚃 ${I18n.i('走進移動餐車車廂', 'Enter Moving Dining Car')}`, action: () => this.enterInterior('train_cabin', p.x, p.y) });
       choices.push({ label: I18n.i('留在月台', 'Stay on Platform'), action: () => {} });
       return this.dialog(`🚂 ${I18n.i(p.zh, p.en)}`,
