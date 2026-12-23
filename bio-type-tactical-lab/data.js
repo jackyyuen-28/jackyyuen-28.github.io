@@ -204,12 +204,14 @@ window.MBTI_SKILLS = {
   NT_DRAW: {
     id: 'NT_DRAW',
     zh: '邏輯推演', en: 'Logical Deduction',
-    descZh: '立即從牌庫額外抽取 3 張卡牌（上限 7 張）。',
-    descEn: 'Immediately draw 3 cards from the deck (up to 7-card cap).',
+    descZh: '立即從牌庫額外抽取 3 張卡牌（上限 7 張），並補充 +1 ATP 與 +1 MAT。',
+    descEn: 'Draw up to 3 cards (7-card cap) and gain +1 ATP & +1 MAT.',
     sfx: 'ドロー!! DRAW!',
     effect: (p, _e, ctx) => {
       ctx.drawCard(p); ctx.drawCard(p); ctx.drawCard(p);
-      ctx.log(ctx.lang === 'zh' ? `${p.label} 發動「邏輯推演」，抽取 3 張卡牌！` : `${p.label} used Logical Deduction (+3 cards)!`);
+      p.res.atp = Math.min(10, p.res.atp + 1);
+      p.res.mat = Math.min(10, p.res.mat + 1);
+      ctx.log(ctx.lang === 'zh' ? `${p.label} 發動「邏輯推演」，抽 3 張牌並獲 +1 ATP / +1 MAT！` : `${p.label} used Logical Deduction (+3 cards, +1 ATP/MAT)!`);
     }
   },
   NT_DMG: {
@@ -238,13 +240,19 @@ window.MBTI_SKILLS = {
   SP_BURST: {
     id: 'SP_BURST',
     zh: '極限操作', en: 'Extreme Overclock',
-    descZh: '若槽位 1 已裝有載體骨架 [B]，自動補齊缺失的 Lac 啟動子與終止子並立即釋放！',
-    descEn: 'If Slot 1 holds a Vector [B], auto-fills missing P_LAC & T_STD and expresses it!',
+    descZh: '若槽位 1 已裝有骨架 [B]，補齊啟動子/終止子並立即釋放；若空槽則自動裝入標準載體 [B_STD] 並補 +1 ATP！',
+    descEn: 'If Slot 1 holds [B], auto-fills P_LAC & T_STD and expresses it; if empty, mounts B_STD & gains +1 ATP!',
     sfx: 'オーバークロック!! OVERCLOCK!',
     effect: (p, _e, ctx) => {
       if (p.slots[0].length > 0 && p.slots[0][0].type === 'B') {
         ctx.resolvePlasmid(p, 0, true);
         ctx.log(ctx.lang === 'zh' ? `${p.label} 極限操作，瞬間完成槽位 1 質粒！` : `${p.label} triggered Extreme Overclock on Slot 1!`);
+        return true;
+      }
+      if (p.slots[0].length === 0) {
+        p.slots[0].push({ ...window.CARDS.B_STD });
+        p.res.atp = Math.min(10, p.res.atp + 1);
+        ctx.log(ctx.lang === 'zh' ? `${p.label} 極限操作：自動組裝標準載體至槽位 1（+1 ATP）！` : `${p.label} mounted B_STD into Slot 1 (+1 ATP)!`);
         return true;
       }
       ctx.log(ctx.lang === 'zh' ? '槽位 1 需先放入載體骨架 [B] 才能極限操作！' : 'Slot 1 needs a Vector [B] first!', true);
@@ -293,8 +301,8 @@ window.MBTI_SKILLS = {
   SP_STRIKE: {
     id: 'SP_STRIKE',
     zh: '即興發揮', en: 'Improvised Burst',
-    descZh: '若持有手牌，消耗末端 1 張牌，對敵方造成 25 點真實傷害！',
-    descEn: 'If your hand is non-empty, discard the last card to deal 25 True Damage!',
+    descZh: '若持有手牌，消耗末端 1 張牌，對敵方造成 20 點真實傷害！',
+    descEn: 'If your hand is non-empty, discard the last card to deal 20 True Damage!',
     sfx: 'バスター!! BURST!',
     effect: (p, e, ctx) => {
       if (p.hand.length === 0) {
@@ -302,8 +310,8 @@ window.MBTI_SKILLS = {
         return false;
       }
       p.hand.pop();
-      ctx.dealDmg(e, 25, true);
-      ctx.log(ctx.lang === 'zh' ? `${p.label} 發動「即興發揮」，造成 25 點真實傷害！` : `${p.label} unleashed Improvised Burst (25 True DMG)!`);
+      ctx.dealDmg(e, 20, true);
+      ctx.log(ctx.lang === 'zh' ? `${p.label} 發動「即興發揮」，造成 20 點真實傷害！` : `${p.label} unleashed Improvised Burst (20 True DMG)!`);
       return true;
     }
   }
@@ -554,7 +562,7 @@ window.MBTI_ROSTER = [
 
 window.ORGANISMS = [
   {
-    id: 'ecoli', kingdom: 'Bacteria', domain: 'prokaryote', latin: 'Escherichia coli', hp: 120, atk: 10, img: 'assets/organisms/ecoli.jpg',
+    id: 'ecoli', kingdom: 'Bacteria', domain: 'prokaryote', latin: 'Escherichia coli', hp: 130, atk: 11, img: 'assets/organisms/ecoli.jpg',
     zh: '大腸桿菌 (E.coli)', en: 'E. coli',
     descZh: '最經典的合成生物底盤，生長迅速、適應力強。',
     descEn: 'Classic workhorse chassis with rapid growth and high adaptability.',
@@ -566,12 +574,12 @@ window.ORGANISMS = [
     ]
   },
   {
-    id: 'bsub', kingdom: 'Bacteria', domain: 'prokaryote', latin: 'Bacillus subtilis', hp: 150, atk: 8, img: 'assets/organisms/bsub.jpg',
+    id: 'bsub', kingdom: 'Bacteria', domain: 'prokaryote', latin: 'Bacillus subtilis', hp: 150, atk: 11, img: 'assets/organisms/bsub.jpg',
     zh: '枯草桿菌 (B.sub)', en: 'B. subtilis (B.sub)',
     descZh: '革蘭氏陽性菌，擅長形成堅固芽孢抵抗惡劣環境。',
     descEn: 'Gram-positive guardian capable of forming resilient endospores.',
     skills: [
-      { zh: '胞外蛋白酶破甲', en: 'Exo-Protease Break', taglineZh: '溶解防護膜的酸性酵素擊！', taglineEn: 'Shield-dissolving enzyme strike!', cost: { atp: 1, mat: 0 }, dmgBase: 11, pierce: true, fx: 'pierce', sfx: 'バキィ!! PIERCE!', descZh: '11 基傷，無視敵方護盾直接貫穿！', descEn: '11 base dmg; PIERCES enemy Shields!' },
+      { zh: '胞外蛋白酶破甲', en: 'Exo-Protease Break', taglineZh: '溶解防護膜的酸性酵素擊！', taglineEn: 'Shield-dissolving enzyme strike!', cost: { atp: 1, mat: 0 }, dmgBase: 15, pierce: true, fx: 'pierce', sfx: 'バキィ!! PIERCE!', descZh: '15 基傷，無視敵方護盾直接貫穿！', descEn: '15 base dmg; PIERCES enemy Shields!' },
       { zh: '不動芽孢絕對防壁', en: 'Endospore Fortress', taglineZh: '高溫輻射皆不可破的結晶盾！', taglineEn: 'Indestructible crystal spore shield!', cost: { atp: 2, mat: 1 }, heal: 18, shield: 28, clearSelfWeaken: true, fx: 'shield', sfx: 'ガキン!! SHIELD!', descZh: '回血 18、獲 28 點護盾，並清除自身虛弱！', descEn: 'Heal 18, gain 28 Shield & purge self Weaken!' },
       { zh: '枯草菌素鎮壓', en: 'Bacitracin Suppression', taglineZh: '徹底封鎖細胞壁合成！', taglineEn: 'Cell-wall synthesis lockdown!', cost: { atp: 3, mat: 2 }, dmgBase: 16, effect: { type: 'weaken', val: 3 }, fx: 'debuff', sfx: 'ズドン!! SUPPRESS!', descZh: '16 基傷，重度虛弱對手 3 回合（ATK×0.7）。', descEn: '16 base dmg + 3-turn Weaken (ATK ×0.7).' },
       { zh: '自然轉化奪取', en: 'Natural Competence', taglineZh: '直接吸收場上外源 DNA 片段！', taglineEn: 'Uptake free DNA from the battlefield!', cost: { atp: 2, mat: 0 }, dmgBase: 12, drawCards: 2, fx: 'cardDraw', sfx: 'シュッ!! DRAW 2!', descZh: '12 基傷，並立即抽取 2 張戰術手牌！', descEn: '12 base dmg + immediately draw 2 cards!' }
@@ -638,24 +646,24 @@ window.ORGANISMS = [
     ]
   },
   {
-    id: 'lenti', kingdom: 'Virus', domain: 'virus', latin: 'Lentivirus Vector', hp: 90, atk: 15, img: 'assets/organisms/lenti.jpg',
+    id: 'lenti', kingdom: 'Virus', domain: 'virus', latin: 'Lentivirus Vector', hp: 88, atk: 14, img: 'assets/organisms/lenti.jpg',
     zh: '慢病毒 (Lentivirus)', en: 'Lentivirus (Lenti)',
     descZh: '將基因永久嵌入宿主，兼具逆轉錄補材與高傷吸血。',
     descEn: 'Integrates into host DNA with rapid MAT synthesis and lifesteal.',
     skills: [
-      { zh: '超速逆轉錄構築', en: 'Hyper Reverse Transcription', taglineZh: 'RNA 瞬間反寫雙鏈 cDNA！', taglineEn: 'Rapid RNA-to-cDNA synthesis!', cost: { atp: 1, mat: 0 }, giveMat: 3, drawCards: 1, fx: 'cardDraw', sfx: 'カチャ!! +3 MAT!', descZh: '憑空合成 +3 MAT，並額外抽 1 張手牌！', descEn: 'Synthesizes +3 MAT and draws 1 card!' },
+      { zh: '超速逆轉錄構築', en: 'Hyper Reverse Transcription', taglineZh: 'RNA 瞬間反寫雙鏈 cDNA！', taglineEn: 'Rapid RNA-to-cDNA synthesis!', cost: { atp: 1, mat: 0 }, giveMat: 2, drawCards: 1, fx: 'cardDraw', sfx: 'カチャ!! +2 MAT!', descZh: '憑空合成 +2 MAT，並額外抽 1 張手牌！', descEn: 'Synthesizes +2 MAT and draws 1 card!' },
       { zh: '潛伏嵌合裂傷', en: 'Proviral Integration', taglineZh: '在宿主染色體埋下不定時炸彈！', taglineEn: 'Permanent proviral bleed wound!', cost: { atp: 2, mat: 1 }, dmgBase: 13, effect: { type: 'bleed', val: 3 }, fx: 'toxin', sfx: 'ズブッ!! LATENT!', descZh: '13 基傷並附加 3 回合流血！', descEn: '13 base dmg + 3-turn Bleed!' },
-      { zh: '深紅細胞凋亡', en: 'Crimson Apoptosis', taglineZh: '誘導癌變細胞自毀並吞噬生機！', taglineEn: 'Trigger host apoptosis & drain 50%!', cost: { atp: 3, mat: 2 }, dmgBase: 28, lifesteal: 0.5, fx: 'drain', sfx: 'ゴゴゴ!! APOPTOSIS!', descZh: '28 基傷，將最終傷害 50% 吸血回復自身！', descEn: '28 base dmg with 50% lifesteal!' },
+      { zh: '深紅細胞凋亡', en: 'Crimson Apoptosis', taglineZh: '誘導癌變細胞自毀並吞噬生機！', taglineEn: 'Trigger host apoptosis & drain 40%!', cost: { atp: 3, mat: 2 }, dmgBase: 26, lifesteal: 0.4, fx: 'drain', sfx: 'ゴゴゴ!! APOPTOSIS!', descZh: '26 基傷，將最終傷害 40% 吸血回復自身！', descEn: '26 base dmg with 40% lifesteal!' },
       { zh: '假型套膜影襲', en: 'VSV-G Shadow Strike', taglineZh: '偽裝外殼繞過所有防禦！', taglineEn: 'Broad-tropism twin piercing slash!', cost: { atp: 2, mat: 2 }, dmgBase: 11, multiHit: 2, pierce: true, fx: 'flurry', sfx: 'シュバッ!! 2-HIT!', descZh: '2 段貫穿連擊（每段 11 基傷），無視護盾！', descEn: '2-hit piercing combo (11 base each)!' }
     ]
   },
   {
-    id: 'celegans', kingdom: 'Animal', domain: 'eukaryote', latin: 'Caenorhabditis elegans', hp: 170, atk: 7, img: 'assets/organisms/celegans.jpg',
+    id: 'celegans', kingdom: 'Animal', domain: 'eukaryote', latin: 'Caenorhabditis elegans', hp: 170, atk: 10, img: 'assets/organisms/celegans.jpg',
     zh: '秀麗隱桿線蟲 (C.elegans)', en: 'C. elegans',
     descZh: '全遊戲最高生命值（HP 170）的頑強多細胞先驅。',
     descEn: 'Highest base HP (170) multicellular tank with RNAi silencing.',
     skills: [
-      { zh: '302 神經元電擊', en: '302-Neuron Pulse', taglineZh: '精準鎖定神經迴路的高壓閃電！', taglineEn: 'Full connectome electric discharge!', cost: { atp: 1, mat: 0 }, dmgBase: 12, fx: 'beam', sfx: 'ビシッ!! NEURAL!', descZh: '12 基傷精準神經元電擊突刺。', descEn: '12 base damage connectome pulse strike.' },
+      { zh: '302 神經元電擊', en: '302-Neuron Pulse', taglineZh: '精準鎖定神經迴路的高壓閃電！', taglineEn: 'Full connectome electric discharge!', cost: { atp: 1, mat: 0 }, dmgBase: 16, fx: 'beam', sfx: 'ビシッ!! NEURAL!', descZh: '16 基傷精準神經元電擊突刺。', descEn: '16 base damage connectome pulse strike.' },
       { zh: '膠原角質裝甲', en: 'Cuticle Collagen Fortress', taglineZh: '硬化外皮兼超強自體修復！', taglineEn: 'Hardened cuticle + 22 Shield!', cost: { atp: 2, mat: 1 }, heal: 20, shield: 22, fx: 'shield', sfx: 'ガキン!! ARMOR!', descZh: '回復 20 HP 並獲得 22 點護盾！', descEn: 'Restores 20 HP & grants 22 Shield!' },
       { zh: '雙鏈 RNAi 沉默領域', en: 'dsRNAi Silence Domain', taglineZh: '徹底封口目標所有 mRNA 表達！', taglineEn: '4-turn total gene silencing!', cost: { atp: 4, mat: 2 }, dmgBase: 22, effect: { type: 'weaken', val: 4 }, fx: 'debuff', sfx: 'シーン!! SILENCE!', descZh: '22 基傷，沉默對手基因虛弱 4 回合！', descEn: '22 base dmg + 4-turn Weaken via dsRNAi!' },
       { zh: 'Dauer 休眠反撲', en: 'Dauer Survival Counter', taglineZh: '越是瀕危，神經迴路反擊越致命！', taglineEn: 'Desperation power surge below 50% HP!', cost: { atp: 2, mat: 1 }, dmgBase: 15, selfLowBonus: 20, regen: 2, fx: 'overcharge', sfx: 'ギラッ!! DAUER!', descZh: '15 基傷 + 2 回合再生；自身 HP <50% 時 +20 基傷！', descEn: '15 base dmg + 2-turn Regen; +20 base if own HP <50%!' }
@@ -692,8 +700,8 @@ window.ORGANISMS = [
     descEn: 'Cyanobacterial circadian clock & carboxysome CO2-fixation chassis.',
     skills: [
       { zh: '藻膽體烈日閃光', en: 'Phycobilisome Solar Ray', taglineZh: '捕光天線聚能直射灼燒！', taglineEn: 'Solar-antenna ray with Burn!', cost: { atp: 1, mat: 0 }, dmgBase: 10, burn: 2, fx: 'burn', sfx: 'ピカーッ!! SOLAR!', descZh: '10 基傷，並附加 2 回合灼燒（6 真傷/回合）！', descEn: '10 base dmg + 2-turn Burn (6 True Dmg/turn)!' },
-      { zh: '羧酶體晶格防禦', en: 'Carboxysome Crystal Shield', taglineZh: '幾何蛋白外殼同步固碳供能！', taglineEn: 'Icosehedral shell + 3 ATP!', cost: { atp: 0, mat: 1 }, giveAtp: 3, shield: 18, fx: 'shield', sfx: 'シュワー!! +3 ATP!', descZh: '零 ATP 消耗：獲 +3 ATP 並生成 18 點護盾！', descEn: '0 ATP cost: +3 ATP & 18 Shield!' },
-      { zh: 'KaiABC 時鐘三連共振', en: 'KaiABC Circadian Tri-Strike', taglineZh: '24 小時精密節律三重連擊！', taglineEn: '24-hour circadian 3-hit combo!', cost: { atp: 3, mat: 2 }, dmgBase: 9, multiHit: 3, giveAtp: 2, fx: 'flurry', sfx: 'カチカチッ!! 3-HIT!', descZh: '3 段連擊（每段 9 基傷）並返還 +2 ATP！', descEn: '3-hit combo (9 base each) + refund +2 ATP!' },
+      { zh: '羧酶體晶格防禦', en: 'Carboxysome Crystal Shield', taglineZh: '幾何蛋白外殼同步固碳供能！', taglineEn: 'Icosahedral shell + 2 ATP!', cost: { atp: 0, mat: 1 }, giveAtp: 2, shield: 14, fx: 'shield', sfx: 'シュワー!! +2 ATP!', descZh: '零 ATP 消耗：獲 +2 ATP 並生成 14 點護盾！', descEn: '0 ATP cost: +2 ATP & 14 Shield!' },
+      { zh: 'KaiABC 時鐘三連共振', en: 'KaiABC Circadian Tri-Strike', taglineZh: '24 小時精密節律三重連擊！', taglineEn: '24-hour circadian 3-hit combo!', cost: { atp: 3, mat: 2 }, dmgBase: 8, multiHit: 3, giveAtp: 1, fx: 'flurry', sfx: 'カチカチッ!! 3-HIT!', descZh: '3 段連擊（每段 8 基傷）並返還 +1 ATP！', descEn: '3-hit combo (8 base each) + refund +1 ATP!' },
       { zh: '光系統 II 過載', en: 'Photosystem II Overcharge', taglineZh: '水裂解電子傳遞鏈極限充能！', taglineEn: 'Water-splitting electron surge!', cost: { atp: 1, mat: 0 }, heal: 12, overcharge: true, drawCards: 1, fx: 'overcharge', sfx: 'ピカッ!! OVERCHARGE!', descZh: '回血 12、抽 1 張牌，且下次攻擊 ×1.4！', descEn: 'Heal 12 HP, draw 1 card & next attack ×1.4!' }
     ]
   },
@@ -710,12 +718,12 @@ window.ORGANISMS = [
     ]
   },
   {
-    id: 'zebrafish', kingdom: 'Animal', domain: 'eukaryote', latin: 'Danio rerio', hp: 155, atk: 10, img: 'assets/organisms/zebrafish.jpg',
+    id: 'zebrafish', kingdom: 'Animal', domain: 'eukaryote', latin: 'Danio rerio', hp: 155, atk: 12, img: 'assets/organisms/zebrafish.jpg',
     zh: '斑馬魚 (Zebrafish)', en: 'Zebrafish (Danio rerio)',
     descZh: '透明胚胎脊椎動物模型，兼具強大組織再生與光遺傳成像優勢。',
     descEn: 'Optically transparent vertebrate champion with blastema regeneration.',
     skills: [
-      { zh: '側線超聲水脈衝', en: 'Lateral-Line Sonic Pulse', taglineZh: '感知水波震盪的貫穿衝擊！', taglineEn: 'Hydrodynamic armor-piercing pulse!', cost: { atp: 1, mat: 0 }, dmgBase: 11, pierce: true, fx: 'beam', sfx: 'ザバーッ!! PIERCE!', descZh: '11 基傷，無視護盾直接貫穿！', descEn: '11 base dmg; PIERCES enemy Shields!' },
+      { zh: '側線超聲水脈衝', en: 'Lateral-Line Sonic Pulse', taglineZh: '感知水波震盪的貫穿衝擊！', taglineEn: 'Hydrodynamic armor-piercing pulse!', cost: { atp: 1, mat: 0 }, dmgBase: 15, pierce: true, fx: 'beam', sfx: 'ザバーッ!! PIERCE!', descZh: '15 基傷，無視護盾直接貫穿！', descEn: '15 base dmg; PIERCES enemy Shields!' },
       { zh: '芽基斷肢完全再生', en: 'Blastema Full Regen', taglineZh: '脊椎動物罕見的奇蹟心鰭再生！', taglineEn: 'Miraculous heart & fin regeneration!', cost: { atp: 2, mat: 1 }, heal: 28, regen: 2, clearSelfWeaken: true, fx: 'regen', sfx: 'キラーン!! REGEN!', descZh: '回血 28、清除虛弱並獲 2 回合再生！', descEn: 'Heal 28, clear Weaken & 2-turn Regen!' },
       { zh: '透明胚胎光遺傳閃', en: 'Optogenetic Flash', taglineZh: '穿透晶體魚身的高能生物雷射！', taglineEn: 'Crystal-body laser + 2-turn Bleed!', cost: { atp: 3, mat: 2 }, dmgBase: 26, effect: { type: 'bleed', val: 2 }, fx: 'toxin', sfx: 'パシャッ!! FLASH!', descZh: '26 基傷雷射並附加 2 回合流血！', descEn: '26 base dmg laser + 2-turn Bleed!' },
       { zh: '銀藍鱗甲水幕盾', en: 'Silver-Stripe Hydro Shield', taglineZh: '流體護罩抵擋一切爆發傷害！', taglineEn: 'Hydrodynamic 30-HP barrier!', cost: { atp: 2, mat: 1 }, shield: 30, giveAtp: 1, fx: 'shield', sfx: 'ゴォッ!! SHIELD!', descZh: '獲得 30 點強效護盾並返還 +1 ATP！', descEn: 'Gain 30 Shield & +1 ATP!' }

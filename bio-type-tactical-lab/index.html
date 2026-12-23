@@ -106,7 +106,10 @@
   <main id="screen-battle" class="hidden flex-1 w-full max-w-[1440px] mx-auto px-2.5 sm:px-5 py-3 flex flex-col gap-3">
     <!-- Battle Status Strip -->
     <div class="manga-panel-sm px-3 py-2 flex flex-wrap items-center justify-between gap-2 bg-white">
-      <div id="ui-turn" class="px-3 py-1 rounded-lg border-2 border-slate-900 bg-cyan-300 text-slate-900 text-xs font-black">PLAYER TURN</div>
+      <div class="flex items-center gap-1.5">
+        <div id="ui-turn" class="px-3 py-1 rounded-lg border-2 border-slate-900 bg-cyan-300 text-slate-900 text-xs font-black">PLAYER TURN</div>
+        <div id="ui-round" class="px-2.5 py-1 rounded-lg border-2 border-slate-900 bg-slate-900 text-amber-300 text-[11px] font-mono-lab font-black">R1</div>
+      </div>
       <div id="ui-log" class="flex-1 mx-2 px-3 py-1 rounded-lg border-2 border-slate-900 text-[11px] font-mono-lab font-bold truncate text-center bg-emerald-100 text-slate-900">...</div>
       <button id="btn-endturn" type="button" onclick="endTurn()" class="manga-btn px-4 py-1.5 rounded-lg bg-rose-500 text-white text-xs font-black" data-i18n="endTurnBtn">結束回合</button>
     </div>

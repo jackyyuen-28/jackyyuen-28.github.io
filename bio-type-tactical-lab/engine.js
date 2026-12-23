@@ -14,12 +14,20 @@
     },
     deck: [],
     turn: 'player',
+    round: 1,
     turnData: { recycled: false },
     selHandIdx: null,
     manualTab: 0,
     previewOrgId: 'ecoli',
     lastReport: null
   };
+  const MAX_SHIELD = 45;
+
+  function getEscalationMult() {
+    if (G.round < 10) return 1.0;
+    const tiers = Math.floor((G.round - 10) / 3);
+    return Math.min(1.65, 1.2 + tiers * 0.15);
+  }
 
   window.G = G;
 
@@ -355,7 +363,8 @@
       ...o,
       maxHp: o.hp,
       status: { bleed: 0, weaken: 0, weakenImmune: 0, shield: 0, regen: 0, overcharge: 0, burn: 0 },
-      plasmids: []
+      plasmids: [],
+      lastSkillIdx: -1
     };
   }
 
@@ -417,9 +426,22 @@
       drawCard(G.player);
       drawCard(G.ai);
     }
+    // Guarantee at least 1 Backbone [B] vector in opening hand to prevent early plasmid deadlocks
+    [G.player, G.ai].forEach((side) => {
+      if (!side.hand.some((c) => c.type === 'B')) {
+        const bIdx = G.deck.findIndex((c) => c.type === 'B');
+        if (bIdx !== -1 && side.hand.length > 0) {
+          const [vec] = G.deck.splice(bIdx, 1);
+          const replaced = side.hand.pop();
+          G.deck.unshift(replaced);
+          side.hand.push(vec);
+        }
+      }
+    });
 
     G.screen = 'battle';
     G.turn = 'player';
+    G.round = 1;
     G.turnData = { recycled: false };
     G.selHandIdx = null;
 
@@ -447,10 +469,11 @@
     const fKingdom = window.KINGDOMS[aOrg.kingdom].beats === dOrg.kingdom ? 1.5 : 1.0;
     const fMbti = window.MBTI_TYPES[atkSide.mbti.type].beats === defSide.mbti.type ? 1.2 : 1.0;
     const fOver = aOrg.status.overcharge > 0 ? 1.4 : 1.0;
+    const fEsc = getEscalationMult();
     const hits = skill.multiHit || 1;
-    const perHitDmg = skill.dmgBase ? Math.floor((skill.dmgBase + actAtk + synergyBonus + condBonus) * fKingdom * fMbti * fOver) : 0;
+    const perHitDmg = skill.dmgBase ? Math.floor((skill.dmgBase + actAtk + synergyBonus + condBonus) * fKingdom * fMbti * fOver * fEsc) : 0;
     const finalDmg = perHitDmg * hits;
-    return { actAtk, synergyBonus, condBonus, fKingdom, fMbti, fOver, hits, perHitDmg, finalDmg };
+    return { actAtk, synergyBonus, condBonus, fKingdom, fMbti, fOver, fEsc, hits, perHitDmg, finalDmg };
   }
 
   // ---------------- VFX & MANGA CUT-INS ----------------
@@ -740,6 +763,18 @@
     renderSkills(pOrg);
     renderSlots();
     renderHand();
+    const roundEl = document.getElementById('ui-round');
+    if (roundEl) {
+      const fEsc = getEscalationMult();
+      if (fEsc > 1.0) {
+        const pct = Math.round((fEsc - 1) * 100);
+        roundEl.textContent = G.lang === 'zh' ? `R${G.round} · 🔥過熱+${pct}%` : `R${G.round} · 🔥+${pct}%`;
+        roundEl.className = 'px-2.5 py-1 rounded-lg border-2 border-slate-900 bg-orange-400 text-slate-900 text-[11px] font-mono-lab font-black';
+      } else {
+        roundEl.textContent = `R${G.round}`;
+        roundEl.className = 'px-2.5 py-1 rounded-lg border-2 border-slate-900 bg-slate-900 text-amber-300 text-[11px] font-mono-lab font-black';
+      }
+    }
   }
 
   function renderCounterBanner() {
@@ -812,13 +847,19 @@
     const cont = document.getElementById('p-skills');
     cont.innerHTML = '';
     if (!org) return;
-    org.skills.forEach((s) => {
+    const anyNonRepeatAffordable = org.skills.some((s, i) => {
+      let cm = s.cost.mat;
+      if (G.player.mbti.type === 'SP' && org.kingdom === 'Fungi') cm = Math.max(0, cm - 1);
+      return i !== org.lastSkillIdx && G.player.res.atp >= s.cost.atp && G.player.res.mat >= cm;
+    });
+    org.skills.forEach((s, idx) => {
       let costMat = s.cost.mat;
       if (G.player.mbti.type === 'SP' && org.kingdom === 'Fungi') {
         costMat = Math.max(0, costMat - 1);
       }
       const canAfford = G.player.res.atp >= s.cost.atp && G.player.res.mat >= costMat;
-      const disabled = G.turn !== 'player' || !canAfford || G.screen === 'end';
+      const isRepeatCd = (idx === org.lastSkillIdx) && anyNonRepeatAffordable;
+      const disabled = G.turn !== 'player' || !canAfford || isRepeatCd || G.screen === 'end';
       const preview = calcSkillPreview(G.player, G.ai, s);
       const dmgLabel = preview.hits > 1 ? `${preview.perHitDmg}×${preview.hits}` : `${preview.finalDmg}`;
 
@@ -833,6 +874,7 @@
           <div class="flex items-start justify-between gap-1.5 w-full">
             <span class="text-[11px] font-black text-slate-900 leading-tight">${G.lang === 'zh' ? s.zh : s.en}</span>
             <div class="shrink-0 font-mono-lab text-[10px] font-black flex items-center gap-1">
+              ${isRepeatCd ? `<span class="px-1 py-0.5 rounded bg-slate-700 text-amber-300 border border-slate-900 text-[9px]">↻1T</span>` : ''}
               ${s.cost.atp > 0 ? `<span class="px-1 py-0.5 rounded bg-amber-200 border border-slate-900 text-slate-900">⚡${s.cost.atp}</span>` : ''}
               ${costMat > 0 ? `<span class="px-1 py-0.5 rounded bg-emerald-200 border border-slate-900 text-slate-900">🧪${costMat}</span>` : ''}
               ${s.cost.atp === 0 && costMat === 0 ? `<span class="px-1 py-0.5 rounded bg-cyan-200 border border-slate-900 text-slate-900">${t('freeLbl')}</span>` : ''}
@@ -847,7 +889,7 @@
       `;
       if (!disabled) {
         btn.onclick = () => {
-          useAttack(G.player, G.ai, s, costMat);
+          useAttack(G.player, G.ai, s, costMat, idx);
           endTurn();
         };
       }
@@ -1058,10 +1100,10 @@
     const totalScore = Math.min(100, hostScore + txScore + operonScore + yieldScore);
     let grade = 'C';
     let gradeColor = '#64748b';
-    if (totalScore >= 95) { grade = 'S+'; gradeColor = '#f59e0b'; }
-    else if (totalScore >= 85) { grade = 'S'; gradeColor = '#10b981'; }
-    else if (totalScore >= 75) { grade = 'A'; gradeColor = '#0284c7'; }
-    else if (totalScore >= 60) { grade = 'B'; gradeColor = '#7c3aed'; }
+    if (totalScore >= 92) { grade = 'S+'; gradeColor = '#f59e0b'; }
+    else if (totalScore >= 80) { grade = 'S'; gradeColor = '#10b981'; }
+    else if (totalScore >= 70) { grade = 'A'; gradeColor = '#0284c7'; }
+    else if (totalScore >= 58) { grade = 'B'; gradeColor = '#7c3aed'; }
 
     return {
       constructName,
@@ -1278,12 +1320,13 @@
   };
 
   // ---------------- COMBAT ACTIONS ----------------
-  function useAttack(atkSide, defSide, skill, overrideMat) {
+  function useAttack(atkSide, defSide, skill, overrideMat, skillIdx = -1) {
     atkSide.res.atp -= skill.cost.atp;
     atkSide.res.mat -= (overrideMat !== undefined ? overrideMat : skill.cost.mat);
 
     const aOrg = atkSide.roster[atkSide.activeIdx];
     const dOrg = defSide.roster[defSide.activeIdx];
+    if (skillIdx >= 0) aOrg.lastSkillIdx = skillIdx;
     const isAi = atkSide === G.ai;
     const tagline = G.lang === 'zh' ? (skill.taglineZh || '') : (skill.taglineEn || '');
 
@@ -1343,9 +1386,11 @@
 
       if (skill.heal) healOrg(atkSide, skill.heal);
       if (skill.shield) {
-        aOrg.status.shield += skill.shield;
+        const beforeSh = aOrg.status.shield;
+        aOrg.status.shield = Math.min(MAX_SHIELD, aOrg.status.shield + skill.shield);
+        const gainedSh = aOrg.status.shield - beforeSh;
         showFxOnSide(atkSide, 'shield');
-        showDmgPopup(atkSide, `+🛡${skill.shield}`, 'bg-sky-300 text-slate-900', -6);
+        showDmgPopup(atkSide, gainedSh > 0 ? `+🛡${gainedSh}` : `🛡MAX`, 'bg-sky-300 text-slate-900', -6);
       }
       if (skill.regen) aOrg.status.regen = Math.max(aOrg.status.regen, skill.regen);
       if (skill.overcharge) {
@@ -1473,6 +1518,10 @@
       o.status.bleed--;
       checkDeath(side);
     }
+    if (o.status.shield > 0) {
+      const decay = Math.max(5, Math.ceil(o.status.shield * 0.25));
+      o.status.shield = Math.max(0, o.status.shield - decay);
+    }
     if (o.status.weaken > 0) o.status.weaken--;
     if (o.status.weakenImmune > 0) o.status.weakenImmune--;
   }
@@ -1487,6 +1536,7 @@
 
   function passTurnToPlayer() {
     if (G.screen === 'end') return;
+    G.round++;
     G.turn = 'player';
     G.turnData = { recycled: false };
     processUpkeep(G.player);
@@ -1501,16 +1551,19 @@
 
       let acts = 0;
       const aiOrg = G.ai.roster[G.ai.activeIdx];
-      if (aiOrg && aiOrg.hp < 32) {
+      const pOrgCur = G.player.roster[G.player.activeIdx];
+      if (aiOrg && pOrgCur && (aiOrg.hp < 35 || window.KINGDOMS[pOrgCur.kingdom].beats === aiOrg.kingdom)) {
         let bestIdx = -1;
-        let bestHp = aiOrg.hp;
+        let bestScore = -999;
         G.ai.roster.forEach((o, i) => {
-          if (i !== G.ai.activeIdx && o.hp > bestHp) {
-            bestHp = o.hp;
-            bestIdx = i;
-          }
+          if (o.hp <= 0) return;
+          let sc = (o.hp / o.maxHp) * 25;
+          if (window.KINGDOMS[o.kingdom].beats === pOrgCur.kingdom) sc += 40;
+          if (window.KINGDOMS[pOrgCur.kingdom].beats === o.kingdom) sc -= 30;
+          if (o.hp < 35) sc -= 35;
+          if (sc > bestScore) { bestScore = sc; bestIdx = i; }
         });
-        if (bestIdx !== -1) {
+        if (bestIdx !== -1 && bestIdx !== G.ai.activeIdx && (aiOrg.hp < 35 || bestScore >= 30)) {
           switchOrganism(G.ai, bestIdx);
           acts++;
         }
@@ -1532,7 +1585,16 @@
       while (played && loops < 5) {
         played = false;
         loops++;
-        const spIdx = G.ai.hand.findIndex((c) => c.type === 'R' || c.type === 'E');
+        const spIdx = G.ai.hand.findIndex((c) => {
+          if (c.type !== 'R' && c.type !== 'E') return false;
+          const myOrg = G.ai.roster[G.ai.activeIdx];
+          const oppOrg = G.player.roster[G.player.activeIdx];
+          if (c.id === 'R_ATP' && G.ai.res.atp > 6) return false;
+          if (c.id === 'R_MAT' && G.ai.res.mat > 6) return false;
+          if (c.id === 'R_OVERDRIVE' && !(myOrg && (myOrg.status.weakenImmune > 0 || G.ai.res.atp < 3))) return false;
+          if (c.id === 'E_NUKE' && !(myOrg && oppOrg && oppOrg.hp <= 20 && myOrg.hp > 22)) return false;
+          return true;
+        });
         if (spIdx !== -1) {
           const c = G.ai.hand.splice(spIdx, 1)[0];
           c.effect(G.ai, G.player, makeEffectContext());
@@ -1568,24 +1630,45 @@
             return;
           }
           let bestS = null;
+          let bestIdx = -1;
           let bestMat = 0;
-          let maxScore = -1;
-          org.skills.forEach((s) => {
+          let maxScore = -999;
+          const oppOrg = G.player.roster[G.player.activeIdx];
+          const anyNonRepeat = org.skills.some((s, i) => {
+            const cm = (G.ai.mbti.type === 'SP' && org.kingdom === 'Fungi') ? Math.max(0, s.cost.mat - 1) : s.cost.mat;
+            return i !== org.lastSkillIdx && G.ai.res.atp >= s.cost.atp && G.ai.res.mat >= cm;
+          });
+          org.skills.forEach((s, idx) => {
             let costMat = s.cost.mat;
             if (G.ai.mbti.type === 'SP' && org.kingdom === 'Fungi') costMat = Math.max(0, costMat - 1);
+            if (idx === org.lastSkillIdx && anyNonRepeat) return;
             if (G.ai.res.atp >= s.cost.atp && G.ai.res.mat >= costMat) {
-              const hits = s.multiHit || 1;
-              let sc = ((s.dmgBase || 0) * hits) + (s.heal || 0) * 1.4 + (s.shield || 0) * 1.1 + (s.burn || 0) * 4 + (s.overcharge ? 12 : 0) + (s.drawCards || 0) * 5 + (s.giveAtp || 0) * 4 + (s.giveMat || 0) * 3 + ((s.stealAtp || 0) + (s.stealMat || 0)) * 5;
-              if (s.heal && org.hp > org.maxHp * 0.8) sc -= s.heal * 1.2;
+              const prev = calcSkillPreview(G.ai, G.player, s);
+              let sc = prev.finalDmg * 1.25;
+              if (oppOrg && prev.finalDmg >= oppOrg.hp + (s.pierce ? 0 : oppOrg.status.shield)) sc += 180;
+              if (s.heal) sc += Math.min(org.maxHp - org.hp, s.heal) * 1.1;
+              if (s.shield) sc += Math.min(MAX_SHIELD - org.status.shield, s.shield) * (org.hp < org.maxHp * 0.75 ? 0.95 : 0.55);
+              if (s.burn && oppOrg && oppOrg.status.burn === 0) sc += s.burn * 5;
+              if (s.effect && s.effect.type === 'bleed' && oppOrg && oppOrg.status.bleed === 0) sc += s.effect.val * 4.5;
+              if (s.effect && s.effect.type === 'weaken' && oppOrg && oppOrg.status.weaken === 0 && oppOrg.status.weakenImmune === 0) sc += s.effect.val * 5;
+              if (s.overcharge && !org.status.overcharge) sc += 13;
+              if (s.drawCards) sc += Math.min(7 - G.ai.hand.length, s.drawCards) * 5;
+              if (s.giveAtp) sc += Math.min(10 - G.ai.res.atp, s.giveAtp) * 3.5;
+              if (s.giveMat) sc += Math.min(10 - G.ai.res.mat, s.giveMat) * 3.0;
+              if (s.stealAtp) sc += Math.min(G.player.res.atp, s.stealAtp) * 5;
+              if (s.stealMat) sc += Math.min(G.player.res.mat, s.stealMat) * 5;
+              if (s.lifesteal) sc += Math.min(org.maxHp - org.hp, Math.floor(prev.finalDmg * s.lifesteal)) * 1.05;
+              sc -= (s.cost.atp * 1.1 + costMat * 1.1);
               if (sc > maxScore) {
                 maxScore = sc;
                 bestS = s;
+                bestIdx = idx;
                 bestMat = costMat;
               }
             }
           });
           if (bestS) {
-            useAttack(G.ai, G.player, bestS, bestMat);
+            useAttack(G.ai, G.player, bestS, bestMat, bestIdx);
           } else {
             logSys(G.lang === 'zh' ? '敵方資源不足，結束回合。' : 'AI lacks resources and ends turn.');
           }
