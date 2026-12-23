@@ -41,17 +41,50 @@ html[data-v8-theme="daylight"] aside > nav button.active {
   color: #0369a1 !important;
   border-bottom: 2px solid #0284c7 !important;
 }
-/* Ensure dark header bands inside aside always have crisp light text */
+/* Ensure dark header bands & panel chrome inside aside always have crisp contrast */
+html[data-v8-theme="daylight"] aside > div:first-child,
 html[data-v8-theme="daylight"] aside .v8-drawer-head,
+html[data-v8-theme="daylight"] aside .v14-aside-head,
 html[data-v8-theme="daylight"] aside .v20-drawer-hdr,
 html[data-v8-theme="daylight"] aside .v47-drawer-head {
   background-color: #0f172a !important;
   color: #f8fafc !important;
 }
+html[data-v8-theme="daylight"] aside > div:first-child *,
 html[data-v8-theme="daylight"] aside .v8-drawer-head *,
+html[data-v8-theme="daylight"] aside .v14-aside-head *,
 html[data-v8-theme="daylight"] aside .v20-drawer-hdr *,
 html[data-v8-theme="daylight"] aside .v47-drawer-head * {
   color: #f8fafc !important;
+}
+html[data-v8-theme="daylight"] aside > nav button.active,
+html[data-v8-theme="daylight"] aside .tab-btn.active {
+  background-color: #ffffff !important;
+  color: #0369a1 !important;
+  border-bottom: 2px solid #0284c7 !important;
+  font-weight: 800 !important;
+}
+html[data-v8-theme="daylight"] aside [data-portal-line] {
+  background-color: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1e3a8a !important;
+  font-weight: 700 !important;
+}
+.v475-roi-pill {
+  display: inline-flex !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+  visibility: visible !important;
+}
+/* Active lines section header */
+html[data-v8-theme="daylight"] aside #active-lines-count,
+html[data-v8-theme="daylight"] aside #tab-lines .uppercase,
+html[data-v8-theme="daylight"] aside #tab-lines .uppercase *,
+html[data-v8-theme="daylight"] aside #tab-ops .uppercase,
+html[data-v8-theme="daylight"] aside #tab-ops .uppercase * {
+  color: #0f172a !important;
+  background-color: transparent !important;
+  font-weight: 800 !important;
 }
 
 /* Superconducting Maglev / Hyperloop card subtitle contrast */

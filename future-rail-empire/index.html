@@ -41,7 +41,7 @@
     .sig-maglev { box-shadow: 0 0 10px #c084fc; background: #c084fc; }
   </style>
   <link rel="stylesheet" href="assets/v8_spatial_ui.css?v=473">
-  <link rel="stylesheet" href="assets/v47_4_visual_polish.css?v=474">
+  <link rel="stylesheet" href="assets/v47_4_visual_polish.css?v=476">
   <link rel="stylesheet" href="assets/v47_5_playtest_polish.css?v=475">
 </head>
 <body class="flex flex-col h-[100dvh] overflow-hidden bg-slate-950 text-slate-100">
@@ -2072,6 +2072,7 @@
       }
 
       // Built & Rival Tracks
+      if (!state || !state.tracks) { mapCtx.restore(); return; }
       const v16HlId = window.__V16_HIGHLIGHT_LINE_ID || window.__V16_FILTER_LINE_ID || null;
       const v16HlLine = v16HlId ? state.lines.find(l => l.id === v16HlId) : null;
       for (const tr of state.tracks) {
