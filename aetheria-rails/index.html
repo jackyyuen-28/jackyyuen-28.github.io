@@ -3,69 +3,80 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>星軌自然哲學記 / Aetheria Rails: Natural Philosophy</title>
+  <title>星軌自然哲學記 / Aetheria Rails: Chronicles of Natural Philosophy</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <div id="stage">
-    <!-- Full-bleed Title Screen -->
+    <!-- Top Persistent HUD -->
+    <header id="top-hud" class="hidden">
+      <div class="hud-left">
+        <div id="hud-party" class="hud-party"></div>
+        <span id="hud-objective" class="obj-pill">目標：第1章</span>
+        <span id="hud-compass" class="compass-pill">E:0 U:0 S:0</span>
+      </div>
+      <nav class="hud-right">
+        <button id="btn-hud-map" class="btn small" onclick="GameApp.openWorldMap()">世界鐵道圖</button>
+        <button id="btn-hud-train" class="btn small" onclick="GameApp.openTrainInterior('obs_library')">進入魔導車廂</button>
+        <button id="btn-hud-mute" class="btn small" onclick="GameApp.toggleMute()">音樂: 開</button>
+        <button id="btn-hud-lang" class="btn small" onclick="GameApp.toggleLang()">繁 / EN</button>
+      </nav>
+    </header>
+
+    <!-- Title Screen -->
     <section id="title-screen">
-      <div class="title-scrim">
-        <div class="title-badge">AETHERIA RAILS</div>
-        <h1 id="title-zh">星軌自然哲學記</h1>
-        <p id="title-en" class="subtitle">Aetheria Rails: Natural Philosophy</p>
+      <div class="title-card">
+        <div class="eyebrow">AETHERIA RAILS · TACTICAL RPG</div>
+        <h1>星軌自然哲學記</h1>
+        <p class="subtitle">Chronicles of Natural Philosophy</p>
         <div class="title-actions">
-          <button id="btn-start" class="btn gold large" onclick="Engine.setScene('overworld')">展開旅程</button>
-          <button id="btn-continue" class="btn large" style="display:none" onclick="if(Engine.load()) Engine.setScene('overworld')">繼續旅程</button>
-          <button class="btn large" onclick="Engine.toggleLang()">繁 / EN</button>
+          <button id="btn-new" class="btn gold large" onclick="GameApp.newGame()">開始旅程</button>
+          <button id="btn-cont" class="btn large" style="display:none" onclick="GameApp.continueGame()">繼續旅程</button>
+          <button class="btn large" onclick="GameApp.toggleLang()">繁 / EN</button>
         </div>
       </div>
     </section>
 
-    <!-- Minimal Top HUD -->
-    <header id="hud" class="hidden">
-      <div class="hud-left">
-        <img id="hud-portrait" src="assets/portraits/noa.jpg" alt="Hero" />
-        <div class="hud-stats">
-          <div class="hud-name-row">
-            <strong id="hud-hero-name">諾亞</strong>
-            <span id="hud-compass-mini" class="compass-pill">E:0 U:0 S:0</span>
-          </div>
-          <div class="bar-track"><div id="hud-hp-fill" class="bar-fill hp"></div></div>
-          <div class="bar-track"><div id="hud-mp-fill" class="bar-fill mp"></div></div>
-        </div>
-        <div id="hud-relics" class="relic-row"></div>
+    <!-- Rail-Bound World Map -->
+    <section id="world-screen" class="hidden">
+      <canvas id="world-canvas" width="1280" height="720"></canvas>
+      <div id="station-pins"></div>
+    </section>
+
+    <!-- Story & Philosophy Dilemma Screen -->
+    <section id="story-screen" class="hidden">
+      <div class="story-scrim">
+        <div id="story-box" class="parchment-panel"></div>
       </div>
+    </section>
 
-      <nav class="hud-right">
-        <button id="btn-overworld" class="btn small" onclick="Engine.setScene('overworld')">大陸地圖</button>
-        <button id="btn-train" class="btn small" onclick="TrainInterior.open('observatory')">進入車廂</button>
-        <button id="btn-diplomacy" class="btn small" onclick="Engine.openDiplomacyModal()">外交條約</button>
-        <button id="btn-compass" class="btn small" onclick="Engine.openCompassModal()">哲學羅盤</button>
-        <button id="btn-mute" class="btn small" onclick="Engine.toggleMute()">音樂: 開</button>
-        <button id="btn-lang" class="btn small" onclick="Engine.toggleLang()">繁 / EN</button>
-      </nav>
-    </header>
+    <!-- Turn-Based Tactical Battle Screen -->
+    <section id="battle-screen" class="hidden">
+      <canvas id="battle-canvas" width="1280" height="720"></canvas>
+      <div id="phase-banner" class="hidden"></div>
+      <div id="battle-hud-bar"></div>
+    </section>
 
-    <!-- 16:9 Game Canvas -->
-    <canvas id="game-canvas" width="1280" height="720" class="hidden"></canvas>
+    <!-- Full-Screen True Ending CG -->
+    <section id="ending-screen" class="hidden">
+      <div class="ending-scrim">
+        <h2 id="ending-title"></h2>
+        <p id="ending-text"></p>
+        <button class="btn gold large" onclick="GameApp.showScreen('title-screen')">返回主畫面 / Title</button>
+      </div>
+    </section>
 
-    <!-- Controls Hint -->
-    <div id="hud-controls" class="controls-bar"></div>
-
-    <!-- Modal Overlay (Station Dialogue / Train Interior / Diplomacy / Compass / Ending) -->
+    <!-- Modal Overlay -->
     <div id="modal-overlay" class="hidden">
       <div id="modal-body" class="parchment-panel"></div>
     </div>
 
-    <!-- Toast Notification -->
+    <!-- Floating Gold Toast -->
     <div id="toast" class="hidden"></div>
   </div>
 
-  <script src="js/data.js"></script>
-  <script src="js/engine.js"></script>
-  <script src="js/overworld.js"></script>
-  <script src="js/arpg.js"></script>
-  <script src="js/train_interior.js"></script>
+  <script src="js/story_data.js"></script>
+  <script src="js/tactical_battle.js"></script>
+  <script src="js/world_train.js"></script>
 </body>
 </html>
