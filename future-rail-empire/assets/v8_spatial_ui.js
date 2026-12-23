@@ -959,7 +959,7 @@
   if (!document.getElementById('v41-core-js')) {
     const sc = document.createElement('script');
     sc.id = 'v41-core-js';
-    sc.src = 'assets/v41_core_architecture.js?v=450';
+    sc.src = 'assets/v41_core_architecture.js?v=460';
     document.head.appendChild(sc);
   }
 })();
@@ -1465,6 +1465,25 @@
     const sc = document.createElement('script');
     sc.id = 'v45-studio-js';
     sc.src = 'assets/v45_a11y_sound_workshop.js?v=450';
+    document.head.appendChild(sc);
+  }
+})();
+
+/* === V46_REROUTE_PLANNER_AUTOLOADER === */
+(function () {
+  if (window.__V46_AUTOLOADED) return;
+  window.__V46_AUTOLOADED = true;
+  if (!document.getElementById('v46-planner-css')) {
+    const lk = document.createElement('link');
+    lk.id = 'v46-planner-css';
+    lk.rel = 'stylesheet';
+    lk.href = 'assets/v46_reroute_and_smart_planner.css?v=460';
+    document.head.appendChild(lk);
+  }
+  if (!document.getElementById('v46-planner-js')) {
+    const sc = document.createElement('script');
+    sc.id = 'v46-planner-js';
+    sc.src = 'assets/v46_reroute_and_smart_planner.js?v=460';
     document.head.appendChild(sc);
   }
 })();

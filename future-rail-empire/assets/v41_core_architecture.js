@@ -571,6 +571,13 @@
   function getQuickActions(en) {
     return [
       {
+        id: 'v46_reroute',
+        label: en ? '🔀 Live Line Rerouting & Smart Route Planner (V46)' : '🔀 營運路線「免廢線改道」與「智能安排路線」（V46）',
+        sub: 'V46',
+        keywords: 'reroute detour smart planner auto route optimize 改道 繞道 智能 排線 路線 規劃',
+        run: () => { if (window.V46_REROUTE_PLANNER) window.V46_REROUTE_PLANNER.open('reroute'); }
+      },
+      {
         id: 'v44_rivals',
         label: en ? '⚔️ AI Rival Showdown, Crisis Cards & Daily Seed (V44)' : '⚔️ AI 對決、危機決策卡與每日種子挑戰（V44）',
         sub: 'V44',
