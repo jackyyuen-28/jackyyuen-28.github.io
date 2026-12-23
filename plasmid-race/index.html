@@ -190,52 +190,55 @@
     body.lang-zh .en-only { display: none !important; }
     body.lang-en .zh-only { display: none !important; }
 
-    /* Compact Card Corner Stat Pips (eliminates repetitive modal checking) */
-    .card-pips-top {
-      position: absolute;
-      top: 4px;
-      left: 4px;
-      right: 4px;
+    /* Compact Card Stat Strip BELOW artwork (zero occlusion of card art!) */
+    .card-unit {
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
       align-items: center;
-      pointer-events: none;
-      z-index: 5;
-      gap: 2px;
+      gap: 5px;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .card-pips-bot {
-      position: absolute;
-      bottom: 4px;
-      left: 4px;
-      right: 4px;
+    .card-unit.playable-unit:hover {
+      transform: translateY(-14px) scale(1.06);
+      z-index: 30;
+    }
+    .card-unit.playable-unit:hover .art-card {
+      box-shadow: 0 22px 38px rgba(0, 0, 0, 0.78), 0 0 24px rgba(34, 211, 238, 0.42);
+      border-color: #67e8f9;
+    }
+    .card-unit.playable-unit:hover .art-card::after {
+      transform: translateX(140%);
+    }
+    .card-pip-strip {
       display: flex;
-      justify-content: space-between;
+      flex-wrap: nowrap;
+      justify-content: center;
       align-items: center;
+      gap: 3px;
+      width: 100%;
+      min-height: 17px;
       pointer-events: none;
-      z-index: 5;
-      gap: 2px;
     }
     .pip-pill {
       font-family: 'JetBrains Mono', monospace;
       font-size: 8.5px;
       font-weight: 800;
       padding: 1.5px 5px;
-      border-radius: 5px;
-      background: rgba(2, 6, 23, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      color: #f8fafc;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      color: #f1f5f9;
       line-height: 1.25;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
-      letter-spacing: 0.2px;
+      letter-spacing: 0.1px;
+      white-space: nowrap;
     }
-    .pip-prok { border-color: rgba(251, 191, 36, 0.7); color: #fde68a; }
-    .pip-euk  { border-color: rgba(232, 121, 249, 0.75); color: #f5d0fe; }
-    .pip-site { border-color: rgba(56, 189, 248, 0.65); color: #7dd3fc; }
-    .pip-pts  { border-color: rgba(52, 211, 153, 0.7); color: #6ee7b7; }
-    .pip-shield { border-color: rgba(192, 132, 252, 0.8); color: #e9d5ff; background: rgba(59, 7, 100, 0.9); }
+    .pip-prok { border-color: rgba(251, 191, 36, 0.65); color: #fde68a; background: rgba(69, 26, 3, 0.55); }
+    .pip-euk  { border-color: rgba(232, 121, 249, 0.7); color: #f5d0fe; background: rgba(74, 4, 78, 0.5); }
+    .pip-site { border-color: rgba(56, 189, 248, 0.6); color: #7dd3fc; background: rgba(8, 47, 73, 0.55); }
+    .pip-pts  { border-color: rgba(52, 211, 153, 0.65); color: #6ee7b7; background: rgba(6, 78, 59, 0.55); }
+    .pip-shield { border-color: rgba(192, 132, 252, 0.8); color: #e9d5ff; background: rgba(59, 7, 100, 0.72); }
 
-    body.hide-pips .card-pips-top,
-    body.hide-pips .card-pips-bot { display: none !important; }
+    body.hide-pips .card-pip-strip { display: none !important; }
 
     /* Styled Scientist Monogram Emblem */
     .sci-badge {

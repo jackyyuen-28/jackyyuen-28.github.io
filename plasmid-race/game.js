@@ -110,34 +110,36 @@ function sciBadgeHTML(sc, sizeCls = "w-7 h-7 text-[11px]") {
 function getCardPipsHTML(card, isGuardianActive = false) {
   if (!card) return "";
   const siteShort = (s) => s === "EcoRI" ? "E" : (s === "BamHI" ? "B" : "H");
-  let topL = "", topR = "", botL = "", botR = "";
+  const pills = [];
   if (card.type === "vector") {
-    topL = `<span class="pip-pill pip-site">${card.sites.map(siteShort).join("·")}</span>`;
-    topR = `<span class="pip-pill">≤${card.limit}k</span>`;
-    botR = `<span class="pip-pill pip-pts">${card.score}p</span>`;
+    pills.push(`<span class="pip-pill pip-site">${card.sites.map(siteShort).join("·")}</span>`);
+    pills.push(`<span class="pip-pill">≤${card.limit}k</span>`);
+    pills.push(`<span class="pip-pill pip-pts">${card.score}p</span>`);
   } else if (card.type === "gene") {
     const isProk = card.req === "Prokaryotic";
-    topL = `<span class="pip-pill ${isProk ? "pip-prok" : "pip-euk"}">${isProk ? "PROK" : "EUK"}</span>`;
-    topR = `<span class="pip-pill">${card.size}k</span>`;
-    botL = isGuardianActive
-      ? `<span class="pip-pill pip-shield">🛡p53</span>`
-      : `<span class="pip-pill pip-site">${card.sites.map(siteShort).join("·")}</span>`;
-    botR = `<span class="pip-pill pip-pts">${card.score}p</span>`;
+    pills.push(`<span class="pip-pill ${isProk ? "pip-prok" : "pip-euk"}">${isProk ? "P" : "E"}</span>`);
+    pills.push(`<span class="pip-pill">${card.size}k</span>`);
+    if (isGuardianActive) {
+      pills.push(`<span class="pip-pill pip-shield">🛡</span>`);
+    } else {
+      pills.push(`<span class="pip-pill pip-site">${card.sites.map(siteShort).join("·")}</span>`);
+    }
+    pills.push(`<span class="pip-pill pip-pts">${card.score}p</span>`);
   } else if (card.type === "promoter" || card.type === "terminator") {
     const isProk = card.req === "Prokaryotic";
-    topL = `<span class="pip-pill ${isProk ? "pip-prok" : "pip-euk"}">${isProk ? "PROK" : "EUK"}</span>`;
-    botR = `<span class="pip-pill pip-pts">${card.score}p</span>`;
+    pills.push(`<span class="pip-pill ${isProk ? "pip-prok" : "pip-euk"}">${isProk ? "PROK" : "EUK"}</span>`);
+    pills.push(`<span class="pip-pill pip-pts">${card.score}p</span>`);
   } else if (card.type === "enzyme") {
-    topL = `<span class="pip-pill pip-site">${card.site}</span>`;
-    botR = `<span class="pip-pill pip-pts">${card.score}p</span>`;
+    pills.push(`<span class="pip-pill pip-site">${card.site}</span>`);
+    pills.push(`<span class="pip-pill pip-pts">${card.score}p</span>`);
   } else if (card.type === "ligase") {
-    topL = `<span class="pip-pill pip-shield">🛡FREE</span>`;
+    pills.push(`<span class="pip-pill pip-shield">🛡 FREE</span>`);
   } else if (card.type === "cas9") {
-    topL = `<span class="pip-pill" style="border-color:#fb7185;color:#fecdd3;">Cas9</span>`;
+    pills.push(`<span class="pip-pill" style="border-color:#fb7185;color:#fecdd3;">Cas9</span>`);
   } else if (card.type === "cas12a") {
-    topL = `<span class="pip-pill" style="border-color:#f43f5e;color:#ffe4e6;">×2 CUT</span>`;
+    pills.push(`<span class="pip-pill" style="border-color:#f43f5e;color:#ffe4e6;">×2 CUT</span>`);
   }
-  return `<div class="card-pips-top">${topL}${topR}</div><div class="card-pips-bot">${botL}${botR}</div>`;
+  return `<div class="card-pip-strip">${pills.join("")}</div>`;
 }
 
 // --- INITIALIZATION ---
@@ -462,13 +464,13 @@ function openDiscardLimitModal() {
 
   human.hand.forEach((card, idx) => {
     const wrap = document.createElement("div");
-    wrap.className = "w-24 sm:w-28 cursor-pointer group";
+    wrap.className = "card-unit playable-unit w-24 sm:w-28 cursor-pointer group";
     wrap.innerHTML = `
-      <div class="art-card playable-card">
+      <div class="art-card w-full">
         <img src="${card.img}" alt="${card.name}" />
-        ${getCardPipsHTML(card)}
       </div>
-      <div class="text-[10px] text-rose-300 font-bold mt-1 opacity-80 group-hover:opacity-100">點擊棄置 / Discard</div>
+      ${getCardPipsHTML(card)}
+      <div class="text-[10px] text-rose-300 font-bold opacity-80 group-hover:opacity-100">點擊棄置 / Discard</div>
     `;
     wrap.onclick = () => {
       const removed = human.hand.splice(idx, 1)[0];
@@ -1437,16 +1439,21 @@ function updateUI() {
   // Render Live Circular Plasmid SVG
   renderPlasmidVisualizer(human.bench);
 
-  // Render Player Hand with Compact Stat Pips
+  // Render Player Hand with Clean Capsule Strip BELOW Artwork
   const handBox = document.getElementById("hand-container");
   handBox.innerHTML = "";
   human.hand.forEach((card, idx) => {
     const mentorCls = getCardMentorStatus(card, human.bench);
-    const el = document.createElement("div");
-    el.className = `art-card playable-card w-28 sm:w-32 cursor-pointer ${mentorCls}`;
-    el.innerHTML = `<img src="${card.img}" alt="${card.name}" loading="lazy" />${getCardPipsHTML(card)}`;
-    el.onclick = () => openCardModal(card, idx, false);
-    handBox.appendChild(el);
+    const unit = document.createElement("div");
+    unit.className = "card-unit playable-unit w-28 sm:w-32 cursor-pointer";
+    unit.innerHTML = `
+      <div class="art-card w-full ${mentorCls}">
+        <img src="${card.img}" alt="${card.name}" loading="lazy" />
+      </div>
+      ${getCardPipsHTML(card)}
+    `;
+    unit.onclick = () => openCardModal(card, idx, false);
+    handBox.appendChild(unit);
   });
 
   // Render Scientist Passive Bar + Interactive Triggers
@@ -1568,14 +1575,16 @@ function renderHumanSlot(slotKey, card, isSecret, isSealed = false, isGuardian =
   if (isSealed || isGuardian) slotBox.classList.add("slot-sealed");
 
   filledEl.innerHTML = `
-    <div class="art-card cursor-pointer relative group" title="點擊檢視卡牌詳情">
-      <img src="${card.img}" alt="${card.name}" />
+    <div class="card-unit w-full cursor-pointer" title="點擊檢視卡牌詳情">
+      <div class="art-card w-full relative group">
+        <img src="${card.img}" alt="${card.name}" />
+        ${isSecret ? `<div class="absolute top-1.5 right-1.5 bg-amber-400 text-slate-950 text-[8px] font-black px-1.5 py-0.5 rounded shadow z-10">暗置</div>` : ""}
+        ${isSealed ? `<div class="absolute bottom-1.5 inset-x-1.5 bg-purple-600/95 text-white text-[9px] font-black text-center py-0.5 rounded shadow z-10"><i class="fa-solid fa-shield-halved mr-0.5"></i>T4 封裝</div>` : ""}
+      </div>
       ${getCardPipsHTML(card, isGuardian)}
-      ${isSecret ? `<div class="absolute top-6 right-1 bg-amber-400 text-slate-950 text-[8px] font-black px-1.5 py-0.5 rounded shadow z-10">暗置</div>` : ""}
-      ${isSealed ? `<div class="absolute bottom-6 inset-x-1.5 bg-purple-600/95 text-white text-[9px] font-black text-center py-0.5 rounded shadow z-10"><i class="fa-solid fa-shield-halved mr-0.5"></i>T4 封裝</div>` : ""}
     </div>
   `;
-  filledEl.querySelector(".art-card").onclick = () => openCardModal(card, null, true);
+  filledEl.querySelector(".card-unit").onclick = () => openCardModal(card, null, true);
 }
 
 function renderAIBenchSlots(ai) {
@@ -1876,7 +1885,7 @@ function renderScientistPassiveBar(human) {
   }
 
   bar.innerHTML = `
-    <span class="truncate"><strong class="text-amber-300">★ ${sc.name_zh}：</strong><span class="zh-only">${sc.passive_zh}</span><span class="en-only">${sc.passive_en}</span></span>
+    <span class="leading-snug"><strong class="text-amber-300">★ ${sc.name_zh}：</strong><span class="zh-only">${sc.passive_zh}</span><span class="en-only">${sc.passive_en}</span></span>
     ${actionBtn}
   `;
 }
@@ -1889,7 +1898,7 @@ function useFranklinPeek() {
 
   document.getElementById("passive-modal-title").innerText = "★ 富蘭克林：結構洞察（偷看牌庫頂）";
   document.getElementById("passive-modal-desc").innerText = `牌庫頂是「${topCard.name_zh}」，要留在牌頂或放回牌底？`;
-  document.getElementById("passive-modal-body").innerHTML = `<div class="w-32 art-card"><img src="${topCard.img}" />${getCardPipsHTML(topCard)}</div>`;
+  document.getElementById("passive-modal-body").innerHTML = `<div class="card-unit w-32"><div class="art-card w-full"><img src="${topCard.img}" /></div>${getCardPipsHTML(topCard)}</div>`;
   document.getElementById("passive-modal-actions").innerHTML = `
     <button onclick="finishFranklinPeek(true)" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">保留牌頂 Keep Top</button>
     <button onclick="finishFranklinPeek(false)" class="px-4 py-2 rounded-xl bg-slate-700 text-white font-bold text-xs">放回牌底 Sink Bottom</button>
@@ -1922,8 +1931,8 @@ function useCrickSwap() {
   body.innerHTML = "";
   discTargets.forEach(dt => {
     const w = document.createElement("div");
-    w.className = "w-24 cursor-pointer";
-    w.innerHTML = `<div class="art-card playable-card"><img src="${dt.c.img}" />${getCardPipsHTML(dt.c)}</div>`;
+    w.className = "card-unit playable-unit w-24 cursor-pointer";
+    w.innerHTML = `<div class="art-card w-full"><img src="${dt.c.img}" /></div>${getCardPipsHTML(dt.c)}`;
     w.onclick = () => {
       human.passivesUsed.crickSwap = true;
       const outIdx = handTargets[0].idx;
