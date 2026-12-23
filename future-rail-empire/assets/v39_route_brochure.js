@@ -220,6 +220,12 @@
      BROCHURE MODAL RENDERER
      ------------------------------------------------------------------------ */
   function openBrochure(line, net, styleId) {
+    if (!window.V40_STATION_DB && window.__RAIL_LOADER && typeof window.__RAIL_LOADER.loadV40DB === 'function') {
+      window.__RAIL_LOADER.loadV40DB().then(() => {
+        const ov = document.getElementById('v39-brochure-overlay');
+        if (ov && ov.classList.contains('open')) openBrochure(line, net, styleId);
+      }).catch(() => {});
+    }
     activeBrochureCtx = { line: Object.assign({}, line), net, styleId: styleId || 'mtr' };
     if (!document.getElementById('v39-brochure-backdrop')) {
       const bd = document.createElement('div');
@@ -333,6 +339,14 @@
                           <div>
                             <div class="v40-stop-link" data-station="${escHtml(r.rawName)}" style="font-weight:700;color:#0f172a" title="${en ? 'Open station guide' : '閱讀本站深度專文'}">${escHtml(pair.primary)} <span style="font-size:10px;opacity:0.75">📖</span></div>
                             ${pair.secondary ? `<div class="v39-stop-sub">${escHtml(pair.secondary)}</div>` : ''}
+                            ${(() => {
+                              const rec = window.V40_STATION_GUIDE && window.V40_STATION_GUIDE.resolve ? window.V40_STATION_GUIDE.resolve(r.rawName) : null;
+                              if (!rec || !rec.rec) return '';
+                              const sight = String(rec.rec[4] || '').split(/[、,，/]/)[0].trim();
+                              const food = String(rec.rec[5] || '').split(/[、,，/]/)[0].trim();
+                              if (!sight && !food) return '';
+                              return `<div class="v42-stop-culture">${sight ? `<span class="v42-culture-chip">🏛️ ${escHtml(sight)}</span>` : ''}${food ? `<span class="v42-culture-chip food">🍜 ${escHtml(food)}</span>` : ''}</div>`;
+                            })()}
                           </div>
                         </div>
                       </td>

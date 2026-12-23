@@ -1,0 +1,192 @@
+/* ==========================================================================
+   V42.0 Live Schematic Trains, High-Res PNG/SVG Export, URL Map Sharing,
+   V39 Travel Brochure Enrichment & V40 Live Network Passport Progress
+   assets/v42_live_map_and_export.css
+   ========================================================================== */
+
+.v42-hdr-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.72);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.v42-hdr-btn:hover {
+  background: rgba(3, 105, 161, 0.88);
+  border-color: rgba(56, 189, 248, 0.7);
+}
+
+.v42-hdr-btn.active {
+  background: #0f766e;
+  border-color: #2dd4bf;
+  color: #ffffff;
+}
+
+/* Live Train Tooltip inside V34 Viewport */
+#v42-train-tip {
+  position: fixed;
+  z-index: 2147483200;
+  pointer-events: none;
+  display: none;
+  background: rgba(15, 23, 42, 0.94);
+  color: #f8fafc;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 9px;
+  padding: 7px 11px;
+  font-size: 12px;
+  line-height: 1.45;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+}
+
+#v42-train-tip.show {
+  display: block;
+}
+
+/* Toast notification inside Studio */
+#v42-studio-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 2147483300;
+  background: rgba(15, 23, 42, 0.94);
+  color: #f8fafc;
+  border: 1px solid rgba(45, 212, 191, 0.55);
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+#v42-studio-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Shared Map Preview Banner */
+#v42-shared-banner {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483150;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(15, 23, 42, 0.94);
+  color: #ffffff;
+  border: 1px solid #38bdf8;
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 13px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+}
+
+#v42-shared-banner button {
+  border: 0;
+  border-radius: 7px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  background: #0284c7;
+  color: #ffffff;
+}
+
+#v42-shared-banner button.sec {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* V39 Brochure Station Cultural Enrichment Pills (#072) */
+.v42-stop-culture {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.v42-culture-chip {
+  display: inline-block;
+  font-size: 11px;
+  line-height: 1.35;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #e2e8f0;
+}
+
+.v42-culture-chip.food {
+  background: #fff7ed;
+  color: #9a3412;
+  border-color: #fed7aa;
+}
+
+/* V40 Station Guide Live Progress & Serving Lines (#071 & #073) */
+.v42-v40-progress-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  font-size: 13px;
+  color: #0c4a6e;
+}
+
+.v42-v40-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.v42-v40-status-pill.served {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.v42-v40-status-pill.unserved {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.v42-serving-lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  width: 100%;
+}
+
+.v42-line-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+}

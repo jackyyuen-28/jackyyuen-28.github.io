@@ -1,0 +1,357 @@
+/* ==========================================================================
+   V41.0 Architecture Lean-Out, Unified Save Manager, Command Palette & i18n
+   assets/v41_core_architecture.css
+   ========================================================================== */
+
+:root {
+  --v41-bg: #ffffff;
+  --v41-surface: #f8fafc;
+  --v41-ink: #0f172a;
+  --v41-muted: #475569;
+  --v41-border: #e2e8f0;
+  --v41-accent: #0369a1;
+  --v41-accent-hover: #075985;
+  --v41-danger: #b91c1c;
+  --v41-ok: #0f766e;
+  --v41-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+}
+
+/* Shared Overlay Backdrop (Unified Top Z-Index) */
+.v41-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Segoe UI", sans-serif;
+}
+
+.v41-overlay.open {
+  display: flex;
+}
+
+/* Command Palette Modal */
+#v41-cmd-dialog {
+  width: min(640px, 96vw);
+  max-height: 78vh;
+  background: var(--v41-bg);
+  color: var(--v41-ink);
+  border: 1px solid var(--v41-border);
+  border-radius: 14px;
+  box-shadow: var(--v41-shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  align-self: flex-start;
+  margin-top: min(10vh, 72px);
+}
+
+.v41-cmd-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--v41-border);
+  background: var(--v41-surface);
+}
+
+.v41-cmd-icon {
+  font-size: 16px;
+  color: var(--v41-accent);
+  flex: none;
+}
+
+#v41-cmd-input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 15px;
+  color: var(--v41-ink);
+  font-family: inherit;
+}
+
+.v41-kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--v41-muted);
+  background: #ffffff;
+  border: 1px solid var(--v41-border);
+  border-radius: 5px;
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+
+#v41-cmd-list {
+  overflow-y: auto;
+  padding: 8px;
+  max-height: 54vh;
+}
+
+.v41-cmd-group {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--v41-muted);
+  padding: 8px 10px 4px;
+}
+
+.v41-cmd-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--v41-ink);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.v41-cmd-item:hover,
+.v41-cmd-item.active {
+  background: #e0f2fe;
+  color: #0c4a6e;
+}
+
+.v41-cmd-item-sub {
+  font-size: 12px;
+  color: var(--v41-muted);
+  white-space: nowrap;
+}
+
+.v41-cmd-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  border-top: 1px solid var(--v41-border);
+  background: var(--v41-surface);
+  font-size: 12px;
+  color: var(--v41-muted);
+}
+
+/* Unified Save Manager Modal */
+#v41-save-dialog {
+  width: min(720px, 96vw);
+  max-height: 86vh;
+  background: var(--v41-bg);
+  color: var(--v41-ink);
+  border: 1px solid var(--v41-border);
+  border-radius: 16px;
+  box-shadow: var(--v41-shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.v41-save-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--v41-border);
+  background: var(--v41-surface);
+}
+
+.v41-save-head h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--v41-ink);
+}
+
+.v41-close-btn {
+  border: 1px solid var(--v41-border);
+  background: #ffffff;
+  color: var(--v41-ink);
+  border-radius: 8px;
+  padding: 5px 11px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.v41-close-btn:hover {
+  background: #f1f5f9;
+}
+
+.v41-save-body {
+  padding: 18px 20px 22px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.v41-stat-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.v41-stat-box {
+  background: var(--v41-surface);
+  border: 1px solid var(--v41-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.v41-stat-box strong {
+  display: block;
+  font-size: 16px;
+  color: var(--v41-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.v41-stat-box span {
+  font-size: 12px;
+  color: var(--v41-muted);
+}
+
+.v41-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.v41-btn {
+  border: 1px solid var(--v41-border);
+  background: #ffffff;
+  color: var(--v41-ink);
+  border-radius: 9px;
+  padding: 8px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.v41-btn:hover {
+  background: #f1f5f9;
+}
+
+.v41-btn.primary {
+  background: var(--v41-accent);
+  border-color: var(--v41-accent);
+  color: #ffffff;
+}
+
+.v41-btn.primary:hover {
+  background: var(--v41-accent-hover);
+}
+
+.v41-btn.ok {
+  background: var(--v41-ok);
+  border-color: var(--v41-ok);
+  color: #ffffff;
+}
+
+.v41-btn.danger {
+  color: var(--v41-danger);
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.v41-slots-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.v41-slot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--v41-border);
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.v41-slot-info strong {
+  display: block;
+  font-size: 14px;
+  color: var(--v41-ink);
+}
+
+.v41-slot-info span {
+  font-size: 12px;
+  color: var(--v41-muted);
+}
+
+.v41-slot-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.v41-slot-actions .v41-btn {
+  padding: 5px 10px;
+  font-size: 12.5px;
+}
+
+.v41-status-msg {
+  font-size: 13px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #f0f9ff;
+  color: #075985;
+  border: 1px solid #bae6fd;
+  display: none;
+}
+
+.v41-status-msg.show { display: block; }
+.v41-status-msg.err { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+
+/* Immersive View Mode (Press H) */
+body.v41-immersive-hud #v34-top-bar,
+body.v41-immersive-hud .v34-bottom-bar,
+body.v41-immersive-hud #v25-perf-toggle,
+body.v41-immersive-hud .v8-hud-capsule {
+  opacity: 0.06 !important;
+  pointer-events: none !important;
+  transition: opacity 0.2s ease !important;
+}
+
+#v41-immersive-pill {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  z-index: 2147482500;
+  display: none;
+  background: rgba(15, 23, 42, 0.86);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+body.v41-immersive-hud #v41-immersive-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 640px) {
+  .v41-stat-bar { grid-template-columns: 1fr; }
+  .v41-slot-row { flex-direction: column; align-items: flex-start; }
+}

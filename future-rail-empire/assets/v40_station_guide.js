@@ -156,7 +156,36 @@
      ------------------------------------------------------------------------ */
   let currentKey = null;
 
+  function ensureV40DBLoaded() {
+    if (window.V40_STATION_DB && Object.keys(window.V40_STATION_DB).length > 0) {
+      return Promise.resolve(window.V40_STATION_DB);
+    }
+    if (window.__RAIL_LOADER && typeof window.__RAIL_LOADER.loadV40DB === 'function') {
+      return window.__RAIL_LOADER.loadV40DB();
+    }
+    return new Promise((resolve) => {
+      if (document.getElementById('v40-guide-db-js')) {
+        setTimeout(() => resolve(window.V40_STATION_DB || {}), 120);
+        return;
+      }
+      const db = document.createElement('script');
+      db.id = 'v40-guide-db-js';
+      db.src = 'assets/v40_station_guide_db.js?v=410';
+      db.onload = () => resolve(window.V40_STATION_DB || {});
+      db.onerror = () => resolve({});
+      document.body.appendChild(db);
+    });
+  }
+
   function openStationGuide(queryName) {
+    if (!window.V40_STATION_DB || Object.keys(window.V40_STATION_DB).length === 0) {
+      ensureV40DBLoaded().then(() => {
+        if (window.V40_STATION_DB && Object.keys(window.V40_STATION_DB).length > 0) {
+          openStationGuide(queryName);
+        }
+      });
+      return;
+    }
     const match = resolveStationRecord(queryName) || resolveStationRecord('香港西九龍') || { key: Object.keys(getDB())[0], rec: Object.values(getDB())[0] };
     if (!match || !match.rec) return;
     currentKey = match.key;
@@ -247,6 +276,8 @@
         </div>
       </div>
     `;
+
+    try { window.dispatchEvent(new CustomEvent('v40:rendered', { detail: { key } })); } catch (e) {}
 
     // Wire close & print
     sheet.querySelector('#v40-close-btn').addEventListener('click', closeStationGuide);

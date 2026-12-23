@@ -945,6 +945,25 @@
   }, 60000);
 })();
 
+/* === V41_CORE_ARCHITECTURE_AUTOLOADER === */
+(function () {
+  if (window.__V41_AUTOLOADED) return;
+  window.__V41_AUTOLOADED = true;
+  if (!document.getElementById('v41-core-css')) {
+    const lk = document.createElement('link');
+    lk.id = 'v41-core-css';
+    lk.rel = 'stylesheet';
+    lk.href = 'assets/v41_core_architecture.css?v=410';
+    document.head.appendChild(lk);
+  }
+  if (!document.getElementById('v41-core-js')) {
+    const sc = document.createElement('script');
+    sc.id = 'v41-core-js';
+    sc.src = 'assets/v41_core_architecture.js?v=410';
+    document.head.appendChild(sc);
+  }
+})();
+
 /* V16_RAIL_PORTAL_AUTOLOADER */
 (function loadV16PortalAssets() {
   if (!document.getElementById('v16-rail-portal-css')) {
@@ -1059,11 +1078,18 @@
     lk.href = 'assets/v22_hyperloop_cabin_art.css?v=22';
     document.head.appendChild(lk);
   }
-  if (!document.getElementById('v22-hyperloop-cabin-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v22-hyperloop-cabin-js';
-    sc.src = 'assets/v22_hyperloop_cabin_art.js?v=27';
-    document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
+  /* V41.0 deferred post-first-paint idle load */
+  if (!/(?:[?&])safe=1(?:&|$)/.test(window.location.search || '') && !document.getElementById('v22-hyperloop-cabin-js')) {
+    const _v41Load = () => {
+      if (document.getElementById('v22-hyperloop-cabin-js')) return;
+      const sc = document.createElement('script');
+      sc.id = 'v22-hyperloop-cabin-js';
+      sc.async = true;
+      sc.src = 'assets/v22_hyperloop_cabin_art.js?v=27';
+      (document.body || document.head).appendChild(sc);
+    };
+    if (typeof window.requestIdleCallback === 'function') setTimeout(() => window.requestIdleCallback(_v41Load, { timeout: 2600 }), 1100);
+    else setTimeout(_v41Load, 1400);
   }
 })();
 
@@ -1093,11 +1119,18 @@
     lk.href = 'assets/v24_magazine_social_food.css?v=24.2';
     document.head.appendChild(lk);
   }
-  if (!document.getElementById('v24-magazine-social-food-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v24-magazine-social-food-js';
-    sc.src = 'assets/v24_magazine_social_food.js?v=27';
-    document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
+  /* V41.0 deferred post-first-paint idle load */
+  if (!/(?:[?&])safe=1(?:&|$)/.test(window.location.search || '') && !document.getElementById('v24-magazine-social-food-js')) {
+    const _v41Load = () => {
+      if (document.getElementById('v24-magazine-social-food-js')) return;
+      const sc = document.createElement('script');
+      sc.id = 'v24-magazine-social-food-js';
+      sc.async = true;
+      sc.src = 'assets/v24_magazine_social_food.js?v=27';
+      (document.body || document.head).appendChild(sc);
+    };
+    if (typeof window.requestIdleCallback === 'function') setTimeout(() => window.requestIdleCallback(_v41Load, { timeout: 2600 }), 1100);
+    else setTimeout(_v41Load, 1400);
   }
 })();
 
@@ -1146,11 +1179,18 @@
     lk.href = 'assets/v28_unified_encyclopedia.css?v=28';
     document.head.appendChild(lk);
   }
-  if (!document.getElementById('v28-unified-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v28-unified-js';
-    sc.src = 'assets/v28_unified_encyclopedia.js?v=28';
-    document.body.appendChild(sc);
+  /* V41.0 deferred post-first-paint idle load */
+  if (!/(?:[?&])safe=1(?:&|$)/.test(window.location.search || '') && !document.getElementById('v28-unified-js')) {
+    const _v41Load = () => {
+      if (document.getElementById('v28-unified-js')) return;
+      const sc = document.createElement('script');
+      sc.id = 'v28-unified-js';
+      sc.async = true;
+      sc.src = 'assets/v28_unified_encyclopedia.js?v=28';
+      (document.body || document.head).appendChild(sc);
+    };
+    if (typeof window.requestIdleCallback === 'function') setTimeout(() => window.requestIdleCallback(_v41Load, { timeout: 2600 }), 1100);
+    else setTimeout(_v41Load, 1400);
   }
 })();
 
@@ -1242,11 +1282,18 @@
     lk.href = 'assets/v33_world_history_timeline.css?v=33';
     document.head.appendChild(lk);
   }
-  if (!document.getElementById('v33-history-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v33-history-js';
-    sc.src = 'assets/v33_world_history_timeline.js?v=33';
-    document.body.appendChild(sc);
+  /* V41.0 deferred post-first-paint idle load */
+  if (!/(?:[?&])safe=1(?:&|$)/.test(window.location.search || '') && !document.getElementById('v33-history-js')) {
+    const _v41Load = () => {
+      if (document.getElementById('v33-history-js')) return;
+      const sc = document.createElement('script');
+      sc.id = 'v33-history-js';
+      sc.async = true;
+      sc.src = 'assets/v33_world_history_timeline.js?v=33';
+      (document.body || document.head).appendChild(sc);
+    };
+    if (typeof window.requestIdleCallback === 'function') setTimeout(() => window.requestIdleCallback(_v41Load, { timeout: 2600 }), 1100);
+    else setTimeout(_v41Load, 1400);
   }
 })();
 
@@ -1264,7 +1311,7 @@
   if (!document.getElementById('v34-studio-js')) {
     const sc = document.createElement('script');
     sc.id = 'v34-studio-js';
-    sc.src = 'assets/v34_spatial_clean_and_transit_map.js?v=400';
+    sc.src = 'assets/v34_spatial_clean_and_transit_map.js?v=420';
     document.body.appendChild(sc);
   }
 })();
@@ -1321,7 +1368,7 @@
   if (!document.getElementById('v39-brochure-js')) {
     const sc = document.createElement('script');
     sc.id = 'v39-brochure-js';
-    sc.src = 'assets/v39_route_brochure.js?v=400';
+    sc.src = 'assets/v39_route_brochure.js?v=420';
     document.head.appendChild(sc);
   }
 })();
@@ -1337,16 +1384,30 @@
     lk.href = 'assets/v40_station_guide.css?v=400';
     document.head.appendChild(lk);
   }
-  if (!document.getElementById('v40-guide-db-js')) {
-    const db = document.createElement('script');
-    db.id = 'v40-guide-db-js';
-    db.src = 'assets/v40_station_guide_db.js?v=400';
-    document.head.appendChild(db);
-  }
+  // V41.0: v40_station_guide_db.js (174.6 KB) is now lazy-loaded strictly on-demand!
   if (!document.getElementById('v40-guide-js')) {
     const sc = document.createElement('script');
     sc.id = 'v40-guide-js';
-    sc.src = 'assets/v40_station_guide.js?v=400';
+    sc.src = 'assets/v40_station_guide.js?v=420';
+    document.head.appendChild(sc);
+  }
+})();
+
+/* === V42_LIVE_MAP_EXPORT_AUTOLOADER === */
+(function () {
+  if (window.__V42_AUTOLOADED) return;
+  window.__V42_AUTOLOADED = true;
+  if (!document.getElementById('v42-live-css')) {
+    const lk = document.createElement('link');
+    lk.id = 'v42-live-css';
+    lk.rel = 'stylesheet';
+    lk.href = 'assets/v42_live_map_and_export.css?v=420';
+    document.head.appendChild(lk);
+  }
+  if (!document.getElementById('v42-live-js')) {
+    const sc = document.createElement('script');
+    sc.id = 'v42-live-js';
+    sc.src = 'assets/v42_live_map_and_export.js?v=420';
     document.head.appendChild(sc);
   }
 })();

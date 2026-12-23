@@ -916,7 +916,7 @@
 
         // Crisp outer casing + authentic transit line stroke
         svg += `<path d="${d}" fill="none" stroke="${style.halo}" stroke-width="${lw + 3.8}" stroke-linecap="round" stroke-linejoin="round" />`;
-        svg += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${lw}" stroke-linecap="round" stroke-linejoin="round" />`;
+        svg += `<path class="v42-seg-path" data-line-id="${ln.id}" data-line-name="${String(ln.name || '').replace(/"/g, '&quot;')}" data-line-color="${col}" d="${d}" fill="none" stroke="${col}" stroke-width="${lw}" stroke-linecap="round" stroke-linejoin="round" />`;
 
         // TOKYO JR SIGNATURE: crisp Shinkansen / JR East white inner rail stripe!
         if (styleId === 'tokyo') {
@@ -1899,6 +1899,7 @@
 
     const wrap = modal.querySelector('#v34-svg-wrap');
     wrap.innerHTML = renderSchematicSVG(activeNetwork, currentStyle);
+    try { window.dispatchEvent(new CustomEvent('v34:rendered', { detail: { network: activeNetwork, style: currentStyle } })); } catch (e) {}
     if (recenter) {
       if (hasStations) focusActiveNetworkView();
       else fitMapToViewport();
