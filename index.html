@@ -596,6 +596,7 @@
     /* ================= SECTIONS ================= */
     .section {
       padding: clamp(44px, 6vw, 72px) 0;
+      scroll-margin-top: 84px;
     }
 
     .section-head {
@@ -686,12 +687,46 @@
     /* ================= WORKS GRID ================= */
     .works-grid {
       display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .works-grid[data-visible-count="2"] {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 28px;
     }
 
     .works-grid[data-visible-count="3"] {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    @media (max-width: 1080px) {
+      .works-grid,
+      .works-grid[data-visible-count="3"],
+      .books-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .works-grid,
+      .works-grid[data-visible-count="2"],
+      .works-grid[data-visible-count="3"],
+      .books-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .books-grid .work-desc {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
     .work-card {
@@ -838,9 +873,9 @@
     }
 
     .work-desc {
-      margin-top: 14px;
-      font-size: 14px;
-      line-height: 1.78;
+      margin-top: 12px;
+      font-size: 13.5px;
+      line-height: 1.72;
       color: var(--ink-secondary);
     }
 
@@ -848,11 +883,9 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px 14px;
-      padding-top: 16px;
-      border-top: 1px solid var(--rule);
-      font-size: 12.5px;
-      color: var(--ink-secondary);
+      gap: 4px 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
     }
 
     .spec-dot {
@@ -1227,7 +1260,7 @@
           </div>
         </div>
 
-        <div class="edu-grid" id="books-grid"></div>
+        <div class="books-grid" id="books-grid"></div>
       </div>
     </section>
   </main>
@@ -2049,12 +2082,9 @@
                 </div>
                 <p class="work-desc">${escapeHtml(copy.desc)}</p>
               </div>
-              <div>
+              <div class="work-footer">
                 <div class="work-specs">${renderSpecs(copy.specs)}</div>
-                <div class="work-footer" style="margin-top: 16px;">
-                  <span class="work-lang">${escapeHtml(copy.langBadge)}</span>
-                  <span class="work-cta">${escapeHtml(copy.cta)} <span class="cta-arrow" aria-hidden="true">→</span></span>
-                </div>
+                <span class="work-cta" style="flex-shrink: 0;">${escapeHtml(copy.cta)} <span class="cta-arrow" aria-hidden="true">→</span></span>
               </div>
             </div>
           </a>
@@ -2081,10 +2111,9 @@
               <p class="work-desc">${escapeHtml(copy.desc)}</p>
             </div>
             <div>
-              <div class="work-specs">${renderSpecs(copy.specs)}</div>
-              <div class="work-footer" style="margin-top: 16px;">
-                <span class="work-lang">${escapeHtml(copy.langBadge)}</span>
-                <span class="work-cta">${escapeHtml(copy.cta)} <span class="cta-arrow" aria-hidden="true">→</span></span>
+              <div class="work-footer">
+                <div class="work-specs">${renderSpecs(copy.specs)}</div>
+                <span class="work-cta" style="flex-shrink: 0;">${escapeHtml(copy.cta)} <span class="cta-arrow" aria-hidden="true">→</span></span>
               </div>
             </div>
           </a>
@@ -2156,12 +2185,9 @@
                 </div>
                 <p class="work-desc">${escapeHtml(copy.desc)}</p>
               </div>
-              <div>
+              <div class="work-footer">
                 <div class="work-specs">${renderSpecs(copy.specs)}</div>
-                <div class="work-footer" style="margin-top: 16px;">
-                  <span class="work-lang">${escapeHtml(copy.langBadge)}</span>
-                  <span class="work-cta">${escapeHtml(copy.cta)} <span class="cta-arrow" aria-hidden="true">→</span></span>
-                </div>
+                <span class="work-cta" style="flex-shrink: 0;">${escapeHtml(copy.cta)} <span class="cta-arrow" aria-hidden="true">→</span></span>
               </div>
             </div>
           </a>
