@@ -1,4 +1,4 @@
-(function (global) {
+﻿(function (global) {
   "use strict";
 
   const QUIZ_BANK = [
@@ -354,9 +354,275 @@
       explanation: "該團隊將電腦設計並化學合成的 108 萬 bp 基因組移植到去基因組受體細胞中，證明數位序列可直接寫出並啟動生命。",
       enExplanation: "Booting a 1.08-Mb synthetic chromosome inside a recipient cell proved genomes can be written digitally and brought to life."
     }
+,
+    {
+      id: "q_morgan_01",
+      fighterId: "morgan",
+      discipline: "genetics",
+      question: "摩根透過白眼突變果蠅雜交實驗，證明了哪一項遺傳學核心觀念？",
+      enQuestion: "What core genetics principle did Thomas Hunt Morgan prove using white-eyed Drosophila mutants?",
+      options: [
+        "基因位於染色體上，且存在性聯遺傳現象",
+        "蛋白質比 DNA 更是唯一的遺傳物質",
+        "所有基因都能在染色體間自由跳躍",
+        "後天受傷會直接遺傳給下一代"
+      ],
+      enOptions: [
+        "Genes reside linearly on chromosomes and can be sex-linked",
+        "Proteins are the sole genetic material",
+        "Every gene jumps randomly across chromosomes",
+        "Acquired injuries are directly inherited"
+      ],
+      answerIndex: 0,
+      explanation: "白眼突變只出現在特定比例的雄蠅身上，直接證明決定眼色的基因位於 X 染色體上。",
+      enExplanation: "The white-eye mutation segregated with the X chromosome, proving genes live on chromosomes."
+    },
+    {
+      id: "q_monod_01",
+      fighterId: "monod",
+      discipline: "genetics",
+      question: "在莫諾與賈科布發現的 Lac 操縱子中，當環境沒有乳糖時，哪種蛋白會鎖住操縱序列以關閉基因表現？",
+      enQuestion: "In the Lac operon discovered by Monod and Jacob, what blocks transcription when lactose is absent?",
+      options: [
+        "LacI 抑制子蛋白 (Repressor)",
+        "Taq DNA 聚合酶",
+        "Cas9 核酸內切酶",
+        "GFP 綠色螢光蛋白"
+      ],
+      enOptions: [
+        "The LacI repressor protein bound to the operator",
+        "Taq DNA polymerase",
+        "Cas9 endonuclease",
+        "Green Fluorescent Protein (GFP)"
+      ],
+      answerIndex: 0,
+      explanation: "無乳糖時 LacI 抑制子結合在操縱子 DNA 上阻止 RNA 聚合酶前進；加入乳糖誘導物後才會脫落啟動轉錄。",
+      enExplanation: "Without lactose, LacI binds operator DNA to prevent transcription until an inducer releases it."
+    },
+    {
+      id: "q_woese_01",
+      fighterId: "woese",
+      discipline: "genetics",
+      question: "卡爾·沃斯之所以能夠發現獨立於細菌與真核生物之外的『古菌域 (Archaea)』，主要是比較所有細胞共有的哪一種分子序列？",
+      enQuestion: "Which conserved molecule did Carl Woese compare to discover the third domain of life, Archaea?",
+      options: [
+        "16S rRNA（核糖體 RNA）序列",
+        "人類血紅素胺基酸序列",
+        "植物葉綠素分子",
+        "細胞膜膽固醇含量"
+      ],
+      enOptions: [
+        "16S ribosomal RNA (rRNA) sequences",
+        "Human hemoglobin amino-acid sequences",
+        "Plant chlorophyll molecules",
+        "Plasma membrane cholesterol levels"
+      ],
+      answerIndex: 0,
+      explanation: "16S rRNA 幾乎存在於所有原核細胞且演化速率穩定，是重建生命演化樹的黃金分子鐘。",
+      enExplanation: "Conserved 16S rRNA serves as the universal molecular chronometer for redrawing the Tree of Life."
+    },
+    {
+      id: "q_pauling_01",
+      fighterId: "pauling",
+      discipline: "biochem",
+      question: "萊納斯·鮑林提出蛋白質 α-螺旋二級結構，並將鐮刀型貧血歸因於血紅素單一胺基酸變異，他把這類疾病稱為什麼？",
+      enQuestion: "Linus Pauling traced sickle-cell anemia to a single altered hemoglobin protein, coining which foundational term?",
+      options: [
+        "分子病 (Molecular Disease)",
+        "空氣瘴氣病 (Miasma Disease)",
+        "病毒性細胞裂解",
+        "染色體非整倍體"
+      ],
+      enOptions: [
+        "Molecular disease",
+        "Miasma disease",
+        "Viral cytolysis",
+        "Chromosomal aneuploidy"
+      ],
+      answerIndex: 0,
+      explanation: "鮑林證明鐮刀型貧血患者的血紅素電泳移動率異常，開啟了從分子結構解釋疾病成因的分子醫學時代。",
+      enExplanation: "Demonstrating altered hemoglobin in sickle-cell patients launched modern molecular medicine."
+    },
+    {
+      id: "q_hodgkin_01",
+      fighterId: "hodgkin",
+      discipline: "biochem",
+      question: "桃樂絲·霍奇金利用 X 光晶體學先後解析出青黴素、維生素 B12 與哪一種調節血糖的關鍵蛋白質三維原子結構？",
+      enQuestion: "Alongside penicillin and vitamin B12, which vital hormone's 3D atomic structure did Dorothy Hodgkin solve?",
+      options: [
+        "胰島素 (Insulin)",
+        "Cas9 核酸酶",
+        "Taq 聚合酶",
+        "膠原蛋白原"
+      ],
+      enOptions: [
+        "Insulin",
+        "Cas9 nuclease",
+        "Taq polymerase",
+        "Procollagen"
+      ],
+      answerIndex: 0,
+      explanation: "霍奇金歷時 35 年解出胰島素六聚體三維結構，讓藥廠得以設計出速效與長效胰島素類似物。",
+      enExplanation: "Solving insulin's 3D hexamer guided the engineering of modern rapid- and long-acting insulin drugs."
+    },
+    {
+      id: "q_kornberg_01",
+      fighterId: "kornberg",
+      discipline: "biochem",
+      question: "亞瑟·科恩伯格純化出的 DNA 聚合酶在合成新 DNA 鏈時，必須嚴格遵守哪一個方向？",
+      enQuestion: "In which chemical direction does DNA polymerase (discovered by Arthur Kornberg) synthesize new DNA strands?",
+      options: [
+        "5' → 3' 方向",
+        "3' → 5' 方向",
+        "N 端 → C 端方向",
+        "完全隨機雙向同時延長"
+      ],
+      enOptions: [
+        "5' to 3' direction",
+        "3' to 5' direction",
+        "N-terminus to C-terminus",
+        "Randomly in either direction"
+      ],
+      answerIndex: 0,
+      explanation: "DNA 聚合酶只能把新的 dNTP 接到既有鏈的自由 3'-OH 末端，因此合成方向一律為 5' → 3'。",
+      enExplanation: "New dNTPs can only be added to a free 3'-OH group, forcing synthesis strictly in the 5'→3' direction."
+    },
+    {
+      id: "q_pasteur_01",
+      fighterId: "pasteur",
+      discipline: "biotech",
+      question: "路易·巴斯德著名的『鵝頸瓶實驗』，主要推翻了哪一項流傳百年的舊觀念？",
+      enQuestion: "What centuries-old misconception did Louis Pasteur's swan-neck flask experiment definitively disprove?",
+      options: [
+        "自然發生說（認為生物能從無生命肉湯中憑空產生）",
+        "遺傳分離律",
+        "細胞膜磷脂質雙層模型",
+        "DNA 雙螺旋結構"
+      ],
+      enOptions: [
+        "Spontaneous generation of microbes from sterile broth",
+        "Mendelian segregation",
+        "The phospholipid bilayer model",
+        "The DNA double helix"
+      ],
+      answerIndex: 0,
+      explanation: "曲頸阻擋了空氣中的微生物卻允許空氣進入，證明肉湯腐敗完全來自外來微生物污染。",
+      enExplanation: "Air entered the flask while dust-borne microbes settled in the curved neck, keeping broth sterile."
+    },
+    {
+      id: "q_fleming_01",
+      fighterId: "fleming",
+      discipline: "biotech",
+      question: "佛萊明發現的青黴素（盤尼西林）能選擇性殺死細菌卻不傷害人體細胞，最主要的原因是什麼？",
+      enQuestion: "Why does Fleming's penicillin kill bacteria selectively without harming human cells?",
+      options: [
+        "青黴素抑制細菌細胞壁肽聚醣合成，而人體細胞沒有細胞壁",
+        "青黴素只在 95°C 高溫下啟動",
+        "人體細胞不含任何蛋白質",
+        "青黴素會直接破壞細菌的葉綠體"
+      ],
+      enOptions: [
+        "It blocks bacterial peptidoglycan cell-wall synthesis, which human cells lack",
+        "It activates only at 95°C",
+        "Human cells contain no proteins",
+        "It dissolves bacterial chloroplasts"
+      ],
+      answerIndex: 0,
+      explanation: "選擇性毒性使抗生素能精準攻擊細菌獨有的結構（肽聚醣細胞壁），成為拯救數億人的醫療突破。",
+      enExplanation: "Targeting peptidoglycan cell-wall cross-linking gives penicillin high selective toxicity against bacteria."
+    },
+    {
+      id: "q_boyer_01",
+      fighterId: "boyer",
+      discipline: "biotech",
+      question: "赫伯特·博耶與 Genentech 在 1978–1982 年寫下的哪一項里程碑，正式宣告現代生物製藥產業誕生？",
+      enQuestion: "Which milestone by Herbert Boyer and Genentech launched the modern biopharmaceutical industry?",
+      options: [
+        "利用基因工程大腸桿菌量產人類胰島素 (Humulin)",
+        "第一次以顯微鏡看見果蠅複眼",
+        "發明第一個電子計算機晶片",
+        "從青黴菌中提取維生素 C"
+      ],
+      enOptions: [
+        "Producing synthetic human insulin (Humulin) in engineered E. coli",
+        "Observing Drosophila compound eyes under a microscope",
+        "Inventing the first silicon microprocessor",
+        "Extracting vitamin C from mold"
+      ],
+      answerIndex: 0,
+      explanation: "Humulin 是人類史上首個獲 FDA 核准的重組 DNA 蛋白藥物，免除對動物胰島素的依賴。",
+      enExplanation: "Humulin became the first FDA-approved recombinant DNA drug, transforming biomanufacturing."
+    },
+    {
+      id: "q_charpentier_01",
+      fighterId: "charpentier",
+      discipline: "synbio",
+      question: "艾曼紐·夏龐蒂埃在化膿性鏈球菌中發現哪一種關鍵非編碼 RNA，從而與道納共同解鎖 CRISPR-Cas9？",
+      enQuestion: "Which essential non-coding RNA did Emmanuelle Charpentier discover to unlock programmable CRISPR-Cas9?",
+      options: [
+        "tracrRNA（反式激活 CRISPR RNA）",
+        "rRNA 18S 次單元",
+        "Poly-A 尾端序列",
+        "tRNA 轉運胺基酸環"
+      ],
+      enOptions: [
+        "tracrRNA (trans-activating CRISPR RNA)",
+        "18S ribosomal RNA",
+        "Poly-A mRNA tail",
+        "Transfer RNA anticodon loop"
+      ],
+      answerIndex: 0,
+      explanation: "tracrRNA 負責協助 crRNA 成熟並激活 Cas9，與 crRNA 融合後即成為單導向 sgRNA。",
+      enExplanation: "tracrRNA matures crRNA and activates Cas9; fusing them created the programmable sgRNA."
+    },
+    {
+      id: "q_elowitz_01",
+      fighterId: "elowitz",
+      discipline: "synbio",
+      question: "邁克爾·埃洛維茨在 2000 年打造的『Repressilator』在合成生物學史上代表什麼意義？",
+      enQuestion: "What did Michael Elowitz's Repressilator (2000) demonstrate for the birth of synthetic biology?",
+      options: [
+        "可像電子電路一樣在活細胞內設計出週期振盪的合成基因迴路",
+        "首次在無細胞系統中提取青黴素",
+        "證明細菌完全無法表現螢光蛋白",
+        "第一次測定人類粒線體全長"
+      ],
+      enOptions: [
+        "Three repressor genes can be wired like a circuit to create a living genetic clock",
+        "First extraction of penicillin in cell-free broth",
+        "Proof that bacteria cannot express GFP",
+        "First sequencing of human mitochondrial DNA"
+      ],
+      answerIndex: 0,
+      explanation: "Repressilator 以 LacI → TetR → λcI 環狀負反饋產生週期性 GFP 閃爍，證明生物元件可模組化設計。",
+      enExplanation: "Cyclic negative feedback among three repressors generated autonomous GFP oscillations in living E. coli."
+    },
+    {
+      id: "q_church_01",
+      fighterId: "church",
+      discipline: "synbio",
+      question: "喬治·丘奇團隊運用多重 CRISPR 基因編輯技術對豬基因組進行改造，最受矚目的臨床醫學突破是什麼？",
+      enQuestion: "What landmark clinical breakthrough is enabled by George Church's multiplex CRISPR editing of porcine genomes?",
+      options: [
+        "消除內源反轉錄病毒並降低排斥，實現異種器官移植（豬腎/豬心）",
+        "讓豬隻自行合成青黴素藥丸",
+        "讓植物產生血紅素進行輸血",
+        "取代所有疫苗注射"
+      ],
+      enOptions: [
+        "Removing endogenous retroviruses and immune rejection barriers for xenotransplantation",
+        "Making pigs synthesize oral penicillin pills",
+        "Using plant chlorophyll as human blood",
+        "Replacing all global vaccines"
+      ],
+      answerIndex: 0,
+      explanation: "透過多重編輯移除數十個內源病毒與排斥抗原，讓基因編輯豬器官成為解決器官捐贈短缺的新希望。",
+      enExplanation: "Multiplex CRISPR removes retroviruses and rejection antigens to help address the organ shortage."
+    }
   ];
 
   if (global.BioRegistry) {
     global.BioRegistry.registerQuizBank(QUIZ_BANK);
   }
 })(typeof window !== "undefined" ? window : globalThis);
+

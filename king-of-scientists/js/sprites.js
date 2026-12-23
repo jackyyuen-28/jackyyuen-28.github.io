@@ -230,6 +230,22 @@
         ctx.restore();
       }
 
+      // Batch 2 unique status indicators
+      if (state.operonState === 1) this.drawStatusPill(ctx, x, y - 336, "OPERON ON", "#0d9488");
+      if (state.operonState === -1) this.drawStatusPill(ctx, x, y - 336, "OPERON OFF", "#0284c7");
+      if (state.reflectTimer > 0) {
+        ctx.save();
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(x, y - 148, 102, 0, Math.PI * 2);
+        ctx.stroke();
+        this.drawStatusPill(ctx, x, y - 336, "REFLECT", "#0284c7");
+        ctx.restore();
+      }
+      if (state.penicillinDot > 0) this.drawStatusPill(ctx, x, y - 336, "LYSIS DoT", "#65a30d");
+      if (state.clockTicks > 0) this.drawStatusPill(ctx, x, y - 336, `CLOCK ×${state.clockTicks}`, "#0d9488");
+
       // Sanger Chain-Termination lock indicator
       if (state.ddntpSlow > 0) {
         ctx.save();
