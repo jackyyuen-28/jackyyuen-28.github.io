@@ -2971,16 +2971,13 @@ button, select, input { font-family: inherit; }
     if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
   }
 
-  const BESPOKE_BATTLE_MAPS = new Set(['tk001', 'tk009', 'tk036', 'tk059', 'tk063', 'tk085', 'tk091', 'tk113']);
-  const NIGHT_PAINTED_MAPS = new Set(['tk063', 'tk091']);
+  const NIGHT_PAINTED_MAPS = new Set(['tk004', 'tk013', 'tk020', 'tk028', 'tk038', 'tk063', 'tk071', 'tk082', 'tk089', 'tk091', 'tk098', 'tk112']);
   const BATTLE_MAP_CACHE = {};
   function getBattleMapKey(stOrId) {
     if (!stOrId) return null;
     const st = (typeof stOrId === 'string') ? (battle && battle.stageId === stOrId ? battle.st : { id: stOrId }) : stOrId;
-    if (st.id && BESPOKE_BATTLE_MAPS.has(st.id)) return st.id;
+    if (st.id && /^tk\d{3}$/.test(st.id)) return st.id;
     const b = st.biome || 'river_bridge';
-    if (b === 'mountain') return ((st.num || 1) % 2 === 1) ? 'tk001' : 'tk085';
-    if (b === 'forest_fire') return 'tk091';
     if (b === 'naval') return 'biome_naval';
     if (b === 'siege') return 'biome_siege';
     if (b === 'desert') return 'biome_desert';
