@@ -349,28 +349,16 @@ button, select, input { font-family: inherit; }
 .mini-map-wrap { background: #0c121a; border: 1px solid var(--border-gold); border-radius: 6px; padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
 .mini-map-canvas { width: 100%; height: auto; display: block; border-radius: 4px; }
 
-.modal-backdrop {
-  position: fixed; top: 0; right: 0; bottom: 0; left: 0;
-  width: 100%; height: 100%; z-index: 9999;
-  background: rgba(5, 8, 12, 0.84);
-  backdrop-filter: blur(3px);
-  display: block; overflow-y: auto; overflow-x: hidden;
-  padding: 24px 14px 40px;
-  -webkit-overflow-scrolling: touch;
-}
+.modal-backdrop { position: fixed; inset: 0; background: rgba(5, 8, 12, 0.8); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 50; backdrop-filter: blur(3px); }
 .modal {
-  position: relative; display: block;
-  width: 100%; max-width: 680px;
-  height: auto; max-height: none;
-  margin: 0 auto;
-  overflow: visible;
+  width: 100%; max-width: 620px; max-height: 88dvh; overflow-y: auto;
   background: linear-gradient(180deg, #1b2533 0%, #101721 100%);
   border: 1px solid var(--border-gold); border-radius: 12px; padding: 18px;
-  box-shadow: 0 20px 55px rgba(0,0,0,0.75);
+  box-shadow: 0 20px 55px rgba(0,0,0,0.75); display: flex; flex-direction: column; gap: 11px;
 }
-.modal-title { display: block; font-size: 17px; font-weight: 800; color: var(--gold-bright); margin-bottom: 10px; line-height: 1.35; }
-.modal-body { display: block; font-size: 13px; color: var(--text); line-height: 1.55; margin-bottom: 14px; }
-.modal-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); }
+.modal-title { font-size: 17px; font-weight: 800; color: var(--gold-bright); }
+.modal-body { font-size: 13px; color: var(--text); line-height: 1.55; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 .input-field { width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border); background: #0c1219; color: var(--text); font-size: 14px; }
 .duel-arena { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 12px; border-radius: 8px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.08); text-align: center; }
 .duel-hp { height: 7px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; margin-top: 5px; }
@@ -426,7 +414,7 @@ button, select, input { font-family: inherit; }
   .log-box { height: 48px; font-size: 10px; }
 
   .battle-layout { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto; }
-  .battle-col.left, .battle-col.right { border: none; flex-direction: row; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; padding: 4px 6px; gap: 6px; max-height: 108px; }
+  .battle-col.left, .battle-col.right { border: none; flex-direction: row; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; padding: 4px 6px; gap: 6px; max-height: 82px; }
   .battle-col.left .card:last-child { display: none; }
   .battle-col .card { min-width: 155px; max-width: 210px; padding: 5px 7px; flex-shrink: 0; gap: 3px; }
   .battle-col.right .card { min-width: max-content; max-width: none; }
@@ -439,7 +427,7 @@ button, select, input { font-family: inherit; }
   #tbar-extra { display: none; }
   .move-list { display: none; }
   .briefing-grid { grid-template-columns: 1fr; }
-  .modal { padding: 14px; max-height: none; }
+  .modal { padding: 14px; max-height: 90dvh; }
 }
 </style>
 </head>
@@ -794,11 +782,11 @@ button, select, input { font-family: inherit; }
 
   /* 三國志8 立身角色（修復呂布 lvbu 編號） */
   const ROLES = [
-    { id: 'liubei',  faction: 'shu', name: '劉備', seal: '劉', startRank: '主公', dynasty: '季漢', desc: '漢室宗親，仁德服眾。攜關張趙征戰百二十回，結義興漢、收復九州。', war: 78, int: 82, lead: 92, gold: 520, grain: 620, troops: 1500, merit: 120, officers: ['liubei','guanyu','zhangfei','zhaoyun'], startCities: ['chengdu','xiangyang'], isGeneralStart: false },
-    { id: 'caocao',  faction: 'wei', name: '曹操', seal: '曹', startRank: '主公', dynasty: '大魏', desc: '治世能臣，亂世奸雄。兵精糧足，挾天子以令諸侯，外交反間橫掃北方。', war: 84, int: 94, lead: 96, gold: 640, grain: 680, troops: 1850, merit: 150, officers: ['caocao','zhangliao','xiahoudun','guojia'], startCities: ['xuchang','shouchun'], isGeneralStart: false },
-    { id: 'sunquan', faction: 'wu',  name: '孫權', seal: '孫', startRank: '主公', dynasty: '大吳', desc: '坐斷東南，水師無敵。周瑜甘寧陸遜輔政，赤壁火攻、縱橫長江。', war: 76, int: 86, lead: 90, gold: 560, grain: 600, troops: 1650, merit: 130, officers: ['sunquan','zhouyu','ganning','luxun'], startCities: ['jianye','jiangling'], isGeneralStart: false },
-    { id: 'zhaoyun', faction: 'shu', name: '趙雲', seal: '趙', startRank: '偏將軍', dynasty: '常山義軍', desc: '【三國志8 將軍立身】從無城偏將軍起步！憑戰功奪城、結義名將、自立稱帝。', war: 97, int: 80, lead: 91, gold: 400, grain: 500, troops: 1250, merit: 60, officers: ['zhaoyun','huangzhong','weiyan'], startCities: [], isGeneralStart: true },
-    { id: 'lvbu',    faction: 'qun', name: '呂布', seal: '呂', startRank: '割據諸侯', dynasty: '飛將軍', desc: '人中呂布，馬中赤兔。武力冠絕百將，單挑無雙、以戰養戰！', war: 100, int: 54, lead: 86, gold: 460, grain: 520, troops: 1450, merit: 100, officers: ['lvbu','diaochan','zhangliao','gaoshun'], startCities: ['xiapi'], isGeneralStart: false }
+    { id: 'liubei',  faction: 'shu', name: '劉備', seal: '劉', startRank: '主公', dynasty: '季漢', desc: '漢室宗親，仁德服眾。攜關張趙征戰百二十回，結義興漢、收復九州。', fpName: '🌿 仁德聚義', fpDesc: '每季全將親密+4、大捷功勳+20%；開局戰意+12且主帥獲盾，名將相鄰單挑武力+8。', war: 78, int: 82, lead: 92, gold: 520, grain: 620, troops: 1500, merit: 120, officers: ['liubei','guanyu','zhangfei','zhaoyun'], startCities: ['chengdu','xiangyang'], isGeneralStart: false },
+    { id: 'caocao',  faction: 'wei', name: '曹操', seal: '曹', startRank: '主公', dynasty: '大魏', desc: '治世能臣，亂世奸雄。兵精糧足，挾天子以令諸侯，外交反間橫掃北方。', fpName: '👑 挾天子令', fpDesc: '每季金糧稅收+25%；開局震懾1名敵先鋒困陣，俥傌吃子戰意+10並縮減戰法冷卻1回。', war: 84, int: 94, lead: 96, gold: 640, grain: 680, troops: 1850, merit: 150, officers: ['caocao','zhangliao','xiahoudun','guojia'], startCities: ['xuchang','shouchun'], isGeneralStart: false },
+    { id: 'sunquan', faction: 'wu',  name: '孫權', seal: '孫', startRank: '主公', dynasty: '大吳', desc: '坐斷東南，水師無敵。周瑜甘寧陸遜輔政，赤壁火攻、縱橫長江。', fpName: '🌊 制衡江東', fpDesc: '每季江運糧+120、水戰大捷金勳+30%；火／水戰法消耗-8，樓船吃子戰意+12。', war: 76, int: 86, lead: 90, gold: 560, grain: 600, troops: 1650, merit: 130, officers: ['sunquan','zhouyu','ganning','luxun'], startCities: ['jianye','jiangling'], isGeneralStart: false },
+    { id: 'zhaoyun', faction: 'shu', name: '趙雲', seal: '趙', startRank: '偏將軍', dynasty: '常山義軍', desc: '【三國志8 將軍立身】從無城偏將軍起步！憑戰功奪城、結義名將、自立稱帝。', fpName: '🐉 一身是膽', fpDesc: '大捷功勳+40%且糧+100；開局我軍名將全獲龍膽護盾，單挑武力+10、起手氣勢+15。', war: 97, int: 80, lead: 91, gold: 400, grain: 500, troops: 1250, merit: 60, officers: ['zhaoyun','huangzhong','weiyan'], startCities: [], isGeneralStart: true },
+    { id: 'lvbu',    faction: 'qun', name: '呂布', seal: '呂', startRank: '割據諸侯', dynasty: '飛將軍', desc: '人中呂布，馬中赤兔。武力冠絕百將，單挑無雙、以戰養戰！', fpName: '🔥 天下無雙', fpDesc: '以戰養戰大捷掠金+35%；單挑武力+14，每次吃子戰意額外+10、破招額外+15。', war: 100, int: 54, lead: 86, gold: 460, grain: 520, troops: 1450, merit: 100, officers: ['lvbu','diaochan','zhangliao','gaoshun'], startCities: ['xiapi'], isGeneralStart: false }
   ];
 
   const RANKS = [
@@ -909,10 +897,6 @@ button, select, input { font-family: inherit; }
       act.appendChild(btn);
     });
     bd.classList.remove('hidden');
-    bd.scrollTop = 0;
-    box.scrollTop = 0;
-    const mBody = box.querySelector('.modal-body');
-    if (mBody) mBody.scrollTop = 0;
   }
   function closeModal() { document.getElementById('modal-backdrop').classList.add('hidden'); }
   function showScreen(id) {
@@ -1148,6 +1132,8 @@ button, select, input { font-family: inherit; }
     return `<img src="${url}" class="${cls}" alt="${alt}" loading="lazy" onerror="this.style.display='none'">`;
   }
 
+  function getPlayerRole() { return ROLES.find(r => r.id === (state && state.roleId)) || ROLES[0]; }
+
   /* 開局畫面 */
   function renderStartScreen() {
     const grid = document.getElementById('role-grid'); grid.innerHTML = '';
@@ -1156,7 +1142,8 @@ button, select, input { font-family: inherit; }
       card.className = 'role-card' + (selectedRoleId === r.id ? ' selected' : '');
       card.innerHTML = `
         <div><div class="role-top"><div class="role-seal">${r.seal}${imgTag(portraitUrl(r.id), "", r.name)}</div><div><div class="role-name">${r.name}</div><div class="role-rank">${r.startRank} · ${r.dynasty}</div></div></div>
-        <p class="role-desc" style="margin-top:8px;">${r.desc}</p></div>
+        <p class="role-desc" style="margin-top:8px;">${r.desc}</p>
+        <div style="margin-top:7px;padding:5px 7px;border-radius:6px;background:rgba(218,175,85,0.12);border:1px solid rgba(218,175,85,0.34);font-size:10.5px;line-height:1.38;color:#f7e6bd;"><strong style="color:var(--gold-bright);">勢力被動【${r.fpName}】</strong><br>${r.fpDesc}</div></div>
         <div class="role-stats"><div><span>武力</span><strong>${r.war}</strong></div><div><span>智力</span><strong>${r.int}</strong></div><div><span>統率</span><strong>${r.lead}</strong></div></div>`;
       card.addEventListener('click', () => { SFX.clack(); selectedRoleId = r.id; renderStartScreen(); });
       grid.appendChild(card);
@@ -1599,8 +1586,15 @@ button, select, input { font-family: inherit; }
     if (state.seasonIdx >= 4) { state.seasonIdx = 0; state.year++; }
     let gInc = 110, fInc = 130;
     STRATEGIC_CITIES.forEach(c => { if (state.cityOwners[c.id] === 'player') { gInc += c.gold; fInc += c.grain; } });
+    let fpSeasonMsg = '';
+    if (state.roleId === 'caocao') { gInc = Math.round(gInc * 1.25); fInc = Math.round(fInc * 1.25); fpSeasonMsg = '（👑挾天子令稅收+25%）'; }
+    else if (state.roleId === 'sunquan') { fInc += 120; fpSeasonMsg = '（🌊制衡江東水運糧+120）'; }
+    else if (state.roleId === 'liubei') {
+      state.officers.forEach(oid => { state.affinity[oid] = Math.min(100, (state.affinity[oid] ?? 55) + 4); });
+      fpSeasonMsg = '（🌿仁德聚義全將親密+4）';
+    }
     state.gold += gInc; state.grain += fInc;
-    addLog(`【${state.year}年${SEASONS[state.seasonIdx]}】城池賦稅入庫：金+${gInc}、糧+${fInc}。`, 'log-good');
+    addLog(`【${state.year}年${SEASONS[state.seasonIdx]}】城池賦稅入庫：金+${gInc}、糧+${fInc}${fpSeasonMsg}。`, 'log-good');
     toast(`推進至西元 ${state.year} 年${SEASONS[state.seasonIdx]}（金+${gInc}、糧+${fInc}）`);
     renderMapScreen();
   }
@@ -1808,6 +1802,22 @@ button, select, input { font-family: inherit; }
       relicId: state.equippedRelic || null,
       emptyFortTurn: false
     };
+    // 套用主公專屬勢力被動開局效果
+    const pRole = getPlayerRole();
+    if (state.roleId === 'liubei') {
+      battle.morale = Math.min(100, battle.morale + 12);
+      const rkL = findKingPos(battle.board, 'r');
+      if (rkL && battle.board[rkL[0]][rkL[1]]) battle.board[rkL[0]][rkL[1]].shield = Math.max(battle.board[rkL[0]][rkL[1]].shield || 0, 1);
+    } else if (state.roleId === 'caocao') {
+      let ccStun = 0;
+      for (let r = rows - 1; r >= 0 && ccStun < 1; r--) for (let c = 0; c < cols && ccStun < 1; c++) {
+        const ep = battle.board[r][c]; if (ep && ep.side === 'b' && ep.type !== 'K') { ep.stun = Math.max(ep.stun || 0, 1); ccStun++; }
+      }
+    } else if (state.roleId === 'zhaoyun') {
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const fp = battle.board[r][c]; if (fp && fp.side === 'r' && fp.officerId) fp.shield = Math.max(fp.shield || 0, 1);
+      }
+    }
     // 套用佩帶寶物與軍師錦囊開局效果
     if (battle.relicId === 'yitian') battle.morale = Math.min(100, battle.morale + 20);
     if (battle.relicId === 'dilu') {
@@ -1841,18 +1851,19 @@ button, select, input { font-family: inherit; }
     document.getElementById('btl-moves').innerHTML = '';
 
     const pTraits = [...new Set(battleHeroIds.map(id => HEROES[id]?.passiveName).filter(Boolean))];
-    document.getElementById('btl-passive-summary').textContent = (swornInBattle.length ? '🔥結義加成｜' : '') + '被動：' + pTraits.join('、');
+    document.getElementById('btl-passive-summary').textContent = `【${pRole.fpName}】｜` + (swornInBattle.length ? '🔥結義｜' : '') + '名將被動：' + pTraits.join('、');
 
     if (sabotageApplied) logMove('★ 【外交反間生效】敵軍 2 名先鋒開局陷入困陣！');
     if (swornInBattle.length) logMove(`🔥 【桃園結義】義兄弟同陣，開局戰意+15、單挑武力+6！`);
+    logMove(`🚩 【勢力被動 · ${pRole.fpName}】${pRole.fpDesc}`);
     const sgObj = STRATAGEMS.find(x => x.id === battle.stratagemId);
     if (sgObj) logMove(`🧠 【軍師錦囊】${sgObj.name}：${sgObj.desc}`);
     if (battle.relicId && RELICS[battle.relicId]) logMove(`🏆 【名器佩帶】${RELICS[battle.relicId].name}（${RELICS[battle.relicId].desc}）`);
 
     battle.moveAnim = null; battle.shake = 0;
     const isMob = window.innerWidth <= 780;
-    isoCam.zoom = isMob ? 1.02 : 1.05; isoCam.panX = 0; isoCam.panY = 0;
-    isoCam.zoom2d = 1.00; isoCam.pan2dX = 0; isoCam.pan2dY = 0;
+    isoCam.zoom = isMob ? 2.95 : 2.22; isoCam.panX = 0; isoCam.panY = 0;
+    isoCam.zoom2d = isMob ? 1.80 : 1.52; isoCam.pan2dX = 0; isoCam.pan2dY = 0;
     isoCam.targetPanX = null; isoCam.targetPanY = null;
     syncViewButtons();
     showScreen('screen-battle');
@@ -2091,7 +2102,7 @@ button, select, input { font-family: inherit; }
       if (ev.round === battle.round && !battle.triggeredEvents.has(ev.id)) {
         battle.triggeredEvents.add(ev.id);
         SFX.fanfare();
-        battle.morale = Math.min(100, battle.morale + 25);
+        battle.morale = Math.min(100, battle.morale + 25 + (state.roleId === 'lvbu' ? 15 : 0));
         logMove(`🔥 【名戰事件】${ev.title}`);
         toast(`★ ${ev.title}`);
         if (ev.effect === 'ignite' && ev.tiles) {
@@ -2171,6 +2182,7 @@ button, select, input { font-family: inherit; }
       if (battle.relicId === 'taiping' && ['fire','flood','entrap'].includes(o.skillId)) costDiscount += 10;
       if (battle.stratagemId === 'eastwind' && o.skillId === 'fire') costDiscount += 10;
       if (battle.weather === 'wind' && o.skillId === 'fire') costDiscount += 5;
+      if (state.roleId === 'sunquan' && ['fire', 'flood'].includes(o.skillId)) costDiscount += 8;
       const realCost = Math.max(15, o.cost - costDiscount);
       const cd = (battle.skillCooldowns && battle.skillCooldowns[oid]) || 0;
       const isArmed = battle.armedSkill && battle.armedSkill.officerId === oid;
@@ -2374,6 +2386,13 @@ button, select, input { font-family: inherit; }
           if (ps.has('naval_lord') && mover.type === 'N') mGain += 8;
           if (ps.has('sharpshooter') && mover.type === 'C') mGain += 12;
           if (ps.has('iron_cavalry') && (mover.type === 'H' || mover.type === 'R')) mGain += 8;
+          if (state.roleId === 'caocao' && (mover.type === 'R' || mover.type === 'H')) {
+            mGain += 10;
+            const cdKeys = Object.keys(battle.skillCooldowns || {}).filter(k => battle.skillCooldowns[k] > 0);
+            if (cdKeys.length) { battle.skillCooldowns[cdKeys[0]] = Math.max(0, battle.skillCooldowns[cdKeys[0]] - 1); logMove('👑 【挾天子令】俥傌突襲縮減戰法冷卻 1 回！'); }
+          }
+          if (state.roleId === 'sunquan' && (mover.type === 'N' || battle.terrain[tr][tc] === '~' || battle.terrain[tr][tc] === '=' || battle.terrain[tr][tc] === 's')) mGain += 12;
+          if (state.roleId === 'lvbu') mGain += 10;
           battle.morale = Math.min(100, battle.morale + mGain);
         }
       } else {
@@ -2532,13 +2551,14 @@ button, select, input { font-family: inherit; }
       }
     }
     const relicWar = (battle.relicId === 'qinglong' ? 8 : 0) + (adjHero ? (battle.relicId === 'shuanggu' ? 12 : 6) : 0) + (battle.weather === 'fog' ? 8 : 0);
-    const duelBonus = (battle.slashBuff || 0) + (battle.duelEventBuff || 0) + relicWar + (getActivePassives().has('duel_master') ? 8 : 0);
+    const lordDuelWar = (state.roleId === 'lvbu' ? 14 : (state.roleId === 'zhaoyun' ? 10 : (state.roleId === 'liubei' && adjHero ? 8 : 0)));
+    const duelBonus = (battle.slashBuff || 0) + (battle.duelEventBuff || 0) + relicWar + lordDuelWar + (getActivePassives().has('duel_master') ? 8 : 0);
     const hWar = hero.war + duelBonus;
     const eId = target.bossId || null;
     const eName = target.bossName || `敵方${PIECE_CHAR.b[target.type]}將`;
     const eWar = target.bossWar || 82;
     const ultName = getHeroQuote(hero.id, 'ult');
-    let pHp = 100, eHp = 100, pRage = 35 + (battle.relicId === 'qinglong' ? 25 : 0), rd = 1, combo = 0;
+    let pHp = 100, eHp = 100, pRage = 35 + (battle.relicId === 'qinglong' ? 25 : 0) + (state.roleId === 'zhaoyun' ? 15 : 0), rd = 1, combo = 0;
     const baseMoves = [
       { id: 'atk', label: '⚔ 猛攻（破防高傷）', short: '猛攻', beats: 'def', cls: 'danger' },
       { id: 'def', label: '🛡 巧守（回血聚氣）', short: '巧守', beats: 'brk', cls: 'jade' },
@@ -2740,8 +2760,14 @@ button, select, input { font-family: inherit; }
       const rankUp = !prevRank || rankOrd[bRank] > rankOrd[prevRank];
       if (!state.stageRanks) state.stageRanks = {};
       if (rankUp) state.stageRanks[st.id] = bRank;
-      const rewardGold = battle.isCounterRaid ? 320 : 240;
-      state.gold += rewardGold; state.merit += 130; state.reputation += 75;
+      let rewardGold = battle.isCounterRaid ? 320 : 240;
+      let rewardMerit = 130;
+      let fpRewardNote = '';
+      if (state.roleId === 'liubei') { rewardMerit = Math.round(rewardMerit * 1.20); fpRewardNote = '（🌿仁德聚義功勳+20%）'; }
+      else if (state.roleId === 'sunquan' && (st.biome === 'naval' || st.biome === 'river_bridge')) { rewardGold = Math.round(rewardGold * 1.30); rewardMerit = Math.round(rewardMerit * 1.30); fpRewardNote = '（🌊制衡江東水戰金勳+30%）'; }
+      else if (state.roleId === 'zhaoyun') { rewardMerit = Math.round(rewardMerit * 1.40); state.grain += 100; fpRewardNote = '（🐉一身是膽功勳+40%、糧+100）'; }
+      else if (state.roleId === 'lvbu') { rewardGold = Math.round(rewardGold * 1.35); fpRewardNote = '（🔥天下無雙掠金+35%）'; }
+      state.gold += rewardGold; state.merit += rewardMerit; state.reputation += 75;
 
       // 城池歸屬更新
       let cityMsg = '';
@@ -2766,7 +2792,7 @@ button, select, input { font-family: inherit; }
         relicMsg = `<p style="color:#ffd770;margin-top:5px;">🏆 繳獲名器：【${matchedRelic.name}】（${matchedRelic.desc}），可於下次戰前簡報佩帶！</p>`;
       }
       const histVic = HISTORY_NOTES[st.id] || st.history;
-      addLog(`【第${st.num}回大捷】${st.name}獲勝！金+${rewardGold} 功勳+130。`, 'log-gold');
+      addLog(`【第${st.num}回大捷】${st.name}獲勝！金+${rewardGold} 功勳+${rewardMerit}${fpRewardNote}。`, 'log-gold');
       const nextSt = STAGES[st.num];
       openModal(`🏆 大捷！#${String(st.num).padStart(3,'0')} ${st.name}（戰術評級 ${bRank}）`,
         `<p>${reason}</p><div class="hist-box"><strong style="color:var(--gold-bright);">📜 正史《三國志》：</strong>${histVic}</div>${cityMsg}${oMsg}${relicMsg}`,
@@ -2971,7 +2997,7 @@ button, select, input { font-family: inherit; }
     if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
   }
 
-  const NIGHT_PAINTED_MAPS = new Set(['tk004', 'tk013', 'tk020', 'tk028', 'tk038', 'tk063', 'tk071', 'tk082', 'tk089', 'tk091', 'tk098', 'tk112']);
+  const NIGHT_PAINTED_MAPS = new Set(['tk004', 'tk013', 'tk020', 'tk028', 'tk038', 'tk057', 'tk063', 'tk071', 'tk082', 'tk089', 'tk091', 'tk098', 'tk112']);
   const BATTLE_MAP_CACHE = {};
   function getBattleMapKey(stOrId) {
     if (!stOrId) return null;
