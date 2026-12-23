@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>歐亞高鐵調度平台 · EURASIA HSR COMMAND</title>
+  <title>歐亞高鐵調度平台 V47.0 · 大統一旗艦版</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
@@ -40,7 +40,7 @@
     .sig-red { box-shadow: 0 0 8px #ef4444; background: #ef4444; }
     .sig-maglev { box-shadow: 0 0 10px #c084fc; background: #c084fc; }
   </style>
-  <link rel="stylesheet" href="assets/v8_spatial_ui.css">
+  <link rel="stylesheet" href="assets/v8_spatial_ui.css?v=470">
 </head>
 <body class="flex flex-col h-[100dvh] overflow-hidden bg-slate-950 text-slate-100">
 
@@ -48,23 +48,16 @@
   <div id="v7-cover-splash" class="fixed inset-0 z-50 bg-slate-950/95 flex items-center justify-center p-4 transition-opacity duration-300">
     <div class="relative w-full max-w-4xl rounded-2xl overflow-hidden border border-sky-400/40 shadow-2xl bg-slate-900">
       <div class="relative aspect-video w-full overflow-hidden bg-slate-950">
-        <img id="v7-cover-img" src="assets/bonus/cover_key_art.webp" alt="未來鐵路帝國主視覺" class="w-full h-full object-cover" onerror="this.style.display='none'">
+        <img id="v7-cover-img" src="assets/bonus/cover_key_art.webp" alt="歐亞鐵道調度局 V7 主視覺" class="w-full h-full object-cover" onerror="this.style.display='none'">
         <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/45 to-transparent"></div>
         <div class="absolute top-3 left-3 flex items-center gap-2">
-          <span class="px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-200 text-[11px] font-bold backdrop-blur">V7 完整藝術版 · 114 素材</span>
-          <span class="px-2.5 py-1 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/50 text-fuchsia-200 text-[11px] font-bold backdrop-blur">66 座未來與文明地標</span>
-        </div>
-        <div class="absolute top-3 right-3 flex items-center gap-1.5 z-10">
-          <a href="../" class="px-2.5 py-1 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-600/70 text-slate-200 text-[11px] font-medium backdrop-blur transition" data-fre-link="back">← 作品總覽</a>
-          <div class="inline-flex items-center rounded-full bg-slate-900/85 border border-slate-600/70 p-0.5 backdrop-blur" role="group" aria-label="Language selection">
-            <button type="button" data-fre-lang="zh" class="fre-lang-btn px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-500 text-slate-950 transition">中文</button>
-            <button type="button" data-fre-lang="en" class="fre-lang-btn px-2 py-0.5 rounded-full text-[11px] font-medium text-slate-300 hover:text-white transition">EN</button>
-          </div>
+          <span class="px-2.5 py-1 rounded-full bg-sky-500/25 border border-sky-400/60 text-sky-100 text-[11px] font-bold backdrop-blur">V47.0 大統一旗艦版 · 零冗餘極速引擎</span>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-400/60 text-emerald-100 text-[11px] font-bold backdrop-blur">296 站專文 · 五大風格即時路線圖 · 智能排線與改道</span>
         </div>
         <div class="absolute bottom-0 left-0 right-0 p-5 sm:p-7 space-y-3">
           <div>
-            <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white drop-shadow">未來鐵路帝國</h1>
-            <p class="text-xs sm:text-sm text-slate-200/90 mt-1 max-w-2xl">橫跨華南、日本與歐洲的高速鐵路與 600 km/h 超導磁浮調度模擬——內建 11 款真實與未來列車、10 款視差駕駛室景觀、9 張鐵道攝影明信片、12 款駅弁名物與 66 座可建造奇觀車站。</p>
+            <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white drop-shadow">歐亞高鐵調度平台 <span class="text-sky-400 text-xl sm:text-2xl font-extrabold">V47</span></h1>
+            <p class="text-xs sm:text-sm text-slate-200/90 mt-1 max-w-2xl">全面整併歷代系統為五大指揮中心：296 座真實車站專文與維基實景、五大鐵道美學即時路線圖與海報匯出、免廢線改道與四大智能排線、重力 O-D 客流／四線信號／鐵道債券，並完整典藏美食誌、客艙藝術與世界鐵道史書。</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 pt-1">
             <button id="btn-splash-cn" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg transition">🚄 華南高鐵網開局</button>
@@ -94,12 +87,11 @@
   <!-- TOP HUD BAR -->
   <header class="h-12 shrink-0 bg-slate-900/95 border-b border-slate-800 px-2 sm:px-3 flex items-center justify-between gap-1.5 z-20">
     <div class="flex items-center gap-1.5 min-w-0">
-      <a href="../" class="w-7 h-7 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-300 hover:text-white text-xs shrink-0 transition" title="返回作品總覽">←</a>
       <div class="w-7 h-7 rounded-lg bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-400 font-bold text-xs shrink-0">
         CTC
       </div>
       <div class="leading-tight truncate hidden sm:block">
-        <div class="text-xs sm:text-sm font-bold tracking-tight text-slate-100 truncate">未來鐵路帝國 <span class="text-emerald-300 font-normal text-[10px]">V7</span></div>
+        <div class="text-xs sm:text-sm font-bold tracking-tight text-slate-100 truncate">歐亞高鐵調度平台 <span class="text-sky-300 font-bold text-[10px]">V47.0</span></div>
         <div class="text-[10px] text-slate-400 hidden xl:block truncate" id="hud-era-label">紀元 I · 2008 高鐵黎明</div>
       </div>
 
@@ -147,10 +139,6 @@
       <button id="btn-mute" class="px-1.5 py-1 text-[11px] rounded-md bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700" title="開關音效">
         🔊
       </button>
-      <div class="inline-flex items-center rounded-md bg-slate-800 border border-slate-700 p-0.5 shrink-0" role="group" aria-label="Language selection">
-        <button type="button" data-fre-lang="zh" class="fre-lang-btn px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-500 text-slate-950 transition">中文</button>
-        <button type="button" data-fre-lang="en" class="fre-lang-btn px-1.5 py-0.5 rounded text-[10px] font-medium text-slate-300 hover:text-white transition">EN</button>
-      </div>
       <button id="btn-assets-modal" class="hidden sm:inline-flex px-2 py-1 text-[11px] rounded-md bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700" title="檢視 Antigravity / Gemini 繪圖插槽">
         繪圖插槽
       </button>
@@ -548,7 +536,8 @@
           </div>
 
           <div id="bldg-cat-filters" class="flex flex-wrap gap-1 text-[10px]">
-            <button data-bcat="all" class="bcat-btn px-2 py-1 rounded bg-sky-500 text-slate-950 font-bold">全部 (66)</button>
+            <button data-bcat="all" id="bcat-all-btn" class="bcat-btn px-2 py-1 rounded bg-sky-500 text-slate-950 font-bold">全部 (78)</button>
+            <button data-bcat="world_civ" class="bcat-btn px-2 py-1 rounded bg-slate-800 text-amber-200 border border-amber-400/40 hover:bg-slate-700">🌍 世界文明 (12)</button>
             <button data-bcat="futuristic" class="bcat-btn px-2 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700">🚀 未來 (13)</button>
             <button data-bcat="wonder" class="bcat-btn px-2 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700">🌟 奇觀 (10)</button>
             <button data-bcat="heritage" class="bcat-btn px-2 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700">🏛️ 文明 (10)</button>
@@ -655,9 +644,8 @@
   <script src="assets/rail_asset_slots.js"></script>
   <script src="assets/rail_buildings_data.js"></script>
   <script src="packs/world_civilizations_pack.js"></script>
-  <script src="packs/world_global_map_pack.js?v=19"></script>
-  <script src="assets/v8_spatial_ui.js?v=20"></script>
-  <!-- 如需擴充全球新大區，只需在此加入一行，例如： <script src="packs/region_middle_east.js"></script> -->
+  <script src="assets/v8_spatial_ui.js?v=470"></script>
+  <!-- 日後繼續擴充全球新大區，只需在 packs/ 放進新 JS 並於此處加一行 <script src="packs/..."></script> -->
 
   <script>
   (function() {
@@ -1939,6 +1927,10 @@
         else if (c.id === 'eu_alps') ok = isConnectedBFS(state, 'par', 'mil') || isConnectedBFS(state, 'fra', 'mil');
         else if (c.id === 'eu_maglev') ok = state.tracks.some(t => t.specId === 'maglev') && state.lines.some(l => l.stockId.includes('maglev'));
         else if (c.id === 'eu_med') ok = isConnectedBFS(state, 'par', 'mad');
+        else if (c.requireConnect) ok = isConnectedBFS(state, c.requireConnect[0], c.requireConnect[1]);
+        else if (c.requireStop) ok = state.lines.some(l => l.stops.includes(c.requireStop));
+        else if (c.requireMaglev) ok = state.tracks.some(t => t.specId === 'maglev') && state.lines.some(l => l.stockId && l.stockId.includes('maglev'));
+        else if (c.requireBuildings) ok = computeLandmarkBonuses(state).count >= c.requireBuildings;
 
         if (ok) {
           c.done = true;
@@ -1957,7 +1949,7 @@
 
     function resizeCanvases() {
       const rect = document.getElementById('map-container').getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = window.devicePixelRatio || 1;
       mapCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
       mapCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
       mapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2000,12 +1992,16 @@
       const W = rect.width, H = rect.height;
       const cfg = MAPS_CONFIG[currentMapId];
       mapCtx.clearRect(0, 0, W, H);
-      const v11Atlas = window.drawV11GeoExactAtlas ? window.drawV11GeoExactAtlas(mapCtx, baseProj, worldGeo, W, H, mapCamera.scale) : null;
-      if (!v11Atlas) { mapCtx.fillStyle = '#07111e'; mapCtx.fillRect(0, 0, W, H); }
+      const v8Th = window.getV8MapThemeStyle ? window.getV8MapThemeStyle() : null;
+      mapCtx.fillStyle = (v8Th && v8Th.ocean) ? v8Th.ocean : '#07111e';
+      mapCtx.fillRect(0, 0, W, H);
 
       mapCtx.save();
       mapCtx.translate(mapCamera.tx, mapCamera.ty);
       mapCtx.scale(mapCamera.scale, mapCamera.scale);
+
+      // V9 TRUE CANVAS GEO-PROJECTED PAINTED MAP LAYER
+      const hasPaintedMap = window.drawV8ProjectedMap ? window.drawV8ProjectedMap(mapCtx, baseProj, currentMapId, mapCamera.scale) : false;
 
       // Subtle lat/lng grid
       mapCtx.strokeStyle = 'rgba(56, 189, 248, 0.06)';
@@ -2020,14 +2016,14 @@
         mapCtx.beginPath(); mapCtx.moveTo(p1[0], p1[1]); mapCtx.lineTo(p2[0], p2[1]); mapCtx.stroke();
       }
 
-      // Real TopoJSON Coastline
+      // Real TopoJSON Coastline (crisp vector overlay when painted map is active!)
       if (worldGeo) {
-        if (!(v11Atlas && v11Atlas.drawLand())) {
-          const pathGen = d3.geoPath(baseProj, mapCtx);
-          mapCtx.beginPath(); pathGen(worldGeo);
-          mapCtx.fillStyle = '#162840'; mapCtx.fill();
-          mapCtx.strokeStyle = '#3b6796'; mapCtx.lineWidth = 1.4 / mapCamera.scale; mapCtx.stroke();
-        }
+        const pathGen = d3.geoPath(baseProj, mapCtx);
+        mapCtx.beginPath(); pathGen(worldGeo);
+        if (!hasPaintedMap) { mapCtx.fillStyle = '#162840'; mapCtx.fill(); }
+        mapCtx.strokeStyle = (hasPaintedMap && v8Th && v8Th.coastStroke) ? v8Th.coastStroke : '#3b6796';
+        mapCtx.lineWidth = (hasPaintedMap ? 1.15 : 1.4) / mapCamera.scale;
+        mapCtx.stroke();
       }
 
       // Terrain Hazard Zones
@@ -2234,11 +2230,8 @@
         return state.unlockedContinents.includes(c.continent);
       }
       function isCityVisibleLOD(c) {
-        const tier = c.tier || 1;
-        if (tier <= 1) return true;
-        if (tier === 2 && mapCamera.scale >= 1.8) return true;
-        if (tier === 3 && mapCamera.scale >= 3.2) return true;
-        if (tier >= 4 && mapCamera.scale >= 5.5) return true;
+        if ((c.tier || 1) === 1) return true;
+        if (mapCamera.scale >= 1.65) return true;
         if (c.id === state.buildCityA || c.id === state.buildCityB || c.id === state.selectedStationId || state.draftLinePath.includes(c.id)) return true;
         return state.tracks.some(t => t.a === c.id || t.b === c.id);
       }
@@ -2524,7 +2517,7 @@
         const b = document.getElementById('btn-map-' + id);
         if (!b) return;
         const on = id === mapId;
-        const activeCls = id === 'jp' ? 'bg-rose-500 text-white' : id === 'eu' ? 'bg-amber-400 text-slate-950' : 'bg-sky-500 text-slate-950';
+        const activeCls = id === 'jp' ? 'bg-rose-500 text-white' : id === 'eu' ? 'bg-amber-400 text-slate-950' : id === 'silk' ? 'bg-orange-400 text-slate-950' : id === 'americas' ? 'bg-emerald-400 text-slate-950' : id === 'indo_afro' ? 'bg-fuchsia-400 text-slate-950' : 'bg-sky-500 text-slate-950';
         b.className = `px-1.5 sm:px-2 py-0.5 text-[11px] rounded transition ${on ? 'font-bold ' + activeCls : 'font-medium text-slate-300 hover:text-white'}`;
       });
       document.getElementById('btn-view-focus').textContent = MAPS_CONFIG[mapId].focusLabel;
@@ -2647,6 +2640,7 @@
         btn.textContent = !canAfford ? `資金不足（需 $${ev.cost.toLocaleString()}M）` :
                           ev.isUpgrade ? `確認升級區間（$${ev.cost.toLocaleString()}M）` : `確認動工興建（$${ev.cost.toLocaleString()}M）`;
       }
+
       if (demBtn && ev.existing && ev.existing.owner === 'player') {
         const salvage = Math.round(ev.existing.cost * 0.5);
         const affectedLines = state.lines.filter(l => {
@@ -2829,9 +2823,9 @@
         const canRetire = maxKm >= 1500 || state.mode === 'sandbox';
 
         const card = document.createElement('div');
+        card.className = 'bg-slate-800/60 border border-slate-700/80 rounded-lg p-2.5 space-y-1.5 transition hover:border-sky-400/70';
         card.addEventListener('mouseenter', () => { window.__V16_HIGHLIGHT_LINE_ID = l.id; });
         card.addEventListener('mouseleave', () => { if (window.__V16_HIGHLIGHT_LINE_ID === l.id) window.__V16_HIGHLIGHT_LINE_ID = null; });
-        card.className = 'bg-slate-800/60 border border-slate-700/80 rounded-lg p-2.5 space-y-1.5';
         card.innerHTML = `
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 min-w-0">
@@ -3157,7 +3151,8 @@
       `;
 
       const list = window.RAIL_BUILDINGS_DATA.filter(item => activeBldgCat === 'all' || item.category === activeBldgCat);
-      const regLabels = { all: '全區適用', cn: '華南加成', jp: '日本加成', eu: '歐洲加成' };
+      const allBtn = document.getElementById('bcat-all-btn'); if (allBtn) allBtn.textContent = `全部 (${window.RAIL_BUILDINGS_DATA.length})`;
+      const regLabels = { all: '全區適用', cn: '華南加成', jp: '日本加成', eu: '歐洲加成', silk: '絲路加成', americas: '美洲加成', indo_afro: '印非澳加成' };
       const builtHere = new Set(targetCity.buildings || []);
 
       grid.innerHTML = list.map(def => {
@@ -3302,50 +3297,58 @@
     function renderDemolishInspector() {
       const box = document.getElementById('demolish-detail-card');
       if (!box) return;
-      const tr = state.demolishTrackId ? state.tracks.find(t => t.id === state.demolishTrackId) : null;
+      const tr = state.tracks.find(t => t.id === state.demolishTrackId);
       if (!tr || tr.owner !== 'player') {
-        box.innerHTML = `<div class="text-xs font-bold text-rose-300">🗑️ 直接拆軌模式已啟用</div><div class="text-[11px] text-slate-300 leading-relaxed">請直接點擊地圖上任何一條己方已鋪設的鐵路軌道，即可檢視回收造價（50%）、受影響路線並一鍵拆除（列車自動改道或退回機廠）。</div>`;
+        box.innerHTML = `
+          <div class="text-xs font-bold text-rose-300">🗑️ 直接拆軌模式已啟用</div>
+          <div class="text-[11px] text-slate-300 leading-relaxed">請直接點擊地圖上任何一條己方已鋪設的鐵路軌道，即可檢視回收造價（50%）、受影響路線並一鍵拆除（列車自動改道或退回機廠）。</div>`;
         return;
       }
       const c1 = getCity(tr.a), c2 = getCity(tr.b);
-      const salvage = Math.round(tr.cost * 0.5);
+      const salvage = Math.round((tr.cost || 0) * 0.5);
+      const specName = (TRACK_SPECS[tr.specId] || {}).name || tr.specId;
       const affected = state.lines.filter(l => {
         for (let i = 0; i < l.stops.length - 1; i++) {
-          const u = l.stops[i], v = l.stops[i + 1];
-          if ((u === tr.a && v === tr.b) || (u === tr.b && v === tr.a)) return true;
+          if ((l.stops[i] === tr.a && l.stops[i+1] === tr.b) || (l.stops[i] === tr.b && l.stops[i+1] === tr.a)) return true;
         }
         return false;
       });
       box.innerHTML = `
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-rose-300">🗑️ ${c1.name} ↔ ${c2.name}</span>
-          <span class="text-[10px] font-mono-num text-emerald-300">回收 +$${salvage.toLocaleString()}M</span>
+          <span class="text-xs font-bold text-rose-300">已選取軌道：${c1.name} ↔ ${c2.name}</span>
+          <button id="btn-clear-demolish-sel" class="text-[10px] text-slate-400 hover:text-slate-200">取消選取</button>
         </div>
-        <div class="text-[11px] text-slate-300">軌道制式：${TRACK_SPECS[tr.specId]?.name || tr.specId} · 受影響交路：${affected.length} 條</div>
-        ${affected.length ? `<div class="text-[10px] text-amber-300">${affected.map(l => l.name).join('、')}</div>` : ''}
-        <button id="btn-confirm-demolish-sel" class="w-full py-2 rounded-md text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition cursor-pointer">確認拆除（回收 50% 造價並自動改道/退回列車）</button>
-      `;
-      const btn = document.getElementById('btn-confirm-demolish-sel');
-      if (btn) btn.addEventListener('click', () => {
+        <div class="text-[11px] text-slate-300 space-y-1">
+          <div>制式：<strong>${specName}</strong> · 里程 ${Math.round(tr.distKm || 0)} km</div>
+          <div>拆除可回收造價：<strong class="text-emerald-300">+$${salvage.toLocaleString()}M</strong>（50%）</div>
+          <div>受影響營運路線：<strong class="${affected.length ? 'text-amber-300' : 'text-emerald-300'}">${affected.length ? affected.map(l => l.name).join('、') : '無（可安全拆除）'}</strong></div>
+        </div>
+        <button id="btn-confirm-demolish-direct" class="w-full py-2 rounded-md text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition cursor-pointer">
+          🗑️ 確認拆除此段軌道（回收 +$${salvage.toLocaleString()}M）
+        </button>`;
+      document.getElementById('btn-clear-demolish-sel')?.addEventListener('click', () => {
+        state.demolishTrackId = null; renderDemolishInspector();
+      });
+      document.getElementById('btn-confirm-demolish-direct')?.addEventListener('click', () => {
         if (window.__V16_DEMOLISH_TRACK) window.__V16_DEMOLISH_TRACK(tr);
       });
     }
 
     function handleMapClick(mx, my) {
       if (state.activeTab === 'build' && state.buildSubmode === 'demolish') {
-        let best = null, bestD = 16;
+        let bestTrack = null, bestDist = 16;
         for (const tr of state.tracks) {
           if (tr.owner !== 'player') continue;
           const p1 = projectCity(getCity(tr.a)), p2 = projectCity(getCity(tr.b));
           const d = distPointToSeg(mx, my, p1.x, p1.y, p2.x, p2.y);
-          if (d < bestD) { bestD = d; best = tr; }
+          if (d < bestDist) { bestDist = d; bestTrack = tr; }
         }
-        if (best) {
-          state.demolishTrackId = best.id;
+        if (bestTrack) {
+          state.demolishTrackId = bestTrack.id;
           playSfx('click');
           renderDemolishInspector();
+          return;
         }
-        return;
       }
       for (const tr of state.trains) {
         const line = state.lines.find(l => l.id === tr.lineId);
@@ -3384,20 +3387,30 @@
             if (seg.specId === 'maglev') document.getElementById('sel-line-train').value = 'l0_maglev';
             if (path.length >= 4 && hitCity.id === path[0]) showToast('🔄 已閉合為環狀線！', 'success');
           } else {
-            // BFS auto-path along compatible built tracks
-            const q = [[last]], seen = new Set([last]);
+            // V16 Auto-Path BFS along already-built compatible tracks (unlimited stops)
+            const firstSeg = path.length >= 2 ? findTrack(path[0], path[1]) : null;
+            const forceMaglev = firstSeg ? (firstSeg.specId === 'maglev') : null;
+            const q = [[last]];
+            const seen = new Set([last]);
             let found = null;
             while (q.length) {
-              const curP = q.shift(), cur = curP[curP.length - 1];
-              if (cur === hitCity.id) { found = curP; break; }
+              const curPath = q.shift();
+              const cur = curPath[curPath.length - 1];
+              if (cur === hitCity.id) { found = curPath; break; }
               for (const t of state.tracks) {
                 if (!canUseTrack(t)) continue;
+                if (forceMaglev !== null && (t.specId === 'maglev') !== forceMaglev) continue;
                 const nxt = t.a === cur ? t.b : (t.b === cur ? t.a : null);
-                if (nxt && !seen.has(nxt)) { seen.add(nxt); q.push([...curP, nxt]); }
+                if (nxt && !seen.has(nxt)) { seen.add(nxt); q.push([...curPath, nxt]); }
               }
             }
-            if (!found) { showToast(`${getCity(last).name} 與 ${hitCity.name} 未鋪軌或未獲私鐵直通權！`, 'error'); return; }
+            if (!found || found.length < 2) {
+              showToast(`${getCity(last).name} 與 ${hitCity.name} 之間尚無連通軌道！`, 'error');
+              return;
+            }
             for (let k = 1; k < found.length; k++) path.push(found[k]);
+            const firstHop = findTrack(found[0], found[1]);
+            if (firstHop && firstHop.specId === 'maglev') document.getElementById('sel-line-train').value = 'l0_maglev';
             showToast(`✨ 已自動沿已鋪軌道接續 ${found.length - 1} 個區間（目前共 ${path.length} 站）`, 'success');
           }
         }
@@ -3425,14 +3438,16 @@
 
     function setBuildSubmode(sub) {
       state.buildSubmode = sub;
-      const tBtn = document.getElementById('submode-track'), sBtn = document.getElementById('submode-station'), dBtn = document.getElementById('submode-demolish');
+      const tBtn = document.getElementById('submode-track');
+      const sBtn = document.getElementById('submode-station');
+      const dBtn = document.getElementById('submode-demolish');
       document.getElementById('builder-track-box').classList.toggle('hidden', sub !== 'track');
       document.getElementById('builder-station-box').classList.toggle('hidden', sub !== 'station');
       const dBox = document.getElementById('builder-demolish-box');
       if (dBox) dBox.classList.toggle('hidden', sub !== 'demolish');
       tBtn.className = sub === 'track' ? 'py-1.5 text-[11px] font-semibold rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'py-1.5 text-[11px] font-medium rounded-md text-slate-400 hover:text-slate-200';
       sBtn.className = sub === 'station' ? 'py-1.5 text-[11px] font-semibold rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'py-1.5 text-[11px] font-medium rounded-md text-slate-400 hover:text-slate-200';
-      if (dBtn) dBtn.className = sub === 'demolish' ? 'py-1.5 text-[11px] font-semibold rounded-md bg-rose-500/25 text-rose-200 border border-rose-400/50' : 'py-1.5 text-[11px] font-medium rounded-md text-rose-300 hover:text-rose-200';
+      if (dBtn) dBtn.className = sub === 'demolish' ? 'py-1.5 text-[11px] font-semibold rounded-md bg-rose-500/25 text-rose-200 border border-rose-400/60' : 'py-1.5 text-[11px] font-medium rounded-md text-rose-300 hover:text-rose-200';
       if (sub === 'station') renderStationInspector();
       if (sub === 'demolish') renderDemolishInspector();
       updatePromptText();
@@ -3442,9 +3457,10 @@
     // 12. EVENT WIRING & BOOTSTRAP
     // =========================================================================
     function wireEvents() {
-      const _bmCn = document.getElementById('btn-map-cn'); if (_bmCn) _bmCn.addEventListener('click', () => switchRegionMap('cn'));
-      const _bmJp = document.getElementById('btn-map-jp'); if (_bmJp) _bmJp.addEventListener('click', () => switchRegionMap('jp'));
-      const _bmEu = document.getElementById('btn-map-eu'); if (_bmEu) _bmEu.addEventListener('click', () => switchRegionMap('eu'));
+      ['cn', 'jp', 'eu'].forEach(id => {
+        const el = document.getElementById('btn-map-' + id);
+        if (el) el.addEventListener('click', () => switchRegionMap(id));
+      });
 
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => { playSfx('click'); switchTab(btn.getAttribute('data-tab')); });
@@ -3541,7 +3557,7 @@
 
       document.getElementById('submode-track').addEventListener('click', () => { playSfx('click'); setBuildSubmode('track'); });
       document.getElementById('submode-station').addEventListener('click', () => { playSfx('click'); setBuildSubmode('station'); });
-      const _smDem = document.getElementById('submode-demolish'); if (_smDem) _smDem.addEventListener('click', () => { playSfx('click'); setBuildSubmode('demolish'); });
+      document.getElementById('submode-demolish')?.addEventListener('click', () => { playSfx('click'); setBuildSubmode('demolish'); });
 
       document.querySelectorAll('.spec-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -3635,6 +3651,7 @@
             const stock = ROLLING_STOCK.find(s => s.id === line.stockId);
             const needMaglev = !!(stock && stock.maglev);
 
+            // Try BFS detour for every broken leg
             let newStops = [line.stops[0]];
             let allDetoured = true;
             for (let i = 0; i < line.stops.length - 1; i++) {
@@ -3652,10 +3669,12 @@
               }
             }
 
+            // Deduplicate consecutive identical stops
             const cleanStops = newStops.filter((s, idx) => idx === 0 || s !== newStops[idx - 1]);
 
             if (allDetoured && cleanStops.length >= 2) {
               line.stops = cleanStops;
+              // Re-seat trains smoothly onto the rerouted line
               const lineTrains = state.trains.filter(t => t.lineId === line.id);
               const legs = line.stops.length - 1;
               lineTrains.forEach((t, idx) => {
@@ -3669,6 +3688,7 @@
               keepLines.push(line);
               reroutedCnt++;
             } else {
+              // Check if a contiguous intact segment of >= 2 stops remains
               let bestSeg = [], curSeg = [line.stops[0]];
               for (let i = 0; i < line.stops.length - 1; i++) {
                 const u = line.stops[i], v = line.stops[i + 1];
@@ -3697,6 +3717,7 @@
                 keepLines.push(line);
                 trimmedCnt++;
               } else {
+                // Return trains to depot & refund 60% rolling stock cost
                 const lineTrains = state.trains.filter(t => t.lineId === line.id);
                 if (stock && state.mode === 'career') {
                   const ref = Math.round(stock.cost * (line.consist === 16 ? 1.85 : 1.0) * lineTrains.length * 0.6);
@@ -3727,12 +3748,12 @@
           showToast(notes.join(' · '), 'success');
       }
       window.__V16_DEMOLISH_TRACK = demolishPlayerTrack;
+
       const demTrackBtn = document.getElementById('btn-demolish-track');
       if (demTrackBtn) {
         demTrackBtn.addEventListener('click', () => {
           if (!state.buildCityA || !state.buildCityB) return;
-          const tr = findTrack(state.buildCityA, state.buildCityB);
-          demolishPlayerTrack(tr);
+          demolishPlayerTrack(findTrack(state.buildCityA, state.buildCityB));
         });
       }
 
@@ -3850,7 +3871,7 @@
         e.preventDefault();
         const r = mapCanvas.getBoundingClientRect();
         const mx = e.clientX - r.left, my = e.clientY - r.top;
-        const newScale = Math.max(0.75, Math.min(55.0, mapCamera.scale * (e.deltaY < 0 ? 1.15 : 0.87)));
+        const newScale = Math.max(0.75, Math.min(12.0, mapCamera.scale * (e.deltaY < 0 ? 1.15 : 0.87)));
         const ratio = newScale / mapCamera.scale;
         mapCamera.tx = mx - (mx - mapCamera.tx) * ratio; mapCamera.ty = my - (my - mapCamera.ty) * ratio;
         mapCamera.scale = newScale;
@@ -3910,7 +3931,7 @@
     function zoomAtCenter(factor) {
       const r = mapCanvas.getBoundingClientRect();
       const cx = r.width / 2, cy = r.height / 2;
-      const newScale = Math.max(0.75, Math.min(55.0, mapCamera.scale * factor));
+      const newScale = Math.max(0.75, Math.min(12.0, mapCamera.scale * factor));
       const ratio = newScale / mapCamera.scale;
       mapCamera.tx = cx - (cx - mapCamera.tx) * ratio; mapCamera.ty = cy - (cy - mapCamera.ty) * ratio;
       mapCamera.scale = newScale;
@@ -3920,7 +3941,7 @@
       if (!lastTime) lastTime = ts;
       const dt = Math.min(0.1, (ts - lastTime) / 1000);
       lastTime = ts;
-      stepSimulation(dt); drawMap(); if (state.activeTab === 'cab' || !document.getElementById('v8-cab-pip')?.classList.contains('v8-pip-mini')) drawCabAndMarey(dt);
+      stepSimulation(dt); drawMap(); drawCabAndMarey(dt);
       uiTimer += dt;
       if (uiTimer >= 0.35) { uiTimer = 0; updateHUD(); }
       requestAnimationFrame(mainLoop);
@@ -3929,6 +3950,9 @@
     window.addEventListener('resize', () => { resizeCanvases(); drawMap(); });
 
     window.onload = async function() {
+      if (Array.isArray(window.RAIL_PENDING_BUILDINGS) && window.RAIL_PENDING_BUILDINGS.length) {
+        window.registerRailBuildings(window.RAIL_PENDING_BUILDINGS);
+      }
       preloadAssetSlots();
       if (Array.isArray(window.RAIL_PENDING_REGIONS)) {
         window.RAIL_PENDING_REGIONS.forEach(r => window.registerRailRegion(r.id, r.config));
@@ -3945,15 +3969,6 @@
       // V14 Clean Bridge API for Continent Focus, Era/Paid Unlock & Starting Continent Selection
       window.__RAIL_API = {
         getState: () => state,
-        focusLatLng: (lat, lng, zoom = 6.0) => {
-          if (!baseProj) return;
-          const rect = document.getElementById('map-container').getBoundingClientRect();
-          const pt = baseProj([lng, lat]);
-          mapCamera.scale = Math.max(0.75, Math.min(55.0, zoom));
-          mapCamera.tx = rect.width / 2 - pt[0] * mapCamera.scale;
-          mapCamera.ty = rect.height / 2 - pt[1] * mapCamera.scale;
-          playSfx('click');
-        },
         getRollingStock: () => ROLLING_STOCK,
         getTrackSpecs: () => TRACK_SPECS,
         openDemolishMode: () => {
@@ -4040,422 +4055,12 @@
       if (window.refreshV14ContinentMenu) window.refreshV14ContinentMenu();
 
       try {
-        const res = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');
+        const res = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json');
         if (res.ok) { const topo = await res.json(); worldGeo = topojson.feature(topo, topo.objects.countries); }
       } catch (err) {}
 
       requestAnimationFrame(mainLoop);
     };
-  })();
-  </script>
-
-  <!-- BILINGUAL (ZH / EN) UI LAYER -->
-  <script>
-  (function() {
-    'use strict';
-
-    const STORAGE_KEY = 'fre_lang';
-    const PORTAL_KEY = 'jy_portal_lang';
-    let curLang = 'zh';
-    let applying = false;
-
-    const origText = new WeakMap();
-    const origAttr = new WeakMap();
-
-    const EXACT_MAP = new Map([
-      // Splash & Rebrand
-      ['未來鐵路帝國', 'Future Rail Empire'],
-      ['歐亞鐵道調度局', 'Future Rail Empire'],
-      ['V7 完整藝術版 · 114 素材', 'V7 Complete Art · 114 Assets'],
-      ['66 座未來與文明地標', '66 Futuristic & Heritage Landmarks'],
-      ['← 作品總覽', '← Archive'],
-      ['橫跨華南、日本與歐洲的高速鐵路與 600 km/h 超導磁浮調度模擬——內建 11 款真實與未來列車、10 款視差駕駛室景觀、9 張鐵道攝影明信片、12 款駅弁名物與 66 座可建造奇觀車站。',
-       'A high-speed rail and 600 km/h superconducting maglev dispatch simulator spanning South China, Japan, and Europe — featuring 11 iconic & futuristic trains, 10 parallax cab views, 9 rail postcards, 12 regional ekiben, and 66 buildable landmark stations.'],
-      ['🚄 華南高鐵網開局', '🚄 Start: South China HSR'],
-      ['🗻 日本新幹線開局', '🗻 Start: Japan Shinkansen'],
-      ['🏔️ 歐洲跨境網開局', '🏔️ Start: Europe Cross-Border'],
-      ['🏗️ 自由沙盒（全 66 建築解鎖）', '🏗️ Sandbox (All 66 Landmarks)'],
-
-      // Top HUD
-      ['未來鐵路帝國 ', 'Future Rail Empire '],
-      ['華南', 'China'],
-      ['日本', 'Japan'],
-      ['歐洲', 'Europe'],
-      ['高峰', 'Peak'],
-      ['離峰', 'Off-Peak'],
-      ['資金', 'Cash'],
-      ['準點', 'OTP'],
-      ['客運', 'Pax'],
-      ['生涯', 'Career'],
-      ['沙盒', 'Sandbox'],
-      ['繪圖插槽', 'Art Slots'],
-      ['🌸 花季', '🌸 Blossom'],
-      ['☀️ 盛夏', '☀️ Summer'],
-      ['🍁 楓季', '🍁 Autumn'],
-      ['❄️ 寒冬', '❄️ Winter'],
-      ['🌧️ 豪雨', '🌧️ Heavy Rain'],
-      ['🌀 颱風', '🌀 Typhoon'],
-      ['🌨️ 暴雪', '🌨️ Blizzard'],
-      ['晴', 'Clear'],
-
-      // Map Controls & Legend
-      ['點擊任意城市檢視股道與名物，或選擇「鋪設軌道」開始建路', 'Click any city to inspect platforms & ekiben, or pick Track Builder to lay rails'],
-      ['🚨 突發鐵道調度事故', '🚨 Live Rail Dispatch Incident'],
-      ['單線拉鋸(免費)', 'Single-Track (Free)'],
-      ['工務搶修($220M)', 'Repair Crew ($220M)'],
-      ['臨時折返避險', 'Short-Turn Hold'],
-      ['🎇 盛事客流高峰', '🎇 Event Passenger Surge'],
-      ['大灣區', 'GBA'],
-      ['關東', 'Kanto'],
-      ['中歐', 'Central EU'],
-      ['全圖', 'Full Map'],
-      ['綠燈', 'Green'],
-      ['黃燈', 'Amber'],
-      ['紅燈', 'Red'],
-      ['磁浮', 'Maglev'],
-      ['私鐵', 'Private'],
-
-      // Drawer Tabs
-      ['工程建路', 'Build'],
-      ['交路調度', 'Lines'],
-      ['駕駛室', 'Cab View'],
-      ['🏗️地標', '🏗️ Landmarks'],
-      ['策略圖鑑', 'Ops & Codex'],
-
-      // Tab 1: Engineering & Build
-      ['鋪設 / 升級軌道', 'Lay / Upgrade Track'],
-      ['車站股道 / 駅弁', 'Station / Ekiben'],
-      ['1. 選擇軌道制式（鋼軌 vs. 超導磁浮導軌）', '1. Track Spec (Steel Rail vs. Superconducting Maglev)'],
-      ['單線普鐵', 'Single Conventional'],
-      ['低價·會車易衝突', 'Budget · Meeting Conflicts'],
-      ['複線電氣化', 'Double Electrified'],
-      ['雙向獨立閉塞', 'Dual-Track Block Signal'],
-      ['四線緩急分離', 'Quad Express/Local'],
-      ['快慢車零追尾', 'Zero Overtake Delays'],
-      ['超導磁浮導軌 ⚡', 'SC Maglev Guideway ⚡'],
-      ['600 km/h · 40‰爬坡', '600 km/h · 40‰ Grade'],
-      ['擊破航空4小時圈', 'Beats 4-Hr Flight Zone'],
-      ['2. 地形工程方案（遇阿爾卑斯／南嶺／海峽自動檢核）', '2. Civil Engineering Option (Auto-checked on Terrain)'],
-      ['標準高架 / 路基', 'Standard Viaduct / Grade'],
-      ['平原適用 · 坡度 6‰', 'Plains · 6‰ Grade'],
-      ['詹天佑展線 ⛰️', 'Spiral Switchback ⛰️'],
-      ['山區省錢 · 限速140 · 25‰', 'Low Cost · 140 km/h · 25‰'],
-      ['深埋山嶺/海底隧道', 'Deep Mountain / Undersea Tunnel'],
-      ['全地形免疫颱風暴雪', 'Immune to Typhoons & Snow'],
-      ['跨海公鐵大橋 🌉', 'Cross-Sea Bridge 🌉'],
-      ['海峽適用 · 颱風限速', 'Straits · Wind Speed Cap'],
-      ['請在地圖點擊起點站與終點站', 'Click origin and destination stations on the map'],
-      ['重選', 'Reset'],
-      ['選擇兩座城市以評估工程', 'Select two cities to evaluate build'],
-      ['請在地圖點擊任一座車站，檢視月台股道、O-D 候車客流、待避線與車站名物（駅弁）。',
-       'Click any station on the map to inspect platforms, O-D waiting passengers, passing loops, and regional ekiben.'],
-
-      // Tab 2: Lines & Dispatch
-      ['🌙 夜間天窗策略 (23:00–05:00)', '🌙 Night Window Policy (23:00–05:00)'],
-      ['🛡️ 標準天窗養護 (修復磨損)', '🛡️ Maintenance Window (Repair Wear)'],
-      ['⚡ 開放夜行寢台/快運 (1.8x暴利)', '⚡ Night Sleeper / Cargo (1.8x Profit)'],
-      ['開行新營運交路（支援直通／私鐵借道）', 'Launch New Service Line (Through-Run Supported)'],
-      ['+ 地圖選站', '+ Pick Stations'],
-      ['尚未選站（點擊「地圖選站」後，依序點選已鋪軌或已簽約私鐵的 2–6 個車站）',
-       'No stations picked. Click "+ Pick Stations" and select 2–6 connected or leased stations.'],
-      ['交路編號 / 名稱', 'Line Code / Name'],
-      ['車種模式', 'Service Class'],
-      ['普通站站停 (Local)', 'All-Stop Local'],
-      ['大站快車 (Rapid · 越站)', 'Rapid (Skip-Stop)'],
-      ['標杆特急 (Express · 直達)', 'Flagship Express'],
-      ['豪華寢台夜車 (高溢價)', 'Luxury Night Sleeper (Premium)'],
-      ['高鐵冷鏈快運 (夜行專列)', 'HSR Cold-Chain Express (Night)'],
-      ['👑 頂級郵輪觀光專列 (四季島/東方快車)', '👑 Luxury Cruise Train (Shiki-shima / Orient)'],
-      ['配屬車型（鋼軌/磁浮需匹配）', 'Rolling Stock (Match Rail / Maglev)'],
-      ['列車編組', 'Consist Length'],
-      ['8 節標準編組 (550人)', '8-Car Standard (550 Pax)'],
-      ['16 節雙組重聯 · 樞紐解編 (1100人/單槽)', '16-Car Coupled · Hub Split (1,100 Pax)'],
-      ['餐車/駅弁補給 (+名物加成)', 'Dining / Ekiben (+Bonus)'],
-      ['綠色/商務座 (+24%票收)', 'Green / Business (+24% Fare)'],
-      ['投入車組數', 'Trainsets'],
-      ['票價倍率', 'Fare Multiplier'],
-      ['確認開行交路', 'Launch Service Line'],
-      ['取消', 'Cancel'],
-      ['現役營運交路（含航空 4 小時競爭評級）', 'Active Service Lines (vs. 4-Hr Air)'],
-
-      // Tab 3: Cab Ride & Marey
-      ['追蹤列車', 'Follow Train'],
-      ['城際高架 · 晴', 'Viaduct · Clear'],
-      ['綠燈全速', 'Clear (Full)'],
-      ['黃燈減速', 'Caution (Slow)'],
-      ['紅燈停車', 'Danger (Stop)'],
-      ['📷 攝影名所', '📷 Photo Landmark'],
-      ['🤖 ATO 自動', '🤖 ATO Auto'],
-      ['🕹️ 手動駕駛', '🕹️ Manual'],
-      ['📯 鳴笛', '📯 Horn'],
-      ['B3 急煞', 'B3 Emerg'],
-      ['B1 制動', 'B1 Brake'],
-      ['N 惰行', 'N Coast'],
-      ['P1 巡航', 'P1 Cruise'],
-      ['P3 全速', 'P3 Full'],
-      ['即時車速 / 馬赫', 'Speed / Mach'],
-      ['區間坡度 / 磨損', 'Grade / Wear'],
-      ['累積延誤', 'Delay'],
-      ['牽引功率', 'Traction Power'],
-      ['過彎傾擺', 'Curve Tilt'],
-      ['供電 / 導軌', 'Power / Guideway'],
-      ['區間方向', 'Segment'],
-      ['車內載客', 'Onboard Pax'],
-      ['編組與駅弁', 'Consist & Ekiben'],
-      ['即時運行圖（Marey Diagram）', 'Live Marey Diagram'],
-      ['快慢車斜率與待避越行', 'Express/Local Slopes & Overtakes'],
-
-      // Tab 4: Buildings
-      ['🏗️ 車站建築與未來地標系統', '🏗️ Station & Futuristic Landmarks'],
-      ['目前建造目標站：', 'Target City:'],
-      ['全部 (66)', 'All (66)'],
-      ['🚀 未來 (13)', '🚀 Future (13)'],
-      ['🌟 奇觀 (10)', '🌟 Wonders (10)'],
-      ['🏛️ 文明 (10)', '🏛️ Heritage (10)'],
-      ['⚙️ 工程 (12)', '⚙️ Engineering (12)'],
-      ['🏬 商業 (10)', '🏬 Commercial (10)'],
-      ['🌿 生態 (11)', '🌿 Eco (11)'],
-
-      // Tab 5: Ops & Codex
-      ['紀元 I', 'Era I'],
-      ['下一紀元', 'Next Era'],
-      ['🏛️ 鐵道博物館（功勳名車典藏）', '🏛️ Railway Museum (Retired Icons)'],
-      ['列車累積里程 ≥1,500 km 後可於「交路調度」退役入館，永久提升全網觀光客流！',
-       'Trains with ≥1,500 km mileage can retire in Lines tab to permanently boost network tourism!'],
-      ['📷 鐵道攝影名所（撮り鉄）明信片', '📷 Rail Photography Postcards'],
-      ['在「駕駛室」視角乘車經過指定名所路段即自動拍攝解鎖！',
-       'Ride past featured landmarks in Cab View to auto-capture postcards!'],
-      ['區域鐵道工程任務', 'Regional Rail Contracts'],
-      ['即時財務收支（每月結算）', 'Monthly Financial Ledger'],
-      ['票務與夜行快運收入', 'Tickets & Night Cargo'],
-      ['餐車、駅弁及商務溢價', 'Dining, Ekiben & Green Car'],
-      ['TOD 站城物業租金', 'TOD Property Rent'],
-      ['路軌、磁浮與橋隧維護', 'Track, Maglev & Tunnel Upkeep'],
-      ['車組營運與私鐵分帳', 'Fleet & Private Rail Fees'],
-      ['樞紐超載延誤罰款', 'Hub Delay Penalties'],
-      ['預估月淨現金流', 'Est. Monthly Net Cashflow'],
-      ['🚨 演練突發事故', '🚨 Trigger Incident'],
-      ['🎇 演練盛事臨客', '🎇 Trigger Event Surge'],
-      ['繪圖插槽 (Antigravity)', 'Art Asset Slots (Antigravity)'],
-      ['💾 儲存三區進度', '💾 Save Progress'],
-      ['📂 讀取存檔', '📂 Load Save'],
-      ['重置本地圖進度', 'Reset Current Region'],
-
-      // Modals
-      ['Antigravity × Gemini 繪圖插槽架構（V3 歐亞三地圖全套）', 'Antigravity × Gemini Art Asset Slots Architecture'],
-      ['了解，返回調度', 'Got It, Back to Dispatch']
-    ]);
-
-    const REGEX_RULES = [
-      [/^紀元 I · 2008 高鐵黎明$/, 'Era I · 2008 HSR Dawn'],
-      [/^紀元 II/, 'Era II'],
-      [/^紀元 III/, 'Era III'],
-      [/^紀元 IV/, 'Era IV'],
-      [/^紀元 I/, 'Era I'],
-      [/^(\d{4})年(\d{2})月 (\d{2}:\d{2})$/, '$1-$2 $3'],
-      [/^平均磨損 (\d+)%$/, 'Avg Wear $1%'],
-      [/^剩餘 (\d+)h$/, '$1h left'],
-      [/^已疏運 (\d+) \/ (\d+) 人$/, 'Cleared $1 / $2 pax'],
-      [/^➕ 運行圖插針：加開臨客 \(\$160M\)$/, '➕ Insert Relief Train ($160M)'],
-      [/^(\d+) 條$/, '$1 Lines'],
-      [/^(\d+)組$/, '$1 sets'],
-      [/^⭐ 名譽 (\d+)$/, '⭐ Prestige $1'],
-      [/^(\d+) 輛 \(\+(\d+)%觀光\)$/, '$1 trains (+$2% tourism)'],
-      [/^距下站 (.+) km$/, 'Next Stn $1 km'],
-      [/^準點(\d+)%$/, 'OTP $1%'],
-      [/^\(([-+].+\/月)\)$/, (_, v) => '(' + v.replace('/月', '/mo') + ')'],
-      [/^已完成/, 'Completed'],
-      [/^未解鎖/, 'Locked'],
-      [/^建造$/, 'Build'],
-      [/^已建造$/, 'Built'],
-      [/^退役入館$/, 'Retire to Museum'],
-      [/^升級$/, 'Upgrade'],
-      [/^刪除$/, 'Delete']
-    ];
-
-    const ATTR_EXACT = new Map([
-      ['返回作品總覽', 'Back to Archive'],
-      ['未來鐵路帝國主視覺', 'Future Rail Empire Key Art'],
-      ['歐亞鐵道調度局 V7 主視覺', 'Future Rail Empire Key Art'],
-      ['公司資金與月淨利', 'Cash & Monthly Net Profit'],
-      ['全網列車準點率', 'Network On-Time Performance'],
-      ['累積運送旅客', 'Total Passengers Carried'],
-      ['暫停 (Space)', 'Pause (Space)'],
-      ['1x 常速', '1x Normal'],
-      ['3x 加速', '3x Fast'],
-      ['8x 極速', '8x Ultra'],
-      ['切換生涯模式與自由沙盒', 'Toggle Career / Sandbox Mode'],
-      ['開關音效', 'Toggle Audio'],
-      ['檢視 Antigravity / Gemini 繪圖插槽', 'View Art Asset Slots'],
-      ['放大', 'Zoom In'],
-      ['縮小', 'Zoom Out'],
-      ['聚焦核心走廊', 'Focus Core Corridor'],
-      ['顯示全區路網', 'Fit Full Network'],
-      ['鳴笛 (H)', 'Horn (H)'],
-      ['車型預覽', 'Train Preview'],
-      ['鐵道博物館展廳', 'Railway Museum Hall']
-    ]);
-
-    function translateText(src) {
-      if (EXACT_MAP.has(src)) return EXACT_MAP.get(src);
-      const trimmed = src.trim();
-      if (!trimmed) return src;
-      if (EXACT_MAP.has(trimmed)) {
-        return src.replace(trimmed, EXACT_MAP.get(trimmed));
-      }
-      for (const [re, rep] of REGEX_RULES) {
-        if (re.test(trimmed)) {
-          const out = typeof rep === 'function' ? trimmed.replace(re, rep) : trimmed.replace(re, rep);
-          return src.replace(trimmed, out);
-        }
-      }
-      return src;
-    }
-
-    function translateTree(root) {
-      if (!root) return;
-      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-        acceptNode(node) {
-          const p = node.parentNode;
-          if (!p) return NodeFilter.FILTER_REJECT;
-          const tag = p.tagName;
-          if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'PRE' || tag === 'CODE') return NodeFilter.FILTER_REJECT;
-          if (p.classList && p.classList.contains('fre-lang-btn')) return NodeFilter.FILTER_REJECT;
-          return NodeFilter.FILTER_ACCEPT;
-        }
-      });
-
-      let node;
-      while ((node = walker.nextNode())) {
-        if (curLang === 'en') {
-          if (!origText.has(node)) {
-            origText.set(node, node.nodeValue);
-          }
-          const base = origText.get(node);
-          const translated = translateText(base);
-          if (translated !== node.nodeValue) {
-            node.nodeValue = translated;
-          }
-        } else {
-          if (origText.has(node)) {
-            const base = origText.get(node);
-            if (node.nodeValue !== base) {
-              node.nodeValue = base;
-            }
-          }
-        }
-      }
-
-      const els = root.querySelectorAll('[title],[alt]');
-      els.forEach(el => {
-        if (!origAttr.has(el)) origAttr.set(el, {});
-        const saved = origAttr.get(el);
-        ['title', 'alt'].forEach(attr => {
-          if (!el.hasAttribute(attr)) return;
-          if (saved[attr] === undefined) saved[attr] = el.getAttribute(attr);
-          if (curLang === 'en') {
-            const t = ATTR_EXACT.get(saved[attr]) || saved[attr];
-            if (el.getAttribute(attr) !== t) el.setAttribute(attr, t);
-          } else {
-            if (el.getAttribute(attr) !== saved[attr]) el.setAttribute(attr, saved[attr]);
-          }
-        });
-      });
-    }
-
-    function updateButtons() {
-      document.querySelectorAll('.fre-lang-btn').forEach(btn => {
-        const active = btn.getAttribute('data-fre-lang') === curLang;
-        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-        if (active) {
-          btn.classList.add('bg-sky-500', 'text-slate-950', 'font-bold');
-          btn.classList.remove('text-slate-300', 'font-medium');
-        } else {
-          btn.classList.remove('bg-sky-500', 'text-slate-950', 'font-bold');
-          btn.classList.add('text-slate-300', 'font-medium');
-        }
-      });
-    }
-
-    const targets = ['v7-cover-splash', 'v7-lightbox', 'assets-modal', 'map-container', 'panel-body'];
-    let observer = null;
-
-    function applyLanguage(lang, save) {
-      curLang = lang === 'en' ? 'en' : 'zh';
-      document.documentElement.lang = curLang === 'en' ? 'en' : 'zh-Hant';
-      document.title = curLang === 'en'
-        ? 'Future Rail Empire · 未來鐵路帝國'
-        : '未來鐵路帝國 · Future Rail Empire';
-      updateButtons();
-
-      if (save) {
-        try {
-          localStorage.setItem(STORAGE_KEY, curLang);
-          localStorage.setItem(PORTAL_KEY, curLang);
-        } catch (_) {}
-      }
-
-      applying = true;
-      if (observer) observer.disconnect();
-      const header = document.querySelector('header');
-      if (header) translateTree(header);
-      targets.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) translateTree(el);
-      });
-      if (observer) startObserving();
-      applying = false;
-    }
-
-    let pendingTimer = null;
-    function scheduleTranslate() {
-      if (applying || curLang !== 'en') return;
-      clearTimeout(pendingTimer);
-      pendingTimer = setTimeout(() => {
-        if (applying || curLang !== 'en') return;
-        applying = true;
-        if (observer) observer.disconnect();
-        const header = document.querySelector('header');
-        if (header) translateTree(header);
-        targets.forEach(id => {
-          const el = document.getElementById(id);
-          if (el) translateTree(el);
-        });
-        if (observer) startObserving();
-        applying = false;
-      }, 60);
-    }
-
-    function startObserving() {
-      if (!observer) {
-        observer = new MutationObserver(() => {
-          if (curLang === 'en' && !applying) scheduleTranslate();
-        });
-      }
-      const header = document.querySelector('header');
-      if (header) observer.observe(header, { childList: true, subtree: true, characterData: true });
-      targets.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) observer.observe(el, { childList: true, subtree: true, characterData: true });
-      });
-    }
-
-    document.querySelectorAll('.fre-lang-btn').forEach(btn => {
-      btn.addEventListener('click', () => applyLanguage(btn.getAttribute('data-fre-lang'), true));
-    });
-
-    function resolveInitialLang() {
-      try {
-        const q = new URLSearchParams(window.location.search).get('lang');
-        if (q === 'en' || q === 'zh') return q;
-        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(PORTAL_KEY);
-        if (saved === 'en' || saved === 'zh') return saved;
-      } catch (_) {}
-      return 'zh';
-    }
-
-    startObserving();
-    applyLanguage(resolveInitialLang(), false);
   })();
   </script>
 </body>

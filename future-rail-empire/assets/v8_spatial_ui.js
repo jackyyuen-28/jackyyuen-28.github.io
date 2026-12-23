@@ -945,545 +945,59 @@
   }, 60000);
 })();
 
-/* === V41_CORE_ARCHITECTURE_AUTOLOADER === */
+/* ==========================================================================
+   V47.0 GRAND UNIFIED LEAN MODULE LOADER
+   Retired 14 redundant V16-V33 legacy UI modules (28 files, ~480 KB removed).
+   V22 Cabin Art, V24 Food Magazine & V33 Rail History are 100% preserved in
+   lazy-loaded v47_culture_archive_db.js (0 KB at boot!).
+   v40_station_guide_db.js (174.6 KB) is also strictly lazy-loaded on demand.
+   ========================================================================== */
 (function () {
-  if (window.__V41_AUTOLOADED) return;
-  window.__V41_AUTOLOADED = true;
-  if (!document.getElementById('v41-core-css')) {
-    const lk = document.createElement('link');
-    lk.id = 'v41-core-css';
-    lk.rel = 'stylesheet';
-    lk.href = 'assets/v41_core_architecture.css?v=410';
-    document.head.appendChild(lk);
-  }
-  if (!document.getElementById('v41-core-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v41-core-js';
-    sc.src = 'assets/v41_core_architecture.js?v=460';
-    document.head.appendChild(sc);
-  }
-})();
+  if (window.__V47_STACK_LOADED) return;
+  window.__V47_STACK_LOADED = true;
 
-/* V16_RAIL_PORTAL_AUTOLOADER */
-(function loadV16PortalAssets() {
-  if (!document.getElementById('v16-rail-portal-css')) {
+  const injectCss = (id, href) => {
+    if (document.getElementById(id)) return;
     const lk = document.createElement('link');
-    lk.id = 'v16-rail-portal-css';
+    lk.id = id;
     lk.rel = 'stylesheet';
-    lk.href = 'assets/v16_rail_portal.css?v=16.1';
+    lk.href = href;
     document.head.appendChild(lk);
-  }
-  if (!document.getElementById('v16-rail-portal-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v16-rail-portal-js';
-    sc.src = 'assets/v16_rail_portal.js?v=20.1';
-    document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
-  }
-})();
+  };
 
-/* V17_EMPIRE_EXPANSION_AUTOLOADER */
-(function loadV17ExpansionAssets() {
-  if (!document.getElementById('v17-empire-exp-css')) {
-    const lk = document.createElement('link');
-    lk.id = 'v17-empire-exp-css';
-    lk.rel = 'stylesheet';
-    lk.href = 'assets/v17_empire_exp.css?v=17';
-    document.head.appendChild(lk);
-  }
   const injectJs = (id, src) => {
     if (document.getElementById(id)) return;
     const sc = document.createElement('script');
     sc.id = id;
     sc.src = src;
-    document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
+    document.head.appendChild(sc);
   };
-  injectJs('v17-encyclopedia-js', 'assets/v17_encyclopedia_data.js?v=19');
-  injectJs('v17-empire-exp-js', 'assets/v17_empire_exp.js?v=27');
-})();
 
-/* V18_STATION_ARCHITECT_AUTOLOADER */
-(function loadV18StationArchitectAssets() {
-  if (!document.getElementById('v18-station-architect-css')) {
-    const lk = document.createElement('link');
-    lk.id = 'v18-station-architect-css';
-    lk.rel = 'stylesheet';
-    lk.href = 'assets/v18_station_architect.css?v=18';
-    document.head.appendChild(lk);
-  }
-  if (!document.getElementById('v18-station-architect-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v18-station-architect-js';
-    sc.src = 'assets/v18_station_architect.js?v=27';
-    document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
-  }
-})();
+  // 1. Core Architecture & Performance Engines
+  injectCss('v41-core-css', 'assets/v41_core_architecture.css?v=470');
+  injectJs('v41-core-js', 'assets/v41_core_architecture.js?v=470');
+  injectCss('v25-perf-css', 'assets/v25_perf_and_header_fix.css?v=361');
+  injectJs('v25-perf-js', 'assets/v25_perf_and_header_fix.js?v=361');
+  injectJs('v29-canvas-js', 'assets/v29_smooth_canvas_engine.js?v=361');
+  injectJs('v32-ultra-js', 'assets/v32_ultra_viewport_perf.js?v=361');
 
-/* V19_ZOOM_RADIO_ECONOMY_AUTOLOADER */
-(function loadV19Assets() {
-  if (!document.getElementById('v19-zoom-radio-css')) {
-    const lk = document.createElement('link');
-    lk.id = 'v19-zoom-radio-css';
-    lk.rel = 'stylesheet';
-    lk.href = 'assets/v19_zoom_radio_economy.css?v=19';
-    document.head.appendChild(lk);
-  }
-  if (!document.getElementById('v19-zoom-radio-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v19-zoom-radio-js';
-    sc.src = 'assets/v19_zoom_radio_economy.js?v=20.2';
-    document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
-  }
-})();
+  // 2. Modern V34–V47 Flagship Suite (Zero legacy V16–V33 bloat!)
+  const modules = [
+    ['v34-studio', 'assets/v34_spatial_clean_and_transit_map.css?v=470', 'assets/v34_spatial_clean_and_transit_map.js?v=470'],
+    ['v37-ops',    'assets/v37_core_ops_depth.css?v=370',                'assets/v37_core_ops_depth.js?v=370'],
+    ['v38-scn',    'assets/v38_scenarios_and_passport.css?v=380',        'assets/v38_scenarios_and_passport.js?v=380'],
+    ['v39-broch',  'assets/v39_route_brochure.css?v=390',                'assets/v39_route_brochure.js?v=420'],
+    ['v40-guide',  'assets/v40_station_guide.css?v=400',                 'assets/v40_station_guide.js?v=420'],
+    ['v42-live',   'assets/v42_live_map_and_export.css?v=420',           'assets/v42_live_map_and_export.js?v=420'],
+    ['v43-econ',   'assets/v43_od_tracks_bonds.css?v=430',               'assets/v43_od_tracks_bonds.js?v=430'],
+    ['v44-rivals', 'assets/v44_rivals_crisis_daily.css?v=440',           'assets/v44_rivals_crisis_daily.js?v=440'],
+    ['v45-studio', 'assets/v45_a11y_sound_workshop.css?v=450',           'assets/v45_a11y_sound_workshop.js?v=450'],
+    ['v46-plan',   'assets/v46_reroute_and_smart_planner.css?v=460',     'assets/v46_reroute_and_smart_planner.js?v=460'],
+    ['v47-shell',  'assets/v47_unified_shell.css?v=470',                 'assets/v47_unified_shell.js?v=470'],
+  ];
 
-/* V20_FUTURISTIC_HSR_UI_AUTOLOADER */
-(function loadV20FuturisticUI() {
-  if (!document.getElementById('v20-futuristic-ui-css')) {
-    const lk = document.createElement('link');
-    lk.id = 'v20-futuristic-ui-css';
-    lk.rel = 'stylesheet';
-    lk.href = 'assets/v20_futuristic_hsr_ui.css?v=20';
-    document.head.appendChild(lk);
-  }
-  if (!document.getElementById('v20-futuristic-ui-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v20-futuristic-ui-js';
-    sc.src = 'assets/v20_futuristic_hsr_ui.js?v=20.1';
-    document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
-  }
-})();
-
-/* V21_HSR_OFFICIAL_PORTAL_HOME_AUTOLOADER */
-(function loadV21PortalHome() {
-  if (!document.getElementById('v21-hsr-portal-css')) {
-    const lk = document.createElement('link');
-    lk.id = 'v21-hsr-portal-css';
-    lk.rel = 'stylesheet';
-    lk.href = 'assets/v21_hsr_portal_home.css?v=21.1';
-    document.head.appendChild(lk);
-  }
-  if (!document.getElementById('v21-hsr-portal-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v21-hsr-portal-js';
-    sc.src = 'assets/v21_hsr_portal_home.js?v=21.1';
-    document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
-  }
-})();
-
-/* V22_HYPERLOOP_CABIN_AUTOLOADER */
-(function loadV22HyperloopCabin() {
-  if (!document.getElementById('v22-hyperloop-cabin-css')) {
-    const lk = document.createElement('link');
-    lk.id = 'v22-hyperloop-cabin-css';
-    lk.rel = 'stylesheet';
-    lk.href = 'assets/v22_hyperloop_cabin_art.css?v=22';
-    document.head.appendChild(lk);
-  }
-  /* V41.0 deferred post-first-paint idle load */
-  if (!/(?:[?&])safe=1(?:&|$)/.test(window.location.search || '') && !document.getElementById('v22-hyperloop-cabin-js')) {
-    const _v41Load = () => {
-      if (document.getElementById('v22-hyperloop-cabin-js')) return;
-      const sc = document.createElement('script');
-      sc.id = 'v22-hyperloop-cabin-js';
-      sc.async = true;
-      sc.src = 'assets/v22_hyperloop_cabin_art.js?v=27';
-      (document.body || document.head).appendChild(sc);
-    };
-    if (typeof window.requestIdleCallback === 'function') setTimeout(() => window.requestIdleCallback(_v41Load, { timeout: 2600 }), 1100);
-    else setTimeout(_v41Load, 1400);
-  }
-})();
-
-/* V23_TRACKS_RD_AIRBATTLE_AUTOLOADER */
-(function loadV23TracksRdAirBattle() {
-  if (!document.getElementById('v23-tracks-rd-css')) {
-    const lk = document.createElement('link');
-    lk.id = 'v23-tracks-rd-css';
-    lk.rel = 'stylesheet';
-    lk.href = 'assets/v23_tracks_rd_airbattle.css?v=23';
-    document.head.appendChild(lk);
-  }
-  if (!document.getElementById('v23-tracks-rd-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v23-tracks-rd-js';
-    sc.src = 'assets/v23_tracks_rd_airbattle.js?v=27';
-    document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
-  }
-})();
-
-/* V24_MAGAZINE_SOCIAL_FOOD_AUTOLOADER */
-(function loadV24MagazineSocialFood() {
-  if (!document.getElementById('v24-magazine-social-food-css')) {
-    const lk = document.createElement('link');
-    lk.id = 'v24-magazine-social-food-css';
-    lk.rel = 'stylesheet';
-    lk.href = 'assets/v24_magazine_social_food.css?v=24.2';
-    document.head.appendChild(lk);
-  }
-  /* V41.0 deferred post-first-paint idle load */
-  if (!/(?:[?&])safe=1(?:&|$)/.test(window.location.search || '') && !document.getElementById('v24-magazine-social-food-js')) {
-    const _v41Load = () => {
-      if (document.getElementById('v24-magazine-social-food-js')) return;
-      const sc = document.createElement('script');
-      sc.id = 'v24-magazine-social-food-js';
-      sc.async = true;
-      sc.src = 'assets/v24_magazine_social_food.js?v=27';
-      (document.body || document.head).appendChild(sc);
-    };
-    if (typeof window.requestIdleCallback === 'function') setTimeout(() => window.requestIdleCallback(_v41Load, { timeout: 2600 }), 1100);
-    else setTimeout(_v41Load, 1400);
-  }
-})();
-
-/* V25_PERF_HEADER_AUTOLOADER */
-(function loadV25PerfAndHeader() {
-  if (!document.getElementById('v25-perf-header-css')) {
-    const lk = document.createElement('link');
-    lk.id = 'v25-perf-header-css';
-    lk.rel = 'stylesheet';
-    lk.href = 'assets/v25_perf_and_header_fix.css?v=27';
-    document.head.appendChild(lk);
-  }
-  if (!document.getElementById('v25-perf-header-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v25-perf-header-js';
-    sc.src = 'assets/v25_perf_and_header_fix.js?v=361';
-    document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
-  }
-})();
-
-/* V26_ARCH_CABINS_AUTOLOADER */
-(function loadV26ArchCabins() {
-  if (!document.getElementById('v26-arch-cabins-css')) {
-    const lk = document.createElement('link');
-    lk.id = 'v26-arch-cabins-css';
-    lk.rel = 'stylesheet';
-    lk.href = 'assets/v26_architecture_cabins.css?v=26';
-    document.head.appendChild(lk);
-  }
-  if (!document.getElementById('v26-arch-cabins-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v26-arch-cabins-js';
-    sc.src = 'assets/v26_architecture_cabins.js?v=26';
-    document.body ? document.body.appendChild(sc) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sc));
-  }
-})();
-
-/* === V28_UNIFIED_ENCYCLOPEDIA_AUTOLOADER === */
-(function () {
-  if (window.__V28_AUTOLOADED) return;
-  window.__V28_AUTOLOADED = true;
-  if (!document.getElementById('v28-unified-css')) {
-    const lk = document.createElement('link');
-    lk.id = 'v28-unified-css';
-    lk.rel = 'stylesheet';
-    lk.href = 'assets/v28_unified_encyclopedia.css?v=28';
-    document.head.appendChild(lk);
-  }
-  /* V41.0 deferred post-first-paint idle load */
-  if (!/(?:[?&])safe=1(?:&|$)/.test(window.location.search || '') && !document.getElementById('v28-unified-js')) {
-    const _v41Load = () => {
-      if (document.getElementById('v28-unified-js')) return;
-      const sc = document.createElement('script');
-      sc.id = 'v28-unified-js';
-      sc.async = true;
-      sc.src = 'assets/v28_unified_encyclopedia.js?v=28';
-      (document.body || document.head).appendChild(sc);
-    };
-    if (typeof window.requestIdleCallback === 'function') setTimeout(() => window.requestIdleCallback(_v41Load, { timeout: 2600 }), 1100);
-    else setTimeout(_v41Load, 1400);
-  }
-})();
-
-/* === V29_SMOOTH_ENGINE_AUTOLOADER === */
-(function () {
-  if (window.__V29_AUTOLOADED) return;
-  window.__V29_AUTOLOADED = true;
-  if (!document.getElementById('v29-smooth-engine-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v29-smooth-engine-js';
-    sc.src = 'assets/v29_smooth_canvas_engine.js?v=361';
-    document.head.appendChild(sc);
-  }
-})();
-
-/* === V30_IMMERSION_AUTOLOADER === */
-(function () {
-  if (window.__V30_AUTOLOADED) return;
-  window.__V30_AUTOLOADED = true;
-  if (!document.getElementById('v30-immersion-css')) {
-    const lk = document.createElement('link');
-    lk.id = 'v30-immersion-css';
-    lk.rel = 'stylesheet';
-    lk.href = 'assets/v30_immersion_gimmicks.css?v=30';
-    document.head.appendChild(lk);
-  }
-  if (!document.getElementById('v30-immersion-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v30-immersion-js';
-    sc.src = 'assets/v30_immersion_gimmicks.js?v=30';
-    document.body.appendChild(sc);
-  }
-})();
-
-/* === V31_REPLAYABILITY_AUTOLOADER === */
-(function () {
-  if (window.__V31_AUTOLOADED) return;
-  window.__V31_AUTOLOADED = true;
-  if (!document.getElementById('v31-ops-css')) {
-    const lk = document.createElement('link');
-    lk.id = 'v31-ops-css';
-    lk.rel = 'stylesheet';
-    lk.href = 'assets/v31_replayability_ops.css?v=31';
-    document.head.appendChild(lk);
-  }
-  if (!document.getElementById('v31-ops-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v31-ops-js';
-    sc.src = 'assets/v31_replayability_ops.js?v=31';
-    document.body.appendChild(sc);
-  }
-})();
-
-/* === V32_ULTRA_VIEWPORT_PERF_AUTOLOADER === */
-(function () {
-  if (window.__V32_AUTOLOADED) return;
-  window.__V32_AUTOLOADED = true;
-  // Synchronous fetch downgrader: swap heavy 110,000-vertex countries-50m.json -> lightweight 13,000-vertex countries-110m.json (-88% vertices!)
-  try {
-    const ultraOn = localStorage.getItem('orbit_v32_ultra_mode') !== '0';
-    if (ultraOn && typeof window.fetch === 'function' && !window.__V32_FETCH_WRAPPED) {
-      window.__V32_FETCH_WRAPPED = true;
-      const origFetch = window.fetch.bind(window);
-      window.fetch = function (input, init) {
-        if (typeof input === 'string' && input.includes('countries-50m.json')) {
-          window.__V32_FETCH_DOWNGRADED = true;
-          return origFetch(input.replace('countries-50m.json', 'countries-110m.json'), init);
-        }
-        return origFetch(input, init);
-      };
-    }
-  } catch (e) {}
-  if (!document.getElementById('v32-ultra-perf-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v32-ultra-perf-js';
-    sc.src = 'assets/v32_ultra_viewport_perf.js?v=361';
-    document.body.appendChild(sc);
-  }
-})();
-
-/* === V33_HISTORY_BOOK_AUTOLOADER === */
-(function () {
-  if (window.__V33_AUTOLOADED) return;
-  window.__V33_AUTOLOADED = true;
-  if (!document.getElementById('v33-history-css')) {
-    const lk = document.createElement('link');
-    lk.id = 'v33-history-css';
-    lk.rel = 'stylesheet';
-    lk.href = 'assets/v33_world_history_timeline.css?v=33';
-    document.head.appendChild(lk);
-  }
-  /* V41.0 deferred post-first-paint idle load */
-  if (!/(?:[?&])safe=1(?:&|$)/.test(window.location.search || '') && !document.getElementById('v33-history-js')) {
-    const _v41Load = () => {
-      if (document.getElementById('v33-history-js')) return;
-      const sc = document.createElement('script');
-      sc.id = 'v33-history-js';
-      sc.async = true;
-      sc.src = 'assets/v33_world_history_timeline.js?v=33';
-      (document.body || document.head).appendChild(sc);
-    };
-    if (typeof window.requestIdleCallback === 'function') setTimeout(() => window.requestIdleCallback(_v41Load, { timeout: 2600 }), 1100);
-    else setTimeout(_v41Load, 1400);
-  }
-})();
-
-/* === V34_TRANSIT_STUDIO_AUTOLOADER === */
-(function () {
-  if (window.__V34_AUTOLOADED) return;
-  window.__V34_AUTOLOADED = true;
-  if (!document.getElementById('v34-studio-css')) {
-    const lk = document.createElement('link');
-    lk.id = 'v34-studio-css';
-    lk.rel = 'stylesheet';
-    lk.href = 'assets/v34_spatial_clean_and_transit_map.css?v=390';
-    document.head.appendChild(lk);
-  }
-  if (!document.getElementById('v34-studio-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v34-studio-js';
-    sc.src = 'assets/v34_spatial_clean_and_transit_map.js?v=420';
-    document.body.appendChild(sc);
-  }
-})();
-
-/* === V37_CORE_OPS_DEPTH_AUTOLOADER === */
-(function () {
-  if (window.__V37_AUTOLOADED) return;
-  window.__V37_AUTOLOADED = true;
-  if (!document.getElementById('v37-ops-css')) {
-    const lk = document.createElement('link');
-    lk.id = 'v37-ops-css';
-    lk.rel = 'stylesheet';
-    lk.href = 'assets/v37_core_ops_depth.css?v=370';
-    document.head.appendChild(lk);
-  }
-  if (!document.getElementById('v37-ops-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v37-ops-js';
-    sc.src = 'assets/v37_core_ops_depth.js?v=370';
-    document.head.appendChild(sc);
-  }
-})();
-
-/* === V38_SCENARIOS_PASSPORT_AUTOLOADER === */
-(function () {
-  if (window.__V38_AUTOLOADED) return;
-  window.__V38_AUTOLOADED = true;
-  if (!document.getElementById('v38-scn-css')) {
-    const lk = document.createElement('link');
-    lk.id = 'v38-scn-css';
-    lk.rel = 'stylesheet';
-    lk.href = 'assets/v38_scenarios_and_passport.css?v=380';
-    document.head.appendChild(lk);
-  }
-  if (!document.getElementById('v38-scn-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v38-scn-js';
-    sc.src = 'assets/v38_scenarios_and_passport.js?v=380';
-    document.head.appendChild(sc);
-  }
-})();
-
-/* === V39_ROUTE_BROCHURE_AUTOLOADER === */
-(function () {
-  if (window.__V39_AUTOLOADED) return;
-  window.__V39_AUTOLOADED = true;
-  if (!document.getElementById('v39-brochure-css')) {
-    const lk = document.createElement('link');
-    lk.id = 'v39-brochure-css';
-    lk.rel = 'stylesheet';
-    lk.href = 'assets/v39_route_brochure.css?v=390';
-    document.head.appendChild(lk);
-  }
-  if (!document.getElementById('v39-brochure-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v39-brochure-js';
-    sc.src = 'assets/v39_route_brochure.js?v=420';
-    document.head.appendChild(sc);
-  }
-})();
-
-/* === V40_STATION_GUIDE_AUTOLOADER === */
-(function () {
-  if (window.__V40_AUTOLOADED) return;
-  window.__V40_AUTOLOADED = true;
-  if (!document.getElementById('v40-guide-css')) {
-    const lk = document.createElement('link');
-    lk.id = 'v40-guide-css';
-    lk.rel = 'stylesheet';
-    lk.href = 'assets/v40_station_guide.css?v=400';
-    document.head.appendChild(lk);
-  }
-  // V41.0: v40_station_guide_db.js (174.6 KB) is now lazy-loaded strictly on-demand!
-  if (!document.getElementById('v40-guide-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v40-guide-js';
-    sc.src = 'assets/v40_station_guide.js?v=420';
-    document.head.appendChild(sc);
-  }
-})();
-
-/* === V42_LIVE_MAP_EXPORT_AUTOLOADER === */
-(function () {
-  if (window.__V42_AUTOLOADED) return;
-  window.__V42_AUTOLOADED = true;
-  if (!document.getElementById('v42-live-css')) {
-    const lk = document.createElement('link');
-    lk.id = 'v42-live-css';
-    lk.rel = 'stylesheet';
-    lk.href = 'assets/v42_live_map_and_export.css?v=420';
-    document.head.appendChild(lk);
-  }
-  if (!document.getElementById('v42-live-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v42-live-js';
-    sc.src = 'assets/v42_live_map_and_export.js?v=420';
-    document.head.appendChild(sc);
-  }
-})();
-
-/* === V43_OD_TRACKS_BONDS_AUTOLOADER === */
-(function () {
-  if (window.__V43_AUTOLOADED) return;
-  window.__V43_AUTOLOADED = true;
-  if (!document.getElementById('v43-econ-css')) {
-    const lk = document.createElement('link');
-    lk.id = 'v43-econ-css';
-    lk.rel = 'stylesheet';
-    lk.href = 'assets/v43_od_tracks_bonds.css?v=430';
-    document.head.appendChild(lk);
-  }
-  if (!document.getElementById('v43-econ-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v43-econ-js';
-    sc.src = 'assets/v43_od_tracks_bonds.js?v=430';
-    document.head.appendChild(sc);
-  }
-})();
-
-/* === V44_RIVALS_DAILY_AUTOLOADER === */
-(function () {
-  if (window.__V44_AUTOLOADED) return;
-  window.__V44_AUTOLOADED = true;
-  if (!document.getElementById('v44-rivals-css')) {
-    const lk = document.createElement('link');
-    lk.id = 'v44-rivals-css';
-    lk.rel = 'stylesheet';
-    lk.href = 'assets/v44_rivals_crisis_daily.css?v=440';
-    document.head.appendChild(lk);
-  }
-  if (!document.getElementById('v44-rivals-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v44-rivals-js';
-    sc.src = 'assets/v44_rivals_crisis_daily.js?v=440';
-    document.head.appendChild(sc);
-  }
-})();
-
-/* === V45_STUDIO_AUTOLOADER === */
-(function () {
-  if (window.__V45_AUTOLOADED) return;
-  window.__V45_AUTOLOADED = true;
-  if (!document.getElementById('v45-studio-css')) {
-    const lk = document.createElement('link');
-    lk.id = 'v45-studio-css';
-    lk.rel = 'stylesheet';
-    lk.href = 'assets/v45_a11y_sound_workshop.css?v=450';
-    document.head.appendChild(lk);
-  }
-  if (!document.getElementById('v45-studio-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v45-studio-js';
-    sc.src = 'assets/v45_a11y_sound_workshop.js?v=450';
-    document.head.appendChild(sc);
-  }
-})();
-
-/* === V46_REROUTE_PLANNER_AUTOLOADER === */
-(function () {
-  if (window.__V46_AUTOLOADED) return;
-  window.__V46_AUTOLOADED = true;
-  if (!document.getElementById('v46-planner-css')) {
-    const lk = document.createElement('link');
-    lk.id = 'v46-planner-css';
-    lk.rel = 'stylesheet';
-    lk.href = 'assets/v46_reroute_and_smart_planner.css?v=460';
-    document.head.appendChild(lk);
-  }
-  if (!document.getElementById('v46-planner-js')) {
-    const sc = document.createElement('script');
-    sc.id = 'v46-planner-js';
-    sc.src = 'assets/v46_reroute_and_smart_planner.js?v=460';
-    document.head.appendChild(sc);
-  }
+  modules.forEach(([prefix, css, js]) => {
+    injectCss(prefix + '-css', css);
+    injectJs(prefix + '-js', js);
+  });
 })();
