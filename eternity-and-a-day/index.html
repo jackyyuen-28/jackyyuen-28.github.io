@@ -3006,32 +3006,32 @@ const Cards = {
 const GYMS = {
   gym1: { i:0, rec:4, photo:'waterfront',
     nz:'第一道館：建商與賣房契約的陰影', ne:'Gym I: Shadow of the Demolition Contract',
-    foe:{ id:'e7', lv:5, hp:115, atk:15, mv:['bulldozer','contract','pendulum'] },
+    foe:{ id:'e7', lv:5, hp:155, atk:12, mv:['bulldozer','contract','pendulum'] },
     wz:'你用 1966 年的夏日詩意擊退了拆遷契約！🏅 獲得【老宅記憶徽章】，西區舊海關與市中心迷霧散去！',
     we:'You repelled the demolition contract with 1966 poetry! 🏅 Earned [Villa Memory Badge] — Old Customs & City Center unlocked!' },
   gym2: { i:1, rec:8, photo:'ano_poli',
     nz:'第二道館：舊海關黑市仲介首領', ne:'Gym II: Old Customs Black-Market Boss',
-    foe:{ id:'s2', lv:9, hp:185, atk:21, mv:['cold_rain','wire_gaze','contract'] },
+    foe:{ id:'s2', lv:9, hp:340, atk:24, mv:['cold_rain','wire_gaze','contract'] },
     wz:'你與小男孩並肩擊潰黑市首領！🏅 獲得【雨夜勇氣徽章】，北境品都斯雪山道路全面開啟！',
     we:'Together with the boy you defeated the trafficker! 🏅 Earned [Rain Courage Badge] — Pindus Snow Mountains unlocked!' },
   gym3: { i:2, rec:12, photo:'pindus',
     nz:'第三道館：卡卡維亞邊境指揮官', ne:'Gym III: Kakavia Border Commander',
-    foe:{ id:'s4', lv:13, hp:255, atk:27, mv:['wire_gaze','border_silence','cold_rain'] },
+    foe:{ id:'s4', lv:13, hp:560, atk:32, mv:['wire_gaze','border_silence','cold_rain'] },
     wz:'母語詩篇穿透了邊境鐵絲網！🏅 獲得【風雪邊界徽章】，海濱大道深夜黃色巴士已經進站！',
     we:'Mother-tongue verse pierced the border wire! 🏅 Earned [Snow Border Badge] — The Yellow Night Bus has arrived!' },
   gym4: { i:3, rec:16, photo:'solomos',
     nz:'第四道館：民族詩人狄奧尼修斯・索洛莫斯', ne:'Gym IV: National Poet Dionysios Solomos',
-    foe:{ id:'e4', lv:17, hp:340, atk:33, mv:['solomos_ode','pendulum','anna_letter'] },
+    foe:{ id:'e4', lv:17, hp:740, atk:38, mv:['solomos_ode','pendulum','anna_letter'] },
     wz:'索洛莫斯深深鞠躬：「亞歷山大，你的詩超越了我的草稿！」🏅 獲得【自由受困者徽章】，解鎖 HM04 愛琴海衝浪！',
     we:'Solomos bows: "Alexander, your day completes my unfinished ode!" 🏅 Earned [Free Besieged Badge] — HM04 Aegean Surf unlocked!' },
   gym5: { i:4, rec:20, photo:'train',
     nz:'第五道館：時間的收稅人', ne:'Gym V: The Collector of Time',
-    foe:{ id:'s9', lv:21, hp:420, atk:39, mv:['hourglass','pendulum','bulldozer','fog_veil'] },
+    foe:{ id:'s9', lv:21, hp:980, atk:44, mv:['hourglass','pendulum','bulldozer','fog_veil'] },
     wz:'收稅人闔上帳本：「這一天我不再追討。」🏅 獲得【沙漏徽章】，東岸最終露台迷霧消散！',
     we:'The Collector closes his ledger: "This day is yours." 🏅 Earned [Hourglass Badge] — East Coast Terrace unlocked!' },
   gym6: { i:5, rec:24, photo:'aegean_sunset',
     nz:'最終道館：永恆的守門人', ne:'Final Gym VI: Gatekeeper of Eternity',
-    foe:{ id:'e10', lv:25, hp:520, atk:45, mv:['eternal_sun','solomos_ode','lenin_gaze','terrace_dance'] },
+    foe:{ id:'e10', lv:25, hp:1320, atk:50, mv:['eternal_sun','solomos_ode','lenin_gaze','terrace_dance'] },
     wz:'守門人讓開道路：「安娜在 1966 白色露台等你三十二年了。」🏅 獲得【永恆徽章】！',
     we:'The Gatekeeper steps aside: "Anna has waited thirty-two years on the 1966 terrace." 🏅 Earned [Eternity Badge]!' }
 };
@@ -3090,7 +3090,7 @@ const VerseCombo = {
 
 /* ---------- Battle Core ---------- */
 const Battle = {
-  on: false, gym: null, foe: null, wx: 'FOG', busy: false, busySince: 0, session: 0, logs: [],
+  on: false, gym: null, foe: null, wx: 'FOG', busy: false, busySince: 0, session: 0, logs: [], lastMoveKey: null,
 
   wxMul(el) {
     if (this.wx === 'SUN' && el === 'NOS') return 1.35;
@@ -3129,7 +3129,7 @@ const Battle = {
 
   start({ gym, foe, title, photo }) {
     Object.keys(Game.keys).forEach(k => Game.keys[k] = false);
-    this.session++; this.on = true; this.gym = gym; this.foe = foe; this.logs = [];
+    this.session++; this.on = true; this.gym = gym; this.foe = foe; this.logs = []; this.lastMoveKey = null;
     this.wx = S.era1966 ? 'SUN' : (S.alex.y < 26 ? 'RAIN' : 'FOG');
     let a = S.deck.findIndex(c => c.hp > 0);
     if (a < 0) { S.deck.forEach(c => c.hp = c.maxHp); a = 0; }
@@ -3250,6 +3250,16 @@ const Battle = {
       if (me.el === mv.el) mult *= 1.2;
       if (S.coffee === 'ATK') mult *= 1.35;
       mult *= (1 + (me.buff || 0));
+      // Poetic Variety anti-fatigue system: reward weaving varied verses, penalize mindless spamming
+      const moveKey = mv.zh + '|' + mv.el;
+      if (this.lastMoveKey && this.lastMoveKey === moveKey) {
+        mult *= 0.80;
+        L.push(`🔁 ${I18n.i('陳詞濫調 (-20%)：換一首詩行可獲得共鳴加成！', 'Stale Verse (-20%): weave a different move for Fresh Cadence!')}`);
+      } else if (this.lastMoveKey) {
+        mult *= 1.15;
+        L.push(`🎵 ${I18n.i('韻律流轉 (+15%)！', 'Fresh Cadence (+15%)!')}`);
+      }
+      this.lastMoveKey = moveKey;
       let dmg = Math.max(5, Math.round(mv.pw * (0.55 + Math.sqrt(me.atk) / 8) * mult * (0.9 + Math.random() * 0.2)));
       if (mv.fs && foe.hp - dmg < 1) {
         dmg = Math.max(0, foe.hp - 1);
