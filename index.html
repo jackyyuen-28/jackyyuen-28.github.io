@@ -1,950 +1,2344 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jacky Yuen's Game Studio ｜ 互動戰棋・文學格鬥・科學卡牌遊戲館</title>
+  <title>Jacky's Lab — 科學與詩</title>
+  <meta name="description" content="Jacky Yuen — Interactive Archive" />
+  <meta property="og:title" content="Jacky Yuen — Interactive Archive" />
+  <meta property="og:description" content="Interactive Archive" />
+  <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-deep: #05070e;
-      --bg-card: rgba(13, 18, 31, 0.88);
-      --gold: #eab854;
-      --cyan: #22d3ee;
-      --emerald: #34d399;
-      --crimson: #fb7185;
-      --steel: #94a3b8;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
+      --bg: #F4F2EE;
+      --surface: #FAF9F6;
+      --surface-hover: #FFFFFF;
+      --ink: #121210;
+      --ink-secondary: #4D4A44;
+      --ink-muted: #858076;
+      --gold: #7A6342;
+      --gold-bright: #5C492E;
+      --rule: rgba(18, 18, 16, 0.08);
+      --rule-strong: rgba(18, 18, 16, 0.16);
+      --rule-gold: rgba(122, 99, 66, 0.42);
+      --shadow-card: 0 1px 2px rgba(18, 18, 16, 0.025);
+      --shadow-hover: 0 20px 44px rgba(18, 18, 16, 0.07);
+
+      --font-serif: 'Cormorant Garamond', 'Noto Serif TC', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+      --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+      --max-w: 1280px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
 
     body {
       min-height: 100vh;
-      font-family: 'Outfit', 'Noto Sans TC', sans-serif;
-      background-color: var(--bg-deep);
-      color: var(--text-main);
-      background-image:
-        radial-gradient(ellipse 80% 42% at 15% -5%, rgba(234, 184, 84, 0.15), transparent 60%),
-        radial-gradient(ellipse 75% 42% at 85% 0%, rgba(34, 211, 238, 0.15), transparent 60%),
-        radial-gradient(ellipse 65% 48% at 50% 105%, rgba(168, 85, 247, 0.12), transparent 65%),
-        linear-gradient(rgba(148, 163, 184, 0.028) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.028) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 42px 42px, 42px 42px;
-      background-attachment: fixed;
-      padding: 30px 20px 56px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      background-image: radial-gradient(ellipse 80% 42% at 50% 0%, rgba(255, 255, 255, 0.72), transparent 72%);
+      background-repeat: no-repeat;
+      color: var(--ink);
+      line-height: 1.6;
     }
 
-    .mono { font-family: 'JetBrains Mono', monospace; }
-    .container { width: 100%; max-width: 1240px; }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
 
-    /* Top Utility Bar (Studio Crest + Language Mode Switcher) */
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 28px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
-    }
-    .brand-mark {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 1.6px;
-      text-transform: uppercase;
-      color: #fde68a;
-    }
-    .brand-dot {
-      width: 9px; height: 9px; border-radius: 50%;
-      background: linear-gradient(135deg, #22d3ee, #eab854);
-      box-shadow: 0 0 12px rgba(34, 211, 238, 0.7);
-    }
-    .lang-switch {
-      display: inline-flex;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 999px;
-      padding: 3px;
-      gap: 2px;
-    }
-    .lang-btn {
-      cursor: pointer;
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
       border: none;
-      background: transparent;
-      color: #94a3b8;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      font-family: inherit;
-      transition: all 0.2s ease;
-    }
-    .lang-btn.active {
-      background: rgba(248, 250, 252, 0.14);
-      color: #ffffff;
+      cursor: pointer;
     }
 
-    /* Language visibility toggles */
-    body.lang-zh .en-only { display: none !important; }
-    body.lang-en .zh-only { display: none !important; }
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 clamp(20px, 4vw, 48px);
+    }
 
-    /* Hero Section — Sleek Editorial Minimalism */
-    .hero {
-      text-align: center;
-      margin-bottom: 30px;
-      padding: 6px 0 4px;
+    /* ================= TOP HEADER ================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(244, 242, 238, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--rule);
     }
-    .hero-eyebrow {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 3.2px;
-      text-transform: uppercase;
-      color: rgba(234, 184, 84, 0.85);
-      margin-bottom: 10px;
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      height: 72px;
     }
-    .hero h1 {
-      font-family: 'Outfit', 'Noto Serif TC', sans-serif;
-      font-size: clamp(38px, 6vw, 64px);
-      font-weight: 900;
-      letter-spacing: 5px;
-      text-transform: uppercase;
-      background: linear-gradient(100deg, #ffffff 0%, #fef08a 38%, #67e8f9 75%, #c084fc 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      margin-bottom: 10px;
-      line-height: 1.05;
-    }
-    .hero-tagline {
+
+    .brand {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
-      font-size: 13.5px;
-      font-weight: 600;
-      letter-spacing: 1.8px;
-      color: #94a3b8;
-      margin-bottom: 26px;
-    }
-    .hero-tagline::before,
-    .hero-tagline::after {
-      content: "";
-      width: 28px;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.45), transparent);
+      gap: 14px;
+      min-width: 0;
     }
 
-    /* Category Filter Tabs */
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 30px;
+    .brand-name {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+      white-space: nowrap;
     }
-    .filter-btn {
-      cursor: pointer;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      background: rgba(15, 23, 42, 0.72);
-      color: #cbd5e1;
-      padding: 9px 18px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 700;
-      font-family: inherit;
-      transition: all 0.2s ease;
+
+    .brand-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--rule-strong);
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .primary-nav {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .nav-link {
+      position: relative;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--ink-secondary);
+      padding: 6px 0;
+      transition: color 0.3s var(--ease-editorial);
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.35s var(--ease-editorial);
+    }
+
+    .nav-link:hover {
+      color: var(--ink);
+    }
+
+    .nav-link:hover::after {
+      transform: scaleX(1);
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--rule-strong);
+      background: var(--surface);
+      padding: 2px;
+    }
+
+    .lang-btn {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      padding: 6px 13px;
+      color: var(--ink-secondary);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .lang-btn:hover {
+      color: var(--ink);
+    }
+
+    .lang-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: #FDFBF7;
+      font-weight: 600;
+    }
+
+    /* ================= HEADER ACTIONS & SUBTLE PROFILE ================= */
+    .header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      flex-shrink: 0;
+    }
+
+    .header-actions-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--rule-strong);
+      flex-shrink: 0;
+    }
+
+    .profile-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .profile-trigger {
+      position: relative;
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      backdrop-filter: blur(8px);
-    }
-    .filter-btn:hover {
-      border-color: rgba(234, 184, 84, 0.6);
-      color: #ffffff;
-      transform: translateY(-1px);
-    }
-    .filter-btn.active {
-      background: linear-gradient(135deg, #facc15, #d97706);
-      border-color: #fde047;
-      color: #0b0906;
-      box-shadow: 0 8px 24px rgba(234, 179, 8, 0.28);
+      padding: 6px 0;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      transition: color 0.3s var(--ease-editorial);
+      white-space: nowrap;
     }
 
-    /* 2x2 Showcase Grid */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 26px;
-    }
-    @media (max-width: 900px) {
-      .grid { grid-template-columns: 1fr; }
+    .profile-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--gold);
+      opacity: 0.55;
+      transition: opacity 0.3s var(--ease-editorial), transform 0.3s var(--ease-editorial);
     }
 
-    /* Game Card with Mouse-Tracking Spotlight */
-    .game-card {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      background: var(--bg-card);
-      backdrop-filter: blur(16px);
-      border-radius: 24px;
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      overflow: hidden;
-      text-decoration: none;
-      color: inherit;
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.58);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
-    }
-    .game-card::before {
+    .profile-trigger::after {
       content: "";
       position: absolute;
-      inset: 0;
-      background: radial-gradient(500px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.08), transparent 45%);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.35s var(--ease-editorial);
+    }
+
+    .profile-wrap:hover .profile-trigger,
+    .profile-wrap.is-open .profile-trigger {
+      color: var(--ink);
+    }
+
+    .profile-wrap:hover .profile-dot,
+    .profile-wrap.is-open .profile-dot {
+      opacity: 1;
+      transform: scale(1.2);
+    }
+
+    .profile-wrap:hover .profile-trigger::after,
+    .profile-wrap.is-open .profile-trigger::after {
+      transform: scaleX(1);
+    }
+
+    .profile-popover {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 14px);
+      width: 460px;
+      max-width: calc(100vw - 32px);
+      background: #FDFBF7;
+      border: 1px solid rgba(140, 109, 63, 0.28);
+      box-shadow: 0 24px 60px rgba(22, 21, 19, 0.11), 0 2px 8px rgba(22, 21, 19, 0.04);
+      padding: 26px 28px 28px;
+      z-index: 80;
       opacity: 0;
-      transition: opacity 0.3s ease;
+      visibility: hidden;
       pointer-events: none;
-      z-index: 4;
-    }
-    .game-card:hover::before { opacity: 1; }
-    .game-card:hover {
-      transform: translateY(-7px);
-      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.75);
-    }
-    .game-card.theme-cyan:hover { border-color: rgba(34, 211, 238, 0.8); }
-    .game-card.theme-gold:hover { border-color: rgba(234, 184, 84, 0.8); }
-    .game-card.theme-steel:hover { border-color: rgba(148, 163, 184, 0.85); }
-    .game-card.theme-crimson:hover { border-color: rgba(251, 113, 133, 0.8); }
-    .game-card.theme-amber:hover { border-color: rgba(232, 185, 99, 0.85); }
-    .game-card.is-hidden { display: none; }
-
-    /* Bespoke Visual Gameplay Scene Header */
-    .card-scene {
-      position: relative;
-      height: 196px;
-      padding: 16px 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-    }
-    .scene-synbio {
-      background: radial-gradient(circle at 75% 40%, rgba(34, 211, 238, 0.28), transparent 55%),
-                  linear-gradient(135deg, #041122 0%, #091f35 55%, #161036 100%);
-    }
-    .scene-covenant {
-      background: radial-gradient(circle at 72% 45%, rgba(234, 184, 84, 0.28), transparent 55%),
-                  linear-gradient(135deg, #211307 0%, #37200a 55%, #170e09 100%);
-    }
-    .scene-ww2 {
-      background: radial-gradient(circle at 74% 45%, rgba(56, 189, 248, 0.16), transparent 52%),
-                  linear-gradient(135deg, #0d141f 0%, #1d2838 55%, #0a1019 100%);
-    }
-    .scene-poets {
-      background: radial-gradient(circle at 72% 45%, rgba(244, 63, 94, 0.3), transparent 55%),
-                  linear-gradient(135deg, #240814 0%, #3b0f22 55%, #180a1f 100%);
-    }
-    .scene-eternity {
-      background: linear-gradient(115deg, rgba(6, 10, 18, 0.92) 0%, rgba(16, 28, 44, 0.62) 55%, rgba(6, 10, 18, 0.45) 100%),
-                  url('https://commons.wikimedia.org/wiki/Special:FilePath/Thessaloniki_--_Waterfront.jpg?width=900') center/cover no-repeat;
+      transform: translateY(8px) scale(0.985);
+      filter: blur(2px);
+      transition: opacity 0.32s var(--ease-editorial), transform 0.38s var(--ease-editorial), filter 0.38s var(--ease-editorial), visibility 0s linear 0.38s;
     }
 
-    .scene-top-row {
-      position: relative;
-      z-index: 3;
+    .profile-popover::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -16px;
+      height: 16px;
+    }
+
+    .profile-popover::after {
+      content: "";
+      position: absolute;
+      left: -1px;
+      right: -1px;
+      top: -1px;
+      height: 1.5px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.5s var(--ease-editorial);
+    }
+
+    .profile-wrap.is-open .profile-popover {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+      transition: opacity 0.38s var(--ease-editorial), transform 0.38s var(--ease-editorial), filter 0.38s var(--ease-editorial), visibility 0s linear 0s;
+    }
+
+    .profile-wrap.is-open .profile-popover::after {
+      transform: scaleX(1);
+    }
+
+    .profile-head {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--rule);
     }
-    .index-num {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 6px;
-      background: rgba(2, 6, 23, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #e2e8f0;
-      letter-spacing: 1px;
-    }
-    .new-pill {
-      padding: 3px 10px;
-      border-radius: 6px;
-      background: linear-gradient(90deg, #10b981, #22d3ee);
-      color: #02131a;
+
+    .profile-eyebrow {
+      font-family: var(--font-mono);
       font-size: 10px;
-      font-weight: 900;
-      letter-spacing: 1px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
-      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+      color: var(--gold);
     }
 
-    .genre-pill {
-      position: relative;
-      z-index: 3;
-      align-self: flex-start;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      backdrop-filter: blur(8px);
-    }
-    .gp-cyan { background: rgba(6, 182, 212, 0.22); border: 1px solid rgba(34, 211, 238, 0.5); color: #67e8f9; }
-    .gp-gold { background: rgba(234, 179, 8, 0.2); border: 1px solid rgba(250, 204, 21, 0.48); color: #fde047; }
-    .gp-steel { background: rgba(148, 163, 184, 0.2); border: 1px solid rgba(203, 213, 225, 0.42); color: #e2e8f0; }
-    .gp-rose { background: rgba(244, 63, 94, 0.22); border: 1px solid rgba(251, 113, 133, 0.5); color: #fda4af; }
-    .gp-amber { background: rgba(232, 185, 99, 0.24); border: 1px solid rgba(253, 227, 167, 0.55); color: #fde3a7; }
-
-    /* Visual Diorama 1: Plasmid Race Fanned Real Cards */
-    .diorama-cards {
-      position: absolute;
-      right: 18px;
-      bottom: -8px;
-      display: flex;
-      align-items: flex-end;
-      pointer-events: none;
-      z-index: 2;
-    }
-    .diorama-cards img {
-      height: 146px;
-      width: auto;
-      border-radius: 9px;
-      border: 1.5px solid rgba(56, 189, 248, 0.55);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .diorama-cards .c1 { transform: rotate(-10deg) translateX(26px) translateY(8px); opacity: 0.92; }
-    .diorama-cards .c2 { transform: rotate(-1deg) translateY(-2px); z-index: 2; border-color: rgba(52, 211, 153, 0.75); }
-    .diorama-cards .c3 { transform: rotate(9deg) translateX(-24px) translateY(10px); opacity: 0.94; border-color: rgba(251, 113, 133, 0.7); }
-    .game-card:hover .diorama-cards .c1 { transform: rotate(-14deg) translateX(16px) translateY(0px); }
-    .game-card:hover .diorama-cards .c2 { transform: rotate(0deg) translateY(-10px) scale(1.04); }
-    .game-card:hover .diorama-cards .c3 { transform: rotate(13deg) translateX(-14px) translateY(2px); }
-
-    /* Visual Dioramas: Custom SVG Mini-Previews + Full-Bleed Real Art Banners */
-    .diorama-svg {
-      position: absolute;
-      right: 14px;
-      top: 50%;
-      transform: translateY(-48%);
-      width: 240px;
-      height: 158px;
-      pointer-events: none;
-      z-index: 2;
-      transition: transform 0.35s ease;
-    }
-    .game-card:hover .diorama-svg {
-      transform: translateY(-52%) scale(1.04);
-    }
-    .scene-bg-img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-      z-index: 1;
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
-    }
-    .game-card:hover .scene-bg-img {
-      transform: scale(1.07);
-    }
-    .scene-vignette {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      background: linear-gradient(180deg, rgba(4, 7, 15, 0.58) 0%, rgba(4, 7, 15, 0.12) 45%, rgba(4, 7, 15, 0.82) 100%);
-      pointer-events: none;
-    }
-    .scene-ww2 .scene-bg-img {
-      filter: contrast(1.08) brightness(0.92);
-    }
-    .game-card.theme-noir:hover { border-color: rgba(56, 189, 248, 0.85); }
-    .theme-noir .card-title-en { color: #7dd3fc; }
-    .theme-noir .cta-btn { background: linear-gradient(135deg, #38bdf8, #6366f1); color: #ffffff; }
-    .gp-noir { background: rgba(14, 165, 233, 0.22); border: 1px solid rgba(125, 211, 252, 0.55); color: #bae6fd; }
-    .scene-noir {
-      background: radial-gradient(circle at 75% 40%, rgba(56, 189, 248, 0.35), transparent 58%),
-                  radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.25), transparent 55%),
-                  linear-gradient(135deg, #0b1930 0%, #152c4e 55%, #1e1b4b 100%);
-    }
-    .diorama-anime {
-      position: absolute;
-      right: 18px;
-      bottom: -6px;
-      display: flex;
-      align-items: flex-end;
-      gap: 10px;
-      pointer-events: none;
-      z-index: 2;
-    }
-    .diorama-anime img {
-      height: 142px;
-      width: 142px;
-      object-fit: cover;
-      border-radius: 16px;
-      border: 2px solid rgba(125, 211, 252, 0.75);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .diorama-anime .a1 { transform: rotate(-5deg) translateY(6px); }
-    .diorama-anime .a2 { transform: rotate(5deg) translateY(2px); border-color: rgba(52, 211, 153, 0.75); }
-    .game-card:hover .diorama-anime .a1 { transform: rotate(-8deg) translateY(-4px) scale(1.04); }
-    .game-card:hover .diorama-anime .a2 { transform: rotate(8deg) translateY(-8px) scale(1.04); }
-    .scene-poets .scene-bg-img {
-      object-position: center 58%;
-    }
-
-    /* Card Content Body */
-    .card-body {
-      padding: 20px 24px 22px;
-      display: flex;
-      flex-direction: column;
-      flex-grow: 1;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .title-row {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .card-title-zh {
-      font-family: 'Noto Serif TC', serif;
+    .profile-name {
+      font-family: 'Cormorant Garamond', Georgia, serif;
       font-size: 22px;
-      font-weight: 900;
-      color: #ffffff;
-      line-height: 1.28;
+      font-weight: 500;
+      line-height: 1.15;
+      color: #161513;
+      margin-top: 4px;
     }
-    .card-title-en {
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.9px;
-      text-transform: uppercase;
-    }
-    .theme-cyan .card-title-en { color: #38bdf8; }
-    .theme-gold .card-title-en { color: #facc15; }
-    .theme-steel .card-title-en { color: #cbd5e1; }
-    .theme-crimson .card-title-en { color: #fb7185; }
-    .theme-amber .card-title-en { color: #e8b963; }
 
-    /* One-Line "What You Do" Hook */
-    .hook-box {
-      padding: 10px 13px;
-      border-radius: 12px;
-      background: rgba(2, 6, 23, 0.55);
-      border: 1px solid rgba(148, 163, 184, 0.14);
+    .profile-lang-select {
+      position: relative;
+      flex-shrink: 0;
     }
-    .hook-label {
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      color: #94a3b8;
-      margin-bottom: 6px;
-    }
-    .loop-steps {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #f1f5f9;
-    }
-    .step-chip {
-      padding: 3px 8px;
-      border-radius: 7px;
-      background: rgba(30, 41, 59, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-    }
-    .step-arrow { color: #64748b; font-weight: 900; }
 
-    .desc-zh { font-size: 13px; line-height: 1.66; color: #dbeafe; margin-bottom: 6px; }
-    .desc-en { font-size: 12px; line-height: 1.58; color: #94a3b8; }
-
-    /* Quick Spec Strip */
-    .spec-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 11px;
-      color: #cbd5e1;
-    }
-    .spec-item {
+    .profile-lang-btn {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
-      border-radius: 8px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.15);
+      gap: 8px;
+      padding: 6px 10px;
+      border: 1px solid var(--rule-strong);
+      background: #F6F3ED;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      white-space: nowrap;
+      transition: border-color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .profile-lang-btn:hover,
+    .profile-lang-select.is-open .profile-lang-btn {
+      border-color: var(--rule-gold);
+      background: #FFFFFF;
+    }
+
+    .profile-lang-chevron {
+      color: var(--ink-muted);
+      transition: transform 0.28s var(--ease-editorial), color 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .profile-lang-select.is-open .profile-lang-chevron {
+      transform: rotate(180deg);
+      color: var(--gold);
+    }
+
+    .profile-lang-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      min-width: 138px;
+      background: #FDFBF7;
+      border: 1px solid var(--rule-strong);
+      box-shadow: 0 14px 32px rgba(22, 21, 19, 0.12);
+      padding: 4px 0;
+      z-index: 20;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(4px);
+      transition: opacity 0.2s var(--ease-editorial), transform 0.22s var(--ease-editorial), visibility 0s linear 0.22s;
+    }
+
+    .profile-lang-select.is-open .profile-lang-menu {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+      transition: opacity 0.2s var(--ease-editorial), transform 0.22s var(--ease-editorial), visibility 0s linear 0s;
+    }
+
+    .profile-lang-opt {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      padding: 7px 14px;
+      text-align: left;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', 'PingFang TC', 'PingFang SC', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Microsoft JhengHei', sans-serif;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--ink-secondary);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .profile-lang-opt:hover {
+      background: #F6F3ED;
+      color: var(--ink);
+    }
+
+    .profile-lang-opt[aria-selected="true"] {
+      color: var(--gold-bright);
       font-weight: 600;
     }
 
-    .card-footer {
+    .profile-lang-opt[aria-selected="true"]::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 5px;
+      bottom: 5px;
+      width: 2px;
+      background: var(--gold);
+    }
+
+    .profile-bio {
+      margin-top: 16px;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', 'PingFang TC', 'PingFang SC', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Microsoft JhengHei', sans-serif;
+      font-size: 13.5px;
+      line-height: 1.85;
+      color: #3F3C36;
+      transition: opacity 0.16s ease;
+    }
+
+    .profile-bio.is-fading {
+      opacity: 0;
+    }
+
+    @media (max-width: 520px) {
+      .header-actions {
+        gap: 12px;
+      }
+
+      .profile-popover {
+        right: -8px;
+        width: min(420px, calc(100vw - 24px));
+        padding: 22px 20px 24px;
+      }
+    }
+
+    /* ================= HERO ================= */
+    .hero {
+      padding: clamp(44px, 6.5vw, 72px) 0 clamp(28px, 4vw, 44px);
+    }
+
+    .hero-brand {
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 2.2vw, 22px);
+      padding-bottom: clamp(28px, 4vw, 40px);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .hero-logo {
+      height: clamp(58px, 6.8vw, 76px);
+      width: auto;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      flex-shrink: 0;
+    }
+
+    .hero-text {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .hero-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2.4rem, 5.2vw, 4rem);
+      font-weight: 500;
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .hero-subtitle {
+      font-family: var(--font-sans);
+      font-size: clamp(0.85rem, 1.2vw, 1rem);
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+
+    html[lang="en"] .hero-subtitle {
+      font-family: var(--font-mono);
+      font-size: clamp(0.75rem, 1vw, 0.85rem);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    /* Architectural Exhibition Colophon */
+    .hero-colophon {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 24px;
+      padding: 15px 0;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .colophon-note {
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+    }
+
+    .colophon-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .ledger-item {
+      padding: 22px 24px 22px 0;
+      border-right: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ledger-item:not(:first-child) {
+      padding-left: 24px;
+    }
+
+    .ledger-item:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .ledger-val {
+      font-family: var(--font-serif);
+      font-size: clamp(1.9rem, 2.8vw, 2.5rem);
+      font-weight: 500;
+      line-height: 1;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+
+    .ledger-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    html[lang="zh-Hant"] .ledger-label {
+      font-family: var(--font-sans);
+      letter-spacing: 0.04em;
+      font-size: 12px;
+      text-transform: none;
+    }
+
+    /* ================= SECTIONS ================= */
+    .section {
+      padding: clamp(44px, 6vw, 72px) 0;
+      scroll-margin-top: 84px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 36px;
+    }
+
+    .section-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 3vw, 2.5rem);
+      font-weight: 500;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    html[lang="zh-Hant"] .section-title {
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .section-desc {
+      max-width: 680px;
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: var(--ink-secondary);
+      margin-top: 10px;
+    }
+
+    /* Minimal Underline Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .filter-btn {
+      position: relative;
+      padding: 8px 0;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      transition: color 0.3s var(--ease-editorial);
+      white-space: nowrap;
+    }
+
+    .filter-btn::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.35s var(--ease-editorial);
+    }
+
+    .filter-btn:hover {
+      color: var(--ink);
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      color: var(--gold-bright);
+    }
+
+    .filter-btn[aria-pressed="true"]::after {
+      transform: scaleX(1);
+    }
+
+    /* ================= WORKS GRID ================= */
+    .works-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .works-grid[data-visible-count="2"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .works-grid[data-visible-count="3"] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    @media (max-width: 1080px) {
+      .works-grid,
+      .works-grid[data-visible-count="3"],
+      .books-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .works-grid,
+      .works-grid[data-visible-count="2"],
+      .works-grid[data-visible-count="3"],
+      .books-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .books-grid .work-desc {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .work-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.45s var(--ease-editorial), background-color 0.45s var(--ease-editorial), box-shadow 0.45s var(--ease-editorial), transform 0.45s var(--ease-editorial);
+      overflow: hidden;
+    }
+
+    .work-card:hover {
+      border-color: var(--rule-gold);
+      background: var(--surface-hover);
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    .work-card.is-hidden {
+      display: none;
+    }
+
+    /* Featured Spread for Card 01 in 'all' view */
+    .works-grid.is-all .work-card.is-featured {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1.18fr 1fr;
+    }
+
+    .work-media {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background-color: #EAE7E0;
+      overflow: hidden;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .works-grid.is-all .work-card.is-featured .work-media {
+      height: 100%;
+      aspect-ratio: auto;
+      min-height: 360px;
+      border-bottom: none;
+      border-right: 1px solid var(--rule);
+    }
+
+    .work-media img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s var(--ease-editorial), filter 0.6s var(--ease-editorial);
+    }
+
+    .work-card:hover .work-media img {
+      transform: scale(1.035);
+    }
+
+    .work-media.media-poets img {
+      object-position: center 55%;
+    }
+
+    .work-media.media-eternity img {
+      filter: saturate(0.88) contrast(1.03);
+    }
+
+    .work-media.media-ww2 img {
+      filter: contrast(1.05);
+    }
+
+    .work-media.media-contain {
+      background: radial-gradient(circle at 50% 45%, #1D212B 0%, #14171F 82%);
+      padding: 18px;
+    }
+
+    .work-media.media-contain img {
+      object-fit: contain;
+      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.55));
+    }
+
+    .work-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      box-shadow: inset 0 0 0 1px rgba(22, 21, 19, 0.04);
+    }
+
+    .work-body {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+      padding: clamp(22px, 2.8vw, 32px);
+      gap: 20px;
+    }
+
+    .works-grid.is-all .work-card.is-featured .work-body {
+      padding: clamp(28px, 3.4vw, 44px);
+    }
+
+    .work-meta-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-top: 14px;
-      border-top: 1px solid rgba(148, 163, 184, 0.12);
-    }
-    .play-meta {
+      gap: 12px;
+      font-family: var(--font-mono);
       font-size: 11px;
-      font-weight: 700;
-      color: #94a3b8;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
     }
-    .cta-btn {
+
+    .work-index {
+      color: var(--ink-muted);
+    }
+
+    .work-titles {
+      margin-top: 12px;
+    }
+
+    .work-title-primary {
+      font-family: var(--font-serif);
+      font-size: clamp(1.45rem, 2.1vw, 1.85rem);
+      font-weight: 500;
+      line-height: 1.24;
+      color: var(--ink);
+    }
+
+    html[lang="zh-Hant"] .work-title-primary {
+      font-weight: 600;
+      letter-spacing: 0.015em;
+    }
+
+    .works-grid.is-all .work-card.is-featured .work-title-primary {
+      font-size: clamp(1.85rem, 2.6vw, 2.35rem);
+    }
+
+    .work-title-secondary {
+      margin-top: 5px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .work-desc {
+      margin-top: 12px;
+      font-size: 13.5px;
+      line-height: 1.72;
+      color: var(--ink-secondary);
+    }
+
+    .work-specs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .spec-dot {
+      color: var(--gold);
+      opacity: 0.7;
+    }
+
+    .work-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .work-lang {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    html[lang="zh-Hant"] .work-lang {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    .work-cta {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 9px 18px;
-      border-radius: 11px;
-      font-size: 12.5px;
-      font-weight: 900;
-      transition: filter 0.2s ease, transform 0.2s ease;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      color: var(--gold-bright);
     }
-    .theme-cyan .cta-btn { background: linear-gradient(135deg, #22d3ee, #10b981); color: #02141a; }
-    .theme-gold .cta-btn { background: linear-gradient(135deg, #fde047, #d97706); color: #160e04; }
-    .theme-steel .cta-btn { background: linear-gradient(135deg, #f1f5f9, #94a3b8); color: #0f172a; }
-    .theme-crimson .cta-btn { background: linear-gradient(135deg, #fb7185, #e11d48); color: #ffffff; }
-    .theme-amber .cta-btn { background: linear-gradient(135deg, #fde3a7, #d99736); color: #120c04; }
-    .game-card:hover .cta-btn { filter: brightness(1.1); transform: translateX(3px); }
 
-    footer {
-      margin-top: 46px;
-      text-align: center;
-      font-size: 12px;
-      color: #64748b;
-      line-height: 1.75;
+    .cta-arrow {
+      display: inline-block;
+      transition: transform 0.35s var(--ease-editorial);
+    }
+
+    .work-card:hover .cta-arrow,
+    .edu-card:hover .cta-arrow,
+    .citation-strip:hover .cta-arrow {
+      transform: translateX(4px);
+    }
+
+    /* ================= EDUCATION SECTION ================= */
+    .edu-section {
+      border-top: 1px solid var(--rule);
+    }
+
+    .edu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px;
+    }
+
+    .edu-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      box-shadow: var(--shadow-card);
+      padding: clamp(26px, 3vw, 36px);
+      gap: 22px;
+      transition: border-color 0.45s var(--ease-editorial), background-color 0.45s var(--ease-editorial), box-shadow 0.45s var(--ease-editorial), transform 0.45s var(--ease-editorial);
+    }
+
+    .edu-card:hover {
+      border-color: var(--rule-gold);
+      background: var(--surface-hover);
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    .edu-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+      font-weight: 500;
+      line-height: 1.25;
+      color: var(--ink);
+      margin-top: 10px;
+    }
+
+    html[lang="zh-Hant"] .edu-title {
+      font-weight: 600;
+    }
+
+    .citation-strip {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px 28px;
+      padding: 22px clamp(22px, 3vw, 32px);
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.45s var(--ease-editorial), background-color 0.45s var(--ease-editorial), box-shadow 0.45s var(--ease-editorial);
+    }
+
+    .citation-strip:hover {
+      border-color: var(--rule-gold);
+      background: var(--surface-hover);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .citation-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .citation-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .citation-title {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    html[lang="zh-Hant"] .citation-title {
+      font-weight: 600;
+    }
+
+    /* ================= FOOTER ================= */
+    .site-footer {
+      border-top: 1px solid var(--rule);
+      padding: 36px 0 52px;
+      margin-top: 24px;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px 28px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .footer-links a {
+      color: var(--ink-secondary);
+      transition: color 0.25s ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--gold-bright);
+    }
+
+    .footer-note {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 1080px) {
+      .works-grid[data-visible-count="3"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      .works-grid.is-all .work-card.is-featured {
+        grid-template-columns: 1fr;
+      }
+
+      .works-grid.is-all .work-card.is-featured .work-media {
+        aspect-ratio: 16 / 10;
+        min-height: 0;
+        border-right: none;
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .ledger {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .ledger-item:nth-child(2) {
+        border-right: none;
+        padding-right: 0;
+      }
+
+      .ledger-item:nth-child(3) {
+        padding-left: 0;
+        border-top: 1px solid var(--rule);
+      }
+
+      .ledger-item:nth-child(4) {
+        border-top: 1px solid var(--rule);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .works-grid,
+      .works-grid[data-visible-count="3"],
+      .edu-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .primary-nav {
+        display: none;
+      }
+
+      .brand-divider,
+      .brand-sub {
+        display: none;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .ledger {
+        grid-template-columns: 1fr;
+      }
+
+      .ledger-item {
+        padding: 16px 0 !important;
+        border-right: none;
+        border-top: 1px solid var(--rule);
+      }
+
+      .ledger-item:first-child {
+        border-top: none;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- Top Bar with Language Switcher -->
-    <div class="topbar">
-      <div class="brand-mark">
-        <span class="brand-dot"></span>
-        <span>JACKY YUEN'S GAME STUDIO · 6 PLAYABLE WORLDS</span>
-      </div>
-      <div class="lang-switch" role="group" aria-label="Language mode">
-        <button class="lang-btn active" onclick="setLang('both', this)">雙語 / Both</button>
-        <button class="lang-btn" onclick="setLang('zh', this)">繁體中文</button>
-        <button class="lang-btn" onclick="setLang('en', this)">English</button>
+  <!-- Top Navigation Bar -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" id="brand-link">
+        <span class="brand-name">JACKY YUEN</span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Primary Navigation">
+        <a class="nav-link" href="#works" data-i18n="navWorks">作品</a>
+        <a class="nav-link" href="#education" data-i18n="navEducation">科學教育</a>
+        <a class="nav-link" href="#picture-books" data-i18n="navBooks">繪本</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="profile-wrap" id="profile-wrap">
+          <button type="button" class="profile-trigger" id="profile-trigger" aria-expanded="false" aria-controls="profile-popover">
+            <span class="profile-dot" aria-hidden="true"></span>
+            <span>Profile</span>
+          </button>
+
+          <div class="profile-popover" id="profile-popover" role="region" aria-label="Author Profile">
+            <div class="profile-head">
+              <div>
+                <div class="profile-eyebrow">PROFILE</div>
+                <div class="profile-name">Jacky Man-leuk Yuen</div>
+              </div>
+
+              <div class="profile-lang-select" id="profile-lang-select">
+                <button type="button" class="profile-lang-btn" id="profile-lang-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Profile language">
+                  <span id="profile-lang-label">English</span>
+                  <svg class="profile-lang-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true">
+                    <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+                <div class="profile-lang-menu" id="profile-lang-menu" role="listbox" aria-label="Select profile language">
+                  <button type="button" class="profile-lang-opt" role="option" data-plang="en" aria-selected="true">English</button>
+                  <button type="button" class="profile-lang-opt" role="option" data-plang="zh-Hant" aria-selected="false">繁體中文</button>
+                  <button type="button" class="profile-lang-opt" role="option" data-plang="zh-Hans" aria-selected="false">简体中文</button>
+                  <button type="button" class="profile-lang-opt" role="option" data-plang="fr" aria-selected="false">Français</button>
+                  <button type="button" class="profile-lang-opt" role="option" data-plang="de" aria-selected="false">Deutsch</button>
+                  <button type="button" class="profile-lang-opt" role="option" data-plang="es" aria-selected="false">Español</button>
+                  <button type="button" class="profile-lang-opt" role="option" data-plang="ja" aria-selected="false">日本語</button>
+                </div>
+              </div>
+            </div>
+
+            <p class="profile-bio" id="profile-bio" lang="en"></p>
+          </div>
+        </div>
+
+        <span class="header-actions-divider" aria-hidden="true"></span>
+
+        <div class="lang-toggle" role="group" aria-label="Language selection">
+          <button type="button" class="lang-btn" id="btn-lang-zh" data-lang="zh" aria-pressed="true">繁體中文</button>
+          <button type="button" class="lang-btn" id="btn-lang-en" data-lang="en" aria-pressed="false">English</button>
+        </div>
       </div>
     </div>
+  </header>
 
-    <!-- Hero Header -->
-    <header class="hero">
-      <div class="hero-eyebrow">JACKY YUEN · INTERACTIVE ARCHIVE</div>
-      <h1>PLAYABLE WORLDS</h1>
-      <div class="hero-tagline">
-        <span class="zh-only">原創互動遊戲館</span>
-        <span class="en-only">ORIGINAL WEB GAMES</span>
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-brand">
+          <img class="hero-logo" src="logo.png?v=2" alt="Jacky's Lab" onerror="this.style.display='none'" />
+          <div class="hero-text">
+            <h1 class="hero-title">Jacky's Lab</h1>
+            <p class="hero-subtitle" data-i18n="heroSubtitle">科學與詩</p>
+          </div>
+        </div>
       </div>
+    </section>
 
-      <!-- Category Filter Tabs -->
-      <nav class="filter-bar" aria-label="Game Categories">
-        <button class="filter-btn active" onclick="filterGames('all', this)">✦ 全部 All (6)</button>
-        <button class="filter-btn" onclick="filterGames('cinema', this)">🎬 電影 Cinema</button>
-        <button class="filter-btn" onclick="filterGames('science', this)">🧬 科學 Science</button>
-        <button class="filter-btn" onclick="filterGames('strategy', this)">♟ 戰棋 Strategy</button>
-        <button class="filter-btn" onclick="filterGames('literature', this)">🥊 格鬥 Fighter</button>
-      </nav>
-    </header>
-
-    <!-- 5-Game Showcase Grid -->
-    <main class="grid" id="games-grid">
-
-      <!-- ==================== 00. NOIR BIO-DETECTIVE ==================== -->
-      <a class="game-card theme-noir" data-category="science" href="https://jackyyuen-28.github.io/detective-biolab-noir/">
-        <div class="card-scene scene-noir">
-          <div class="scene-top-row">
-            <span class="index-num">01 / FORENSIC MYSTERY</span>
-            <span class="new-pill">NEW · 最新上架</span>
-          </div>
-          <div class="diorama-anime" aria-hidden="true">
-            <img class="a1" src="detective-biolab-noir/assets/soma.jpg" alt="白羽 蒼真" />
-            <img class="a2" src="detective-biolab-noir/assets/rin.jpg" alt="橘 凜" />
-            <img class="a1" src="detective-biolab-noir/assets/absinthe.jpg" alt="苦艾 Absinthe" />
-          </div>
-          <span class="genre-pill gp-noir">🔬 科學教育・偵探推理 · Forensic Detective</span>
-        </div>
-
-        <div class="card-body">
-          <div class="title-row">
-            <h2 class="card-title-zh zh-only">名偵探生化鑑識檔案</h2>
-            <div class="card-title-en">NOIR BIO-DETECTIVE · FORENSIC ANIME MYSTERY</div>
-          </div>
-
-          <div class="hook-box">
-            <div class="hook-label">⚡ 一秒看懂玩法 · HOW IT PLAYS</div>
-            <div class="loop-steps zh-only">
-              <span class="step-chip">1. UV／魯米諾勘查現場</span>
-              <span class="step-arrow">→</span>
-              <span class="step-chip">2. 7 種生化實驗</span>
-              <span class="step-arrow">→</span>
-              <span class="step-chip">3. 推理指認黑鴉真兇</span>
-            </div>
-            <div class="loop-steps en-only" style="margin-top:4px; font-weight:600; color:#94a3b8; font-size:11px;">
-              <span>Search Scenes with UV &amp; Luminol</span>
-              <span class="step-arrow">→</span>
-              <span>Run 7 Lab Assays</span>
-              <span class="step-arrow">→</span>
-              <span>Deduce the Culprit</span>
-            </div>
-          </div>
-
+    <!-- Section I: Interactive Works -->
+    <section class="section" id="works" aria-labelledby="works-heading">
+      <div class="container">
+        <div class="section-head">
           <div>
-            <p class="desc-zh zh-only">日本動畫風格的鑑識推理遊戲！搭配動態動漫配樂與全中英對照，化身天才偵探白羽蒼真與黑鴉組織鬥智。7 宗案件涵蓋 ELISA、PCR 與 DNA 電泳、TLC 層析、血型凝集、酸鹼滴定、GC-MS 質譜及米氏酵素動力學。</p>
-            <p class="desc-en en-only">An anime-styled forensic mystery with dynamic anime BGM &amp; full ZH/EN support! Play prodigy detective Shirohane Soma against NOIR across 7 cases using ELISA, PCR/Gel, TLC, blood typing, titration, GC-MS &amp; enzyme kinetics.</p>
+            <div class="section-eyebrow" data-i18n="sec1Eyebrow">第一部 · 遊戲</div>
+            <h2 class="section-title" id="works-heading" data-i18n="sec1Title"></h2>
           </div>
 
-          <div class="spec-strip">
-            <span class="spec-item">🕵️ 7 宗連環案件</span>
-            <span class="spec-item">🧪 7 種互動實驗</span>
-            <span class="spec-item">📘 科學鑑識手冊</span>
-          </div>
-
-          <div class="card-footer">
-            <span class="play-meta">🌐 中英雙語對照 · ZH / EN</span>
-            <span class="cta-btn">▶ 開始調查 Play</span>
+          <div class="filter-bar" role="group" aria-label="Filter works by discipline">
+            <button type="button" class="filter-btn" data-filter="all" aria-pressed="true" data-i18n="filterAll">全部作品</button>
+            <button type="button" class="filter-btn" data-filter="science" aria-pressed="false" data-i18n="filterScience">科學與推理</button>
+            <button type="button" class="filter-btn" data-filter="culture" aria-pressed="false" data-i18n="filterCulture">電影與文學</button>
+            <button type="button" class="filter-btn" data-filter="strategy" aria-pressed="false" data-i18n="filterStrategy">歷史與戰棋</button>
           </div>
         </div>
-      </a>
 
-      <!-- ==================== 01. ETERNITY AND A DAY ==================== -->
-      <a class="game-card theme-amber" data-category="cinema" href="https://jackyyuen-28.github.io/eternity-and-a-day/">
-        <div class="card-scene scene-eternity">
-          <div class="scene-top-row">
-            <span class="index-num">02 / CINEMA LEXICON RPG</span>
-          </div>
-          <!-- Cinema Filmstrip & Lexicon Card SVG Accent -->
-          <svg class="diorama-svg" viewBox="0 0 240 158" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <rect x="78" y="16" width="146" height="124" rx="12" fill="rgba(7,11,19,0.74)" stroke="rgba(232,185,99,0.65)" stroke-width="1.3"/>
-            <text x="151" y="42" text-anchor="middle" fill="#fde3a7" font-size="9" font-weight="800" font-family="JetBrains Mono">PALME D'OR 1998 TRIBUTE</text>
-            <line x1="96" y1="52" x2="206" y2="52" stroke="rgba(232,185,99,0.4)" stroke-width="1"/>
-            <text x="151" y="76" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900" font-family="Noto Serif TC">1998 ⇄ 1966</text>
-            <text x="151" y="96" text-anchor="middle" fill="#6bc7eb" font-size="9.5" font-weight="700" font-family="JetBrains Mono">40 LEXICON CARDS · 8 FILMS</text>
-            <text x="151" y="114" text-anchor="middle" fill="#cbd5e1" font-size="8.5" font-family="JetBrains Mono">THESSALONIKI · PINDUS · AEGEAN</text>
-            <rect x="96" y="122" width="110" height="6" rx="3" fill="rgba(255,215,106,0.22)"/>
-            <rect x="96" y="122" width="78" height="6" rx="3" fill="#e8b963"/>
-          </svg>
-          <span class="genre-pill gp-amber">🎬 電影詩學・詞語卡牌 RPG · Cinema Lexicon RPG</span>
-        </div>
+        <div class="works-grid is-all" id="works-grid" data-visible-count="14"></div>
+      </div>
+    </section>
 
-        <div class="card-body">
-          <div class="title-row">
-            <h2 class="card-title-zh zh-only">永恆與一日：詞語卡牌編年史</h2>
-            <div class="card-title-en">ETERNITY AND A DAY · LEXICON CARDS CINEMA RPG</div>
-          </div>
-
-          <div class="hook-box">
-            <div class="hook-label">⚡ 一秒看懂玩法 · HOW IT PLAYS</div>
-            <div class="loop-steps zh-only">
-              <span class="step-chip">1. 懷錶切換 1998 冬／1966 夏</span>
-              <span class="step-arrow">→</span>
-              <span class="step-chip">2. 封印＆對詩收集 40 張詞語卡</span>
-              <span class="step-arrow">→</span>
-              <span class="step-chip">3. 駕駛夜車・改寫雪山結局</span>
-            </div>
-            <div class="loop-steps en-only" style="margin-top:4px; font-weight:600; color:#94a3b8; font-size:11px;">
-              <span>Shift 1998 Winter ⇄ 1966 Sun</span>
-              <span class="step-arrow">→</span>
-              <span>Seal 40 Lexicon Cards &amp; Recite</span>
-              <span class="step-arrow">→</span>
-              <span>Drive Night Bus &amp; Rewrite Fate</span>
-            </div>
-          </div>
-
+    <!-- Section II: Education -->
+    <section class="section edu-section" id="education" aria-labelledby="edu-heading">
+      <div class="container">
+        <div class="section-head">
           <div>
-            <p class="desc-zh zh-only">向希臘電影大師安哲羅普洛斯金棕櫚傑作致敬的電影詩學開放世界 RPG！結合免版權希臘實景攝影與薩蒂古典鋼琴配樂，在塞薩洛尼基冬雨與 1966 夏日記憶間穿梭，體驗 40 張詞語卡牌戰鬥、對詩解封、深夜黃色巴士駕駛、蒸汽火車餐車、八部安哲電影檔案館與可下載紀念海報。</p>
-            <p class="desc-en en-only">A cinephile open-world Lexicon Cards RPG honoring Theo Angelopoulos’s Palme d’Or masterpiece. Featuring open Greek location photography, Erik Satie’s Gymnopédies score, 1998/1966 dual-era shifting, 40 poetic cards with peaceful Poetry Recite sealing, Yellow Night Bus driving, Balkan steam train, 8 film homages, and a downloadable Criterion-style ending poster.</p>
-          </div>
-
-          <div class="spec-strip">
-            <span class="spec-item">🎬 8 部安哲電影檔案</span>
-            <span class="spec-item">🃏 40 張詞語卡牌</span>
-            <span class="spec-item">🎹 薩蒂古典配樂＋實景攝影</span>
-          </div>
-
-          <div class="card-footer">
-            <span class="play-meta">🌐 中英雙語對照 · ZH / EN</span>
-            <span class="cta-btn">▶ 開始這一天 Play</span>
+            <div class="section-eyebrow" data-i18n="sec2Eyebrow">第二部 · 教育</div>
+            <h2 class="section-title" id="edu-heading" data-i18n="sec2Title">合成生物學課程</h2>
+            <p class="section-desc" data-i18n="sec2Desc">
+              專為香港高小（P5–P6）與高中（S4–S6）師生課堂教學及自學設計的乾實驗課程。
+            </p>
           </div>
         </div>
-      </a>
 
-      <!-- ==================== 02. THE PLASMID RACE ==================== -->
-      <a class="game-card theme-cyan" data-category="science" href="https://jackyyuen-28.github.io/plasmid-race/">
-        <div class="card-scene scene-synbio">
-          <div class="scene-top-row">
-            <span class="index-num">03 / CARD STRATEGY</span>
-          </div>
-          <!-- Real 3-Card Fanned Preview -->
-          <div class="diorama-cards" aria-hidden="true">
-            <img class="c1" src="plasmid-race/assets/cards/01 pRS426 Shuttle Vector.jpg" alt="" />
-            <img class="c2" src="plasmid-race/assets/cards/23 p53 Tumor Suppressor.jpg" alt="" />
-            <img class="c3" src="plasmid-race/assets/cards/54 Cas12a.jpg" alt="" />
-          </div>
-          <span class="genre-pill gp-cyan">🧬 科學教育・卡牌對戰 · SynBio Card Battler</span>
-        </div>
+        <div class="edu-grid" id="edu-grid"></div>
+        <div id="edu-citation-slot"></div>
+      </div>
+    </section>
 
-        <div class="card-body">
-          <div class="title-row">
-            <h2 class="card-title-zh zh-only">質粒競速：合成生物學卡牌大賽</h2>
-            <div class="card-title-en">THE PLASMID RACE · CUHK-HongKong-SBS iGEM</div>
-          </div>
-
-          <!-- At-a-Glance Gameplay Loop -->
-          <div class="hook-box">
-            <div class="hook-label">⚡ 一秒看懂玩法 · HOW IT PLAYS</div>
-            <div class="loop-steps zh-only">
-              <span class="step-chip">1. 拼裝 5 卡基因表達鏈</span>
-              <span class="step-arrow">→</span>
-              <span class="step-chip">2. 限制酶 / CRISPR 攻防反制</span>
-              <span class="step-arrow">→</span>
-              <span class="step-chip">3. 驗證發表衝刺 300 分</span>
-            </div>
-            <div class="loop-steps en-only" style="margin-top:4px; font-weight:600; color:#94a3b8; font-size:11px;">
-              <span>Build 5-Card Plasmid Chain</span>
-              <span class="step-arrow">→</span>
-              <span>Counter with T4 Ligase &amp; CRISPR</span>
-              <span class="step-arrow">→</span>
-              <span>Verify &amp; Race to 300 pts</span>
-            </div>
-          </div>
-
+    <!-- Section III: Picture Books -->
+    <section class="section edu-section" id="picture-books" aria-labelledby="books-heading">
+      <div class="container">
+        <div class="section-head">
           <div>
-            <p class="desc-zh zh-only">扮演傳奇分子生物學家，用 54 張官方原畫卡牌在實驗台組裝「載體 → 限制酶 → 暗置啟動子 → 基因 → 暗置終止子」。內建即時質粒環、T4 連接酶瞬間反制與 27 種合成生物學百科圖鑑。</p>
-            <p class="desc-en en-only">Play as legendary biologists using 54 illustrated cards to assemble a valid 5-part Gene Expression Chain. Features a live circular plasmid visualizer, out-of-turn T4 DNA Ligase counters, CRISPR-Cas12a dual-cuts, and a 27-entry Bio-Wiki.</p>
-          </div>
-
-          <div class="spec-strip">
-            <span class="spec-item">🃏 54 張原畫卡</span>
-            <span class="spec-item">👥 2–4 人實驗室競速</span>
-            <span class="spec-item">⏱ ~10 分鐘 / 局</span>
-          </div>
-
-          <div class="card-footer">
-            <span class="play-meta">🌐 中英雙語對照 · ZH / EN</span>
-            <span class="cta-btn">▶ 進入實驗室 Play</span>
+            <div class="section-eyebrow" data-i18n="sec3Eyebrow">第三部 · 科普繪本</div>
+            <h2 class="section-title" id="books-heading" data-i18n="sec3Title">雙語科普繪本</h2>
           </div>
         </div>
-      </a>
 
-      <!-- ==================== 03. COVENANT CHRONICLES ==================== -->
-      <a class="game-card theme-gold" data-category="strategy" href="https://jackyyuen-28.github.io/covenant-chronicles/">
-        <div class="card-scene scene-covenant">
-          <img class="scene-bg-img" src="assets/portal/covenant-banner.jpg" alt="Covenant Chronicles — Ark of the Covenant &amp; Red Sea Artwork" />
-          <div class="scene-vignette"></div>
-          <div class="scene-top-row">
-            <span class="index-num">04 / TACTICAL RPG</span>
-          </div>
-          <span class="genre-pill gp-gold">⚔️ 歷史文化・策略戰棋 RPG · Strategy RPG</span>
-        </div>
+        <div class="books-grid" id="books-grid"></div>
+      </div>
+    </section>
+  </main>
 
-        <div class="card-body">
-          <div class="title-row">
-            <h2 class="card-title-zh zh-only">聖約經緯：永恆對局</h2>
-            <div class="card-title-en">COVENANT CHRONICLES: THE ETERNAL CAMPAIGN</div>
-          </div>
-
-          <div class="hook-box">
-            <div class="hook-label">⚡ 一秒看懂玩法 · HOW IT PLAYS</div>
-            <div class="loop-steps zh-only">
-              <span class="step-chip">1. 統帥 38 位聖經領袖</span>
-              <span class="step-arrow">→</span>
-              <span class="step-chip">2. 120 篇油畫戰場布陣</span>
-              <span class="step-arrow">→</span>
-              <span class="step-chip">3. 推進輿圖＋雙語查經</span>
-            </div>
-            <div class="loop-steps en-only" style="margin-top:4px; font-weight:600; color:#94a3b8; font-size:11px;">
-              <span>Command 38 Leaders</span>
-              <span class="step-arrow">→</span>
-              <span>Fight 120 Painted Battles</span>
-              <span class="step-arrow">→</span>
-              <span>Unlock Berean Bible Study</span>
-            </div>
-          </div>
-
-          <div>
-            <p class="desc-zh zh-only">《三國志 8》式聖經史詩策略戰棋 RPG！橫跨 120 篇無縫油畫戰場、38 位領袖五維雷達、三界可縮放歷史輿圖與多聲部交響聖樂，寓教於樂體驗經典史詩。</p>
-            <p class="desc-en en-only">A Romance of the Three Kingdoms-style biblical strategy RPG with 120 seamless oil-painted battlefields, 38 leaders with 5-stat radar charts, zoomable multi-realm campaign maps, orchestral music, and bilingual study notes.</p>
-          </div>
-
-          <div class="spec-strip">
-            <span class="spec-item">🗺️ 120 篇戰場</span>
-            <span class="spec-item">👑 38 位領袖</span>
-            <span class="spec-item">🎻 交響聖樂</span>
-          </div>
-
-          <div class="card-footer">
-            <span class="play-meta">🌐 中英雙語對照 · ZH / EN</span>
-            <span class="cta-btn">▶ 開始征戰 Play</span>
-          </div>
-        </div>
-      </a>
-
-      <!-- ==================== 04. WWII WAR ROOM CHESS ==================== -->
-      <a class="game-card theme-steel" data-category="strategy" href="https://jackyyuen-28.github.io/ww2-warroom-chess/">
-        <div class="card-scene scene-ww2">
-          <img class="scene-bg-img" src="assets/portal/ww2-banner.jpg" alt="WWII Normandy Landing 1944 — Public Domain Historical Photography" />
-          <div class="scene-vignette"></div>
-          <div class="scene-top-row">
-            <span class="index-num">05 / WAR CHESS</span>
-          </div>
-          <span class="genre-pill gp-steel">🎖 歷史軍事・戰略象棋 · Tactical War Chess</span>
-        </div>
-
-        <div class="card-body">
-          <div class="title-row">
-            <h2 class="card-title-zh zh-only">烽煙棋局 · 二戰作戰室</h2>
-            <div class="card-title-en">WWII WAR ROOM CHESS · 120 HISTORICAL BATTLES</div>
-          </div>
-
-          <div class="hook-box">
-            <div class="hook-label">⚡ 一秒看懂玩法 · HOW IT PLAYS</div>
-            <div class="loop-steps zh-only">
-              <span class="step-chip">1. 挑選 120 場二戰戰役</span>
-              <span class="step-arrow">→</span>
-              <span class="step-chip">2. 實景地形微縮軍棋博弈</span>
-              <span class="step-arrow">→</span>
-              <span class="step-chip">3. 發動歷史名將指揮技</span>
-            </div>
-            <div class="loop-steps en-only" style="margin-top:4px; font-weight:600; color:#94a3b8; font-size:11px;">
-              <span>Pick from 120 WWII Battles</span>
-              <span class="step-arrow">→</span>
-              <span>Maneuver Tactical Pieces</span>
-              <span class="step-arrow">→</span>
-              <span>Deploy Historical Generals</span>
-            </div>
-          </div>
-
-          <div>
-            <p class="desc-zh zh-only">連續實景地形沙盤結合立體微縮軍棋的二戰戰略象棋！涵蓋 1931–1945 年全球 120 場關鍵戰役，特別收錄「香港保衛戰」專屬地形沙盤與真實歷史將領系統。</p>
-            <p class="desc-en en-only">Tactile WWII strategy chess merging continuous terrain sandboxes with miniature command pieces. Covers 120 pivotal battles (1931–1945), including a dedicated Battle of Hong Kong campaign and historical generals.</p>
-          </div>
-
-          <div class="spec-strip">
-            <span class="spec-item">♟ 120 場歷史戰役</span>
-            <span class="spec-item">🇭🇰 香港保衛戰沙盤</span>
-            <span class="spec-item">🧭 實景地形</span>
-          </div>
-
-          <div class="card-footer">
-            <span class="play-meta">🌐 中英雙語 · ZH / EN</span>
-            <span class="cta-btn">▶ 進入作戰室 Play</span>
-          </div>
-        </div>
-      </a>
-
-      <!-- ==================== 05. THE KING OF POETS ==================== -->
-      <a class="game-card theme-crimson" data-category="literature" href="https://jackyyuen-28.github.io/king-of-poets/">
-        <div class="card-scene scene-poets">
-          <img class="scene-bg-img" src="assets/portal/poets-ingame.jpg" alt="The King of Poets — Live In-Game 2D Fighting Screenshot" />
-          <div class="scene-vignette"></div>
-          <div class="scene-top-row">
-            <span class="index-num">06 / 2D ARCADE FIGHTER</span>
-          </div>
-          <span class="genre-pill gp-rose">🥊 文學藝術・2D 街機格鬥 · Poetry Arcade Fighter</span>
-        </div>
-
-        <div class="card-body">
-          <div class="title-row">
-            <h2 class="card-title-zh zh-only">當代詩皇爭霸戰（詩王爭霸）</h2>
-            <div class="card-title-en">THE KING OF POETS · 2D CONTEMPORARY POETRY FIGHTER</div>
-          </div>
-
-          <div class="hook-box">
-            <div class="hook-label">⚡ 一秒看懂玩法 · HOW IT PLAYS</div>
-            <div class="loop-steps zh-only">
-              <span class="step-chip">1. 挑選 24 位世界／香港當代詩人</span>
-              <span class="step-arrow">→</span>
-              <span class="step-chip">2. 12 互動舞台 SNK 風 2D 格鬥</span>
-              <span class="step-arrow">→</span>
-              <span class="step-chip">3. 釋放詩句隱喻必殺技 KO</span>
-            </div>
-            <div class="loop-steps en-only" style="margin-top:4px; font-weight:600; color:#94a3b8; font-size:11px;">
-              <span>Pick from 24 Contemporary Poets</span>
-              <span class="step-arrow">→</span>
-              <span>SNK-Style 2D Brawl on 12 Stages</span>
-              <span class="step-arrow">→</span>
-              <span>Unleash Poetic Super Combos</span>
-            </div>
-          </div>
-
-          <div>
-            <p class="desc-zh zh-only">致敬 NeoGeo / SNK 的當代詩歌 2D 街機格鬥大作！集結聶魯達、也斯等 24 位世界與香港當代詩人與 12 座互動詩意舞台，把經典詩行與隱喻化作華麗必殺技熱血對決。</p>
-            <p class="desc-en en-only">A NeoGeo / SNK-inspired 2D contemporary poetry arcade fighter! Choose from 24 iconic world and Hong Kong poets (like Pablo Neruda &amp; Yesi) across 12 interactive stages, turning poetic metaphors into electrifying super combos.</p>
-          </div>
-
-          <div class="spec-strip">
-            <span class="spec-item">🥊 24 位詩人角色</span>
-            <span class="spec-item">🏯 12 座互動舞台</span>
-            <span class="spec-item">⚡ 2D 街機連段</span>
-          </div>
-
-          <div class="card-footer">
-            <span class="play-meta">🌐 中英雙語 · ZH / EN</span>
-            <span class="cta-btn">▶ 開始對決 Play</span>
-          </div>
-        </div>
-      </a>
-
-    </main>
-
-    <footer>
-      <div>© 2026 Jacky Yuen's Game Studio · 互動戰棋、文學格鬥與科學教育原創作品集</div>
-      <div>Zero Install · Instant Browser Play · Hosted on GitHub Pages</div>
-    </footer>
-  </div>
+  <!-- Minimal Colophon Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div data-i18n="footerCopy">© 2026 Jacky Yuen</div>
+      <div class="footer-links">
+        <a href="#works" data-i18n="footerWorks">作品總覽</a>
+        <a href="#education" data-i18n="footerEdu">乾實驗</a>
+        <a href="#picture-books" data-i18n="footerBooks">繪本</a>
+        <a href="https://github.com/jackyyuen-28" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <span class="footer-note" data-i18n="footerNote">免安裝</span>
+      </div>
+    </div>
+  </footer>
 
   <script>
-    function filterGames(category, btnEl) {
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      if (btnEl) btnEl.classList.add('active');
-      document.querySelectorAll('.game-card').forEach(card => {
-        if (category === 'all' || card.dataset.category === category) {
-          card.classList.remove('is-hidden');
-        } else {
-          card.classList.add('is-hidden');
+    const I18N = {
+      zh: {
+        htmlLang: "zh-Hant",
+        pageTitle: "Jacky's Lab — 科學與詩",
+        metaDesc: "遊戲與科學教育",
+        navWorks: "互動作品",
+        navEducation: "科學教育",
+        navBooks: "繪本",
+        heroSubtitle: "科學與詩",
+        sec1Eyebrow: "第一部 · 互動館藏",
+        sec1Title: "互動作品",
+        filterAll: "全部作品",
+        filterScience: "科學與推理",
+        filterCulture: "電影與文學",
+        filterStrategy: "歷史與戰棋",
+        sec2Eyebrow: "第二部 · 科學教育",
+        sec2Title: "合成生物學乾實驗課程",
+        sec2Desc: "專為香港高小（P5–P6）與高中（S4–S6）師生課堂教學及居家自學設計的合成生物學課程",
+        sec3Eyebrow: "第三部 · 科普繪本",
+        sec3Title: "雙語科普繪本",
+        footerCopy: "© 2027 Jacky Yuen",
+        footerWorks: "作品總覽",
+        footerEdu: "乾實驗",
+        footerBooks: "繪本",
+        footerNote: ""
+      },
+      en: {
+        htmlLang: "en",
+        pageTitle: "Jacky's Lab — Science & Verse",
+        metaDesc: "Native interactive works and bilingual iGEM synthetic biology dry-lab platforms.",
+        navWorks: "Works",
+        navEducation: "Education",
+        navBooks: "Picture Books",
+        heroSubtitle: "Science & Verse",
+        sec1Eyebrow: "SECTION I · INTERACTIVE ARCHIVE",
+        sec1Title: "Selected Interactive Works",
+        filterAll: "All Works",
+        filterScience: "Science & Mystery",
+        filterCulture: "Cinema & Literature",
+        filterStrategy: "History & Strategy",
+        sec2Eyebrow: "SECTION II · STEM EDUCATION",
+        sec2Title: "iGEM Dry Lab & STEM Education",
+        sec2Desc: "A bilingual computational biology curriculum and browser-native laboratory designed for Hong Kong primary (P5–P6) and secondary (S4–S6) classroom instruction and self-paced study.",
+        sec3Eyebrow: "SECTION III · PICTURE BOOKS",
+        sec3Title: "Science Picture Books",
+        footerCopy: "© 2027 Jacky Yuen",
+        footerWorks: "Works",
+        footerEdu: "Dry Lab",
+        footerBooks: "Picture Books",
+        footerNote: "Zero-Install Browser Archive"
+      }
+    };
+
+    const WORKS = [
+      {
+        num: "01",
+        filter: "science",
+        featured: true,
+        url: "https://jackyyuen-28.github.io/detective-biolab-noir/",
+        image: "detective-biolab-noir/assets/scene_observatory.jpg",
+        mediaClass: "",
+        altZh: "名偵探生化鑑識檔案天文台夜幕場景",
+        altEn: "Noir Bio-Detective observatory crime scene",
+        zh: {
+          category: "生化鑑識推理",
+          title: "名偵探生化鑑識檔案",
+          subtitle: "NOIR BIO-DETECTIVE",
+          desc: "融合日系推理敘事與實驗室分析流程。透過紫外線與魯米諾蒐證，親手操作 ELISA、PCR 電泳、TLC 層析與質譜等生化鑑識實驗，層層剖析謎團。",
+          specs: ["連環鑑識案件", "互動生化實驗", "科學鑑識手冊"],
+          langBadge: "中英雙語",
+          cta: "進入現場"
+        },
+        en: {
+          category: "Forensic Mystery",
+          title: "Noir Bio-Detective",
+          subtitle: "名偵探生化鑑識檔案",
+          desc: "Investigative storytelling paired with authentic laboratory analysis—combining UV/luminol crime-scene forensics with ELISA, PCR, TLC, and mass spectrometry.",
+          specs: ["Forensic Cases", "Interactive Lab Assays", "Reference Manual"],
+          langBadge: "ZH / EN",
+          cta: "Open Case"
+        }
+      },
+      {
+        num: "02",
+        filter: "culture",
+        featured: false,
+        url: "https://jackyyuen-28.github.io/king-of-poets/",
+        image: "assets/portal/poets-ingame.jpg",
+        mediaClass: "media-poets",
+        altZh: "古今詩皇爭霸戰遊戲對戰畫面",
+        altEn: "The King of Poets live 2D stage combat",
+        zh: {
+          category: "古今詩歌格鬥",
+          title: "古今詩皇爭霸戰",
+          subtitle: "THE KING OF POETS",
+          desc: "致敬經典街機美學的世界詩歌 2D 格鬥作品。匯聚古今中外詩壇巨匠，於手繪文學舞台與原聲配樂之間，將詩行意象化為招式交鋒。",
+          specs: ["古今中外詩壇巨匠", "手繪文學舞台"],
+          langBadge: "中英雙語",
+          cta: "進入對決"
+        },
+        en: {
+          category: "2D Poetry Fighter",
+          title: "The King of Poets",
+          subtitle: "古今詩皇爭霸戰",
+          desc: "A 2D arcade fighter honoring world poetry—commanding iconic poets across illustrated literary stages and original cultural soundtracks.",
+          specs: ["World Poets Roster", "Literary Stages"],
+          langBadge: "ZH / EN",
+          cta: "Enter Arena"
+        }
+      },
+      {
+        num: "03",
+        filter: "science",
+        featured: false,
+        url: "https://jackyyuen-28.github.io/king-of-scientists/",
+        image: "king-of-scientists/assets/stages/franklin_xray.jpg",
+        mediaClass: "",
+        altZh: "生命密碼爭霸戰",
+        altEn: "The King of Molecular Biologists",
+        zh: {
+          category: "生命科學格鬥",
+          title: "生命密碼爭霸戰",
+          subtitle: "THE KING OF MOLECULAR BIOLOGISTS",
+          desc: "以遺傳學、分子生物學與合成生物學為核心的街機格鬥與科學檔案。集結生技先驅於實驗室舞台交鋒，並收錄 Bio-Codex 科學殿堂與原理測驗。",
+          specs: ["生命科學先驅", "實驗室舞台", "Bio-Codex 科學殿堂"],
+          langBadge: "中英雙語",
+          cta: "進入殿堂"
+        },
+        en: {
+          category: "Biotech 2D Fighter",
+          title: "The King of Molecular Biologists",
+          subtitle: "生命密碼爭霸戰",
+          desc: "An arcade fighter and science archive rooted in genetics and synthetic biology, featuring pioneering biologists, laboratory arenas, and an integrated Bio-Codex.",
+          specs: ["Biotech Pioneers", "Laboratory Arenas", "Bio-Codex Archive"],
+          langBadge: "ZH / EN",
+          cta: "Enter Arena"
+        }
+      },
+      {
+        num: "04",
+        filter: "culture",
+        featured: false,
+        url: "https://jackyyuen-28.github.io/eternity-and-a-day/",
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Thessaloniki_--_Waterfront.jpg?width=1200",
+        mediaClass: "media-eternity",
+        referrerPolicy: "no-referrer",
+        altZh: "塞薩洛尼基海濱",
+        altEn: "Thessaloniki waterfront photography",
+        zh: {
+          category: "電影詩學 RPG",
+          title: "永恆與一日",
+          subtitle: "ETERNITY AND A DAY",
+          desc: "向希臘電影大師安哲羅普洛斯致敬的詩學開放世界 RPG。以希臘實景攝影與薩蒂鋼琴配樂為底蘊，穿梭於 1998 冬雨與 1966 夏日之間。",
+          specs: ["詞語卡牌系統", "安哲電影檔案", "雙時代敘事"],
+          langBadge: "中英雙語",
+          cta: "展開旅程"
+        },
+        en: {
+          category: "Cinema Lexicon RPG",
+          title: "Eternity and a Day",
+          subtitle: "永恆與一日",
+          desc: "A contemplative open-world RPG honoring Theo Angelopoulos—shifting between 1998 winter and 1966 summer with Greek photography, Erik Satie’s score, and poetic cards.",
+          specs: ["Lexicon Cards", "Film Homages", "Dual-Era Narrative"],
+          langBadge: "ZH / EN",
+          cta: "Begin Journey"
+        }
+      },
+      {
+        num: "05",
+        filter: "science",
+        featured: false,
+        url: "https://jackyyuen-28.github.io/plasmid-race/",
+        image: "plasmid-race/assets/cards/BOX%20-%20front.jpg",
+        mediaClass: "media-contain",
+        altZh: "質粒競速",
+        altEn: "The Plasmid Race",
+        zh: {
+          category: "合成生物學卡牌策略",
+          title: "質粒競速：合成生物學卡牌大賽",
+          subtitle: "THE PLASMID RACE · JACKY YUEN & CUHK-HONGKONG-SBS iGEM",
+          desc: "合成生物學策略卡牌競技。化身分子生物學家構築基因表達鏈，結合即時質粒環視覺化、T4 連接酶反制與 CRISPR 剪切。",
+          specs: ["原畫質粒卡牌", "合成生物圖鑑"],
+          langBadge: "中英雙語",
+          cta: "進入實驗台"
+        },
+        en: {
+          category: "SynBio Card Strategy",
+          title: "The Plasmid Race",
+          subtitle: "質粒競速 · JACKY YUEN & CUHK-HONGKONG-SBS iGEM",
+          desc: "A synthetic biology card battler where players assemble gene expression chains using live plasmid visualization, T4 ligase counters, and CRISPR cuts.",
+          specs: ["Illustrated Cards", "SynBio Wiki"],
+          langBadge: "ZH / EN",
+          cta: "Enter Lab"
+        }
+      },
+      {
+        num: "06",
+        filter: "strategy",
+        featured: false,
+        url: "https://jackyyuen-28.github.io/covenant-chronicles/",
+        image: "assets/portal/covenant-banner.jpg",
+        mediaClass: "",
+        altZh: "聖約經緯",
+        altEn: "Covenant Chronicles oil painting banner",
+        zh: {
+          category: "聖經戰棋 RPG",
+          title: "聖約經緯",
+          subtitle: "COVENANT CHRONICLES",
+          desc: "融合古典戰棋與油畫美學的聖經戰役作品，在運籌帷幄間細讀經典脈絡。",
+          specs: ["歷史戰場章節", "雙語經文筆記"],
+          langBadge: "繁體中文 · 雙語經文",
+          cta: "開啟戰役"
+        },
+        en: {
+          category: "Biblical Strategy RPG",
+          title: "Covenant Chronicles",
+          subtitle: "聖約經緯",
+          desc: "A biblical strategy RPG uniting classical grand-strategy tactics with oil-painted battlefields and historical study.",
+          specs: ["Campaign Chapters", "Scripture Notes"],
+          langBadge: "ZH · Bilingual Scripture",
+          cta: "Begin Campaign"
+        }
+      },
+      {
+        num: "07",
+        filter: "strategy",
+        featured: false,
+        url: "https://jackyyuen-28.github.io/ww2-warroom-chess/",
+        image: "assets/portal/ww2-banner.jpg",
+        mediaClass: "media-ww2",
+        altZh: "烽煙棋局：二戰作戰室",
+        altEn: "WWII War Room Ches",
+        zh: {
+          category: "二戰戰略象棋",
+          title: "烽煙棋局：二戰作戰室",
+          subtitle: "WWII WAR ROOM CHESS",
+          desc: "結合國際象棋邏輯與海陸空聯合作戰的二戰沙盤戰棋，涵蓋五大戰區歷史戰役及香港保衛戰專屬沙盤。",
+          specs: ["歷史戰役沙盤", "真實將領系統", "海陸空兵種"],
+          langBadge: "繁體中文 · 英文史料",
+          cta: "進入作戰室"
+        },
+        en: {
+          category: "Tactical War Chess",
+          title: "WWII War Room Chess",
+          subtitle: "烽煙棋局：二戰作戰室",
+          desc: "Tactical WWII strategy chess merging chess principles with combined-arms operations across major theaters, including the Battle of Hong Kong.",
+          specs: ["Historical Battles", "Commanders", "Combined-Arms Units"],
+          langBadge: "ZH · EN Notes",
+          cta: "Enter War Room"
+        }
+      },
+      {
+        num: "08",
+        filter: "science",
+        featured: false,
+        url: "https://jackyyuen-28.github.io/atgc-synthesis/",
+        image: "assets/portal/atgc-synthesis-entry.png",
+        mediaClass: "",
+        altZh: "ATGC 雙螺旋合成競賽雙試管 DNA 配對視覺圖",
+        altEn: "ATGC Double Helix Synthesis Race twin glowing DNA reaction tubes",
+        zh: {
+          category: "分子卡牌策略",
+          title: "ATGC：雙螺旋合成競賽",
+          subtitle: "ATGC: DOUBLE HELIX SYNTHESIS RACE",
+          desc: "以 DNA 鹼基互補配對為核心的 FIFO 隊列卡牌競賽，結合雙試管延伸與分子生物學圖鑑。",
+          specs: ["分子試劑卡牌", "FIFO 隊列策略", "分子生物學圖鑑"],
+          langBadge: "中英雙語",
+          cta: "進入實驗台"
+        },
+        en: {
+          category: "Molecular Card Strategy",
+          title: "ATGC: Double Helix Synthesis Race",
+          subtitle: "ATGC：雙螺旋合成競賽",
+          desc: "A FIFO queue card race built on DNA base pairing, featuring twin reaction tubes and an integrated Molecular Codex.",
+          specs: ["Reagent Cards", "FIFO Queue Tactics", "Molecular Codex"],
+          langBadge: "ZH / EN",
+          cta: "Enter Lab"
+        }
+      },
+      {
+        num: "09",
+        filter: "science",
+        featured: false,
+        url: "https://jackyyuen-28.github.io/pcr-primer-lab/",
+        image: "assets/portal/pcr-primer-entry.png",
+        mediaClass: "",
+        altZh: "PCR 引物危機 UV 瓊脂糖凝膠電泳與引物結合視覺圖",
+        altEn: "PCR Primer Crisis UV agarose gel electrophoresis and primer probe binding",
+        zh: {
+          category: "分子生物學解謎模擬",
+          title: "PCR 引物危機：基因擴增作戰室",
+          subtitle: "PCR PRIMER CRISIS: AMPLIFICATION LAB",
+          desc: "互動式 PCR 引物設計解謎模擬，提供即時熱力學診斷、退火溫度調校與 UV 凝膠電泳判讀。",
+          specs: ["基因擴增任務", "即時凝膠模擬", "引物設計手冊"],
+          langBadge: "中英雙語",
+          cta: "啟動擴增儀"
+        },
+        en: {
+          category: "Molecular Biology Puzzle Sim",
+          title: "PCR Primer Crisis: Amplification Lab",
+          subtitle: "PCR 引物危機：基因擴增作戰室",
+          desc: "An interactive PCR primer engineering simulator with live thermodynamic diagnostics, annealing control, and UV agarose gel readouts.",
+          specs: ["Amplification Missions", "Live Tm & Gel Sim", "Primer Field Guide"],
+          langBadge: "ZH / EN",
+          cta: "Launch Cycler"
+        }
+      },
+      {
+        num: "10",
+        filter: "science",
+        featured: false,
+        url: "https://jackyyuen-28.github.io/bio-type-tactical-lab/",
+        image: "assets/portal/bio-type-tactical-entry.jpg",
+        mediaClass: "",
+        altZh: "Bio-Type 戰術實驗室日系熱血漫畫風格 3v3 合成生物學對戰主視覺",
+        altEn: "Bio-Type Tactical Lab Japanese manga key visual of 3v3 synthetic biology duel",
+        zh: {
+          category: "合成生物學戰術 RPG",
+          title: "Bio-Type：戰術實驗室",
+          subtitle: "BIO-TYPE: TACTICAL LAB",
+          desc: "日系漫畫風格的合成生物學卡牌戰術競技，融合 MBTI 科研官、模式生物對戰與重組質粒組裝評鑑。",
+          specs: ["模式生物對戰", "MBTI 科研官", "質粒組裝評鑑"],
+          langBadge: "中英雙語",
+          cta: "進入實驗室"
+        },
+        en: {
+          category: "SynBio Tactical RPG",
+          title: "Bio-Type: Tactical Lab",
+          subtitle: "BIO-TYPE：戰術實驗室",
+          desc: "A manga-styled synthetic biology tactical RPG blending MBTI commanders, model-organism battles, and plasmid assembly grading.",
+          specs: ["Model Organisms", "MBTI Commanders", "Plasmid Grading"],
+          langBadge: "ZH / EN",
+          cta: "Enter Tactical Lab"
+        }
+      },
+      {
+        num: "11",
+        filter: "strategy",
+        featured: false,
+        url: "https://jackyyuen-28.github.io/future-rail-empire/",
+        image: "assets/portal/future-rail-empire-entry.webp",
+        mediaClass: "",
+        altZh: "未來鐵路帝國高速鐵路與超導磁浮跨海大橋主視覺",
+        altEn: "Future Rail Empire high-speed rail and superconducting maglev suspension bridge key art",
+        zh: {
+          category: "未來鐵道策略模擬",
+          title: "未來鐵路帝國",
+          subtitle: "FUTURE RAIL EMPIRE",
+          desc: "橫跨世界的高速鐵路與超導磁浮調度模擬。規劃路網、調度列車、建造奇觀地標。",
+          specs: ["高鐵與磁浮調度", "世界地標建設"],
+          langBadge: "中英雙語",
+          cta: "進入調度室"
+        },
+        en: {
+          category: "Rail Strategy Sim",
+          title: "Future Rail Empire",
+          subtitle: "未來鐵路帝國",
+          desc: "A high-speed rail and maglev dispatch simulator. Build networks, dispatch trains, and construct global landmarks.",
+          specs: ["HSR & Maglev", "Global Landmarks"],
+          langBadge: "ZH / EN",
+          cta: "Enter Dispatch"
+        }
+      },
+      {
+        num: "12",
+        filter: "strategy",
+        featured: false,
+        url: "./aetheria-rails/index.html",
+        image: "./aetheria-rails/assets/backgrounds/title_keyart.jpg",
+        mediaClass: "",
+        altZh: "星軌自然哲學記回合制戰棋 RPG 主視覺",
+        altEn: "Aetheria Rails: Chronicles of Natural Philosophy Turn-Based Tactical RPG key art",
+        zh: {
+          category: "自然哲學回合制戰棋 RPG",
+          title: "星軌自然哲學記",
+          subtitle: "AETHERIA RAILS: CHRONICLES OF NATURAL PHILOSOPHY",
+          desc: "乘上皇家魔導列車，沿著羊皮紙大陸鐵道橫跨翠綠原野、銀月菌絲密林、鐵爐蒸汽峽谷、霜境深淵冰溝與北方星穹聖殿。本作將西方自然哲學與科學史直接化為可操作的戰棋卡牌與機關：展開光學稜鏡以斯涅耳折光擊碎柏拉圖洞穴幻象、揮出奧卡姆剃刀斬斷菌絲共生連結、在卡諾熱機最佳效率區間內回應康德絕對律令、以多段流光連擊突破芝諾悖論，最終在古典樂章下直面永恆靜滯君王。每一次車站會議的倫理抉擇都將改寫你的哲學傾向，解鎖截然不同的結局。",
+          specs: ["自然哲學戰棋卡牌", "光學稜鏡與卡諾熱機", "多重哲學結局"],
+          langBadge: "中英雙語",
+          cta: "開始旅程"
+        },
+        en: {
+          category: "Natural Philosophy Tactical RPG",
+          title: "Aetheria Rails: Chronicles of Natural Philosophy",
+          subtitle: "星軌自然哲學記",
+          desc: "Board the Royal Magic Train and trace the parchment railway across the Emerald Meadow, Silvermoon Woods, Ironforge Gorge, Frosthold Trench, and the northern Astral Citadel. Turning Western natural philosophy and the history of science directly into playable tactical cards and battlefield mechanics, the game lets you deploy optical prisms to shatter Plato's Cave illusions with Snell's refraction, wield Occam's Razor to sever mycelial symbiosis links, answer Kant's Categorical Imperative within the sweet spot of a Carnot heat engine, and break Zeno's Paradox with multi-hit relativistic flurries—before facing the Sovereign of Stasis set to classical movements. Every ethical dilemma at a station council reshapes your philosophical affinity, unlocking distinctly different endings.",
+          specs: ["Philosophy Cards", "Prisms & Carnot Engine", "Multiple Endings"],
+          langBadge: "ZH / EN",
+          cta: "New Journey"
+        }
+      },
+      {
+        num: "13",
+        filter: "science",
+        featured: false,
+        url: "./adipolab-cells-at-work/index.html",
+        image: "./adipolab-cells-at-work/images/gper_commander.jpg",
+        mediaClass: "",
+        altZh: "AdipoLab 脂肪細胞大作戰細胞生物學對戰模擬主視覺",
+        altEn: "AdipoLab: Cells at Work! cell-biology battle simulator key visual",
+        zh: {
+          category: "細胞生物學模擬",
+          title: "AdipoLab (GPER Study)",
+          subtitle: "ADIPOLAB (GPER STUDY)",
+          desc: "中英雙語（繁中/EN）3T3-L1 脂肪分化與 GPER (G1) 細胞培養模擬，附互動細胞生物學筆記、測驗及 PvE/PvP 模式。",
+          specs: ["3T3-L1 脂肪分化", "GPER (G1) 訊號", "PvE / PvP 模式"],
+          langBadge: "中英雙語",
+          cta: "進入實驗室"
+        },
+        en: {
+          category: "Cell-Biology Sim",
+          title: "AdipoLab (GPER Study)",
+          subtitle: "ADIPOLAB (GPER STUDY)",
+          desc: "Bilingual (繁中/EN) 3T3-L1 adipogenesis and GPER (G1) cell-culture simulation with interactive cell biology notes, quizzes, and PvE/PvP modes.",
+          specs: ["3T3-L1 Adipogenesis", "GPER (G1) Signaling", "PvE / PvP Modes"],
+          langBadge: "ZH / EN",
+          cta: "Enter Lab"
+        }
+      },
+      {
+        num: "14",
+        filter: "science",
+        featured: false,
+        url: "./ploidy-the-great-divide/",
+        image: "./ploidy-the-great-divide/assets/cover_title_manga.jpg",
+        mediaClass: "",
+        altZh: "PLOIDY: The Great Divide 倍性分裂日漫風格細胞學戰術卡牌遊戲主視覺",
+        altEn: "PLOIDY: The Great Divide manga-style cytology tactical card game key art",
+        zh: {
+          category: "細胞學戰術卡牌",
+          title: "倍性分裂",
+          subtitle: "PLOIDY: THE GREAT DIVIDE",
+          desc: "日漫風格細胞學戰術卡牌遊戲。管理 ATP、染色單體與紡錘絲，在有絲分裂衝刺與減數分裂馬拉松之間抉擇，迎戰環境災難風暴與病理突襲，並以 MPF 超載、G2 檢查點反擊與即時核型／C-Value 實驗報告掌握細胞分裂機制。（中／英雙語，支援高中／大學難度與 3 人課堂同機）",
+          specs: ["有絲分裂／減數分裂", "MPF 超載與 C-Value 曲線", "高中／大學 · 3 人同機"],
+          langBadge: "中英雙語",
+          cta: "進入遊戲"
+        },
+        en: {
+          category: "Cytology Card Tactics",
+          title: "PLOIDY: The Great Divide",
+          subtitle: "倍性分裂",
+          desc: "Bilingual manga-style cytology tactical card game. Manage ATP, chromatids, and spindle fibers across Mitosis vs. Meiosis tracks, weather environmental storms, and master cell division via MPF Overdrive, G2 Checkpoint counters, live karyotype tracking, and end-game C-Value curves (High School / University modes + 3P Classroom Hot-Seat).",
+          specs: ["Mitosis vs. Meiosis", "MPF Overdrive & C-Value", "HS / Univ · 3P Hot-Seat"],
+          langBadge: "ZH / EN",
+          cta: "Enter Game"
+        }
+      },
+      {
+        num: "15",
+        filter: "strategy",
+        featured: false,
+        url: "./sanguo-xiangqi/",
+        image: "./sanguo-xiangqi/assets/maps/title_hero.jpg",
+        mediaClass: "",
+        altZh: "烽煙棋局︰三國",
+        altEn: "Chronicles of the Blazing Board: Three Kingdoms",
+        zh: {
+          category: "三國戰略象棋",
+          title: "烽煙棋局︰三國",
+          subtitle: "CHRONICLES OF THE BLAZING BOARD: THREE KINGDOMS",
+          desc: "將中國象棋的步步為營，融入三國亂世的千軍萬馬。《烽煙棋局︰三國》是一款結合戰略經營與 戰棋的遊戲，收錄由黃巾之亂、虎牢關、官渡、長坂坡、火燒赤壁、定軍山、猇亭連營至五丈原等歷史戰役。玩家可於神州大地圖招賢納士、外交結盟、桃園結義與調配名器，並在戰場上運用軍師錦囊、天時風向、火攻水戰、陣前單挑與名將絕技扭轉乾坤。",
+          specs: ["歷史戰役", "戰略經營與戰棋", "火攻水戰與單挑"],
+          langBadge: "中英雙語",
+          cta: "進入遊戲"
+        },
+        en: {
+          category: "Three Kingdoms Strategy Chess",
+          title: "Chronicles of the Blazing Board: Three Kingdoms",
+          subtitle: "烽煙棋局︰三國",
+          desc: "Chronicles of the Blazing Board: Three Kingdoms fuses the tactical precision of Chinese Xiangqi with the grand sweep of Three Kingdoms warfare on an expansive battlefield. Spanning historical campaigns—from Hulao Pass, Guandu, Changban, and Red Cliffs to Mount Dingjun, Yiling, and the Wuzhang Plains, the game pairs strategic realm management, alliances, sworn oaths, and collectible relics with dynamic tactical combat, shifting weather, fire and naval warfare, hero duels, and signature skills.",
+          specs: ["Historical Campaigns", "Realm Management", "Weather & Naval Warfare"],
+          langBadge: "ZH / EN",
+          cta: "Enter Game"
+        }
+      }
+    ];
+
+    const EDUCATION = {
+      cards: [
+        {
+          num: "EDU 01",
+          url: "https://jackyyuen-28.github.io/igem-dry-lab/",
+          zh: {
+            category: "課程與教材中樞",
+            title: "iGEM 合成生物學乾實驗學習平台",
+            subtitle: "iGEM DRY LAB LEARNING HUB",
+            desc: "收錄香港高小與高中中英雙語教材、單元簡報與工作紙，以及免安裝 Google Colab 互動筆記本，支援學生自學與教師教案雙模式。",
+            specs: ["雙語教材檔案", "Colab 筆記本", "學生／教師雙模式"],
+            langBadge: "中英雙語 · P5–S6",
+            cta: "進入平台"
+          },
+          en: {
+            category: "Curriculum Hub",
+            title: "iGEM Dry Lab Learning Hub",
+            subtitle: "iGEM 合成生物學乾實驗學習平台",
+            desc: "Bilingual Hong Kong P5–P6 and S4–S6 curriculum featuring textbooks, slide decks, worksheets, and zero-install Google Colab notebooks, with dedicated Student and Teacher modes.",
+            specs: ["Bilingual Files", "Colab Notebooks", "Student & Teacher Modes"],
+            langBadge: "ZH / EN · P5–S6",
+            cta: "Open Hub"
+          }
+        },
+        {
+          num: "EDU 02",
+          url: "https://jackyyuen-28.github.io/igem-dry-lab/simulator.html",
+          zh: {
+            category: "互動瀏覽器模擬器",
+            title: "iGEM 乾實驗室互動模擬器",
+            subtitle: "iGEM DRY LAB INTERACTIVE SIMULATOR",
+            desc: "與課程同步的瀏覽器生物數學模擬實驗室，支援高小與高中模式，涵蓋 ODE、基因開關、空間擴散與藥物動力學。",
+            specs: ["生物數學實驗室", "高小／高中模式", "圖表匯出"],
+            langBadge: "中英雙語",
+            cta: "啟動模擬器"
+          },
+          en: {
+            category: "Interactive Simulator",
+            title: "iGEM Dry Lab Interactive Simulator",
+            subtitle: "iGEM 乾實驗互動模擬器",
+            desc: "A curriculum-synced biomathematical lab simulator with primary and secondary modes covering ODEs, gene switches, spatial diffusion, and PK modeling.",
+            specs: ["Biomathematical Labs", "P5–P6 / S4–S6 Modes", "Chart Export"],
+            langBadge: "ZH / EN",
+            cta: "Launch Simulator"
+          }
+        }
+      ],
+      citation: {
+        url: "https://jackyyuen-28.github.io/igem-dry-lab/report.html",
+        zh: {
+          kicker: "EDU 03 · 教育研究報告",
+          title: "合成生物學乾實驗室教育研究評鑑報告",
+          cta: "閱讀完整報告"
+        },
+        en: {
+          kicker: "EDU 03 · RESEARCH PUBLICATION",
+          title: "Educational Research & Curriculum Evaluation Report",
+          cta: "Read Report"
+        }
+      }
+    };
+
+    const PICTURE_BOOKS = [
+      {
+        num: "PB 01",
+        url: "https://jackyyuen-28.github.io/picture-books/one-piece-in-thirty-seven-trillion.pdf",
+        image: "assets/portal/picture-book-minnie.jpg?v=2",
+        altZh: "《在三十七兆個細胞之間》科普繪本封面",
+        altEn: "One Piece in Thirty-Seven Trillion science picture book cover",
+        zh: {
+          category: "科普繪本",
+          title: "在三十七兆個細胞之間",
+          subtitle: "ONE PIECE IN THIRTY-SEVEN TRILLION",
+          desc: "適合小學高年級閱讀的雙語科普繪本。在下著雨的香港山海之間，DNA「小螺」、限制酶「喀嚓」與 T4 連接酶「黏黏」聯手製作重組質粒，為女孩 Minnie 造出救命的蛋白質。",
+          specs: ["P5–P6 入門", "基礎與基因編輯"],
+          langBadge: "中英雙語",
+          cta: "閱讀繪本"
+        },
+        en: {
+          category: "Science Picture Book",
+          title: "One Piece in Thirty-Seven Trillion",
+          subtitle: "在三十七兆個細胞之間",
+          desc: "A bilingual science picture book for upper-elementary readers set on a rainy Hong Kong hillside—following Minnie, Helix (DNA), Snip (EcoRI), and Stick (T4 ligase) as they build a recombinant plasmid to produce vital medicine.",
+          specs: ["P5–P6 Intro", "Foundations & Editing"],
+          langBadge: "ZH / EN",
+          cta: "Read Picture Book"
+        }
+      },
+      {
+        num: "PB 02",
+        url: "https://jackyyuen-28.github.io/picture-books/one-letter-in-three-billion.pdf",
+        image: "assets/portal/picture-book-molly.jpg",
+        altZh: "《在三十億個字母裡》科普繪本封面",
+        altEn: "One Letter in Three Billion science picture book cover",
+        zh: {
+          category: "科普繪本",
+          title: "在三十億個字母裡",
+          subtitle: "ONE LETTER IN THREE BILLION",
+          desc: "《在三十億個字母裡》 是一本以香港為背景的手繪分子生物學雙語繪本，也是《在三十七兆個細胞之間》的續篇。故事講述在香港長大的小女生 Molly 因基因裡一個字母的錯位而飽受鐮刀狀紅血球之苦；在好朋友 Minnie 的陪伴下，實驗室裡的小螺（DNA）、喀嚓（EcoRI 限制酶）與黏黏（T4 連接酶）結識了新夥伴 Cas9 與 gRNA，攜手潛入三十億個鹼基組成的基因組裡，憑著 PAM 門牌與序列比對找到那唯一的錯字，完成精準修復。",
+          specs: ["P5–P6 入門", "基礎與基因編輯"],
+          langBadge: "中英雙語",
+          cta: "閱讀繪本"
+        },
+        en: {
+          category: "Science Picture Book",
+          title: "One Letter in Three Billion",
+          subtitle: "在三十億個字母裡",
+          desc: "One Letter in Three Billion is a hand-drawn bilingual (Traditional Chinese / English) molecular biology picture book set in Hong Kong, and the sequel to One Piece in Thirty-Seven Trillion. Molly, a girl growing up in Hong Kong, lives with sickle cell disease caused by a single misspelled letter in her DNA. With her best friend Minnie by her side, Helix (DNA), Snip (EcoRI), and Stick (T4 DNA ligase) team up with newcomers Cas9 and gRNA—journeying through three billion base pairs to locate that one wrong letter using PAM signposts and guide-RNA matching, and gently repair it.",
+          specs: ["P5–P6 Intro", "Foundations & Editing"],
+          langBadge: "ZH / EN",
+          cta: "Read Picture Book"
+        }
+      },
+      {
+        num: "PB 03",
+        url: "https://jackyyuen-28.github.io/picture-books/%E9%98%BF%E6%A8%82_%E4%B8%80%E5%B0%81%E4%B8%8D%E6%95%A2%E6%B7%8B%E9%9B%A8%E7%9A%84%E4%BF%A1_%E4%B8%AD%E8%8B%B1%E6%96%87%E5%90%88%E7%89%88.pdf",
+        image: "assets/portal/picture-book-lok.jpg",
+        altZh: "《一封不敢淋雨的信》科普繪本封面",
+        altEn: "A Letter Afraid of the Rain science picture book cover",
+        zh: {
+          category: "科普繪本",
+          title: "一封不敢淋雨的信",
+          subtitle: "A LETTER AFRAID OF THE RAIN",
+          desc: "冬日屋邨樓下的診所外，八歲的阿樂不明白自己既然沒有生病，為什麼要提前打一針。在顯微尺度裡，小螺、喀嚓與黏黏遇見了脆弱的單股信使分子 mRNA——它戴著 5′ 帽、拖著 poly-A 尾，還得在脂質奈米顆粒（LNP）的護送下，平安把這封「防身通知信」送進細胞裡，幫身體提前練習認得冬天的陌生訪客。這是一本關於疫苗原理、準備與安心感的中英雙語手繪繪本。",
+          specs: ["P5–P6 入門", "合成生物與健康"],
+          langBadge: "中英雙語",
+          cta: "閱讀繪本"
+        },
+        en: {
+          category: "Science Picture Book",
+          title: "A Letter Afraid of the Rain",
+          subtitle: "一封不敢淋雨的信",
+          desc: "Outside a small Hong Kong housing-estate clinic on a foggy winter morning, eight-year-old Lok wonders why he needs a shot when he isn't sick. Down at the molecular scale, Helix, Snip, and Stick meet a fragile single-stranded messenger—mRNA—wearing a 5′ cap and trailing a delicate poly-A tail. Guided inside a protective lipid nanoparticle (LNP), the letter braves the journey into the cell so the body can practice recognizing a winter visitor ahead of time. A bilingual hand-drawn picture book about vaccines, preparation, and quiet reassurance.",
+          specs: ["P5–P6 Intro", "SynBio & Health"],
+          langBadge: "ZH / EN",
+          cta: "Read Picture Book"
+        }
+      },
+      {
+        num: "PB 04",
+        url: "https://jackyyuen-28.github.io/picture-books/Woody_%E6%BD%AE%E6%B1%A0%E8%A3%A1%E7%9A%84%E7%B6%A0%E7%87%88%E7%B1%A0_%E4%B8%AD%E8%8B%B1%E6%96%87%E5%90%88%E7%89%88_%E5%AE%9A%E7%A8%BF.pdf",
+        image: "assets/portal/picture-book-woody.jpg",
+        altZh: "《潮池裡的綠燈籠》科普繪本封面",
+        altEn: "The Green Lantern in the Tide Pool science picture book cover",
+        zh: {
+          category: "科普繪本",
+          title: "潮池裡的綠燈籠",
+          subtitle: "THE GREEN LANTERN IN THE TIDE POOL",
+          desc: "週六清晨，Minnie 和 Molly 跟著新朋友 Woody 蹲在香港的礁石潮池邊，面對水面下肉眼難撿的微塑膠屑與水質隱憂。這一回，小螺、喀嚓與黏黏走出實驗室，結識了能像拉鏈般把塑膠拆回積木的分解酶 PETase，以及一遇到污染物就會亮起翡翠綠光的害羞蛋白 GFP。陽光、海水、寄居蟹與夜色裡的一盞綠燈，描繪出合成生物學與環境修復的溫柔可能。",
+          specs: ["P5–P6 入門", "合成生物與環境"],
+          langBadge: "中英雙語",
+          cta: "閱讀繪本"
+        },
+        en: {
+          category: "Science Picture Book",
+          title: "The Green Lantern in the Tide Pool",
+          subtitle: "潮池裡的綠燈籠",
+          desc: "On a breezy Saturday morning, Minnie and Molly join their new friend Woody beside a rocky Hong Kong tide pool dotted with tiny flecks of microplastic. Stepping out of the lab and into the sea, Helix, Snip, and Stick meet PETase—an enzyme who unzips stubborn plastic back into pastel building blocks—and a shy green fluorescent protein (GFP) who glows like an emerald lantern when pollutants drift by. Filled with sunlight, seawater, and hermit crabs, this bilingual picture book brings synthetic biology and environmental care to the shoreline.",
+          specs: ["P5–P6 Intro", "SynBio & Environment"],
+          langBadge: "ZH / EN",
+          cta: "Read Picture Book"
+        }
+      },
+      {
+        num: "PB 05",
+        url: "https://jackyyuen-28.github.io/picture-books/%E9%98%BF%E8%A1%8C_%E5%AE%89%E9%9D%9C%E7%9A%84%E5%B0%8F%E5%B8%B3%E7%AF%B7_%E4%B8%AD%E8%8B%B1%E6%96%87%E5%90%88%E7%89%88_%E5%AE%9A%E7%A8%BF.pdf",
+        image: "assets/portal/picture-book-hang.jpg",
+        altZh: "《安靜的小帳篷》科普繪本封面",
+        altEn: "A Quiet Little Tent science picture book cover",
+        zh: {
+          category: "科普繪本",
+          title: "安靜的小帳篷",
+          subtitle: "A QUIET LITTLE TENT",
+          desc: "雨後的圖書館角落裡，新朋友阿行盯著自己那張總是摺歪的淡藍色色紙，覺得是不是哪裡出了錯。與此同時，在微小的世界裡，一條剛合成出來的胺基酸長鏈正急著把自己打成死結；穩重的分子伴侶（Chaperone）沒有催促，也沒有讓剪刀剪開它，只是輕輕撐起一座安靜的圓桶小帳篷，讓它照著自己的節奏舒展開來、摺出剛好的形狀。這是一本將蛋白質摺疊與神經多樣性共融悄悄縫在一起的雙語手繪寓言。",
+          specs: ["P5–P6 入門", "蛋白質摺疊與共融"],
+          langBadge: "中英雙語",
+          cta: "閱讀繪本"
+        },
+        en: {
+          category: "Science Picture Book",
+          title: "A Quiet Little Tent",
+          subtitle: "安靜的小帳篷",
+          desc: "In a quiet library corner after the rain, new friend Hang stares at her crooked pale-blue origami square and wonders if something is wrong with her sheet. Meanwhile, in the tiny world on the tabletop, a freshly made amino acid chain rushes too fast and tangles itself into a stubborn knot. Rather than scolding it or letting Snip cut it loose, a steady Chaperone lifts a quiet barrel-shaped tent—giving the chain room to breathe, unwind, and fold into its own right shape at its own pace. A gentle bilingual allegory weaving together protein folding and neurodiversity.",
+          specs: ["P5–P6 Intro", "Protein Folding & Inclusion"],
+          langBadge: "ZH / EN",
+          cta: "Read Picture Book"
+        }
+      },
+      {
+        num: "PB 06",
+        url: "https://jackyyuen-28.github.io/picture-books/Mateo_%E8%90%AC%E5%A3%BD%E8%8F%8A%E8%88%87%E9%82%A3%E6%8A%8A%E5%81%9C%E4%B8%8B%E4%BE%86%E7%9A%84%E5%89%AA%E5%88%80_%E4%B8%AD%E8%8B%B1%E6%96%87%E5%90%88%E7%89%88_%E5%AE%9A%E7%A8%BF.pdf",
+        image: "assets/portal/picture-book-mateo.jpg",
+        altZh: "《萬壽菊與那把停下來的剪刀》科普繪本封面",
+        altEn: "The Marigold and the Paused Scissors science picture book cover",
+        zh: {
+          category: "科普繪本",
+          title: "萬壽菊與那把停下來的剪刀",
+          subtitle: "THE MARIGOLD AND THE PAUSED SCISSORS",
+          desc: "秋夜紀念桌的萬壽菊燭光下，Mateo 問起能不能關掉老化與疾病、留住已故外公的時間。小螺、喀嚓與黏黏透過「體細胞修復」、「生殖系改寫」與「永恆增強」三枚基因卡匣，帶他看見 CRISPR 修復的溫柔力量，以及科學家懂得停下來、珍惜有限與不完美的倫理邊界。",
+          specs: ["S1–S3 橋樑", "基因編輯與倫理"],
+          langBadge: "中英雙語",
+          cta: "閱讀繪本"
+        },
+        en: {
+          category: "Science Picture Book",
+          title: "The Marigold and the Paused Scissors",
+          subtitle: "萬壽菊與那把停下來的剪刀",
+          desc: "Beneath marigold candlelight at an autumn ofrenda, Mateo wonders if gene editing could switch off illness and aging forever. Through three cassettes—somatic repair, germline editing, and the forever upgrade—Helix, Snip, and Stick reveal both the promise of CRISPR and the quiet wisdom of knowing where to pause.",
+          specs: ["S1–S3 Bridge", "CRISPR & Bioethics"],
+          langBadge: "ZH / EN",
+          cta: "Read Picture Book"
+        }
+      },
+      {
+        num: "PB 07",
+        url: "https://jackyyuen-28.github.io/picture-books/%E5%B0%8F%E8%9E%BA%E7%9A%84%E7%99%BE%E8%90%AC%E8%BF%B4%E8%81%B2_%E6%BA%AB%E5%BA%A6%E9%90%98%E8%A3%A1%E7%9A%84%E8%A4%87%E8%A3%BD%E5%A5%87%E8%B9%9F_%E4%B8%AD%E8%8B%B1%E6%96%87%E5%90%88%E7%89%88_%E5%AE%9A%E7%A8%BF.pdf",
+        image: "assets/portal/picture-book-pcr.jpg",
+        altZh: "《小螺的百萬迴聲：溫度鐘裡的複製奇蹟》科普繪本封面",
+        altEn: "Helix and the Billion Echoes: The Thermal Clock Inside the Tube science picture book cover",
+        zh: {
+          category: "科普繪本",
+          title: "小螺的百萬迴聲：溫度鐘裡的複製奇蹟",
+          subtitle: "HELIX AND THE BILLION ECHOES: THE THERMAL CLOCK INSIDE THE TUBE",
+          desc: "從緩衝液裡孤單的一條 DNA 出發，小螺與耐熱的 Taq 聚合酶、正反向引子及四色 dNTP 隨溫度鐘循環（95 °C 變性、58 °C 退火、72 °C 延伸）。歷經 45 °C 引子二聚體插曲、5′→3′ 單向規則與無校對錯字笑料，微弱序列在三十輪內倍增成逾十億條精準雙股（2ⁿ − 2n），並在凝膠電泳上點亮清晰條帶。",
+          specs: ["S4–S6 進階", "分子檢測與擴增"],
+          langBadge: "中英雙語",
+          cta: "閱讀繪本"
+        },
+        en: {
+          category: "Science Picture Book",
+          title: "Helix and the Billion Echoes: The Thermal Clock Inside the Tube",
+          subtitle: "小螺的百萬迴聲：溫度鐘裡的複製奇蹟",
+          desc: "Starting from a lone trace DNA strand, Helix teams up with heat-stable Taq polymerase, twin primers, and four-color dNTPs as the thermal clock cycles through 95 °C, 58 °C, and 72 °C. Through a chilly primer-dimer mishap, strict 5′→3′ synthesis, and proofreading-free typos, one faint copy amplifies into over a billion echoes revealed on an agarose gel.",
+          specs: ["S4–S6 Advanced", "PCR & Diagnostics"],
+          langBadge: "ZH / EN",
+          cta: "Read Picture Book"
+        }
+      },
+      {
+        num: "PB 08",
+        url: "https://jackyyuen-28.github.io/picture-books/%E8%9E%A2%E5%85%89%E5%AF%86%E7%A2%BC_%E9%BC%BB%E6%8B%AD%E5%AD%90%E8%A3%A1%E7%9A%84%E5%8D%B3%E6%99%82%E5%81%B5%E6%8E%A2_%E4%B8%AD%E8%8B%B1%E6%96%87%E5%90%88%E7%89%88_%E5%AE%9A%E7%A8%BF.pdf",
+        image: "assets/portal/picture-book-rtpcr.jpg",
+        altZh: "《螢光密碼：鼻拭子裡的即時偵探》科普繪本封面",
+        altEn: "The Glowing Code: Real-Time Detectives in the Swab science picture book cover",
+        zh: {
+          category: "科普繪本",
+          title: "螢光密碼：鼻拭子裡的即時偵探",
+          subtitle: "THE GLOWING CODE: REAL-TIME DETECTIVES IN THE SWAB",
+          desc: "鼻拭子將單股正鏈病毒 RNA 帶進微管，只讀 DNA 的 Taq 急召口袋卡帶小精靈阿轉（逆轉錄酶 RT），於 50 °C 將 RNA 譯成 cDNA；再配合 TaqMan 探針（亮亮 Reporter 與黑傘怪 Quencher）邊複製邊切割發光，即時繪出擴增曲線，清楚解開 Ct 值高低與人類 RNase P 內控如何守護 COVID-19 檢測。",
+          specs: ["S4–S6 進階", "分子檢測與擴增"],
+          langBadge: "中英雙語",
+          cta: "閱讀繪本"
+        },
+        en: {
+          category: "Science Picture Book",
+          title: "The Glowing Code: Real-Time Detectives in the Swab",
+          subtitle: "螢光密碼：鼻拭子裡的即時偵探",
+          desc: "When a nasal swab brings single-stranded viral RNA into the tube, DNA-only Taq calls in Rewind (Reverse Transcriptase) to synthesize cDNA at 50 °C. Paired with a TaqMan probe (Reporter and Quencher), every new copy sparks live emerald fluorescence—explaining Ct values and the human RNase P internal control behind COVID-19 RT-PCR testing.",
+          specs: ["S4–S6 Advanced", "RT-PCR & Diagnostics"],
+          langBadge: "ZH / EN",
+          cta: "Read Picture Book"
+        }
+      }
+    ];
+
+    let currentLang = "zh";
+    let currentFilter = "all";
+
+    function resolveInitialLang() {
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get("lang");
+      if (q === "en" || q === "zh") return q;
+      try {
+        const saved = localStorage.getItem("jy_portal_lang");
+        if (saved === "en" || saved === "zh") return saved;
+      } catch (_) {}
+      return "zh";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderSpecs(specs) {
+      return specs
+        .map((s, idx) => (idx > 0 ? '<span class="spec-dot" aria-hidden="true">·</span>' : "") + `<span>${escapeHtml(s)}</span>`)
+        .join("");
+    }
+
+    function renderWorks() {
+      const grid = document.getElementById("works-grid");
+      const lang = currentLang;
+      const visibleItems = WORKS.filter(w => currentFilter === "all" || w.filter === currentFilter);
+
+      grid.classList.toggle("is-all", currentFilter === "all");
+      grid.setAttribute("data-visible-count", String(visibleItems.length));
+
+      grid.innerHTML = visibleItems.map(item => {
+        const copy = item[lang];
+        const alt = lang === "zh" ? item.altZh : item.altEn;
+        const featuredClass = currentFilter === "all" && item.featured ? " is-featured" : "";
+        const refAttr = item.referrerPolicy ? ` referrerpolicy="${item.referrerPolicy}"` : "";
+
+        return `
+          <a class="work-card${featuredClass}" href="${item.url}" data-category="${item.filter}">
+            <div class="work-media ${item.mediaClass}">
+              <img src="${item.image}" alt="${escapeHtml(alt)}" loading="${item.num === "01" ? "eager" : "lazy"}"${refAttr} />
+              <div class="work-vignette" aria-hidden="true"></div>
+            </div>
+            <div class="work-body">
+              <div>
+                <div class="work-meta-top">
+                  <span>${escapeHtml(copy.category)}</span>
+                  <span class="work-index">${item.num}</span>
+                </div>
+                <div class="work-titles">
+                  <h3 class="work-title-primary">${escapeHtml(copy.title)}</h3>
+                  <div class="work-title-secondary">${escapeHtml(copy.subtitle)}</div>
+                </div>
+                <p class="work-desc">${escapeHtml(copy.desc)}</p>
+              </div>
+              <div class="work-footer">
+                <div class="work-specs">${renderSpecs(copy.specs)}</div>
+                <span class="work-cta" style="flex-shrink: 0;">${escapeHtml(copy.cta)} <span class="cta-arrow" aria-hidden="true">→</span></span>
+              </div>
+            </div>
+          </a>
+        `;
+      }).join("");
+    }
+
+    function renderEducation() {
+      const lang = currentLang;
+      const eduGrid = document.getElementById("edu-grid");
+      const citationSlot = document.getElementById("edu-citation-slot");
+
+      eduGrid.innerHTML = EDUCATION.cards.map(card => {
+        const copy = card[lang];
+        return `
+          <a class="edu-card" href="${card.url}">
+            <div>
+              <div class="work-meta-top">
+                <span>${escapeHtml(copy.category)}</span>
+                <span class="work-index">${card.num}</span>
+              </div>
+              <h3 class="edu-title">${escapeHtml(copy.title)}</h3>
+              <div class="work-title-secondary">${escapeHtml(copy.subtitle)}</div>
+              <p class="work-desc">${escapeHtml(copy.desc)}</p>
+            </div>
+            <div>
+              <div class="work-footer">
+                <div class="work-specs">${renderSpecs(copy.specs)}</div>
+                <span class="work-cta" style="flex-shrink: 0;">${escapeHtml(copy.cta)} <span class="cta-arrow" aria-hidden="true">→</span></span>
+              </div>
+            </div>
+          </a>
+        `;
+      }).join("");
+
+      const cit = EDUCATION.citation[lang];
+      citationSlot.innerHTML = `
+        <a class="citation-strip" href="${EDUCATION.citation.url}">
+          <div class="citation-left">
+            <span class="citation-kicker">${escapeHtml(cit.kicker)}</span>
+            <span class="citation-title">${escapeHtml(cit.title)}</span>
+          </div>
+          <span class="work-cta">${escapeHtml(cit.cta)} <span class="cta-arrow" aria-hidden="true">→</span></span>
+        </a>
+      `;
+    }
+
+    function applyLang(lang) {
+      currentLang = lang === "en" ? "en" : "zh";
+      const dict = I18N[currentLang];
+
+      document.documentElement.lang = dict.htmlLang;
+      document.title = dict.pageTitle;
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) metaDesc.setAttribute("content", dict.metaDesc);
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key] !== undefined) el.textContent = dict[key];
+      });
+
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.setAttribute("aria-pressed", btn.dataset.lang === currentLang ? "true" : "false");
+      });
+
+      try {
+        localStorage.setItem("jy_portal_lang", currentLang);
+      } catch (_) {}
+
+      renderWorks();
+      renderEducation();
+      renderPictureBooks();
+    }
+
+    function renderPictureBooks() {
+      const lang = currentLang;
+      const booksGrid = document.getElementById("books-grid");
+      if (!booksGrid) return;
+
+      booksGrid.innerHTML = PICTURE_BOOKS.map(book => {
+        const copy = book[lang];
+        const alt = lang === "zh" ? book.altZh : book.altEn;
+        return `
+          <a class="work-card" href="${book.url}" target="_blank" rel="noopener noreferrer">
+            <div class="work-media">
+              <img src="${book.image}" alt="${escapeHtml(alt)}" loading="lazy" />
+              <div class="work-vignette" aria-hidden="true"></div>
+            </div>
+            <div class="work-body">
+              <div>
+                <div class="work-meta-top">
+                  <span>${escapeHtml(copy.category)}</span>
+                  <span class="work-index">${book.num}</span>
+                </div>
+                <div class="work-titles">
+                  <h3 class="work-title-primary">${escapeHtml(copy.title)}</h3>
+                  <div class="work-title-secondary">${escapeHtml(copy.subtitle)}</div>
+                </div>
+                <p class="work-desc">${escapeHtml(copy.desc)}</p>
+              </div>
+              <div class="work-footer">
+                <div class="work-specs">${renderSpecs(copy.specs)}</div>
+                <span class="work-cta" style="flex-shrink: 0;">${escapeHtml(copy.cta)} <span class="cta-arrow" aria-hidden="true">→</span></span>
+              </div>
+            </div>
+          </a>
+        `;
+      }).join("");
+    }
+
+    function applyFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.setAttribute("aria-pressed", btn.dataset.filter === currentFilter ? "true" : "false");
+      });
+      renderWorks();
+    }
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyLang(btn.dataset.lang));
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyFilter(btn.dataset.filter));
+    });
+
+    applyLang(resolveInitialLang());
+
+    /* ================= SUBTLE HOVER PROFILE ================= */
+    const PROFILE_BIOS = {
+      en: {
+        label: "English",
+        text: "Jacky Man-leuk Yuen is an educator specializing in secondary- and tertiary-level biochemistry, prose, and contemporary poetry, as well as an award-winning poet working at the intersection of science and literature. Holding a PhD in Biochemistry from the Faculty of Medicine at The Chinese University of Hong Kong (CUHK), he serves as a Part-time Lecturer at CUHK’s School of Biomedical Sciences, Scientific Consultant at Ayesda Bio (UK), STEAM Director at Eureka Language Services Limited, and a seasoned iGEM mentor to international teams. Bridging international literature, molecular biology, and creative technology, he currently focuses on gamified STEM and humanities education—building games and curricula that turn complex ideas into playable experiences."
+      },
+      "zh-Hant": {
+        label: "繁體中文",
+        text: "阮文略是一名專注於中學及大專程度生物化學、散文與現代詩的教育工作者，同時亦是筆耕多年的作家，致力於科學與文學的跨界實踐。他擁有香港中文大學醫學院生物化學哲學博士學位，現任香港中文大學生物醫學學院兼職講師、英國 Ayesda Bio 科研顧問、雅理加語言培訓中心 STEAM 總監，並多年擔任多支國際 iGEM 隊伍的導師。他致力連結國際文學、分子生物學與創意科技，目前專注於遊戲化 STEM 及人文教育——開發互動遊戲及課程，將複雜概念轉化為可玩、可探索的體驗。"
+      },
+      "zh-Hans": {
+        label: "简体中文",
+        text: "阮文略是一名专注于中学及大学程度生物化学、散文与现代诗的教育工作者，同时也是作家，致力于科学与文学的跨界实践。他拥有香港中文大学医学院生物化学哲学博士学位，现任香港中文大学生物医学学院兼职讲师、英国 Ayesda Bio 科研顾问、雅理加语言培训中心 STEAM 总监，并多年担任多支国际 iGEM 队伍的导师。他致力于连接国际文学、分子生物学与创意科技，目前专注于游戏化 STEM 及人文教育——开发互动游戏及课程，将复杂概念转化为可玩、可探索的体验。"
+      },
+      fr: {
+        label: "Français",
+        text: "Jacky Man-leuk Yuen est un éducateur spécialisé dans l’enseignement secondaire et universitaire de la biochimie, de la prose et de la poésie contemporaine, ainsi qu’un poète primé travaillant à la croisée des sciences et de la littérature. Titulaire d’un doctorat en biochimie de la Faculté de médecine de l’Université chinoise de Hong Kong (CUHK), il est chargé de cours à temps partiel à l’École des sciences biomédicales de la CUHK, consultant scientifique chez Ayesda Bio (Royaume-Uni), directeur STEAM chez Eureka Language Services Limited et mentor iGEM chevronné auprès d’équipes internationales. Jetant des ponts entre la littérature internationale, la biologie moléculaire et les technologies créatives, il se consacre actuellement à la ludification de l’éducation STEM et des sciences humaines, en concevant des jeux et des programmes pédagogiques qui transforment des idées complexes en expériences ludiques."
+      },
+      de: {
+        label: "Deutsch",
+        text: "Jacky Man-leuk Yuen ist ein Pädagoge mit Schwerpunkt auf Biochemie, Prosa und zeitgenössischer Lyrik im Sekundar- und Hochschulbereich sowie ein preisgekrönter Dichter, der an der Schnittstelle von Wissenschaft und Literatur arbeitet. Er promovierte in Biochemie an der Medizinischen Fakultät der Chinese University of Hong Kong (CUHK) und ist als Teilzeitdozent an der School of Biomedical Sciences der CUHK, als wissenschaftlicher Berater bei Ayesda Bio (UK), als STEAM-Direktor bei Eureka Language Services Limited sowie als langjähriger iGEM-Mentor für internationale Teams tätig. Indem er internationale Literatur, Molekularbiologie und kreative Technologien verbindet, konzentriert er sich derzeit auf spielerische MINT- und Geisteswissenschaften-Bildung – er entwickelt Spiele und Lehrpläne, die komplexe Ideen in spielbare Erlebnisse verwandeln."
+      },
+      es: {
+        label: "Español",
+        text: "Jacky Man-leuk Yuen es un educador especializado en bioquímica, prosa y poesía contemporánea a nivel secundario y universitario, así como un poeta galardonado que trabaja en la intersección de la ciencia y la literatura. Doctor en Bioquímica por la Facultad de Medicina de la Universidad China de Hong Kong (CUHK), ejerce como profesor a tiempo parcial en la Escuela de Ciencias Biomédicas de la CUHK, consultor científico en Ayesda Bio (Reino Unido), director de STEAM en Eureka Language Services Limited y experimentado mentor de iGEM para equipos internacionales. Tendiendo puentes entre la literatura internacional, la biología molecular y la tecnología creativa, actualmente se centra en la educación gamificada en STEM y humanidades, creando juegos y planes de estudio que transforman ideas complejas en experiencias jugables."
+      },
+      ja: {
+        label: "日本語",
+        text: "阮文略（Jacky Man-leuk Yuen）は、中等・高等教育レベルの生化学、散文、現代詩を専門とする教育者であり、科学と文学の交差点で活動する受賞詩人です。香港中文大学（CUHK）医学部にて生化学の博士号を取得し、現在は香港中文大学生物医学学院の非常勤講師、英国Ayesda Bioの科学顧問、Eureka Language Services LimitedのSTEAMディレクターを務めるほか、長年にわたり国際的なiGEMチームのメンターとして指導にあたっています。国際文学、分子生物学、クリエイティブ・テクノロジーを結びつけ、現在はゲーミフィケーションを取り入れたSTEMおよび人文科学教育に注力し、複雑な概念を遊べる体験へと変えるゲームやカリキュラムを制作しています。"
+      }
+    };
+
+    (function initProfile() {
+      const wrap = document.getElementById("profile-wrap");
+      const trigger = document.getElementById("profile-trigger");
+      const langSelect = document.getElementById("profile-lang-select");
+      const langBtn = document.getElementById("profile-lang-btn");
+      const langLabel = document.getElementById("profile-lang-label");
+      const bioEl = document.getElementById("profile-bio");
+      const opts = document.querySelectorAll(".profile-lang-opt");
+
+      let closeTimer = null;
+      let fadeTimer = null;
+
+      function setProfileOpen(open) {
+        clearTimeout(closeTimer);
+        wrap.classList.toggle("is-open", open);
+        trigger.setAttribute("aria-expanded", open ? "true" : "false");
+        if (!open) setLangMenuOpen(false);
+      }
+
+      function setLangMenuOpen(open) {
+        langSelect.classList.toggle("is-open", open);
+        langBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+
+      function setProfileLang(code, animate) {
+        const entry = PROFILE_BIOS[code] || PROFILE_BIOS.en;
+        langLabel.textContent = entry.label;
+        opts.forEach(opt => {
+          opt.setAttribute("aria-selected", opt.dataset.plang === code ? "true" : "false");
+        });
+
+        clearTimeout(fadeTimer);
+        if (!animate) {
+          bioEl.textContent = entry.text;
+          bioEl.setAttribute("lang", code);
+          return;
+        }
+
+        bioEl.classList.add("is-fading");
+        fadeTimer = setTimeout(() => {
+          bioEl.textContent = entry.text;
+          bioEl.setAttribute("lang", code);
+          bioEl.classList.remove("is-fading");
+        }, 160);
+      }
+
+      wrap.addEventListener("mouseenter", () => {
+        setProfileOpen(true);
+      });
+
+      wrap.addEventListener("mouseleave", () => {
+        if (langSelect.classList.contains("is-open")) return;
+        closeTimer = setTimeout(() => setProfileOpen(false), 180);
+      });
+
+      trigger.addEventListener("click", e => {
+        e.stopPropagation();
+        setProfileOpen(!wrap.classList.contains("is-open"));
+      });
+
+      langBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        setLangMenuOpen(!langSelect.classList.contains("is-open"));
+      });
+
+      opts.forEach(opt => {
+        opt.addEventListener("click", e => {
+          e.stopPropagation();
+          setProfileLang(opt.dataset.plang, true);
+          setLangMenuOpen(false);
+        });
+      });
+
+      document.addEventListener("click", e => {
+        if (!wrap.contains(e.target)) {
+          setProfileOpen(false);
+        } else if (!langSelect.contains(e.target)) {
+          setLangMenuOpen(false);
         }
       });
-    }
 
-    function setLang(mode, btnEl) {
-      document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
-      if (btnEl) btnEl.classList.add('active');
-      document.body.classList.remove('lang-zh', 'lang-en');
-      if (mode === 'zh') document.body.classList.add('lang-zh');
-      if (mode === 'en') document.body.classList.add('lang-en');
-    }
-
-    // Subtle mouse-tracking spotlight glow on each card
-    document.querySelectorAll('.game-card').forEach(card => {
-      card.addEventListener('mousemove', e => {
-        const r = card.getBoundingClientRect();
-        card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-        card.style.setProperty('--my', `${e.clientY - r.top}px`);
+      document.addEventListener("keydown", e => {
+        if (e.key !== "Escape") return;
+        if (langSelect.classList.contains("is-open")) {
+          setLangMenuOpen(false);
+          langBtn.focus();
+        } else if (wrap.classList.contains("is-open")) {
+          setProfileOpen(false);
+          trigger.focus();
+        }
       });
-    });
+
+      setProfileLang("en", false);
+    })();
   </script>
 </body>
 </html>
