@@ -565,11 +565,11 @@ const UI_TEXT = {
 
 // ===================== 100-CARD REBALANCED BILINGUAL LIBRARY (21 UNIQUE MANGA ARTWORKS) =====================
 const CARD_LIBRARY = {
-    ATP: { id: 'ATP', img: 'assets/card_atp.jpg', type: 'resource', resource: 'atp', val: 1, emoji: '⚡', qty: 21,
+    ATP: { id: 'ATP', img: 'assets/card_atp.jpg', type: 'resource', resource: 'atp', val: 1, emoji: '⚡', qty: 20,
         name: { zh: 'ATP 能量', en: 'ATP Energy' }, desc: { zh: '+1 ATP 存入資源池。', en: '+1 ATP to Cell Pool.' },
         science: { zh: '三磷酸腺苷（ATP）是細胞的熱力學通用貨幣。解旋酶、驅動蛋白（Kinesin）與動力蛋白（Dynein）皆需水解 ATP（ΔG°′ ≈ -30.5 kJ/mol）驅動 DNA 複製與染色體牽引。', en: 'ATP is the thermodynamic currency of the cell. Helicases, kinesins, and dyneins hydrolyze ATP (ΔG°′ ≈ -30.5 kJ/mol) to power DNA replication and chromosome traction.' },
         style: 'border-amber-500/70 hover:border-amber-300 bg-amber-950/40 text-amber-100' },
-    CHROMATID: { id: 'CHROMATID', img: 'assets/card_chromatid.jpg', type: 'resource', resource: 'chromatid', val: 1, emoji: '🧬', qty: 6,
+    CHROMATID: { id: 'CHROMATID', img: 'assets/card_chromatid.jpg', type: 'resource', resource: 'chromatid', val: 1, emoji: '🧬', qty: 9,
         name: { zh: '雙染色單體', en: 'Chromatid Duplet' }, desc: { zh: '+1 染色單體存入資源池。', en: '+1 Chromatid to Pool.' },
         science: { zh: 'S 期半保留複製後，每條染色體由兩條基因相同的姊妹染色單體組成，在著絲粒處由黏連蛋白（Cohesin）環緊扣，直至後期被分離酶切斷。', en: 'After S-phase semiconservative replication, each chromosome consists of two identical sister chromatids held together by Cohesin rings until Anaphase.' },
         style: 'border-cyan-500/70 hover:border-cyan-300 bg-cyan-950/40 text-cyan-100' },
@@ -577,7 +577,7 @@ const CARD_LIBRARY = {
         name: { zh: '微管紡錘絲', en: 'Spindle Fibers' }, desc: { zh: '+1 紡錘絲存入資源池。', en: '+1 Spindle to Pool.' },
         science: { zh: '由 α/β-微管蛋白二聚體聚合而成的動態纜線，自中心體（MTOC）放射而出，附著於染色體動粒（Kinetochore）以建立雙極張力。', en: 'Dynamic microtubules polymerized from α/β-tubulin dimers radiating from centrosomes (MTOCs) to grip kinetochores and generate bipolar tension.' },
         style: 'border-emerald-500/70 hover:border-emerald-300 bg-emerald-950/40 text-emerald-100' },
-    INTERPHASE: { id: 'INTERPHASE', img: 'assets/card_interphase.jpg', type: 'phase', phase: 'Interphase', cost: { atp: 1 }, emoji: '⚪', qty: 9,
+    INTERPHASE: { id: 'INTERPHASE', img: 'assets/card_interphase.jpg', type: 'phase', phase: 'Interphase', cost: { atp: 1 }, emoji: '⚪', qty: 7,
         name: { zh: '間期 (S期)', en: 'Interphase (S)' }, desc: { zh: '啟動週期，抉擇有絲/減數。', en: 'Start cycle. Pick track.' },
         science: { zh: '合成期（S-Phase）中，解旋酶與 DNA 聚合酶複製約 30 億對鹼基對，使 DNA 含量由 2C 倍增至 4C（染色體數維持 2n）。', en: 'During Synthesis (S) phase, helicases and DNA polymerases duplicate ~3 billion bp, doubling DNA content from 2C to 4C while ploidy stays 2n.' },
         style: 'border-violet-500/75 hover:border-violet-300 bg-violet-950/45 text-violet-100' },
@@ -605,12 +605,12 @@ const CARD_LIBRARY = {
         name: { zh: '減數中期 I', en: 'Metaphase I' }, desc: { zh: '同源四分體成對排上赤道。', en: 'Tetrads align at plate.' },
         science: { zh: '23 對同源四分體獨立隨機排列於赤道板兩側，單靠獨立分配律即可產生 2^23（超過 838 萬種）配子組合。', en: 'Independent assortment of 23 homologous tetrads along the equator generates 2^23 (>8.38 million) gamete combinations.' },
         style: 'border-teal-500/70 hover:border-teal-300 bg-teal-950/40 text-teal-100' },
-    ANAPHASE_I: { id: 'ANAPHASE_I', img: 'assets/card_anaphase_i.jpg', type: 'phase', track: 'meiosis', phase: 'Anaphase I', cost: { atp: 2, spindle: 1 }, emoji: '🔵', qty: 3,
+    ANAPHASE_I: { id: 'ANAPHASE_I', img: 'assets/card_anaphase_i.jpg', type: 'phase', track: 'meiosis', phase: 'Anaphase I', cost: { atp: 1, spindle: 1 }, emoji: '🔵', qty: 3,
         name: { zh: '減數後期 I', en: 'Anaphase I' }, desc: { zh: '同源分離（2n→1n 減半）。', en: 'Homologs split (2n→1n).' },
         science: { zh: '臂部黏連蛋白被切斷使同源染色體分離，但著絲粒受守護蛋白（Shugoshin）保護，姊妹單體仍相連。', en: 'Arm cohesin is cleaved to separate homologs while Shugoshin protects centromeric cohesin, halving ploidy 2n→1n.' },
         style: 'border-pink-500/70 hover:border-pink-300 bg-pink-950/40 text-pink-100' },
     TELOPHASE_I: { id: 'TELOPHASE_I', img: 'assets/card_telophase_i.jpg', type: 'phase', track: 'meiosis', phase: 'Telophase I', cost: { atp: 1 }, emoji: '🟣', qty: 3,
-        name: { zh: '減數末期 I', en: 'Telophase I' }, desc: { zh: '完成第一次減數 (1n/2C)。', en: 'First division done (1n/2C).' },
+        name: { zh: '減數末期 I', en: 'Telophase I' }, desc: { zh: '完成第一次減數 (1n/2C) 並獲 +1 ATP。', en: '1st division done +1 ATP!' },
         science: { zh: '形成兩個單倍體次級生殖細胞（1n/2C）。兩次分裂之間的間裂期（Interkinesis）絕不進行 DNA 複製！', en: 'Forms two haploid secondary cells (1n/2C). Crucially, NO DNA replication occurs during interkinesis.' },
         style: 'border-purple-500/70 hover:border-purple-300 bg-purple-950/40 text-purple-100' },
     PROPHASE_II: { id: 'PROPHASE_II', img: 'assets/card_prophase_ii.jpg', type: 'phase', track: 'meiosis', phase: 'Prophase II', cost: { atp: 1 }, emoji: '🟡', qty: 3,
@@ -621,7 +621,7 @@ const CARD_LIBRARY = {
         name: { zh: '減數中期 II', en: 'Metaphase II' }, desc: { zh: '單倍體染色體獨立排列。', en: 'Haploids align singly.' },
         science: { zh: '兩細胞內單倍體染色體排上赤道板；因前期 I 互換，此時兩條姊妹染色單體基因序列已不再相同。', en: 'Individual haploid chromosomes align in both cells; due to Prophase I crossing over, sister chromatids are genetically distinct.' },
         style: 'border-teal-400/70 hover:border-teal-300 bg-teal-950/45 text-teal-200' },
-    ANAPHASE_II: { id: 'ANAPHASE_II', img: 'assets/card_anaphase_ii.jpg', type: 'phase', track: 'meiosis', phase: 'Anaphase II', cost: { atp: 2, spindle: 1 }, emoji: '🔵', qty: 3,
+    ANAPHASE_II: { id: 'ANAPHASE_II', img: 'assets/card_anaphase_ii.jpg', type: 'phase', track: 'meiosis', phase: 'Anaphase II', cost: { atp: 1, spindle: 1 }, emoji: '🔵', qty: 3,
         name: { zh: '減數後期 II', en: 'Anaphase II' }, desc: { zh: '著絲粒分裂，單體拉向四極。', en: 'Centromeres split to 4 poles.' },
         science: { zh: '著絲粒黏連蛋白最終被分離酶切斷，重組後的姊妹染色單體徹底分離移向四個細胞極點。', en: 'Centromeric cohesin is cleaved by Separase, separating recombinant sister chromatids toward four poles.' },
         style: 'border-pink-400/70 hover:border-pink-300 bg-pink-950/45 text-pink-200' },
@@ -1135,7 +1135,7 @@ function getCellSVG(p) {
 function startTurn() {
     if (state.gameOver) return;
     // Trigger Environmental Catastrophe every 3 cycles at start of Player 0's turn!
-    if (state.turnIndex === 0 && state.cycleCount > 1 && state.cycleCount % 3 === 0 && !state._stormDoneForCycle) {
+    if (state.turnIndex === 0 && state.cycleCount > 1 && state.cycleCount % 3 === 0 && state._stormDoneForCycle !== state.cycleCount) {
         state._stormDoneForCycle = state.cycleCount;
         triggerEnvironmentalCatastrophe();
         return;
@@ -1368,11 +1368,14 @@ function updateUI() {
         viewingP.hand.forEach((card, hIdx) => {
             const chk = getCardPlayability(card, viewingP);
             const playable = state.cycleMode ? true : chk.ok;
+            const isDead = !state.cycleMode && !playable && chk.shortTag && (chk.shortTag.includes('♻️') || chk.shortTag.includes('🔀'));
             const stateCls = state.cycleMode
                 ? 'border-amber-400 ring-1 ring-amber-400/60 cursor-pointer bg-amber-950/50'
-                : (playable ? `${card.style} opacity-100 cursor-pointer` : `${card.style} opacity-60 grayscale-[30%] cursor-pointer`);
+                : (playable ? `${card.style} opacity-100 ring-1 ring-emerald-400/60 cursor-pointer` : `${card.style} opacity-60 grayscale-[30%] cursor-pointer`);
             const reasonBadge = (!state.cycleMode && !playable && chk.shortTag)
-                ? `<span class="bg-rose-950/95 border border-rose-400/80 text-rose-200 rounded px-1 py-0.5 text-[7.5px] font-black truncate max-w-[115px]">${chk.shortTag}</span>`
+                ? (isDead
+                    ? `<button onclick="event.stopPropagation(); if(state.actionsLeft>0){executeCycleDiscard(${hIdx});}else{showReasonToast(currentLang==='zh'?'⏳ 行動點已用完！':'⏳ 0 AP left!');}" class="bg-amber-950/95 hover:bg-amber-800 border border-amber-400/90 text-amber-200 rounded px-1.5 py-0.5 text-[7.5px] font-black truncate max-w-[125px] cursor-pointer" title="Quick Recycle (+1 Card & +1 ATP)">${chk.shortTag}</button>`
+                    : `<span class="bg-rose-950/95 border border-rose-400/80 text-rose-200 rounded px-1 py-0.5 text-[7.5px] font-black truncate max-w-[115px]">${chk.shortTag}</span>`)
                 : '';
             handEl.insertAdjacentHTML('beforeend', `
                 <div onclick="handleHandCardClick(${hIdx})" class="manga-card rounded-lg p-1.5 flex items-center gap-2 ${stateCls}">
@@ -1608,6 +1611,11 @@ function executeCardPlay(handIndex) {
         playSound('play_phase');
         player.hand.splice(handIndex, 1); state.discard.push(card);
         if (card.id === 'PROPHASE_I') triggerCrossingOver(player.idx);
+        else if (card.id === 'TELOPHASE_I') {
+            player.resources.atp += 1;
+            logMessage(currentLang === 'zh' ? '🔋 間裂期能量回饋：+1 ⚡ATP！' : '🔋 Interkinesis surge: +1 ⚡ATP!', 'text-amber-300 font-bold');
+            triggerCutIn(card.img, `${player.track.toUpperCase()} • ${getPloidyBadge(player.phaseIndex, player.track, false)}`, card.name[currentLang], card.desc[currentLang]);
+        }
         else triggerCutIn(card.img, `${player.track.toUpperCase()} • ${getPloidyBadge(player.phaseIndex, player.track, false)}`, card.name[currentLang], card.desc[currentLang]);
         if (!checkWinCondition(player.idx)) chargeMPF(player);
     } else if (card.type === 'action') {
