@@ -186,6 +186,72 @@
       animation: bannerPop 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
+    /* Language Mode Toggles */
+    body.lang-zh .en-only { display: none !important; }
+    body.lang-en .zh-only { display: none !important; }
+
+    /* Compact Card Corner Stat Pips (eliminates repetitive modal checking) */
+    .card-pips-top {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      right: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 5;
+      gap: 2px;
+    }
+    .card-pips-bot {
+      position: absolute;
+      bottom: 4px;
+      left: 4px;
+      right: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 5;
+      gap: 2px;
+    }
+    .pip-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5px;
+      font-weight: 800;
+      padding: 1.5px 5px;
+      border-radius: 5px;
+      background: rgba(2, 6, 23, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f8fafc;
+      line-height: 1.25;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+      letter-spacing: 0.2px;
+    }
+    .pip-prok { border-color: rgba(251, 191, 36, 0.7); color: #fde68a; }
+    .pip-euk  { border-color: rgba(232, 121, 249, 0.75); color: #f5d0fe; }
+    .pip-site { border-color: rgba(56, 189, 248, 0.65); color: #7dd3fc; }
+    .pip-pts  { border-color: rgba(52, 211, 153, 0.7); color: #6ee7b7; }
+    .pip-shield { border-color: rgba(192, 132, 252, 0.8); color: #e9d5ff; background: rgba(59, 7, 100, 0.9); }
+
+    body.hide-pips .card-pips-top,
+    body.hide-pips .card-pips-bot { display: none !important; }
+
+    /* Styled Scientist Monogram Emblem */
+    .sci-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: 0.5px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 4px 12px rgba(0,0,0,0.45);
+      border: 1px solid rgba(255,255,255,0.22);
+      flex-shrink: 0;
+    }
+
     /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
@@ -350,17 +416,27 @@
 
       <!-- Studio Home Link -->
       <a href="../" class="bg-slate-900 hover:bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-xl font-bold flex items-center gap-1.5 text-slate-300 transition-colors" title="返回 Jacky Yuen 遊戲館 / Back to Game Studio">
-        <i class="fa-solid fa-house text-amber-400"></i> <span class="hidden lg:inline">主頁/Hub</span>
+        <i class="fa-solid fa-house text-amber-400"></i> <span class="hidden lg:inline">主頁</span>
       </a>
 
+      <!-- AI Speed Switch -->
+      <button onclick="cycleSpeed()" id="btn-speed-toggle" class="bg-slate-900 hover:bg-slate-800 border border-amber-500/35 px-2.5 py-1.5 rounded-xl font-mono font-bold flex items-center gap-1 text-amber-300 transition-colors" title="AI 回合速度 / AI Speed">
+        <i class="fa-solid fa-gauge-high"></i> <span id="speed-label">2×</span>
+      </button>
+
+      <!-- Language Mode Switch -->
+      <button onclick="cycleLang()" id="btn-lang-toggle" class="bg-slate-900 hover:bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-xl font-bold flex items-center gap-1 text-slate-200 transition-colors" title="切換語言 / Switch Language">
+        <i class="fa-solid fa-globe text-cyan-400"></i> <span id="lang-label">雙語</span>
+      </button>
+
       <!-- Mentor Toggle -->
-      <button onclick="toggleMentorMode()" id="btn-mentor-toggle" class="bg-slate-900 hover:bg-slate-800 border border-cyan-500/40 px-2.5 py-1.5 rounded-xl font-bold flex items-center gap-1.5 text-cyan-300 transition-colors" title="開啟/關閉實驗導師相容性提示 / Toggle Lab Mentor">
-        <i class="fa-solid fa-graduation-cap"></i> <span class="hidden md:inline">導師/Mentor:ON</span>
+      <button onclick="toggleMentorMode()" id="btn-mentor-toggle" class="bg-slate-900 hover:bg-slate-800 border border-cyan-500/40 px-2.5 py-1.5 rounded-xl font-bold flex items-center gap-1.5 text-cyan-300 transition-colors" title="開啟/關閉實驗導師相容性提示與角標 / Toggle Lab Mentor & Card Pips">
+        <i class="fa-solid fa-graduation-cap"></i> <span class="hidden md:inline">導師:ON</span>
       </button>
 
       <!-- Bio-Wiki -->
       <button onclick="toggleWiki()" class="bg-slate-900 hover:bg-slate-800 border border-emerald-500/30 px-2.5 py-1.5 rounded-xl font-bold flex items-center gap-1.5 text-emerald-300 transition-colors">
-        <i class="fa-solid fa-book-open"></i> <span class="hidden sm:inline">圖鑑/Wiki</span>
+        <i class="fa-solid fa-book-open"></i> <span class="hidden sm:inline">圖鑑</span>
       </button>
 
       <!-- Scoreboard -->
@@ -370,7 +446,7 @@
 
       <!-- Rules -->
       <button onclick="toggleGuide()" class="bg-slate-900 hover:bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-xl font-bold flex items-center gap-1.5 text-slate-200 transition-colors">
-        <i class="fa-solid fa-circle-question text-cyan-400"></i> <span class="hidden sm:inline">規則/Rules</span>
+        <i class="fa-solid fa-circle-question text-cyan-400"></i> <span class="hidden sm:inline">規則</span>
       </button>
 
       <!-- Sound Toggle -->
@@ -413,13 +489,13 @@
 
       <!-- TOP STRIP: Live Circular Plasmid SVG Visualizer + Action HUD + Verify CTA -->
       <div class="glass-panel rounded-2xl p-3.5 md:p-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-        <!-- Live Circular Plasmid Visualizer -->
+        <!-- Live Circular Plasmid Visualizer (Upgraded 112px) -->
         <div class="md:col-span-4 flex items-center gap-3.5">
-          <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
-            <svg id="plasmid-svg" viewBox="0 0 120 120" class="w-full h-full overflow-visible">
+          <div class="relative w-28 h-28 shrink-0 flex items-center justify-center">
+            <svg id="plasmid-svg" viewBox="0 0 128 128" class="w-full h-full overflow-visible">
               <defs>
                 <filter id="glowCyan" x="-30%" y="-30%" width="160%" height="160%">
-                  <feGaussianBlur stdDeviation="2.5" result="blur" />
+                  <feGaussianBlur stdDeviation="2.6" result="blur" />
                   <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
                 </filter>
                 <linearGradient id="holoRing" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -429,39 +505,42 @@
                 </linearGradient>
               </defs>
               <!-- Base guide track -->
-              <circle cx="60" cy="60" r="44" fill="none" stroke="#1e293b" stroke-width="7" stroke-dasharray="4 4" />
+              <circle cx="64" cy="64" r="46" fill="none" stroke="#1e293b" stroke-width="7.5" stroke-dasharray="4 4" />
               <!-- Dynamic segments injected by JS -->
               <g id="plasmid-svg-layers"></g>
               <!-- Center telemetry -->
-              <text id="plasmid-svg-center-top" x="60" y="56" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="800">0 / 5</text>
-              <text id="plasmid-svg-center-sub" x="60" y="69" text-anchor="middle" fill="#64748b" font-size="7.5" font-weight="700">EMPTY</text>
+              <text id="plasmid-svg-center-top" x="64" y="59" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="900">0 / 5</text>
+              <text id="plasmid-svg-center-sub" x="64" y="72" text-anchor="middle" fill="#64748b" font-size="8" font-weight="700">EMPTY</text>
+              <text id="plasmid-svg-center-seq" x="64" y="83" text-anchor="middle" fill="#c084fc" font-size="6.5" font-weight="700" font-family="JetBrains Mono"></text>
             </svg>
           </div>
           <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <div class="flex items-center gap-2">
+              <span id="human-scientist-badge" class="sci-badge w-7 h-7 text-[11px] bg-gradient-to-br from-fuchsia-500 to-purple-600">JD</span>
               <span id="human-scientist-name" class="font-extrabold text-sm text-white truncate">Scientist</span>
             </div>
             <div id="plasmid-telemetry" class="text-[11px] text-slate-400 mt-1 space-y-0.5">
-              <div>容量 / Cap：<span id="tel-capacity" class="mono text-cyan-300 font-bold">--</span></div>
-              <div>宿主 / Host：<span id="tel-host" class="font-bold text-slate-300">未鎖定 / Open</span></div>
-              <div>預估 / Est.：<span id="tel-score" class="mono text-amber-300 font-bold">0 pts</span></div>
+              <div><span class="zh-only">容量</span><span class="en-only">Cap</span>：<span id="tel-capacity" class="mono text-cyan-300 font-bold">--</span></div>
+              <div><span class="zh-only">宿主</span><span class="en-only">Host</span>：<span id="tel-host" class="font-bold text-slate-300">未鎖定</span></div>
+              <div><span class="zh-only">預估</span><span class="en-only">Est.</span>：<span id="tel-score" class="mono text-amber-300 font-bold">0 pts</span></div>
             </div>
           </div>
         </div>
 
-        <!-- Center: Turn Action Budget Pills -->
-        <div class="md:col-span-5 flex flex-col justify-center gap-2 border-y md:border-y-0 md:border-x border-slate-800/80 py-2.5 md:py-0 md:px-4">
+        <!-- Center: Turn Action Budget Pills + Scientist Passive + Mulligan -->
+        <div class="md:col-span-5 flex flex-col justify-center gap-1.5 border-y md:border-y-0 md:border-x border-slate-800/80 py-2.5 md:py-0 md:px-4">
           <div class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider flex items-center justify-between">
-            <span>本回合可用行動 / Turn Actions</span>
+            <span><span class="zh-only">本回合行動</span><span class="en-only">TURN ACTIONS</span></span>
             <span id="player-bench-status" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">待機中</span>
           </div>
-          <div id="action-badges-container" class="flex flex-wrap gap-2">
-            <!-- Dynamically populated for Dual-Action or Single-Action -->
+          <div id="action-badges-container" class="flex flex-wrap gap-1.5"></div>
+          <div id="scientist-passive-bar" class="text-[10.5px] bg-cyan-950/35 border border-cyan-500/25 rounded-lg px-2.5 py-1 text-cyan-200 flex items-center justify-between gap-2"></div>
+          <div id="mulligan-bar" class="hidden">
+            <button onclick="useMulligan()" class="w-full py-1 px-2.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-[10.5px] font-bold transition-colors">
+              <i class="fa-solid fa-rotate mr-1"></i> 起手無載體！免費重抽 1 次 / Free Mulligan (1×)
+            </button>
           </div>
-          <p id="mentor-tip-line" class="text-[11px] text-cyan-300/90 leading-snug">
-            <i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i> 點擊手牌檢視原理並裝配或攻擊 / Click any card to inspect, build, or attack!
-          </p>
+          <p id="mentor-tip-line" class="text-[10.5px] text-slate-400 leading-snug hidden"></p>
         </div>
 
         <!-- Right: Verify & End Turn Controls -->
@@ -678,11 +757,26 @@
         <div id="assay-conflict-buttons" class="flex flex-wrap gap-2"></div>
       </div>
 
-      <div id="assay-footer-actions" class="text-center hidden">
+      <div id="assay-footer-actions" class="text-center hidden flex justify-center gap-3">
         <button id="assay-continue-btn" class="bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 text-slate-950 font-black px-8 py-3 rounded-xl text-sm shadow-lg transition-all">
           繼續下一輪 / Next Round
         </button>
       </div>
+      <div id="assay-skip-wrap" class="text-center mt-2">
+        <button onclick="skipAssayAnimation()" class="text-[11px] text-slate-400 hover:text-cyan-300 underline transition-colors">
+          略過動畫立即看結果 / Skip Animation
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scientist Passive Utility Modal (Franklin Peek / Crick Discard Swap) -->
+  <div id="passive-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-[58] hidden p-4">
+    <div class="glass-panel border border-cyan-500/40 rounded-3xl p-5 max-w-md w-full text-center shadow-2xl space-y-3">
+      <h3 id="passive-modal-title" class="text-base font-black text-cyan-300"></h3>
+      <p id="passive-modal-desc" class="text-xs text-slate-300"></p>
+      <div id="passive-modal-body" class="flex flex-wrap justify-center gap-3 py-1"></div>
+      <div id="passive-modal-actions" class="flex justify-center gap-2"></div>
     </div>
   </div>
 
