@@ -1291,16 +1291,22 @@ function openWalkTown(stIdx) {
   AudioSys.sfx('whistle');
   Walk.active = true; Walk.kind = 'town'; Walk.stIdx = idx; Walk.px = 7; Walk.py = 9;
   Walk.entities = [
-    { type: 'door', id: 'tavern', x: 3, y: 3, icon: '🍺', name: '聚賢酒館', portrait: 'p_heinrich',
-      desc: '與車組夥伴及旅人暢飲，可招募同伴加入車隊或打聽礦脈情報！' },
+    { type: 'door', id: 'tavern', x: 3, y: 3, icon: '🍽️', name: '餐館・聚賢酒館', portrait: 'p_heinrich',
+      desc: '熱氣騰騰的站前餐館兼酒館！可點選各地特色料理回復列車耐久，並設宴招募夥伴！' },
     { type: 'door', id: 'market', x: 7, y: 3, icon: '⚖️', name: '物資商會', portrait: 'p_npc_amadou',
       desc: '購買煤炭、精鐵與古木，並進行跨城特產低買高賣賺取國庫資金！' },
     { type: 'door', id: 'yard', x: 12, y: 3, icon: '⚒️', name: '機關車廠', portrait: 'p_fio',
       desc: '修復列車、升級卡諾鍋爐，並實際加掛【稜鏡車廂 / 迫擊砲車廂 / 茶室車廂】！' },
-    { type: 'door', id: 'council', x: 12, y: 8, icon: '🏛️', name: '哲學議事廳 & 市政', portrait: st.npcPortrait,
+    { type: 'door', id: 'council', x: 12, y: 7, icon: '🏛️', name: '哲學議事廳 & 市政', portrait: st.npcPortrait,
       desc: '處理本城專屬自然哲學倫理抉擇（直接影響稅收、外交與三大真結局），並轉型城市專精！' },
+    { type: 'plaza', id: 'plaza', x: 7, y: 6, icon: '💎', name: '站前廣場・星軌噴泉', portrait: 'p_noa',
+      desc: '城鎮中心的站前廣場紀念碑！投幣校準光學稜鏡可獲得靈感、魔晶或煤炭祝福。' },
+    { type: 'station', id: 'station', x: 7, y: 10, icon: '🚂', name: '皇家火車站月台', portrait: 'p_fio',
+      desc: '停靠於月台的艾瑟利亞皇家魔導列車！可隨時鳴笛整隊，或啟程返回大陸鐵道網。' },
+    { type: 'chest', id: 'luggage_' + idx, x: 13, y: 10, opened: !!(st._luggageOpened), icon: '🧳', name: '月台遺失行李箱', portrait: 'p_selena',
+      desc: '月台角落被遺忘的黃銅行李箱！打開看看裡面有什麼旅途補給。' },
     { type: 'npc', id: 'selena_npc', x: 4, y: 7, sprite: 's_selena', portrait: 'p_selena', name: '領航員・賽琳娜',
-      desc: '「站長，在商會買完煤炭後，別忘了到機關車廠把光學稜鏡車廂掛上火車喔！」' }
+      desc: '「站長，去站前廣場的稜鏡噴泉許個願，再到餐館喝碗熱湯出發吧！」' }
   ];
   document.getElementById('walkTag').textContent = `16×12 手繪城鎮漫步 · ${BIOMES[st.biome].label}`;
   document.getElementById('walkTitle').textContent = `${st.name} (Lv.${st.level} · ${CITY_SPECS[st.spec].name})`;
@@ -1356,10 +1362,30 @@ function checkWalkNear() {
       subEl.textContent = `座標 (${Walk.px}, ${Walk.py}) — 走到金色建築大門前互動`;
       spEl.textContent = '可走近上方【🍺酒館】【⚖️物資商會】【⚒️機關車廠】或右下方【🏛️哲學議事廳】！';
     } else if (near.id === 'tavern') {
-      nameEl.textContent = '🍺 聚賢酒館'; subEl.textContent = '招募夥伴與打聽情報'; spEl.textContent = near.desc;
+      const dishMap = {
+        plains: { n: '翡翠草本濃湯', p: 18, eff: '列車耐久 +30%' },
+        woods: { n: '銀月菌菇燉飯', p: 20, eff: '魔導晶石 +18' },
+        volcano: { n: '鐵爐炭烤燉肉', p: 22, eff: '煤炭 +30、耐久 +20%' },
+        snow: { n: '極地熱紅酒燉菜', p: 24, eff: '煤炭 +40、耐久 +25%' },
+        citadel: { n: '星穹黃金饗宴', p: 28, eff: '全滿回復 +15 魔晶' }
+      };
+      const dish = dishMap[st.biome] || dishMap.plains;
+      nameEl.textContent = '🍽️ 站前餐館・聚賢酒館'; subEl.textContent = '特色料理・招募夥伴・情報打聽'; spEl.textContent = near.desc;
       actEl.innerHTML = `
-        <button class="btn-gold" id="waRecruit" type="button">🤝 設宴招募夥伴 (-40G｜強化車隊)</button>
-        <button class="btn-dark" id="waRumor" type="button">🗺️ 購買礦脈情報 (-20G｜立即獲得 +15 煤炭 +5 精鐵)</button>`;
+        <button class="btn-gold" id="waDish" type="button">🍲 點餐：${dish.n} (-${dish.p}G｜${dish.eff})</button>
+        <button class="btn-dark" id="waRecruit" type="button">🤝 設宴招募夥伴 (-40G｜強化車隊)</button>
+        <button class="btn-dark" id="waRumor" type="button">🗺️ 購買礦脈情報 (-20G｜+15 煤炭 +5 精鐵)</button>`;
+      document.getElementById('waDish').onclick = () => {
+        if (State.gold < dish.p) { showToast(`金幣不足 ${dish.p}G！`); return; }
+        State.gold -= dish.p;
+        if (st.biome === 'woods') State.mana += 18;
+        else if (st.biome === 'volcano') { State.coal += 30; State.trainHp = Math.min(100, State.trainHp + 20); }
+        else if (st.biome === 'snow') { State.coal += 40; State.trainHp = Math.min(100, State.trainHp + 25); }
+        else if (st.biome === 'citadel') { State.trainHp = 100; State.mana += 15; }
+        else State.trainHp = Math.min(100, State.trainHp + 30);
+        AudioSys.sfx('win'); updateHud();
+        showToast(`🍽️ 享用【${dish.n}】！${dish.eff}`);
+      };
       document.getElementById('waRecruit').onclick = () => {
         if (State.gold < 40) { showToast('金幣不足 40G！'); return; }
         State.gold -= 40;
@@ -1374,6 +1400,44 @@ function checkWalkNear() {
         State.gold -= 20; State.coal += 15; State.iron += 5; AudioSys.sfx('track'); updateHud();
         showToast('🗺️ 依據情報尋獲補給：+15 煤炭、+5 精鐵！');
       };
+    } else if (near.id === 'plaza') {
+      nameEl.textContent = '💎 站前廣場・星軌噴泉'; subEl.textContent = '互動機關 Gimmick — 光學稜鏡校準'; spEl.textContent = near.desc;
+      actEl.innerHTML = `<button class="btn-gold" id="waWish" type="button">✨ 投幣祈願／校準稜鏡 (-10G｜隨機魔晶・煤炭或哲學靈感)</button>`;
+      document.getElementById('waWish').onclick = () => {
+        if (State.gold < 10) { showToast('金幣不足 10G！'); return; }
+        State.gold -= 10;
+        const r = Math.random();
+        AudioSys.sfx('prism');
+        if (r < 0.34) { State.mana += 18; showToast('💎 稜鏡折射出星光！獲得 +18 魔導晶石！'); }
+        else if (r < 0.67) { State.coal += 22; showToast('🔥 廣場蒸氣井湧動！獲得 +22 煤炭補給！'); }
+        else { State.affinity.emp += 10; showToast('🔭 觀察廣場日晷獲得啟發！經驗論傾向 +10！'); }
+        updateHud();
+      };
+    } else if (near.id === 'station') {
+      nameEl.textContent = '🚂 皇家火車站月台'; subEl.textContent = '起訖月台 — 登車啟程'; spEl.textContent = near.desc;
+      actEl.innerHTML = `
+        <button class="btn-gold" id="waBoard" type="button">🚂 拉響汽笛返回大陸鐵道網</button>
+        <button class="btn-dark" id="waWhistle" type="button">🔔 測試蒸汽汽笛 (免費小彩蛋)</button>`;
+      document.getElementById('waBoard').onclick = () => {
+        Walk.active = false;
+        document.getElementById('walkModal').classList.remove('open');
+        AudioSys.sfx('whistle');
+      };
+      document.getElementById('waWhistle').onclick = () => {
+        AudioSys.sfx('whistle');
+        showToast('🚂 嗚——！清脆的汽笛迴盪在站前廣場上空！');
+      };
+    } else if (near.type === 'chest') {
+      nameEl.textContent = '🧳 月台遺失行李箱'; subEl.textContent = near.opened ? '已領取完畢' : '可開啟的隱藏補給'; spEl.textContent = near.desc;
+      if (!near.opened) {
+        actEl.innerHTML = `<button class="btn-gold" id="waOpenLuggage" type="button">🔓 打開遺失行李箱（獲得隨機旅途補給！）</button>`;
+        document.getElementById('waOpenLuggage').onclick = () => {
+          near.opened = true; st._luggageOpened = true;
+          State.gold += 45; State.iron += 8; State.coal += 15;
+          AudioSys.sfx('win'); updateHud(); checkWalkNear(); renderWalkCanvas();
+          showToast('🧳 在行李箱裡發現 +45G、+8 精鐵、+15 煤炭！');
+        };
+      }
     } else if (near.id === 'market') {
       nameEl.textContent = '⚖️ 物資商會'; subEl.textContent = `貨艙 ${Object.values(State.cargo).reduce((a,b)=>a+b,0)}/${State.cargoMax}t`; spEl.textContent = near.desc;
       let html = `
@@ -1531,15 +1595,70 @@ function renderWalkCanvas() {
     }
   }
 
-  // Soft decorative trees at outer town corners so town feels lush and lived-in
-  if (Walk.kind === 'town' && IMG.prop_tree_cluster && IMG.prop_tree_cluster.complete) {
-    ctx.drawImage(IMG.prop_tree_cluster, 8, 250, 72, 72);
-    ctx.drawImage(IMG.prop_tree_cluster, 430, 148, 68, 68);
+  // Station Platform Railway Track along bottom edge (y = 10..11)
+  if (Walk.kind === 'town') {
+    const ry = 10 * TS + 10;
+    ctx.fillStyle = '#3e352d'; ctx.fillRect(0, ry - 6, 512, 24);
+    ctx.fillStyle = '#5c3c24';
+    for (let rx = 8; rx < 512; rx += 18) ctx.fillRect(rx, ry - 4, 6, 20);
+    ctx.fillStyle = '#e7c278';
+    ctx.fillRect(0, ry, 512, 3);
+    ctx.fillRect(0, ry + 11, 512, 3);
+    // Warm golden edge of station platform stone
+    ctx.fillStyle = '#d4af5f'; ctx.fillRect(0, ry - 9, 512, 3);
+
+    // Park the actual hand-painted Royal Magic Train & Salon Carriage right on the platform!
+    if (IMG.car_salon && IMG.car_salon.complete) ctx.drawImage(IMG.car_salon, 68, ry - 44, 126, 62);
+    if (IMG.loco_side && IMG.loco_side.complete) ctx.drawImage(IMG.loco_side, 186, ry - 46, 138, 64);
+  }
+
+  // Lush wildflower & tree framing at town corners (pure hand-painted PNGs)
+  if (Walk.kind === 'town') {
+    if (IMG.prop_tree_cluster && IMG.prop_tree_cluster.complete) {
+      ctx.drawImage(IMG.prop_tree_cluster, 4, 210, 74, 66);
+      ctx.drawImage(IMG.prop_tree_cluster, 434, 144, 70, 62);
+    }
+    if (IMG.prop_wildflowers && IMG.prop_wildflowers.complete) {
+      ctx.drawImage(IMG.prop_wildflowers, 108, 224, 54, 38);
+      ctx.drawImage(IMG.prop_wildflowers, 336, 178, 52, 36);
+    }
   }
 
   Walk.entities.forEach(e => {
     const sx = e.x * TS, sy = e.y * TS;
-    if (e.type === 'door') {
+    if (e.type === 'plaza') {
+      // Regional hand-painted magic circle mosaic beneath the station plaza prism monument!
+      const cKey = st.biome === 'woods' ? 'circle_silvermoon_mycelium'
+        : (st.biome === 'volcano' ? 'circle_ironforge_sona'
+        : ((st.biome === 'snow' || st.biome === 'citadel') ? 'circle_astral_sami' : 'circle_meadow_optical'));
+      const cImg = IMG[cKey];
+      if (cImg && cImg.complete) {
+        ctx.save(); ctx.globalAlpha = 0.72;
+        ctx.drawImage(cImg, sx - 36, sy - 36, 104, 104);
+        ctx.restore();
+      }
+      // Warm plaza golden glow pool
+      const pg = ctx.createRadialGradient(sx + 16, sy + 16, 4, sx + 16, sy + 16, 56);
+      pg.addColorStop(0, 'rgba(247, 220, 156, 0.42)');
+      pg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = pg; ctx.fillRect(sx - 40, sy - 40, 112, 112);
+      if (IMG.prop_prism_hd && IMG.prop_prism_hd.complete) {
+        ctx.drawImage(IMG.prop_prism_hd, sx - 12, sy - 26, 56, 58);
+      }
+      const pl = '💎 站前廣場';
+      ctx.font = 'bold 10px "Noto Serif TC", sans-serif';
+      const tw = ctx.measureText(pl).width;
+      ctx.fillStyle = 'rgba(14, 19, 34, 0.85)'; ctx.fillRect(sx + 16 - tw / 2 - 5, sy + 28, tw + 10, 16);
+      ctx.strokeStyle = '#67e8f9'; ctx.lineWidth = 1; ctx.strokeRect(sx + 16 - tw / 2 - 5, sy + 28, tw + 10, 16);
+      ctx.fillStyle = '#e0f2fe'; ctx.textAlign = 'center'; ctx.fillText(pl, sx + 16, sy + 40); ctx.textAlign = 'left';
+    } else if (e.type === 'station') {
+      const sl = '🚂 月台登車';
+      ctx.font = 'bold 10px "Noto Serif TC", sans-serif';
+      const tw = ctx.measureText(sl).width;
+      ctx.fillStyle = 'rgba(14, 19, 34, 0.88)'; ctx.fillRect(sx + 16 - tw / 2 - 6, sy + 22, tw + 12, 17);
+      ctx.strokeStyle = '#e7c278'; ctx.lineWidth = 1.2; ctx.strokeRect(sx + 16 - tw / 2 - 6, sy + 22, tw + 12, 17);
+      ctx.fillStyle = '#fde68a'; ctx.textAlign = 'center'; ctx.fillText(sl, sx + 16, sy + 34); ctx.textAlign = 'left';
+    } else if (e.type === 'door') {
       const bImg = IMG['bld_' + e.id];
       const bw = 112, bh = 104;
       const bx = sx + 16 - bw / 2;
