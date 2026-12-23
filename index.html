@@ -21,6 +21,11 @@
       --ink-muted: #858076;
       --gold: #7A6342;
       --gold-bright: #5C492E;
+      --cat-science: #4E6861;
+      --cat-culture: #75585B;
+      --cat-strategy: #7A6342;
+      --cat-edu: #4C6273;
+      --cat-book: #8A5D4B;
       --rule: rgba(18, 18, 16, 0.08);
       --rule-strong: rgba(18, 18, 16, 0.16);
       --rule-gold: rgba(122, 99, 66, 0.42);
@@ -722,28 +727,47 @@
       }
     }
 
-    .books-grid .work-desc {
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
     .work-card {
+      --card-accent: var(--gold);
+      position: relative;
       display: flex;
       flex-direction: column;
       background: var(--surface);
       border: 1px solid var(--rule);
+      border-top: 2px solid color-mix(in srgb, var(--card-accent) 42%, transparent);
       box-shadow: var(--shadow-card);
       transition: border-color 0.45s var(--ease-editorial), background-color 0.45s var(--ease-editorial), box-shadow 0.45s var(--ease-editorial), transform 0.45s var(--ease-editorial);
       overflow: hidden;
     }
 
-    .work-card:hover {
-      border-color: var(--rule-gold);
+    .work-card[data-category="science"] { --card-accent: var(--cat-science); }
+    .work-card[data-category="culture"] { --card-accent: var(--cat-culture); }
+    .work-card[data-category="strategy"] { --card-accent: var(--cat-strategy); }
+    .work-card[data-category="book"] { --card-accent: var(--cat-book); }
+    .edu-card { --card-accent: var(--cat-edu); border-top: 2px solid color-mix(in srgb, var(--cat-edu) 42%, transparent); }
+
+    .work-card:hover,
+    .edu-card:hover {
+      border-color: color-mix(in srgb, var(--card-accent) 52%, transparent);
+      border-top-color: var(--card-accent);
       background: var(--surface-hover);
       box-shadow: var(--shadow-hover);
       transform: translateY(-2px);
+    }
+
+    .work-card .work-meta-top,
+    .edu-card .work-meta-top {
+      color: var(--card-accent);
+    }
+
+    .work-card .work-cta,
+    .edu-card .work-cta {
+      color: var(--card-accent);
+    }
+
+    .work-card .spec-dot,
+    .edu-card .spec-dot {
+      color: var(--card-accent);
     }
 
     .work-card.is-hidden {
@@ -877,6 +901,34 @@
       font-size: 13.5px;
       line-height: 1.72;
       color: var(--ink-secondary);
+    }
+
+    .work-points {
+      list-style: none;
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      line-height: 1.62;
+      color: var(--ink-secondary);
+    }
+
+    .work-points li {
+      position: relative;
+      padding-left: 13px;
+    }
+
+    .work-points li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.62em;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--card-accent, var(--gold));
+      opacity: 0.72;
     }
 
     .work-specs {
@@ -2050,6 +2102,19 @@
         .join("");
     }
 
+    function renderDescPoints(desc) {
+      const raw = String(desc || "").trim();
+      if (!raw) return "";
+      const parts = raw
+        .split(/(?<=[。！？])\s*|(?<=\.)\s+(?=[A-Z0-9])/u)
+        .map(s => s.trim())
+        .filter(Boolean);
+      if (parts.length <= 1) {
+        return `<p class="work-desc">${escapeHtml(raw)}</p>`;
+      }
+      return `<ul class="work-points">${parts.map(p => `<li>${escapeHtml(p)}</li>`).join("")}</ul>`;
+    }
+
     function renderWorks() {
       const grid = document.getElementById("works-grid");
       const lang = currentLang;
@@ -2080,7 +2145,7 @@
                   <h3 class="work-title-primary">${escapeHtml(copy.title)}</h3>
                   <div class="work-title-secondary">${escapeHtml(copy.subtitle)}</div>
                 </div>
-                <p class="work-desc">${escapeHtml(copy.desc)}</p>
+                ${renderDescPoints(copy.desc)}
               </div>
               <div class="work-footer">
                 <div class="work-specs">${renderSpecs(copy.specs)}</div>
@@ -2108,7 +2173,7 @@
               </div>
               <h3 class="edu-title">${escapeHtml(copy.title)}</h3>
               <div class="work-title-secondary">${escapeHtml(copy.subtitle)}</div>
-              <p class="work-desc">${escapeHtml(copy.desc)}</p>
+              ${renderDescPoints(copy.desc)}
             </div>
             <div>
               <div class="work-footer">
@@ -2168,7 +2233,7 @@
         const copy = book[lang];
         const alt = lang === "zh" ? book.altZh : book.altEn;
         return `
-          <a class="work-card" href="${book.url}" target="_blank" rel="noopener noreferrer">
+          <a class="work-card" data-category="book" href="${book.url}" target="_blank" rel="noopener noreferrer">
             <div class="work-media">
               <img src="${book.image}" alt="${escapeHtml(alt)}" loading="lazy" />
               <div class="work-vignette" aria-hidden="true"></div>
@@ -2183,7 +2248,7 @@
                   <h3 class="work-title-primary">${escapeHtml(copy.title)}</h3>
                   <div class="work-title-secondary">${escapeHtml(copy.subtitle)}</div>
                 </div>
-                <p class="work-desc">${escapeHtml(copy.desc)}</p>
+                ${renderDescPoints(copy.desc)}
               </div>
               <div class="work-footer">
                 <div class="work-specs">${renderSpecs(copy.specs)}</div>
