@@ -238,6 +238,14 @@
     }
     .btn-act:active:not(:disabled) { transform: translateY(1px); }
     .btn-act:disabled { background: #334155 !important; color: #64748b; cursor: not-allowed; box-shadow: none; border-color: #1e293b; }
+    .btn-act.btn-ready {
+      animation: readyPulse 1.1s ease-in-out infinite;
+      border-color: #fef08a;
+    }
+    @keyframes readyPulse {
+      0%, 100% { box-shadow: 0 2px 0 var(--ink), 0 0 0 0 rgba(250, 204, 21, 0.55); }
+      50% { box-shadow: 0 2px 0 var(--ink), 0 0 12px 2px rgba(250, 204, 21, 0.85); }
+    }
     .btn-sub { font-size: 9px; font-weight: 600; opacity: 0.92; margin-top: 1px; }
     .bg-feed { background: #059669; } .bg-feed:hover:not(:disabled) { background: #10b981; }
     .bg-pass { background: #4f46e5; } .bg-pass:hover:not(:disabled) { background: #6366f1; }
@@ -537,6 +545,7 @@
     <div class="hotkey-bar">
       <span data-i18n="hotkeys_hint"></span>
       <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span> FEED ·
+      <span class="kbd">F</span> FEED ALL ·
       <span class="kbd">Q</span> PASSAGE ·
       <span class="kbd">W</span> INDUCE ALL ·
       <span class="kbd">E</span> STAIN ·
@@ -573,7 +582,7 @@
         <button onclick="openEncyclopedia()" class="btn-top btn-amber" style="flex:1;padding:12px;font-size:14px;">
           📚 <span data-i18n="btn_review_science"></span>
         </button>
-        <button onclick="location.reload()" class="btn-top btn-pink" style="flex:1;padding:12px;font-size:14px;">
+        <button onclick="returnToMenu()" class="btn-top btn-pink" style="flex:1;padding:12px;font-size:14px;">
           🔄 <span data-i18n="btn_return_menu"></span>
         </button>
       </div>
@@ -1251,6 +1260,7 @@ function renderCurrentCrisis() {
   document.getElementById('crisis-timer').innerText = `${gameState.activeCrisis.leftSec}s`;
 }
 function showToast(text, bg = '#fbbf24', fg = '#020617') {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
   const el = document.createElement('div');
   el.className = 'toast';
   el.style.background = bg;
@@ -1710,17 +1720,20 @@ function triggerLabCrisis() {
 function onAiTick() {
   const ai = gameState.players.p2;
   if (ai.failed || ai.finished) return;
+  const isHard = gameState.difficulty === 'hard';
+  const feedThresh = isHard ? 42 : 35;
+  const passThresh = isHard ? 68 : 80;
   const numActive = ai.flasks.filter(f => f.active).length;
   const all100 = numActive === 3 && ai.flasks.every(f => f.confl >= 98);
 
   for (let i = 0; i < 3; i++) {
-    if (ai.flasks[i].active && ai.flasks[i].ph < 35) { handleAction('p2', i, 'FEED'); return; }
+    if (ai.flasks[i].active && ai.flasks[i].ph < feedThresh) { handleAction('p2', i, 'FEED'); return; }
   }
   for (let i = 0; i < 3; i++) {
     if (ai.flasks[i].phase === 'finish' && !ai.flasks[i].stained) { handleAction('p2', i, 'STAIN'); return; }
   }
   if (all100 && ai.flasks[0].phase === 'growth') {
-    for (let i = 0; i < 3; i++) handleAction('p2', i, 'INDUCE');
+    for (let i = 0; i < 3; i++) handleAction('p2', i, 'INDUCE', i !== 2);
     setMangaSpeech(
       'dr_cheng', '鄭博士 (勁敵 AI)', 'Dr. Cheng (Rival AI)',
       '我的三個平行組已經同步進入 MDI + G1 分化期了。你跟得上進度嗎？',
@@ -1729,7 +1742,7 @@ function onAiTick() {
     return;
   }
   if (numActive < 3) {
-    const src = ai.flasks.find(f => f.active && f.confl > 80);
+    const src = ai.flasks.find(f => f.active && f.confl > passThresh);
     if (src) { handleAction('p2', src.id, 'PASS'); return; }
   }
 }
@@ -1739,7 +1752,7 @@ window.syncInduceAll = function (pKey) {
   const p = gameState.players[pKey];
   const ready = p.flasks.every(f => f.active && f.confl >= 98 && f.phase === 'growth');
   if (!ready) return;
-  for (let i = 0; i < 3; i++) handleAction(pKey, i, 'INDUCE', i === 2);
+  for (let i = 0; i < 3; i++) handleAction(pKey, i, 'INDUCE', i !== 2);
 };
 
 window.handleAction = function (pKey, fIndex, action, silentBatch = false) {
@@ -1749,15 +1762,18 @@ window.handleAction = function (pKey, fIndex, action, silentBatch = false) {
   const f = p.flasks[fIndex];
 
   if (action === 'FEED') {
-    const wasOptimal = (f.ph >= 35 && f.ph <= 65); // pH 6.75 - 7.05
+    const prevPh = f.ph;
+    const wasOptimal = (prevPh >= 35 && prevPh <= 65); // pH 6.75 - 7.05
     f.ph = 100;
-    if (pKey === 'p1') {
+    if (pKey === 'p1' && !silentBatch) {
       if (wasOptimal) {
         gameState.score += 30;
         playSfx('optimal');
         showToast(t('shout_optimal'), '#10b981', '#020617');
-      } else {
+      } else if (prevPh < 85) {
         gameState.score += 10;
+        playSfx('feed');
+      } else {
         playSfx('feed');
       }
       setMangaSpeech(
@@ -1881,21 +1897,25 @@ function updateDOM(forceAll = false) {
       fc.conflBar.style.width = `${conflInt}%`;
       fc.phTxt.innerText = `pH ${toPhysPH(f.ph)}`;
       fc.phBar.style.width = `${phInt}%`;
-      fc.phBar.style.background = phInt < 25 ? '#ef4444' : phInt < 55 ? '#f59e0b' : '#f43f5e';
+      fc.phBar.style.background = phInt < 25 ? '#ef4444' : phInt <= 65 ? '#fbbf24' : '#ec4899';
 
       fc.btnFeed.disabled = !f.active || isAiLocked;
+      fc.btnFeed.classList.toggle('btn-ready', f.active && !isAiLocked && phInt >= 35 && phInt <= 65);
 
       if (numActive >= 3) { fc.btnPass.disabled = true; fc.btnPassSub.innerText = t('sub_max'); }
       else if (f.confl < 60) { fc.btnPass.disabled = true; fc.btnPassSub.innerText = t('sub_need60'); }
       else { fc.btnPass.disabled = isAiLocked; fc.btnPassSub.innerText = t('sub_ready'); }
+      fc.btnPass.classList.toggle('btn-ready', !fc.btnPass.disabled);
 
       if (f.phase !== 'growth') { fc.btnInduce.disabled = true; fc.btnInduceSub.innerText = t('sub_done'); }
       else if (!all100) { fc.btnInduce.disabled = true; fc.btnInduceSub.innerText = t('sub_need100'); }
       else { fc.btnInduce.disabled = isAiLocked; fc.btnInduceSub.innerText = t('sub_ready'); }
+      fc.btnInduce.classList.toggle('btn-ready', !fc.btnInduce.disabled);
 
       if (f.stained) { fc.btnStain.disabled = true; fc.btnStainSub.innerText = t('sub_done'); }
       else if (f.phase !== 'finish') { fc.btnStain.disabled = true; fc.btnStainSub.innerText = t('sub_wait10'); }
       else { fc.btnStain.disabled = isAiLocked; fc.btnStainSub.innerText = t('sub_ready'); }
+      fc.btnStain.classList.toggle('btn-ready', !fc.btnStain.disabled);
 
       let st = f.stained ? t('stat_stained') : (f.phase === 'finish' ? t('stat_finish') : t('stat_growth'));
       if (f.phase === 'differentiation') st = `${t('stat_day')} ${f.diffDays}/10`;
@@ -1918,7 +1938,11 @@ document.addEventListener('keydown', e => {
   if (k === '1') handleAction('p1', 0, 'FEED');
   else if (k === '2') handleAction('p1', 1, 'FEED');
   else if (k === '3') handleAction('p1', 2, 'FEED');
-  else if (k === 'q') {
+  else if (k === 'f') {
+    for (let i = 0; i < 3; i++) {
+      if (gameState.players.p1.flasks[i].active) handleAction('p1', i, 'FEED', i !== 0);
+    }
+  } else if (k === 'q') {
     const src = gameState.players.p1.flasks.find(f => f.active && f.confl >= 60);
     if (src) handleAction('p1', src.id, 'PASS');
   } else if (k === 'w') {
@@ -2012,6 +2036,17 @@ function checkWinCondition(pKey) {
     gameState.players[pKey].finished = true;
     endGame(pKey === 'p1' ? 'p1_win' : 'p2_win');
   }
+}
+
+function returnToMenu() {
+  if (rafId) cancelAnimationFrame(rafId);
+  gameState.running = false;
+  gameState.paused = false;
+  gameState.pausedByModal = false;
+  gameState.activeCrisis = null;
+  document.getElementById('screen-results').classList.add('hidden');
+  document.getElementById('screen-game').classList.add('hidden');
+  document.getElementById('screen-menu').classList.remove('hidden');
 }
 
 function endGame(outcome) {
