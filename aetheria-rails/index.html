@@ -1,82 +1,2387 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>星軌自然哲學記 / Aetheria Rails: Chronicles of Natural Philosophy</title>
-  <link rel="stylesheet" href="css/style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>星軌自然哲學記 — Aetheria Rails: Complete Edition</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Serif+TC:wght@500;700;900&family=Inter:wght@400;600;700&display=swap');
+
+:root {
+  --ink: #0c0d14;
+  --panel: rgba(13, 16, 26, 0.84);
+  --panel-solid: #111524;
+  --gold: #e7c278;
+  --gold-soft: #f5dfb0;
+  --gold-dim: rgba(231, 194, 120, 0.34);
+  --cyan: #67e8f9;
+  --emerald: #6ee7b7;
+  --rose: #fda4af;
+  --amber: #fbbf24;
+  --violet: #c4b5fd;
+  --cream: #f7f1e3;
+  --muted: #b7bfd4;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: var(--ink); color: var(--cream);
+  font-family: 'Noto Serif TC', 'Inter', Georgia, serif;
+  user-select: none;
+}
+
+#app {
+  position: relative; width: 100%; height: 100%; overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #1b2238 0%, #090b12 100%);
+}
+
+#stageCanvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  display: block; z-index: 1;
+}
+
+/* Subtle cinematic letterbox */
+.letterbox-top, .letterbox-bot {
+  position: absolute; left: 0; right: 0; height: 14px;
+  background: linear-gradient(to bottom, rgba(5,6,11,0.92), transparent);
+  pointer-events: none; z-index: 6;
+}
+.letterbox-top { top: 0; }
+.letterbox-bot { bottom: 0; background: linear-gradient(to top, rgba(5,6,11,0.92), transparent); }
+
+/* Top HUD Bar */
+#topHud {
+  position: absolute; top: 10px; left: 12px; right: 12px;
+  z-index: 30; display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; pointer-events: none; flex-wrap: wrap;
+}
+.hud-group {
+  display: flex; align-items: center; gap: 6px; pointer-events: auto; flex-wrap: wrap;
+}
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 999px;
+  background: rgba(12, 15, 25, 0.78);
+  border: 1px solid var(--gold-dim);
+  backdrop-filter: blur(10px);
+  color: var(--cream); font-size: 12px; font-weight: 600;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.42);
+  transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease;
+}
+button.pill { cursor: pointer; font-family: inherit; }
+button.pill:hover { transform: translateY(-1px); border-color: var(--gold); background: rgba(25, 31, 49, 0.92); }
+button.pill.active { border-color: var(--gold); background: linear-gradient(135deg, rgba(231,194,120,0.28), rgba(25,31,49,0.95)); color: var(--gold-soft); }
+
+.brand-chip {
+  font-family: 'Cinzel', 'Noto Serif TC', serif;
+  letter-spacing: 0.06em; color: var(--gold-soft);
+}
+.stat-num { color: var(--gold); font-family: 'Inter', sans-serif; font-weight: 700; }
+
+/* Full-screen Title Overlay */
+#titleScreen {
+  position: absolute; inset: 0; z-index: 50;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding: 28px 20px 44px; text-align: center;
+  background: radial-gradient(circle at 50% 35%, rgba(12,14,24,0.12) 0%, rgba(7,9,16,0.72) 68%, rgba(5,6,11,0.95) 100%);
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+#titleScreen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.title-badge {
+  display: inline-block; padding: 5px 16px; border-radius: 999px;
+  border: 1px solid rgba(231,194,120,0.55); background: rgba(12,15,25,0.72);
+  color: var(--gold-soft); font-size: 12px; letter-spacing: 0.18em;
+  text-transform: uppercase; margin-bottom: 12px; backdrop-filter: blur(8px);
+}
+.title-main {
+  font-size: clamp(30px, 5.4vw, 62px); font-weight: 900; line-height: 1.12;
+  color: #fff8e7;
+  text-shadow: 0 4px 28px rgba(0,0,0,0.85), 0 0 36px rgba(231,194,120,0.45);
+  letter-spacing: 0.08em;
+}
+.title-sub {
+  font-family: 'Cinzel', serif; font-size: clamp(12px, 1.8vw, 18px);
+  color: var(--gold); letter-spacing: 0.24em; margin-top: 6px;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.85);
+}
+.title-desc {
+  max-width: 680px; margin: 14px auto 24px; font-size: clamp(13px, 1.5vw, 15px);
+  line-height: 1.7; color: #e6e0d2; text-shadow: 0 2px 10px rgba(0,0,0,0.9);
+}
+.title-actions {
+  display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; align-items: center;
+}
+.btn-primary {
+  cursor: pointer; border: 1px solid #f7dc9c;
+  background: linear-gradient(135deg, #d8a750 0%, #9b6a21 50%, #e7c278 100%);
+  color: #120d05; font-family: inherit; font-weight: 900; font-size: 15px;
+  letter-spacing: 0.08em; padding: 13px 30px; border-radius: 999px;
+  box-shadow: 0 10px 32px rgba(231,194,120,0.36), inset 0 1px 0 rgba(255,255,255,0.6);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.btn-primary:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 14px 40px rgba(231,194,120,0.52); }
+.btn-secondary {
+  cursor: pointer; border: 1px solid var(--gold-dim);
+  background: rgba(15, 19, 32, 0.84); color: var(--gold-soft);
+  font-family: inherit; font-weight: 700; font-size: 14px;
+  padding: 12px 22px; border-radius: 999px; backdrop-filter: blur(8px);
+  transition: all 0.2s ease;
+}
+.btn-secondary:hover { border-color: var(--gold); background: rgba(30, 38, 62, 0.92); transform: translateY(-1px); }
+
+/* Train Ride Bottom Dock */
+#trainDock {
+  position: absolute; left: 14px; right: 14px; bottom: 18px; z-index: 25;
+  display: none; flex-direction: column; gap: 10px; pointer-events: none;
+}
+#trainDock.visible { display: flex; }
+.train-banner {
+  align-self: flex-start; pointer-events: auto;
+  background: linear-gradient(135deg, rgba(13,17,29,0.86), rgba(20,24,42,0.72));
+  border: 1px solid var(--gold-dim); border-left: 4px solid var(--gold);
+  border-radius: 14px; padding: 10px 16px; backdrop-filter: blur(12px);
+  max-width: 520px; box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+}
+.train-banner .ch-tag { font-size: 11px; color: var(--gold); letter-spacing: 0.14em; font-weight: 700; }
+.train-banner .ch-title { font-size: 17px; font-weight: 900; color: #fff8e7; margin: 2px 0; }
+.train-banner .ch-sub { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+.train-controls {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; flex-wrap: wrap; pointer-events: auto;
+}
+.car-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.car-btn {
+  cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 15px; border-radius: 12px;
+  background: rgba(13, 17, 29, 0.85); border: 1px solid var(--gold-dim);
+  color: var(--cream); font-family: inherit; font-size: 13px; font-weight: 700;
+  backdrop-filter: blur(10px); box-shadow: 0 8px 22px rgba(0,0,0,0.42);
+  transition: all 0.2s ease;
+}
+.car-btn:hover { transform: translateY(-2px); border-color: var(--gold); background: rgba(27,33,55,0.95); }
+.car-btn.highlight {
+  border-color: #f7dc9c;
+  background: linear-gradient(135deg, rgba(216,167,80,0.92), rgba(155,106,33,0.92));
+  color: #140e04; box-shadow: 0 8px 26px rgba(231,194,120,0.4);
+}
+.car-btn.highlight:hover { filter: brightness(1.08); }
+
+/* Map Overlay Legend */
+#mapOverlay {
+  position: absolute; left: 16px; bottom: 20px; z-index: 26;
+  display: none; pointer-events: auto;
+  background: rgba(13, 16, 26, 0.88); border: 1px solid var(--gold-dim);
+  border-radius: 14px; padding: 12px 16px; backdrop-filter: blur(12px);
+  max-width: 390px; box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+}
+#mapOverlay.visible { display: block; }
+.map-node-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 210px; overflow-y: auto; }
+.map-node-btn {
+  cursor: pointer; text-align: left; width: 100%;
+  padding: 8px 10px; border-radius: 9px;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(231,194,120,0.22);
+  color: var(--cream); font-family: inherit; font-size: 12px;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  transition: all 0.16s ease;
+}
+.map-node-btn:hover { background: rgba(231,194,120,0.16); border-color: var(--gold); }
+.map-node-btn.cleared { border-color: rgba(110,231,183,0.45); }
+.map-node-btn.current { border-color: var(--gold); background: rgba(231,194,120,0.2); }
+.badge-sm {
+  font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+  background: rgba(231,194,120,0.18); color: var(--gold-soft); white-space: nowrap;
+}
+.badge-sm.done { background: rgba(110,231,183,0.2); color: var(--emerald); }
+
+/* Visual Novel / Station Council Dialogue Overlay */
+#vnOverlay {
+  position: absolute; inset: 0; z-index: 40;
+  display: none; flex-direction: column; justify-content: flex-end;
+  padding: 18px 18px 24px;
+  background: linear-gradient(to top, rgba(6,8,15,0.92) 0%, rgba(6,8,15,0.38) 52%, rgba(6,8,15,0.15) 100%);
+}
+#vnOverlay.visible { display: flex; }
+.vn-box {
+  width: 100%; max-width: 920px; margin: 0 auto;
+  background: rgba(13, 16, 28, 0.92); border: 1px solid rgba(231,194,120,0.52);
+  border-radius: 18px; padding: 16px 20px; backdrop-filter: blur(14px);
+  display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: start;
+  box-shadow: 0 18px 48px rgba(0,0,0,0.72);
+}
+.vn-portrait {
+  width: 112px; height: 112px; border-radius: 14px; object-fit: cover;
+  border: 2px solid var(--gold); box-shadow: 0 6px 20px rgba(0,0,0,0.55);
+}
+.vn-speaker { font-size: 13px; color: var(--gold); font-weight: 800; letter-spacing: 0.08em; margin-bottom: 4px; }
+.vn-text { font-size: 15px; line-height: 1.65; color: #f8f3e8; min-height: 48px; }
+.vn-choices { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.vn-choice-btn {
+  cursor: pointer; text-align: left; padding: 10px 14px; border-radius: 11px;
+  background: rgba(231,194,120,0.09); border: 1px solid rgba(231,194,120,0.38);
+  color: #fff8e7; font-family: inherit; font-size: 13px; line-height: 1.45;
+  transition: all 0.18s ease;
+}
+.vn-choice-btn:hover { background: rgba(231,194,120,0.24); border-color: var(--gold); transform: translateX(4px); }
+.vn-choice-tag {
+  display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 7px;
+  border-radius: 999px; margin-right: 6px; vertical-align: middle;
+}
+.tag-emp { background: rgba(103,232,249,0.2); color: var(--cyan); }
+.tag-sym { background: rgba(110,231,183,0.2); color: var(--emerald); }
+.tag-sis { background: rgba(251,191,36,0.22); color: var(--amber); }
+
+/* Combat HUD */
+#battleUi {
+  position: absolute; inset: 0; z-index: 24;
+  display: none; pointer-events: none;
+}
+#battleUi.visible { display: block; }
+
+.battle-top-strip {
+  position: absolute; top: 58px; left: 14px; right: 14px;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 10px; flex-wrap: wrap; pointer-events: none;
+}
+.mech-panel {
+  pointer-events: auto;
+  background: rgba(12, 16, 27, 0.84); border: 1px solid var(--gold-dim);
+  border-radius: 14px; padding: 9px 14px; backdrop-filter: blur(10px);
+  max-width: 440px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+}
+.mech-title { font-size: 12px; font-weight: 800; color: var(--gold); letter-spacing: 0.08em; }
+.mech-desc { font-size: 12px; color: #e8e2d5; margin-top: 3px; line-height: 1.42; }
+
+.carnot-bar-wrap { margin-top: 6px; }
+.carnot-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--gold-soft); margin-bottom: 3px; }
+.carnot-track {
+  position: relative; height: 10px; border-radius: 999px; overflow: hidden;
+  background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18);
+}
+.carnot-sweet {
+  position: absolute; left: 60%; width: 25%; top: 0; bottom: 0;
+  background: rgba(110,231,183,0.38); border-left: 1px dashed #6ee7b7; border-right: 1px dashed #6ee7b7;
+}
+.carnot-fill {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 35%;
+  background: linear-gradient(90deg, #38bdf8, #fbbf24, #ef4444);
+  transition: width 0.35s ease;
+}
+
+.battle-right-panel {
+  pointer-events: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+}
+.target-chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.enemy-chip {
+  cursor: pointer; padding: 7px 11px; border-radius: 11px;
+  background: rgba(16, 19, 31, 0.86); border: 1px solid rgba(253,164,175,0.34);
+  color: var(--cream); font-family: inherit; font-size: 11px; text-align: left;
+  backdrop-filter: blur(8px); transition: all 0.16s ease; min-width: 148px;
+}
+.enemy-chip.selected { border-color: var(--gold); box-shadow: 0 0 16px rgba(231,194,120,0.42); background: rgba(34,25,40,0.92); }
+.enemy-chip.dead { opacity: 0.36; pointer-events: none; }
+.hp-bar { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden; margin-top: 4px; }
+.hp-fill { height: 100%; background: linear-gradient(90deg, #f43f5e, #fb923c); transition: width 0.3s ease; }
+.hp-fill.ally { background: linear-gradient(90deg, #10b981, #34d399); }
+.status-row { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+.st-tag {
+  font-size: 10px; padding: 1px 6px; border-radius: 999px; font-weight: 700;
+  background: rgba(196,181,253,0.22); color: var(--violet);
+}
+.st-tag.warn { background: rgba(251,191,36,0.24); color: var(--amber); }
+.st-tag.danger { background: rgba(253,164,175,0.24); color: var(--rose); }
+
+/* Bottom Card Hand & Party Strip */
+.battle-bottom {
+  position: absolute; left: 0; right: 0; bottom: 8px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 0 10px; pointer-events: none;
+}
+.party-action-bar {
+  width: 100%; max-width: 1060px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; flex-wrap: wrap; pointer-events: auto;
+}
+.party-hp-pill {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(12, 16, 27, 0.86); border: 1px solid var(--gold-dim);
+  border-radius: 999px; padding: 6px 14px; font-size: 12px; backdrop-filter: blur(10px);
+}
+.ap-orbs { display: flex; align-items: center; gap: 5px; }
+.ap-orb {
+  width: 15px; height: 15px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff7d6, #e7c278 55%, #8a5a14);
+  box-shadow: 0 0 10px rgba(231,194,120,0.75);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.ap-orb.spent { opacity: 0.22; transform: scale(0.76); box-shadow: none; }
+
+.battle-log-pill {
+  flex: 1; min-width: 200px; text-align: center;
+  background: rgba(12, 16, 27, 0.72); border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 999px; padding: 6px 14px; font-size: 12px; color: var(--gold-soft);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.end-turn-btn {
+  cursor: pointer; padding: 8px 18px; border-radius: 999px;
+  border: 1px solid #f7dc9c;
+  background: linear-gradient(135deg, #d8a750, #8f5c18);
+  color: #120d05; font-family: inherit; font-weight: 900; font-size: 13px;
+  box-shadow: 0 6px 20px rgba(231,194,120,0.32);
+  transition: transform 0.16s ease;
+}
+.end-turn-btn:hover { transform: translateY(-1px) scale(1.03); }
+.end-turn-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Full-Art Illustrated Anime Skill Cards */
+#cardHand {
+  display: flex; justify-content: center; align-items: flex-end;
+  gap: 8px; pointer-events: auto; max-width: 100%;
+  overflow-x: auto; padding: 14px 10px 4px;
+}
+.skill-card {
+  position: relative; flex: 0 0 auto;
+  width: 126px; height: 174px; border-radius: 13px; overflow: hidden;
+  border: 2px solid rgba(231,194,120,0.68);
+  background: #141827; cursor: pointer;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.65);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease, filter 0.2s ease;
+  text-align: left;
+}
+.skill-card:hover:not(.disabled) {
+  transform: translateY(-16px) scale(1.06); z-index: 10;
+  border-color: #fff3c4;
+  box-shadow: 0 18px 34px rgba(231,194,120,0.42), 0 0 18px rgba(103,232,249,0.28);
+}
+.skill-card.disabled { opacity: 0.42; filter: grayscale(0.65); cursor: not-allowed; }
+.skill-card.locked-kant { border-color: #ef4444; filter: grayscale(0.8); }
+.skill-card img.card-art {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  transition: transform 0.35s ease;
+}
+.skill-card:hover:not(.disabled) img.card-art { transform: scale(1.07); }
+.card-scrim {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(8,10,18,0.96) 0%, rgba(8,10,18,0.62) 44%, rgba(8,10,18,0.08) 76%, rgba(8,10,18,0.42) 100%);
+}
+.card-cost {
+  position: absolute; top: 6px; left: 6px; z-index: 2;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #fff4cc, #d8a750 65%, #73480b);
+  color: #140d03; font-family: 'Inter', sans-serif; font-weight: 800; font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid #fff3c4; box-shadow: 0 2px 8px rgba(0,0,0,0.65);
+}
+.card-tag {
+  position: absolute; top: 7px; right: 6px; z-index: 2;
+  font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 999px;
+  background: rgba(10,14,24,0.82); color: var(--cyan); border: 1px solid rgba(103,232,249,0.4);
+}
+.card-body {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 7px 8px 8px;
+}
+.card-name { font-size: 12px; font-weight: 900; color: #fff8e7; line-height: 1.2; text-shadow: 0 1px 4px #000; }
+.card-desc { font-size: 10px; color: #d9dfee; line-height: 1.3; margin-top: 3px; }
+
+/* Anime Portrait Cut-In Banner */
+#cutIn {
+  position: absolute; left: 0; right: 0; top: 30%; height: 130px; z-index: 45;
+  pointer-events: none; opacity: 0; transform: translateX(-40px) skewX(-6deg);
+  transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex; align-items: center; justify-content: center; gap: 18px;
+  background: linear-gradient(90deg, transparent, rgba(14,19,36,0.92) 22%, rgba(44,32,14,0.92) 78%, transparent);
+  border-top: 2px solid var(--gold); border-bottom: 2px solid var(--gold);
+}
+#cutIn.show { opacity: 1; transform: translateX(0) skewX(-6deg); }
+#cutIn img {
+  width: 108px; height: 108px; border-radius: 50%; object-fit: cover;
+  border: 3px solid var(--gold-soft); box-shadow: 0 0 26px rgba(231,194,120,0.7);
+}
+.cutin-title { font-size: clamp(20px, 3vw, 32px); font-weight: 900; color: #fff8e7; letter-spacing: 0.1em; text-shadow: 0 3px 16px rgba(0,0,0,0.9); }
+.cutin-sub { font-size: 13px; color: var(--gold); letter-spacing: 0.16em; margin-top: 2px; }
+
+/* Modal (Interiors, Chapter Select, Codex, Endings) */
+#modalBackdrop {
+  position: absolute; inset: 0; z-index: 60;
+  display: none; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(5, 7, 13, 0.82); backdrop-filter: blur(8px);
+}
+#modalBackdrop.visible { display: flex; }
+.modal-card {
+  position: relative; width: 100%; max-width: 880px; max-height: 90vh;
+  overflow-y: auto; border-radius: 20px;
+  background: #101423; border: 1px solid rgba(231,194,120,0.52);
+  box-shadow: 0 24px 64px rgba(0,0,0,0.85);
+}
+.modal-hero {
+  position: relative; height: 210px; width: 100%; overflow: hidden;
+  border-bottom: 1px solid var(--gold-dim);
+}
+.modal-hero img { width: 100%; height: 100%; object-fit: cover; }
+.modal-hero-scrim {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, #101423 0%, rgba(16,20,35,0.35) 55%, rgba(16,20,35,0.1) 100%);
+  display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 22px;
+}
+.modal-close {
+  position: absolute; top: 12px; right: 12px; z-index: 5;
+  cursor: pointer; width: 34px; height: 34px; border-radius: 50%;
+  background: rgba(12,15,25,0.82); border: 1px solid var(--gold-dim);
+  color: var(--gold-soft); font-size: 16px; font-weight: 800;
+}
+.modal-close:hover { border-color: var(--gold); background: rgba(30,36,56,0.95); }
+.modal-body { padding: 18px 22px 22px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 12px; }
+.item-tile {
+  display: flex; gap: 12px; align-items: center; padding: 11px 12px;
+  border-radius: 13px; background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(231,194,120,0.22); cursor: pointer;
+  transition: all 0.16s ease; text-align: left; color: var(--cream); font-family: inherit;
+}
+.item-tile:hover { border-color: var(--gold); background: rgba(231,194,120,0.12); }
+.item-tile.equipped { border-color: var(--emerald); background: rgba(110,231,183,0.14); }
+.item-tile img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; flex-shrink: 0; border: 1px solid var(--gold-dim); }
+.item-name { font-size: 13px; font-weight: 800; color: var(--gold-soft); }
+.item-desc { font-size: 11px; color: var(--muted); line-height: 1.4; margin-top: 2px; }
+
+/* Ending CG Screen */
+#endingScreen {
+  position: absolute; inset: 0; z-index: 70;
+  display: none; flex-direction: column; justify-content: flex-end;
+  padding: 28px 20px 36px; background: #070910;
+}
+#endingScreen.visible { display: flex; }
+#endingBg {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.9;
+}
+.ending-scrim {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(6,8,15,0.96) 0%, rgba(6,8,15,0.5) 45%, rgba(6,8,15,0.12) 100%);
+}
+.ending-content {
+  position: relative; z-index: 2; max-width: 820px; margin: 0 auto; text-align: center;
+}
+
+/* Toast Notification */
+#toast {
+  position: absolute; top: 64px; left: 50%; transform: translateX(-50%) translateY(-10px);
+  z-index: 80; opacity: 0; pointer-events: none;
+  padding: 8px 18px; border-radius: 999px;
+  background: rgba(14, 18, 30, 0.94); border: 1px solid var(--gold);
+  color: var(--gold-soft); font-size: 13px; font-weight: 700;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.6);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 720px) {
+  .vn-box { grid-template-columns: 76px 1fr; padding: 12px 14px; }
+  .vn-portrait { width: 76px; height: 76px; }
+  .skill-card { width: 106px; height: 150px; }
+  .card-name { font-size: 11px; }
+  .card-desc { font-size: 9px; }
+  .mech-panel { max-width: 100%; }
+}
+</style>
 </head>
 <body>
-  <div id="stage">
-    <!-- Top Persistent HUD -->
-    <header id="top-hud" class="hidden">
-      <div class="hud-left">
-        <div id="hud-party" class="hud-party"></div>
-        <span id="hud-objective" class="obj-pill">目標：第1章</span>
-        <span id="hud-compass" class="compass-pill">E:0 U:0 S:0</span>
-      </div>
-      <nav class="hud-right">
-        <button id="btn-hud-map" class="btn small" onclick="GameApp.openWorldMap()">世界鐵道圖</button>
-        <button id="btn-hud-train" class="btn small" onclick="GameApp.openTrainInterior('obs_library')">進入魔導車廂</button>
-        <button id="btn-hud-mute" class="btn small" onclick="GameApp.toggleMute()">音樂: 開</button>
-        <button id="btn-hud-lang" class="btn small" onclick="GameApp.toggleLang()">繁 / EN</button>
-      </nav>
-    </header>
+<div id="app">
+  <canvas id="stageCanvas"></canvas>
+  <div class="letterbox-top"></div>
+  <div class="letterbox-bot"></div>
 
-    <!-- Title Screen -->
-    <section id="title-screen">
-      <div class="title-card">
-        <div class="eyebrow">AETHERIA RAILS · TACTICAL RPG</div>
-        <h1>星軌自然哲學記</h1>
-        <p class="subtitle">Chronicles of Natural Philosophy</p>
-        <div class="title-actions">
-          <button id="btn-new" class="btn gold large" onclick="GameApp.newGame()">開始旅程</button>
-          <button id="btn-cont" class="btn large" style="display:none" onclick="GameApp.continueGame()">繼續旅程</button>
-          <button class="btn large" onclick="GameApp.toggleLang()">繁 / EN</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Rail-Bound World Map -->
-    <section id="world-screen" class="hidden">
-      <canvas id="world-canvas" width="1280" height="720"></canvas>
-      <div id="station-pins"></div>
-    </section>
-
-    <!-- Story & Philosophy Dilemma Screen -->
-    <section id="story-screen" class="hidden">
-      <div class="story-scrim">
-        <div id="story-box" class="parchment-panel"></div>
-      </div>
-    </section>
-
-    <!-- Turn-Based Tactical Battle Screen -->
-    <section id="battle-screen" class="hidden">
-      <canvas id="battle-canvas" width="1280" height="720"></canvas>
-      <div id="phase-banner" class="hidden"></div>
-      <div id="battle-hud-bar"></div>
-    </section>
-
-    <!-- Full-Screen True Ending CG -->
-    <section id="ending-screen" class="hidden">
-      <div class="ending-scrim">
-        <h2 id="ending-title"></h2>
-        <p id="ending-text"></p>
-        <button class="btn gold large" onclick="GameApp.showScreen('title-screen')">返回主畫面 / Title</button>
-      </div>
-    </section>
-
-    <!-- Modal Overlay -->
-    <div id="modal-overlay" class="hidden">
-      <div id="modal-body" class="parchment-panel"></div>
+  <!-- Top Persistent HUD -->
+  <div id="topHud">
+    <div class="hud-group">
+      <div class="pill brand-chip" id="hudTitle">星軌自然哲學記</div>
+      <div class="pill" id="hudChapter">Ch.1 翠綠原野</div>
+      <div class="pill" id="hudShards">✦ <span class="stat-num" id="shardVal">120</span></div>
+      <div class="pill" id="hudAffinity" title="哲學傾向">光 <span class="stat-num" id="affEmp">0</span> · 菌 <span class="stat-num" id="affSym">0</span> · 志 <span class="stat-num" id="affSis">0</span></div>
     </div>
-
-    <!-- Floating Gold Toast -->
-    <div id="toast" class="hidden"></div>
+    <div class="hud-group">
+      <button class="pill" id="btnMapToggle" type="button">🗺 羊皮紙鐵道圖</button>
+      <button class="pill" id="btnChapterSelect" type="button">📖 五章跳轉</button>
+      <button class="pill" id="btnMusic" type="button">♪ 德布西：月光</button>
+      <button class="pill" id="btnLang" type="button">EN / 繁中</button>
+    </div>
   </div>
 
-  <script src="js/story_data.js"></script>
-  <script src="js/tactical_battle.js"></script>
-  <script src="js/world_train.js"></script>
+  <!-- Title Screen -->
+  <div id="titleScreen">
+    <div class="title-badge" id="tBadge">2026 COMPLETE 5-CHAPTER EDITION · 魔導鐵道 × 自然哲學戰棋</div>
+    <div class="title-main" id="tMain">星軌自然哲學記</div>
+    <div class="title-sub" id="tSub">AETHERIA RAILS · CHRONICLES OF NATURAL PHILOSOPHY</div>
+    <div class="title-desc" id="tDesc">
+      乘上四節手繪皇家魔導列車，橫跨翠綠原野、銀月菌絲密林、鐵爐蒸汽峽谷、霜境深淵冰溝與北方星穹聖殿。沒有枯燥測驗題——用斯涅耳稜鏡折射、奧卡姆剃刀、卡諾熱機、芝諾連擊與列車軌道砲，親手改寫世界法則並解鎖三大真結局。
+    </div>
+    <div class="title-actions">
+      <button class="btn-primary" id="btnStartGame" type="button">🚂 登上星軌魔導列車 · START JOURNEY</button>
+      <button class="btn-secondary" id="btnTitleChapters" type="button">🗺 選擇章節 (Ch.1–Ch.5)</button>
+      <button class="btn-secondary" id="btnTitleMusic" type="button">♪ 開啟古典交響樂</button>
+    </div>
+  </div>
+
+  <!-- Train Ride Bottom Dock -->
+  <div id="trainDock">
+    <div class="train-banner">
+      <div class="ch-tag" id="dockChTag">CHAPTER 1 · 翠綠原野高架橋</div>
+      <div class="ch-title" id="dockChTitle">柏拉圖洞穴與斯涅耳折光</div>
+      <div class="ch-sub" id="dockChSub">點擊車廂進入沙龍、藏書室或機關室，或直接鳴笛駛入下一個車站事件！</div>
+    </div>
+    <div class="train-controls">
+      <div class="car-buttons">
+        <button class="car-btn" id="btnWhistle" type="button">📯 鳴笛加速</button>
+        <button class="car-btn" id="btnSalon" type="button">☕ 茶室沙龍</button>
+        <button class="car-btn" id="btnLibrary" type="button">🔭 觀星藏書室</button>
+        <button class="car-btn" id="btnEngine" type="button">⚙ 蒸汽機關室</button>
+        <button class="car-btn" id="btnCodex" type="button">📜 哲學圖鑑</button>
+      </div>
+      <div class="car-buttons">
+        <button class="car-btn highlight" id="btnNextNode" type="button">▶ 駛入下一站：原野驛站會議</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Continental Parchment Rail Map Overlay -->
+  <div id="mapOverlay">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <div style="font-size:14px;font-weight:900;color:var(--gold-soft);" id="mapHeading">大陸羊皮紙鐵道路線圖 (5大區域 · 15節點)</div>
+      <button class="pill" id="btnCloseMap" type="button" style="padding:4px 10px;">返回列車</button>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-top:4px;" id="mapHint">點擊地圖節點或下方站點即可直接調度星軌列車出發：</div>
+    <div class="map-node-list" id="mapNodeList"></div>
+  </div>
+
+  <!-- Visual Novel / Station Council Overlay -->
+  <div id="vnOverlay">
+    <div class="vn-box">
+      <img class="vn-portrait" id="vnPortrait" alt="portrait">
+      <div>
+        <div class="vn-speaker" id="vnSpeaker">諾亞 · Noa</div>
+        <div class="vn-text" id="vnText">...</div>
+        <div class="vn-choices" id="vnChoices"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Battle Tactical HUD -->
+  <div id="battleUi">
+    <div class="battle-top-strip">
+      <div class="mech-panel">
+        <div class="mech-title" id="mechTitle">章節法則：斯涅耳稜鏡折射</div>
+        <div class="mech-desc" id="mechDesc">展開光學稜鏡後施放「斯涅耳折光」，折射率可擊碎洞穴幻象護盾並造成 2.2 倍傷害。</div>
+        <div class="carnot-bar-wrap" id="carnotWrap">
+          <div class="carnot-label">
+            <span id="carnotLbl">🔥 列車卡諾鍋爐效率 (60–85% = 1.8× 傷害)</span>
+            <span id="carnotVal">35%</span>
+          </div>
+          <div class="carnot-track">
+            <div class="carnot-sweet"></div>
+            <div class="carnot-fill" id="carnotFill"></div>
+          </div>
+        </div>
+      </div>
+      <div class="battle-right-panel">
+        <div class="target-chips" id="enemyChips"></div>
+      </div>
+    </div>
+
+    <div class="battle-bottom">
+      <div class="party-action-bar">
+        <div class="party-hp-pill">
+          <span id="partyHpLabel">小隊 HP</span>
+          <strong style="color:var(--emerald);font-family:Inter,sans-serif;" id="partyHpText">120 / 120</strong>
+          <span style="color:var(--cyan);" id="partyShieldText">🛡 0</span>
+          <span style="color:var(--gold-dim);">|</span>
+          <span>AP</span>
+          <div class="ap-orbs" id="apOrbs"></div>
+        </div>
+        <div class="battle-log-pill" id="battleLog">選擇手牌並點擊施放——點選右側敵方卡片可切換目標！</div>
+        <div style="display:flex;gap:6px;">
+          <button class="pill" id="btnRetreat" type="button">🚂 撤回列車</button>
+          <button class="end-turn-btn" id="btnEndTurn" type="button">結束回合 ⟳</button>
+        </div>
+      </div>
+      <div id="cardHand"></div>
+    </div>
+  </div>
+
+  <!-- Anime Portrait Cut-In -->
+  <div id="cutIn">
+    <img id="cutInImg" alt="cutin">
+    <div>
+      <div class="cutin-title" id="cutInTitle">斯涅耳稜鏡折光！</div>
+      <div class="cutin-sub" id="cutInSub">SNELL'S LAW · OPTICAL REFRACTION</div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="modalBackdrop">
+    <div class="modal-card">
+      <button class="modal-close" id="btnModalClose" type="button">✕</button>
+      <div class="modal-hero" id="modalHero">
+        <img id="modalHeroImg" alt="interior">
+        <div class="modal-hero-scrim">
+          <div style="font-size:11px;color:var(--gold);letter-spacing:0.14em;font-weight:700;" id="modalTag">CARRIAGE INTERIOR</div>
+          <div style="font-size:21px;font-weight:900;color:#fff8e7;" id="modalTitle">薩赫勒茶室車廂</div>
+        </div>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Ending CG Screen -->
+  <div id="endingScreen">
+    <img id="endingBg" alt="ending">
+    <div class="ending-scrim"></div>
+    <div class="ending-content">
+      <div class="title-badge" id="endBadge">TRUE ENDING UNLOCKED</div>
+      <div class="title-main" id="endTitle" style="font-size:clamp(26px,4.5vw,48px);">真結局：實證星光紀元</div>
+      <div class="title-desc" id="endDesc" style="margin:14px auto 22px;"></div>
+      <div class="title-actions">
+        <button class="btn-secondary" id="btnEndEmp" type="button">✦ 實證星光</button>
+        <button class="btn-secondary" id="btnEndSym" type="button">✦ 菌絲共生</button>
+        <button class="btn-secondary" id="btnEndSis" type="button">✦ 西西弗永恆啟程</button>
+        <button class="btn-primary" id="btnEndReturn" type="button">🚂 返回星軌列車繼續探索</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<script>
+/* ============================================================================
+   AETHERIA RAILS: CHRONICLES OF NATURAL PHILOSOPHY — 2026 COMPLETE 5-CHAPTER EDITION
+   100% Hand-Painted Anime Assets · Zero SVG · Classical + Dynamic Audio
+   ============================================================================ */
+const ASSETS = {"p_noa":"assets/portraits/noa.jpg","s_noa":"assets/sprites/noa.png","p_heinrich":"assets/portraits/heinrich.jpg","s_heinrich":"assets/sprites/heinrich.png","p_selena":"assets/portraits/selena.jpg","s_selena":"assets/sprites/selena.png","p_fio":"assets/portraits/fio.jpg","s_fio":"assets/sprites/fio.png","p_kant_automaton":"assets/portraits/kant_automaton.jpg","p_mist_wraith":"assets/portraits/mist_wraith.jpg","p_shadow_golem":"assets/portraits/shadow_golem.jpg","p_sovereign_stasis":"assets/portraits/sovereign_stasis.jpg","s_kant_automaton":"assets/sprites/kant_automaton.png","s_mist_wraith":"assets/sprites/mist_wraith.png","s_shadow_golem":"assets/sprites/shadow_golem.png","s_sovereign_stasis":"assets/sprites/sovereign_stasis.png","s_train_overworld":"assets/sprites/train_overworld.png","circle_astral_sami":"assets/tiles/circle_astral_sami.png","circle_ironforge_sona":"assets/tiles/circle_ironforge_sona.png","circle_meadow_optical":"assets/tiles/circle_meadow_optical.png","circle_silvermoon_mycelium":"assets/tiles/circle_silvermoon_mycelium.png","bg_astral_citadel":"assets/backgrounds/bg_astral_citadel.jpg","bg_emerald_meadow":"assets/backgrounds/bg_emerald_meadow.jpg","bg_frosthold_trench":"assets/backgrounds/bg_frosthold_trench.jpg","bg_ironforge_gorge":"assets/backgrounds/bg_ironforge_gorge.jpg","bg_silvermoon_woods":"assets/backgrounds/bg_silvermoon_woods.jpg","title_keyart":"assets/backgrounds/title_keyart.jpg","i_relic_astral_quipu":"assets/icons/relic_astral_quipu.png","i_relic_carnot_core":"assets/icons/relic_carnot_core.png","i_relic_occams_edge":"assets/icons/relic_occams_edge.png","i_relic_prism_of_truth":"assets/icons/relic_prism_of_truth.png","p_npc_amadou":"assets/portraits/npc_amadou.jpg","p_npc_ananda":"assets/portraits/npc_ananda.jpg","p_npc_anne":"assets/portraits/npc_anne.jpg","p_npc_old_sisyphus":"assets/portraits/npc_old_sisyphus.jpg","p_npc_ratu":"assets/portraits/npc_ratu.jpg","s_mob_black_slime":"assets/sprites/mob_black_slime.png","s_mob_chinese_room_puppet":"assets/sprites/mob_chinese_room_puppet.png","s_mob_selknam_stalker":"assets/sprites/mob_selknam_stalker.png","s_mob_zeno_scarab":"assets/sprites/mob_zeno_scarab.png","interior_engine_room":"assets/backgrounds/interior_engine_room.jpg","interior_observatory_library":"assets/backgrounds/interior_observatory_library.jpg","interior_sahelian_salon":"assets/backgrounds/interior_sahelian_salon.jpg","world_map_parchment":"assets/backgrounds/world_map_parchment.jpg","p_rival_bentham":"assets/portraits/rival_bentham.jpg","p_rival_gongshu":"assets/portraits/rival_gongshu.jpg","p_rival_isolde":"assets/portraits/rival_isolde.jpg","s_rival_trains":"assets/sprites/rival_trains.png","i_quipu_doubt":"assets/icons/quipu_doubt.png","i_quipu_occam":"assets/icons/quipu_occam.png","i_quipu_stoic":"assets/icons/quipu_stoic.png","i_quipu_symmetry":"assets/icons/quipu_symmetry.png","ending_empiricism":"assets/backgrounds/ending_empiricism.jpg","ending_sisyphus":"assets/backgrounds/ending_sisyphus.jpg","ending_symbiosis":"assets/backgrounds/ending_symbiosis.jpg","loco_side":"assets/train/loco_side.png","car_prism":"assets/train/car_prism.png","car_salon":"assets/train/car_salon.png","car_mortar":"assets/train/car_mortar.png","prop_prism_hd":"assets/train/prop_prism_hd.png","bg_viaduct":"assets/backgrounds/bg_viaduct.jpg","card_prism_ray":"assets/cards/card_prism_ray.jpg","card_shield_bash":"assets/cards/card_shield_bash.jpg","card_astral_cmd":"assets/cards/card_astral_cmd.jpg","card_gear_blitz":"assets/cards/card_gear_blitz.jpg","card_rail_mortar":"assets/cards/card_rail_mortar.jpg","card_occam_razor":"assets/cards/card_occam_razor.jpg","card_mycelium_bloom":"assets/cards/card_mycelium_bloom.jpg","card_carnot_overdrive":"assets/cards/card_carnot_overdrive.jpg","card_zeno_flux":"assets/cards/card_zeno_flux.jpg"};
+const EXTERNAL_AUDIO = {"main":"assets/audio/bgm_main_theme.mp3","boss":"assets/audio/bgm_boss_duel.mp3"};
+
+// Preload Image Objects for smooth 60fps Canvas rendering
+const IMG = {};
+function loadAllImages() {
+  Object.keys(ASSETS).forEach(k => {
+    const im = new Image();
+    im.src = ASSETS[k];
+    IMG[k] = im;
+  });
+}
+loadAllImages();
+
+// Bilingual Dictionary
+let LANG = 'zh';
+const T = (zh, en) => (LANG === 'zh' ? zh : en);
+
+// Verified Public-Domain / CC Wikimedia Classical Tracks + Optional Local Original MP3s
+const TRACKS = [
+  { id: 'debussy', zh: '♪ 德布西：月光', en: '♪ Debussy: Clair de Lune', url: 'https://upload.wikimedia.org/wikipedia/commons/b/be/Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg' },
+  { id: 'beethoven', zh: '♪ 貝多芬：第七交響曲', en: '♪ Beethoven: Sym. 7 Allegretto', url: 'https://upload.wikimedia.org/wikipedia/commons/0/0c/JOHN_MICHEL_CELLO-BEETHOVEN_SYMPHONY_7_Allegretto.ogg' },
+  ...(EXTERNAL_AUDIO.main ? [{ id: 'orig_main', zh: '♪ 原創：星軌主題曲', en: '♪ Original: Main Theme', url: EXTERNAL_AUDIO.main }] : []),
+  ...(EXTERNAL_AUDIO.boss ? [{ id: 'orig_boss', zh: '♪ 原創：哲學決戰曲', en: '♪ Original: Boss Duel', url: EXTERNAL_AUDIO.boss }] : []),
+  { id: 'ambient', zh: '♪ 旅途豎琴與鐵軌聲', en: '♪ Travel Harp & Rails', url: null },
+  { id: 'mute', zh: '🔇 靜音', en: '🔇 Muted', url: 'MUTE' }
+];
+
+// Audio Engine (Classical Streaming + Zero-Latency Web Audio SFX + Ambient Harp Fallback)
+const AudioSys = {
+  ctx: null,
+  el: null,
+  trackIdx: 0,
+  started: false,
+  harpTimer: null,
+  initCtx() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+  },
+  playTrack(idx) {
+    this.initCtx();
+    this.trackIdx = ((idx % TRACKS.length) + TRACKS.length) % TRACKS.length;
+    const tr = TRACKS[this.trackIdx];
+    this.stopAmbient();
+    if (this.el) { try { this.el.pause(); } catch(e) {} }
+    updateMusicButton();
+    if (tr.url === 'MUTE') return;
+    if (!tr.url) {
+      this.startAmbient();
+      return;
+    }
+    try {
+      if (!this.el) {
+        this.el = new Audio();
+        this.el.loop = true;
+        this.el.volume = 0.42;
+        this.el.crossOrigin = 'anonymous';
+      }
+      this.el.src = tr.url;
+      this.el.play().catch(() => {
+        // Fallback seamlessly to warm ambient harp if browser/network blocks external OGG
+        this.startAmbient();
+      });
+    } catch (e) {
+      this.startAmbient();
+    }
+  },
+  nextTrack() {
+    this.started = true;
+    this.playTrack(this.trackIdx + 1);
+    showToast(T('切換配樂：', 'Music: ') + T(TRACKS[this.trackIdx].zh, TRACKS[this.trackIdx].en));
+  },
+  ensureStarted() {
+    if (!this.started) {
+      this.started = true;
+      this.playTrack(0);
+    }
+  },
+  startAmbient() {
+    this.stopAmbient();
+    const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+    let step = 0;
+    this.harpTimer = setInterval(() => {
+      if (TRACKS[this.trackIdx].url === 'MUTE') return;
+      this.initCtx();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      const freq = scale[(step * 3 + (step % 4)) % scale.length];
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.045, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.35);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 1.4);
+      step++;
+    }, 850);
+  },
+  stopAmbient() {
+    if (this.harpTimer) { clearInterval(this.harpTimer); this.harpTimer = null; }
+  },
+  sfx(type) {
+    if (TRACKS[this.trackIdx].url === 'MUTE') return;
+    this.initCtx();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const tone = (f1, f2, dur, wave='sine', vol=0.12) => {
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = wave;
+      o.frequency.setValueAtTime(f1, now);
+      if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(30, f2), now + dur);
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      o.connect(g); g.connect(this.ctx.destination);
+      o.start(now); o.stop(now + dur + 0.02);
+    };
+    if (type === 'whistle') {
+      tone(587, 575, 0.55, 'triangle', 0.14);
+      setTimeout(() => tone(740, 728, 0.65, 'triangle', 0.12), 110);
+    } else if (type === 'card') {
+      tone(520, 880, 0.14, 'sine', 0.09);
+    } else if (type === 'prism') {
+      tone(660, 1320, 0.35, 'triangle', 0.13);
+      setTimeout(() => tone(990, 1760, 0.25, 'sine', 0.1), 80);
+    } else if (type === 'mortar') {
+      tone(150, 42, 0.42, 'sawtooth', 0.16);
+      setTimeout(() => tone(110, 35, 0.36, 'square', 0.11), 120);
+    } else if (type === 'slash') {
+      tone(920, 240, 0.18, 'sawtooth', 0.12);
+    } else if (type === 'heal') {
+      tone(440, 660, 0.28, 'sine', 0.1);
+      setTimeout(() => tone(554, 880, 0.32, 'sine', 0.1), 90);
+    } else if (type === 'hit') {
+      tone(190, 65, 0.16, 'square', 0.12);
+    } else if (type === 'win') {
+      [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, f, 0.35, 'triangle', 0.11), i * 110));
+    }
+  }
+};
+
+// ============================================================================
+// CORE GAME DATA: 5 CHAPTERS · 15 NODES · 9 ILLUSTRATED CARDS · QUIPUS & RELICS
+// ============================================================================
+const CARDS = {
+  prism_ray: {
+    id: 'prism_ray', art: 'card_prism_ray', cost: 2, hero: 'p_noa', tagZh: '光學折射', tagEn: 'OPTICS',
+    nameZh: '斯涅耳稜鏡折光', nameEn: 'Snell Prism Ray',
+    descZh: '24 傷害；若稜鏡展開則 2.2× 並擊碎洞穴幻象', descEn: '24 DMG; 2.2× with Prism & shatters Cave Illusion',
+    sfx: 'prism', cutSub: "SNELL'S LAW · OPTICAL REFRACTION",
+    dmg: 24, hits: 1, prismMult: 2.2, breaksIllusion: true, heatDelta: 12
+  },
+  shield_bash: {
+    id: 'shield_bash', art: 'card_shield_bash', cost: 1, hero: 'p_heinrich', tagZh: '證偽衝擊', tagEn: 'FALSIFY',
+    nameZh: '鐵壁反證衝撞', nameEn: 'Ironwall Falsification',
+    descZh: '獲 +18 護盾並造成 14 傷害，揭穿中文房間傀儡', descEn: '+18 Shield & 14 DMG; exposes Chinese Room',
+    sfx: 'hit', cutSub: 'POPPERIAN FALSIFICATION · SHIELD',
+    dmg: 14, hits: 1, shield: 18, breaksIllusion: true, heatDelta: 8
+  },
+  astral_cmd: {
+    id: 'astral_cmd', art: 'card_astral_cmd', cost: 1, hero: 'p_selena', tagZh: '稜鏡陣列', tagEn: 'PRISM',
+    nameZh: '星軌稜鏡展開', nameEn: 'Deploy Optical Prism',
+    descZh: '展開光學稜鏡 (+25% 全隊傷害) 並抽 1 張牌', descEn: 'Deploy Prism (+25% DMG) & draw 1 card',
+    sfx: 'prism', cutSub: 'ASTRAL OPTICS · PRISM ALIGNMENT',
+    deployPrism: true, draw: 1, heatDelta: 5
+  },
+  gear_blitz: {
+    id: 'gear_blitz', art: 'card_gear_blitz', cost: 1, hero: 'p_fio', tagZh: '2連擊', tagEn: '2-HIT',
+    nameZh: '雙齒輪連擊', nameEn: 'Twin-Gear Blitz',
+    descZh: '快速 2 連擊 (各 9 傷)，鍋爐 +18% 熱能', descEn: '2 hits × 9 DMG; Boiler +18% Heat',
+    sfx: 'slash', cutSub: 'MECHANICAL KINEMATICS · 2× HIT',
+    dmg: 9, hits: 2, heatDelta: 18
+  },
+  rail_mortar: {
+    id: 'rail_mortar', art: 'card_rail_mortar', cost: 2, hero: 'p_fio', tagZh: '列車砲擊', tagEn: 'RAIL ARTILLERY',
+    nameZh: '列車軌道迫擊砲', nameEn: 'Train Rail Mortar',
+    descZh: '呼叫魔導列車齊射全體 3 連擊 (各 10 傷)', descEn: 'Train Mortar barrage: 3×10 AoE DMG',
+    sfx: 'mortar', cutSub: 'ROYAL MAGIC TRAIN · ARTILLERY BARRAGE',
+    dmg: 10, hits: 3, aoe: true, heatDelta: 22
+  },
+  occam_razor: {
+    id: 'occam_razor', art: 'card_occam_razor', cost: 1, hero: 'p_noa', tagZh: '斷聯斬擊', tagEn: 'SEVER',
+    nameZh: '奧卡姆剃刀', nameEn: "Occam's Razor",
+    descZh: '18 傷害；斬斷菌絲共生連結並消除敵方護盾', descEn: '18 DMG; severs Mycelial Link & enemy shields',
+    sfx: 'slash', cutSub: "OCCAM'S RAZOR · ENTITY SEVERANCE",
+    dmg: 18, hits: 1, seversLink: true, breaksIllusion: true, heatDelta: 6
+  },
+  mycelium_bloom: {
+    id: 'mycelium_bloom', art: 'card_mycelium_bloom', cost: 1, hero: 'p_selena', tagZh: '共生冷卻', tagEn: 'HEAL/COOL',
+    nameZh: '銀月菌絲共生', nameEn: 'Mycelial Symbiosis',
+    descZh: '全隊回復 +24 HP、+10 盾，鍋爐降溫 -28%', descEn: 'Heal +24 HP, +10 Shield, Cool Boiler -28%',
+    sfx: 'heal', cutSub: 'MYCELIAL SYMBIOSIS · THERMAL COOLING',
+    heal: 24, shield: 10, heatDelta: -28
+  },
+  carnot_overdrive: {
+    id: 'carnot_overdrive', art: 'card_carnot_overdrive', cost: 0, hero: 'p_fio', tagZh: '0費過載', tagEn: '0-AP BOOST',
+    nameZh: '卡諾熱機過載', nameEn: 'Carnot Overdrive',
+    descZh: '立即獲 +2 AP、鍋爐 +28% 熱能，解除時間靜滯', descEn: '+2 AP now, +28% Heat, breaks Time Stasis',
+    sfx: 'whistle', cutSub: 'CARNOT ENGINE · THERMODYNAMIC SURGE',
+    gainAp: 2, breaksStasis: true, heatDelta: 28
+  },
+  zeno_flux: {
+    id: 'zeno_flux', art: 'card_zeno_flux', cost: 2, hero: 'p_noa', tagZh: '5連擊破芝諾', tagEn: '5-HIT FLUX',
+    nameZh: '芝諾流光連斬', nameEn: 'Zeno Relativistic Flux',
+    descZh: '5 連擊 (各 8 傷)，完全擊碎芝諾悖論減半盾', descEn: '5×8 DMG; shatters Zeno Halving Carapace',
+    sfx: 'prism', cutSub: 'RELATIVISTIC FLUX · ZENO BREAKER',
+    dmg: 8, hits: 5, breaksZeno: true, heatDelta: 15
+  }
+};
+
+const QUIPUS = [
+  { id: 'quipu_doubt', icon: 'i_quipu_doubt', nameZh: '笛卡兒懷疑結繩', nameEn: 'Quipu of Doubt', descZh: '稜鏡折射倍率額外 +0.4×', descEn: '+0.4× Prism Refraction bonus' },
+  { id: 'quipu_occam', icon: 'i_quipu_occam', nameZh: '奧卡姆簡約結繩', nameEn: 'Quipu of Occam', descZh: '每回合起始額外抽 +1 張手牌', descEn: '+1 extra card drawn each turn' },
+  { id: 'quipu_stoic', icon: 'i_quipu_stoic', nameZh: '斯多葛堅忍結繩', nameEn: 'Quipu of Stoicism', descZh: '每回合開始自動獲得 +10 護盾', descEn: 'Start each turn with +10 Shield' },
+  { id: 'quipu_symmetry', icon: 'i_quipu_symmetry', nameZh: '諾特對稱結繩', nameEn: 'Quipu of Symmetry', descZh: '多段連擊每段額外 +2 傷害', descEn: '+2 bonus DMG per hit on multi-hit cards' }
+];
+
+const RELICS = [
+  { id: 'relic_prism_of_truth', icon: 'i_relic_prism_of_truth', nameZh: '真理稜鏡', nameEn: 'Prism of Truth', descZh: '戰鬥開場自動展開光學稜鏡', descEn: 'Auto-deploy Optical Prism at battle start' },
+  { id: 'relic_occams_edge', icon: 'i_relic_occams_edge', nameZh: '剃刀之刃', nameEn: "Occam's Edge", descZh: '所有單體攻擊無視 25% 護盾減傷', descEn: 'Attacks pierce 25% damage reduction' },
+  { id: 'relic_carnot_core', icon: 'i_relic_carnot_core', nameZh: '卡諾核心', nameEn: 'Carnot Core', descZh: '鍋爐最佳區間擴寬至 50%–90%', descEn: 'Widens Carnot Sweet Spot to 50%–90%' },
+  { id: 'relic_astral_quipu', icon: 'i_relic_astral_quipu', nameZh: '星穹密結', nameEn: 'Astral Quipu', descZh: '每回合基礎 AP 上限 +1 (共 5 AP)', descEn: '+1 Max AP per turn (5 AP total)' }
+];
+
+const CHAPTERS = [
+  {
+    id: 1,
+    nameZh: '第一章 · 翠綠原野', nameEn: 'Ch.1 · Emerald Meadow',
+    subtitleZh: '柏拉圖洞穴與斯涅耳折光', subtitleEn: "Plato's Cave & Snell Refraction",
+    bgRide: 'bg_viaduct', bgBattle: 'bg_emerald_meadow', circle: 'circle_meadow_optical',
+    mapPos: { x: 0.16, y: 0.68 },
+    mechTitleZh: '法則：斯涅耳稜鏡折射 × 洞穴幻象', mechTitleEn: 'Law: Snell Refraction × Cave Illusion',
+    mechDescZh: '敵人擁有「洞穴幻象盾」(-65% 直擊傷害)。先展開「光學稜鏡」再施放「斯涅耳折光」或「鐵壁反證」即可擊碎幻象！',
+    mechDescEn: 'Enemies hold Cave Illusion (-65% direct DMG). Deploy Optical Prism then fire Snell Prism Ray or Falsification to shatter it!',
+    council: {
+      speakerZh: '阿難陀導師 · 翠綠驛站', speakerEn: 'Mentor Ananda · Emerald Station',
+      portrait: 'p_npc_ananda',
+      textZh: '「歡迎登上星軌列車，年輕的學者。前方山谷的石魔被『洞穴幻影』籠罩——人們看見的只是投影。你打算如何帶領這列火車突破迷霧？」',
+      textEn: '"Welcome aboard, young scholar. Ahead, the Valley Golem hides behind Plato\'s Cave shadows. How shall your express pierce the fog?"',
+      choices: [
+        { aff: 'emp', tagZh: '實證星光', tagEn: 'Empiricism', zh: '用斯涅耳稜鏡精確量度折射角，以可驗證的實驗光束擊碎幻象（+25 碎片，贈送真理稜鏡）', en: 'Measure Snell angles with the Optical Prism to falsify the illusion (+25 Shards, unlocks Prism Relic)' },
+        { aff: 'sym', tagZh: '共生生態', tagEn: 'Symbiosis', zh: '先傾聽山谷居民的恐懼，用銀月菌絲撫平受驚的脈動（全隊上限 HP +15）', en: 'Listen to the valley folk and soothe the tremors with Mycelial light (Max HP +15)' },
+        { aff: 'sis', tagZh: '西西弗志', tagEn: 'Sisyphus', zh: '即使真相未必溫柔，也要鳴笛衝入洞穴核心直面巨像（全隊基礎傷害 +10%）', en: 'Sound the whistle and charge straight into the cave core (Party Base DMG +10%)' }
+      ]
+    },
+    vanguard: {
+      titleZh: '前哨戰：中文房間傀儡', titleEn: 'Skirmish: Chinese Room Puppet',
+      enemies: [
+        { id: 'e1', nameZh: '中文房間傀儡', nameEn: 'Chinese Room Puppet', sprite: 's_mob_chinese_room_puppet', hp: 82, maxHp: 82, atk: 12, caveShield: true, intent: 'attack' },
+        { id: 'e2', nameZh: '黑曜史萊姆', nameEn: 'Obsidian Slime', sprite: 's_mob_black_slime', hp: 56, maxHp: 56, atk: 9, intent: 'attack' }
+      ]
+    },
+    boss: {
+      titleZh: '章節頭目：柏拉圖洞穴影魔', titleEn: 'Boss: Shadow Golem of the Cave',
+      enemies: [
+        { id: 'b1', nameZh: '洞穴影魔 (BOSS)', nameEn: 'Shadow Golem (BOSS)', sprite: 's_shadow_golem', portrait: 'p_shadow_golem', hp: 165, maxHp: 165, atk: 18, caveShield: true, isBoss: true, intent: 'heavy' },
+        { id: 'b2', nameZh: '幻影語符傀儡', nameEn: 'Syntax Puppet', sprite: 's_mob_chinese_room_puppet', hp: 64, maxHp: 64, atk: 10, intent: 'attack' }
+      ]
+    }
+  },
+  {
+    id: 2,
+    nameZh: '第二章 · 銀月菌絲密林', nameEn: 'Ch.2 · Silvermoon Woods',
+    subtitleZh: '菌絲共生網絡與奧卡姆剃刀', subtitleEn: "Mycelial Network & Occam's Razor",
+    bgRide: 'bg_silvermoon_woods', bgBattle: 'bg_silvermoon_woods', circle: 'circle_silvermoon_mycelium',
+    mapPos: { x: 0.34, y: 0.46 },
+    mechTitleZh: '法則：菌絲共生連結 × 奧卡姆剃刀', mechTitleEn: "Law: Mycelial Link × Occam's Razor",
+    mechDescZh: '迷霧幽魂會與隨從建立「共生連結」（每回合自動回血 20）。施放「奧卡姆剃刀」即可一刀斬斷多餘假設並眩暈幽魂！',
+    mechDescEn: 'Mist Wraith forms a Symbiotic Link (+20 HP/turn). Cast Occam\'s Razor to sever the unnecessary entity and stun the Wraith!',
+    council: {
+      speakerZh: '拉圖長老 · 銀月林驛', speakerEn: 'Elder Ratu · Silvermoon Halt',
+      portrait: 'p_npc_ratu',
+      textZh: '「森林地底的菌絲網相連千里，然而迷霧幽魂寄生於冗餘的幻念中吸取生機。面對過度膨脹的假設，你選擇修剪還是保留？」',
+      textEn: '"Beneath our rails, mycelium links every root. Yet the Mist Wraith feeds on bloated hypotheses. Will you prune or harmonize?"',
+      choices: [
+        { aff: 'sym', tagZh: '共生生態', tagEn: 'Symbiosis', zh: '保留健康菌絲網絡，僅用奧卡姆剃刀精準切斷寄生節點（全隊 HP +20 並解鎖剃刀遺物）', en: 'Preserve healthy mycelium and sever only the parasite (Max HP +20 & unlock Razor Relic)' },
+        { aff: 'emp', tagZh: '實證星光', tagEn: 'Empiricism', zh: '繪製完整森林能量流圖譜，以最小公理重構生態模型（+35 碎片）', en: 'Map the exact nutrient flux with minimal axioms (+35 Shards)' },
+        { aff: 'sis', tagZh: '西西弗志', tagEn: 'Sisyphus', zh: '主動以列車強光切開迷霧，承擔森林震盪的代價（全隊基礎傷害 +10%）', en: 'Cut through the fog with locomotive headlamps (+10% Party DMG)' }
+      ]
+    },
+    vanguard: {
+      titleZh: '前哨戰：林蔭寄生史萊姆群', titleEn: 'Skirmish: Symbiotic Slimes',
+      enemies: [
+        { id: 'e1', nameZh: '寄生菌絲史萊姆', nameEn: 'Mycelial Slime', sprite: 's_mob_black_slime', hp: 92, maxHp: 92, atk: 13, linked: true, intent: 'heal_link' },
+        { id: 'e2', nameZh: '迷霧傀儡', nameEn: 'Mist Puppet', sprite: 's_mob_chinese_room_puppet', hp: 78, maxHp: 78, atk: 12, linked: true, intent: 'attack' }
+      ]
+    },
+    boss: {
+      titleZh: '章節頭目：銀月迷霧幽魂', titleEn: 'Boss: Silvermoon Mist Wraith',
+      enemies: [
+        { id: 'b1', nameZh: '銀月迷霧幽魂 (BOSS)', nameEn: 'Mist Wraith (BOSS)', sprite: 's_mist_wraith', portrait: 'p_mist_wraith', hp: 195, maxHp: 195, atk: 20, linked: true, isBoss: true, intent: 'heal_link' },
+        { id: 'b2', nameZh: '菌絲寄生體', nameEn: 'Spore Tether', sprite: 's_mob_black_slime', hp: 74, maxHp: 74, atk: 11, linked: true, intent: 'attack' }
+      ]
+    }
+  },
+  {
+    id: 3,
+    nameZh: '第三章 · 鐵爐蒸汽峽谷', nameEn: 'Ch.3 · Ironforge Gorge',
+    subtitleZh: '卡諾熱機效率與康德絕對律令', subtitleEn: 'Carnot Engine & Categorical Imperative',
+    bgRide: 'bg_ironforge_gorge', bgBattle: 'bg_ironforge_gorge', circle: 'circle_ironforge_sona',
+    mapPos: { x: 0.54, y: 0.62 },
+    mechTitleZh: '法則：卡諾熱機最佳區間 × 康德絕對律令', mechTitleEn: 'Law: Carnot Sweet Spot × Kantian Rule',
+    mechDescZh: '將列車鍋爐維持在 60–85% 區間可觸發 1.8× 傷害！注意：康德機神會鎖定你連續重複使用的同張卡牌（普遍化檢驗），請交替出牌！',
+    mechDescEn: 'Keep Boiler in 60–85% for 1.8× DMG! Kant Automaton locks any card played twice in a row (Universalization)—vary your tactics!',
+    council: {
+      speakerZh: '功利主義競爭者 · 邊沁爵士', speakerEn: 'Rival Lord Bentham · Gorge Switch',
+      portrait: 'p_rival_bentham',
+      textZh: '「哈哈！前方的轉轍器只能通往一條軌道：一邊載著五座礦鎮的煤糧，另一邊停著一位老鐘錶匠的孤車。你會遵循最大多數人的幸福，還是康德的絕對義務？」',
+      textEn: '"Ahead lies the Gorge Switch: five mining towns\' coal on one track, a lone watchmaker on the other. Utility or Kantian duty?"',
+      choices: [
+        { aff: 'sis', tagZh: '西西弗志', tagEn: 'Sisyphus', zh: '拉響卡諾過載汽笛！把列車當作緩衝直接迫停轉轍器，拒絕把任何人當成工具（解鎖卡諾核心遺物）', en: 'Overdrive the Carnot brakes to halt both lines—treat no one as mere means (Unlocks Carnot Core)' },
+        { aff: 'emp', tagZh: '實證星光', tagEn: 'Empiricism', zh: '精算制動距離與軌道摩擦係數，切換至備用側線安全分流（+40 碎片）', en: 'Calculate braking friction to divert safely onto the siding (+40 Shards)' },
+        { aff: 'sym', tagZh: '共生生態', tagEn: 'Symbiosis', zh: '發射訊號彈動員礦鎮與鐘錶匠聯手扳動雙軌閘門（全隊 HP +20）', en: 'Rally both sides with flares to lift the twin gates together (Max HP +20)' }
+      ]
+    },
+    vanguard: {
+      titleZh: '前哨戰：公輸蒸汽護衛', titleEn: 'Skirmish: Steam Vanguards',
+      enemies: [
+        { id: 'e1', nameZh: '芝諾銅甲蟲', nameEn: 'Brass Scarab', sprite: 's_mob_zeno_scarab', hp: 100, maxHp: 100, atk: 15, kantRule: true, intent: 'attack' },
+        { id: 'e2', nameZh: '蒸汽傀儡', nameEn: 'Steam Puppet', sprite: 's_mob_chinese_room_puppet', hp: 86, maxHp: 86, atk: 14, intent: 'attack' }
+      ]
+    },
+    boss: {
+      titleZh: '章節頭目：康德律令機神', titleEn: 'Boss: Kantian Automaton',
+      enemies: [
+        { id: 'b1', nameZh: '康德律令機神 (BOSS)', nameEn: 'Kant Automaton (BOSS)', sprite: 's_kant_automaton', portrait: 'p_kant_automaton', hp: 230, maxHp: 230, atk: 22, kantRule: true, isBoss: true, intent: 'heavy' }
+      ]
+    }
+  },
+  {
+    id: 4,
+    nameZh: '第四章 · 霜境深淵冰溝', nameEn: 'Ch.4 · Frosthold Trench',
+    subtitleZh: '芝諾悖論減半盾與相對論連擊', subtitleEn: "Zeno's Paradox & Relativistic Flurry",
+    bgRide: 'bg_frosthold_trench', bgBattle: 'bg_frosthold_trench', circle: 'circle_astral_sami',
+    mapPos: { x: 0.72, y: 0.42 },
+    mechTitleZh: '法則：芝諾無限二分盾 × 多段流光連擊', mechTitleEn: "Law: Zeno Halving Shield × Multi-Hit Flux",
+    mechDescZh: '冰溝獵手與芝諾甲蟲帶有「芝諾二分盾」，任何單擊傷害都會被折半！使用「芝諾流光連斬(5擊)」、「列車迫擊砲(3擊)」或「雙齒輪(2擊)」可瞬間擊碎！',
+    mechDescEn: 'Frost foes wear Zeno Halving Carapace (single hits ÷2)! Break it with Multi-Hit cards: Zeno Flux (5 hits), Rail Mortar (3), or Twin-Gear (2)!',
+    council: {
+      speakerZh: '冰軌對手 · 伊索爾德女爵', speakerEn: 'Rival Lady Isolde · Frost Gate',
+      portrait: 'p_rival_isolde',
+      textZh: '「阿基里斯永遠追不上烏龜——在無限可分的時間裡，一切前進都是幻覺。你的魔導火車在絕對零度前只會被無限減速。」',
+      textEn: '"Achilles never catches the tortoise. In infinitely divisible frost, motion is an illusion. Your train will slow to zero."',
+      choices: [
+        { aff: 'emp', tagZh: '實證星光', tagEn: 'Empiricism', zh: '無窮級數自有收斂極限！以連續微積分流光證明列車必達終點（解鎖星穹密結：+1 AP）', en: 'Infinite series converge! Prove arrival with continuous calculus flux (Unlocks Astral Quipu: +1 AP)' },
+        { aff: 'sis', tagZh: '西西弗志', tagEn: 'Sisyphus', zh: '就算步距無限縮小，我們依然一步不停地把輪軸推過冰溝（全隊基礎傷害 +15%）', en: 'Even as steps shrink, we keep pushing the locomotive forward (+15% Party DMG)' },
+        { aff: 'sym', tagZh: '共生生態', tagEn: 'Symbiosis', zh: '以全車廂共享的餘溫融開冰道，攜手穿越極夜（全隊 HP +25）', en: 'Share warmth across every carriage to melt the ice track (Max HP +25)' }
+      ]
+    },
+    vanguard: {
+      titleZh: '前哨戰：芝諾冰晶甲蟲群', titleEn: 'Skirmish: Zeno Frost Scarabs',
+      enemies: [
+        { id: 'e1', nameZh: '芝諾悖論甲蟲', nameEn: 'Zeno Scarab', sprite: 's_mob_zeno_scarab', hp: 112, maxHp: 112, atk: 16, zenoShield: true, intent: 'attack' },
+        { id: 'e2', nameZh: '塞爾克南霜影獵手', nameEn: 'Selknam Stalker', sprite: 's_mob_selknam_stalker', hp: 104, maxHp: 104, atk: 17, zenoShield: true, intent: 'attack' }
+      ]
+    },
+    boss: {
+      titleZh: '章節頭目：霜境獵影雙煞', titleEn: 'Boss: Frosthold Twin Stalkers',
+      enemies: [
+        { id: 'b1', nameZh: '深淵霜影領主 (BOSS)', nameEn: 'Abyssal Stalker Lord', sprite: 's_mob_selknam_stalker', portrait: 'p_rival_isolde', hp: 225, maxHp: 225, atk: 22, zenoShield: true, isBoss: true, intent: 'heavy' },
+        { id: 'b2', nameZh: '極點芝諾甲蟲', nameEn: 'Apex Zeno Scarab', sprite: 's_mob_zeno_scarab', hp: 110, maxHp: 110, atk: 15, zenoShield: true, intent: 'attack' }
+      ]
+    }
+  },
+  {
+    id: 5,
+    nameZh: '第五章 · 北方星穹聖殿', nameEn: 'Ch.5 · Astral Citadel',
+    subtitleZh: '時空相對論與西西弗終局', subtitleEn: 'Spacetime Relativity & Sisyphus Finale',
+    bgRide: 'bg_astral_citadel', bgBattle: 'bg_astral_citadel', circle: 'circle_astral_sami',
+    mapPos: { x: 0.86, y: 0.24 },
+    mechTitleZh: '終局法則：永恆靜滯 × 三重哲學封印', mechTitleEn: 'Final Law: Eternal Stasis × Triple Seal',
+    mechDescZh: '靜滯君王兼具「幻象盾 + 芝諾盾」並每隔一回合施放「時間靜滯」(-1 AP)！施放「卡諾熱機過載」可立刻衝破靜滯並爆發 +2 AP，擊敗牠將迎來三大真結局！',
+    mechDescEn: 'Sovereign of Stasis holds Illusion + Zeno Seals and casts Time Stasis (-1 AP)! Cast Carnot Overdrive to break Stasis (+2 AP) and unlock the True Endings!',
+    council: {
+      speakerZh: '老西西弗 · 星穹終點站', speakerEn: 'Old Sisyphus · Astral Terminus',
+      portrait: 'p_npc_old_sisyphus',
+      textZh: '「你們終於把列車開到了群星盡頭。靜滯君王想把宇宙凍結在『完美卻無變化的永恆』。打倒牠之後，你想為這個世界開啟哪一種黎明？」',
+      textEn: '"You brought the train to the edge of the stars. The Sovereign seeks frozen perfection. After it falls, what dawn will you choose?"',
+      choices: [
+        { aff: 'emp', tagZh: '實證星光結局路線', tagEn: 'Empiricism Route', zh: '【實證星光】讓光學、科學與自由探索照亮每一條鐵軌（Empiricism +2）', en: '[Empiricism] Let optics, science, and open inquiry illuminate every track (Empiricism +2)' },
+        { aff: 'sym', tagZh: '菌絲共生結局路線', tagEn: 'Symbiosis Route', zh: '【菌絲共生】讓鐵道與森林萬物如菌絲般溫柔相連（Symbiosis +2）', en: '[Symbiosis] Weave rails and living nature into a gentle mycelial bond (Symbiosis +2)' },
+        { aff: 'sis', tagZh: '西西弗永恆啟程路線', tagEn: 'Sisyphus Route', zh: '【西西弗反抗】沒有終極答案，我們必須想像旅途中的旅人是幸福的（Sisyphus +2）', en: '[Sisyphus] No final dogma—one must imagine the eternal traveler happy (Sisyphus +2)' }
+      ]
+    },
+    vanguard: {
+      titleZh: '前哨戰：聖殿星軌守衛', titleEn: 'Skirmish: Astral Gatekeepers',
+      enemies: [
+        { id: 'e1', nameZh: '星穹律令機偶', nameEn: 'Astral Automaton', sprite: 's_kant_automaton', hp: 135, maxHp: 135, atk: 18, caveShield: true, kantRule: true, intent: 'attack' },
+        { id: 'e2', nameZh: '星塵芝諾蟲', nameEn: 'Starlight Scarab', sprite: 's_mob_zeno_scarab', hp: 105, maxHp: 105, atk: 16, zenoShield: true, intent: 'attack' }
+      ]
+    },
+    boss: {
+      titleZh: '最終決戰：永恆靜滯君王', titleEn: 'FINAL BOSS: Sovereign of Stasis',
+      enemies: [
+        { id: 'b1', nameZh: '永恆靜滯君王 (FINAL BOSS)', nameEn: 'Sovereign of Stasis (FINAL)', sprite: 's_sovereign_stasis', portrait: 'p_sovereign_stasis', hp: 310, maxHp: 310, atk: 25, caveShield: true, zenoShield: true, stasisAura: true, isBoss: true, intent: 'stasis' }
+      ]
+    }
+  }
+];
+
+const ENDINGS = {
+  emp: {
+    bg: 'ending_empiricism',
+    badgeZh: 'TRUE ENDING I · 實證星光紀元', badgeEn: 'TRUE ENDING I · AGE OF EMPIRICISM',
+    titleZh: '以稜鏡丈量宇宙的黎明', titleEn: 'Dawn Measured Through the Prism',
+    descZh: '靜滯的冰殼碎裂為漫天光譜。諾亞與夥伴將觀星藏書室擴建為橫跨大陸的移動科學院——從此，每一座車站都成為公開實驗、自由懷疑與理性對話的燈塔。' ,
+    descEn: 'The frozen shell shatters into living spectra. Noa and crew turn the Royal Express into a continental academy of open experiment, honest doubt, and radiant discovery.'
+  },
+  sym: {
+    bg: 'ending_symbiosis',
+    badgeZh: 'TRUE ENDING II · 銀月共生紀元', badgeEn: 'TRUE ENDING II · AGE OF SYMBIOSIS',
+    titleZh: '鐵軌與菌絲共鳴的翠綠大地', titleEn: 'Where Rails and Mycelium Sing as One',
+    descZh: '魔導火車不再割裂自然，而是成為連結五片大陸脈絡的銀色菌絲。賽琳娜與拉圖長老種下星光古樹，蒸汽與花香在每個黎明的月台上溫柔交織。',
+    descEn: 'No longer dividing the wilds, the magic rails pulse like luminous mycelium across all five realms—where steam, lantern-light, and living forests breathe together.'
+  },
+  sis: {
+    bg: 'ending_sisyphus',
+    badgeZh: 'TRUE ENDING III · 西西弗永恆啟程', badgeEn: 'TRUE ENDING III · ETERNAL DEPARTURE',
+    titleZh: '我們必須想像旅人是幸福的', titleEn: 'One Must Imagine the Traveler Happy',
+    descZh: '即使宇宙從不給出終極答案，皇家魔導列車依然響起嘹亮汽笛，駛向星圖之外的未知群山。菲奧推滿鍋爐，海因里希微笑舉盾——因為反抗靜滯本身，就是最壯麗的自由。',
+    descEn: 'Even without an ultimate dogma, the Royal Express blows its brass whistle toward uncharted peaks beyond the star map—for defying stasis is itself the grandest freedom.'
+  }
+};
+
+// ============================================================================
+// GLOBAL STATE
+// ============================================================================
+const State = {
+  mode: 'title', // 'title' | 'ride' | 'map' | 'vn' | 'battle' | 'ending'
+  chIdx: 0,      // 0..4
+  stage: 0,      // 0=council, 1=vanguard, 2=boss
+  cleared: {},   // key: "c-s" => true
+  shards: 120,
+  affinity: { emp: 0, sym: 0, sis: 0 },
+  partyMaxHp: 120,
+  partyHp: 120,
+  dmgBonusPct: 0,
+  equippedQuipu: 'quipu_doubt',
+  equippedRelic: 'relic_prism_of_truth',
+  unlockedRelics: { relic_prism_of_truth: true, relic_occams_edge: false, relic_carnot_core: false, relic_astral_quipu: false },
+  bonds: { noa: 1, heinrich: 1, selena: 1, fio: 1 },
+  // Battle state
+  battle: null,
+  // Animation state
+  t: 0,
+  trainSpeed: 1.0,
+  trainBoost: 0,
+  shake: 0,
+  hitstop: 0,
+  camZoom: 1.0,
+  particles: [],
+  beams: [],
+  popups: [],
+  mapTrainT: 0
+};
+
+// ============================================================================
+// CANVAS RENDERER (60fps Full-Screen Cinema: Title, Living 4-Car Train, Map, Battle)
+// ============================================================================
+const canvas = document.getElementById('stageCanvas');
+const ctx = canvas.getContext('2d');
+let W = 1280, H = 720, DPR = 1;
+
+function resizeCanvas() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = Math.floor(W * DPR);
+  canvas.height = Math.floor(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function drawCover(img, x, y, w, h, zoom = 1.0, panX = 0) {
+  if (!img || !img.complete || !img.naturalWidth) return;
+  const ir = img.naturalWidth / img.naturalHeight;
+  const cr = w / h;
+  let dw, dh;
+  if (ir > cr) { dh = h * zoom; dw = dh * ir; }
+  else { dw = w * zoom; dh = dw / ir; }
+  const dx = x + (w - dw) / 2 + panX;
+  const dy = y + (h - dh) / 2;
+  ctx.drawImage(img, dx, dy, dw, dh);
+}
+
+function spawnParticles(x, y, color, count = 16, speed = 3.2) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = (0.3 + Math.random()) * speed;
+    State.particles.push({
+      x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.8,
+      r: 2 + Math.random() * 4.5, life: 1, decay: 0.018 + Math.random() * 0.02, color
+    });
+  }
+}
+
+function spawnPopup(x, y, text, color = '#fff8e7', size = 24) {
+  State.popups.push({ x, y, text, color, size, life: 1, vy: -1.6 });
+}
+
+function renderTitleScene(dt) {
+  const zoom = 1.04 + Math.sin(State.t * 0.28) * 0.025;
+  drawCover(IMG.title_keyart, 0, 0, W, H, zoom, Math.sin(State.t * 0.18) * 14);
+  // Floating golden firefly motes
+  for (let i = 0; i < 24; i++) {
+    const px = ((i * 197 + State.t * (14 + (i % 5) * 4)) % (W + 40)) - 20;
+    const py = ((i * 113 + Math.sin(State.t * 0.8 + i) * 35) % H + H) % H;
+    const a = 0.25 + 0.45 * Math.sin(State.t * 2 + i);
+    ctx.fillStyle = `rgba(247, 220, 156, ${a})`;
+    ctx.beginPath(); ctx.arc(px, py, 1.5 + (i % 3), 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+function renderTrainRide(dt) {
+  const ch = CHAPTERS[State.chIdx];
+  const bg = IMG[ch.bgRide] || IMG.bg_viaduct;
+  const speed = 1 + State.trainBoost * 2.2;
+  State.trainBoost = Math.max(0, State.trainBoost - dt * 0.45);
+
+  // Subtle parallax breathing pan on painted background
+  const pan = Math.sin(State.t * 0.25 * speed) * 28;
+  drawCover(bg, 0, 0, W, H, 1.08, pan);
+
+  // Warm atmospheric sunlight glow
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, 'rgba(10,14,26,0.28)');
+  grad.addColorStop(0.6, 'rgba(10,14,26,0.06)');
+  grad.addColorStop(1, 'rgba(8,10,18,0.78)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Railway viaduct stone deck & steel rails
+  const railY = H * 0.67;
+  ctx.fillStyle = 'rgba(20, 22, 32, 0.86)';
+  ctx.fillRect(0, railY + 4, W, 14);
+  ctx.fillStyle = '#c8a66a';
+  ctx.fillRect(0, railY + 2, W, 3);
+  // Moving rail sleepers
+  const sleeperOffset = (State.t * 240 * speed) % 34;
+  ctx.fillStyle = 'rgba(231,194,120,0.28)';
+  for (let sx = -sleeperOffset; sx < W + 34; sx += 34) {
+    ctx.fillRect(sx, railY + 6, 12, 5);
+  }
+
+  // Articulated 4-Car Hand-Painted Royal Magic Train!
+  // Order from left to right (moving rightward): car_salon -> car_prism -> car_mortar -> loco_side
+  const cars = ['car_salon', 'car_prism', 'car_mortar', 'loco_side'];
+  const baseCarW = Math.min(255, Math.max(125, W * 0.215));
+  const carH = baseCarW * 0.56;
+  const totalW = baseCarW * 4 - 18;
+  const startX = (W - totalW) / 2 + Math.sin(State.t * 1.1) * 8;
+
+  // Ground shadow under train
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.beginPath();
+  ctx.ellipse(startX + totalW / 2, railY + 4, totalW * 0.5, 10, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  cars.forEach((key, idx) => {
+    const im = IMG[key];
+    const cx = startX + idx * (baseCarW - 6);
+    const bounce = Math.sin(State.t * 14 * speed + idx * 1.4) * 1.9;
+    const cy = railY - carH + 10 + bounce;
+
+    // Brass coupler bar between cars
+    if (idx > 0) {
+      ctx.fillStyle = '#a88446';
+      ctx.fillRect(cx - 10, railY - 22, 16, 5);
+    }
+    if (im && im.complete && im.naturalWidth) {
+      ctx.drawImage(im, cx, cy, baseCarW, carH);
+    }
+
+    // Steam emission from locomotive funnel (last car on right)
+    if (idx === 3 && Math.random() < (0.38 + State.trainBoost * 0.5)) {
+      State.particles.push({
+        x: cx + baseCarW * 0.72, y: cy + carH * 0.14,
+        vx: -2.4 * speed - Math.random() * 1.6, vy: -1.2 - Math.random() * 1.2,
+        r: 7 + Math.random() * 11, life: 1, decay: 0.015, color: 'rgba(248, 244, 234, 0.55)'
+      });
+    }
+  });
+
+  // Glowing golden headlamp beam ahead of locomotive
+  const headX = startX + totalW - 8;
+  const headY = railY - carH * 0.38;
+  const beam = ctx.createRadialGradient(headX, headY, 4, headX + 180, headY, 260);
+  beam.addColorStop(0, 'rgba(255, 240, 185, 0.62)');
+  beam.addColorStop(1, 'rgba(255, 240, 185, 0)');
+  ctx.fillStyle = beam;
+  ctx.beginPath();
+  ctx.moveTo(headX, headY - 8);
+  ctx.lineTo(headX + 280, headY - 85);
+  ctx.lineTo(headX + 280, headY + 75);
+  ctx.lineTo(headX, headY + 12);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function renderMapScene(dt) {
+  drawCover(IMG.world_map_parchment, 0, 0, W, H, 1.02, 0);
+  ctx.fillStyle = 'rgba(10, 11, 18, 0.28)';
+  ctx.fillRect(0, 0, W, H);
+
+  // Curved Bezier golden railway line across all 5 regions
+  const pts = CHAPTERS.map(c => ({ x: c.mapPos.x * W, y: c.mapPos.y * H }));
+  ctx.save();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = 'rgba(40, 26, 10, 0.75)';
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) {
+    const mx = (pts[i - 1].x + pts[i].x) / 2;
+    const my = (pts[i - 1].y + pts[i].y) / 2 - 36;
+    ctx.quadraticCurveTo(mx, my, pts[i].x, pts[i].y);
+  }
+  ctx.stroke();
+
+  ctx.lineWidth = 2.5;
+  ctx.setLineDash([10, 6]);
+  ctx.lineDashOffset = -State.t * 28;
+  ctx.strokeStyle = '#f7dc9c';
+  ctx.stroke();
+  ctx.restore();
+
+  // Draw Region Stations
+  CHAPTERS.forEach((ch, idx) => {
+    const p = pts[idx];
+    const isCur = idx === State.chIdx;
+    const bossDone = !!State.cleared[`${idx}-2`];
+    const r = isCur ? 16 + Math.sin(State.t * 4) * 2.5 : 12;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r + 6, 0, Math.PI * 2);
+    ctx.fillStyle = isCur ? 'rgba(231,194,120,0.34)' : 'rgba(12,16,28,0.45)';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = bossDone ? '#10b981' : (isCur ? '#e7c278' : '#26304c');
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#fff8e7';
+    ctx.stroke();
+
+    // Label pill
+    const lbl = T(ch.nameZh, ch.nameEn);
+    ctx.font = '700 13px "Noto Serif TC", Inter, sans-serif';
+    const tw = ctx.measureText(lbl).width + 18;
+    ctx.fillStyle = 'rgba(12, 15, 25, 0.86)';
+    ctx.fillRect(p.x - tw / 2, p.y + r + 8, tw, 24);
+    ctx.strokeStyle = isCur ? '#e7c278' : 'rgba(231,194,120,0.4)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(p.x - tw / 2, p.y + r + 8, tw, 24);
+    ctx.fillStyle = '#fff8e7';
+    ctx.textAlign = 'center';
+    ctx.fillText(lbl, p.x, p.y + r + 24);
+    ctx.restore();
+  });
+}
+
+function renderBattleScene(dt) {
+  const ch = CHAPTERS[State.chIdx];
+  const b = State.battle;
+  if (!b) return;
+
+  // Smooth camera zoom & impact shake
+  State.camZoom += (1.0 - State.camZoom) * Math.min(1, dt * 5);
+  const sx = State.shake > 0 ? (Math.random() - 0.5) * State.shake : 0;
+  const sy = State.shake > 0 ? (Math.random() - 0.5) * State.shake : 0;
+  State.shake = Math.max(0, State.shake - dt * 28);
+
+  ctx.save();
+  ctx.translate(W / 2 + sx, H / 2 + sy);
+  ctx.scale(State.camZoom, State.camZoom);
+  ctx.translate(-W / 2, -H / 2);
+
+  drawCover(IMG[ch.bgBattle] || IMG.bg_emerald_meadow, 0, 0, W, H, 1.05, 0);
+  // Battle contrast vignette
+  const vg = ctx.createLinearGradient(0, 0, 0, H);
+  vg.addColorStop(0, 'rgba(8,10,18,0.52)');
+  vg.addColorStop(0.45, 'rgba(8,10,18,0.12)');
+  vg.addColorStop(1, 'rgba(8,10,18,0.84)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Rotating Regional Magic Circle on battlefield floor
+  const circ = IMG[ch.circle];
+  if (circ && circ.complete) {
+    ctx.save();
+    ctx.translate(W * 0.5, H * 0.61);
+    ctx.scale(1, 0.34);
+    ctx.rotate(State.t * 0.25);
+    ctx.globalAlpha = 0.55;
+    const cs = Math.min(W * 0.58, 520);
+    ctx.drawImage(circ, -cs / 2, -cs / 2, cs, cs);
+    ctx.restore();
+  }
+
+  // Hero Party Sprites on Left
+  const heroes = [
+    { key: 's_heinrich', x: W * 0.27, y: H * 0.57, sc: 1.02 },
+    { key: 's_noa',      x: W * 0.20, y: H * 0.53, sc: 1.0 },
+    { key: 's_selena',   x: W * 0.13, y: H * 0.58, sc: 0.96 },
+    { key: 's_fio',      x: W * 0.08, y: H * 0.51, sc: 0.94 }
+  ];
+  const heroBase = Math.min(148, Math.max(82, W * 0.115));
+  heroes.forEach((h, i) => {
+    const im = IMG[h.key];
+    const bob = Math.sin(State.t * 2.8 + i * 1.1) * 4;
+    const sz = heroBase * h.sc;
+    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+    ctx.beginPath(); ctx.ellipse(h.x, h.y + sz * 0.44, sz * 0.36, 9, 0, 0, Math.PI * 2); ctx.fill();
+    if (im && im.complete) {
+      ctx.drawImage(im, h.x - sz / 2, h.y - sz / 2 + bob, sz, sz);
+    }
+  });
+
+  // Deployed HD Optical Prism in Center-Left!
+  if (b.prismActive) {
+    const px = W * 0.42, py = H * 0.52 + Math.sin(State.t * 3.5) * 7;
+    const psz = Math.min(92, Math.max(58, W * 0.075));
+    const glow = ctx.createRadialGradient(px, py, 6, px, py, psz * 0.9);
+    glow.addColorStop(0, 'rgba(103, 232, 249, 0.55)');
+    glow.addColorStop(1, 'rgba(103, 232, 249, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(px, py, psz * 0.9, 0, Math.PI * 2); ctx.fill();
+    if (IMG.prop_prism_hd && IMG.prop_prism_hd.complete) {
+      ctx.drawImage(IMG.prop_prism_hd, px - psz / 2, py - psz / 2, psz, psz);
+    }
+  }
+
+  // Mycelial Symbiosis Link visual between linked enemies
+  const living = b.enemies.filter(e => e.hp > 0);
+  if (living.length >= 2 && living.every(e => e.linked)) {
+    const p1 = getEnemyScreenPos(0, b.enemies.length);
+    const p2 = getEnemyScreenPos(1, b.enemies.length);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(110, 231, 183, 0.78)';
+    ctx.lineWidth = 4;
+    ctx.setLineDash([8, 6]);
+    ctx.lineDashOffset = -State.t * 45;
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y);
+    ctx.quadraticCurveTo((p1.x + p2.x) / 2, p1.y - 55, p2.x, p2.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Enemy Sprites on Right
+  b.enemies.forEach((en, idx) => {
+    if (en.hp <= 0) return;
+    const pos = getEnemyScreenPos(idx, b.enemies.length);
+    const sz = en.isBoss ? Math.min(230, Math.max(130, W * 0.19)) : Math.min(155, Math.max(92, W * 0.125));
+    const bob = Math.sin(State.t * 2.4 + idx * 1.7) * 5;
+    const isSel = idx === b.selectedIdx;
+
+    // Target selection ring
+    if (isSel) {
+      ctx.save();
+      ctx.strokeStyle = '#f7dc9c';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(pos.x, pos.y + sz * 0.42, sz * 0.44, 15, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Aura rings for active philosophy shields
+    if (en.caveShield) {
+      ctx.strokeStyle = 'rgba(196, 181, 253, 0.75)';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(pos.x, pos.y + bob, sz * 0.48, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (en.zenoShield) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(103, 232, 249, 0.78)';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([12, 8]);
+      ctx.beginPath(); ctx.arc(pos.x, pos.y + bob, sz * 0.52, State.t, State.t + Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.fillStyle = 'rgba(0,0,0,0.48)';
+    ctx.beginPath(); ctx.ellipse(pos.x, pos.y + sz * 0.42, sz * 0.38, 11, 0, 0, Math.PI * 2); ctx.fill();
+
+    const im = IMG[en.sprite];
+    if (im && im.complete) {
+      ctx.save();
+      if (en.flash > 0) {
+        ctx.filter = 'brightness(2.2)';
+        en.flash = Math.max(0, en.flash - dt * 5);
+      }
+      ctx.drawImage(im, pos.x - sz / 2, pos.y - sz / 2 + bob, sz, sz);
+      ctx.restore();
+    }
+  });
+
+  // Beams & Spell Lines
+  for (let i = State.beams.length - 1; i >= 0; i--) {
+    const bm = State.beams[i];
+    bm.life -= dt * 2.4;
+    if (bm.life <= 0) { State.beams.splice(i, 1); continue; }
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, bm.life);
+    ctx.strokeStyle = bm.color;
+    ctx.lineWidth = bm.w * bm.life;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(bm.x1, bm.y1);
+    if (bm.mx !== undefined) ctx.lineTo(bm.mx, bm.my);
+    ctx.lineTo(bm.x2, bm.y2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+function getEnemyScreenPos(idx, total) {
+  if (total === 1) return { x: W * 0.73, y: H * 0.51 };
+  return idx === 0
+    ? { x: W * 0.70, y: H * 0.50 }
+    : { x: W * 0.85, y: H * 0.57 };
+}
+
+function renderEffects(dt) {
+  // Particles
+  for (let i = State.particles.length - 1; i >= 0; i--) {
+    const p = State.particles[i];
+    p.x += p.vx; p.y += p.vy; p.life -= p.decay;
+    if (p.life <= 0) { State.particles.splice(i, 1); continue; }
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  // Floating Damage / Status Popups
+  for (let i = State.popups.length - 1; i >= 0; i--) {
+    const pop = State.popups[i];
+    pop.y += pop.vy; pop.life -= dt * 1.1;
+    if (pop.life <= 0) { State.popups.splice(i, 1); continue; }
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, pop.life * 1.5);
+    ctx.font = `900 ${pop.size}px "Noto Serif TC", Inter, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+    ctx.strokeText(pop.text, pop.x, pop.y);
+    ctx.fillStyle = pop.color;
+    ctx.fillText(pop.text, pop.x, pop.y);
+    ctx.restore();
+  }
+}
+
+// Main 60fps Loop
+let lastTs = 0;
+function loop(ts) {
+  const rawDt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+  lastTs = ts;
+  if (State.hitstop > 0) {
+    State.hitstop -= rawDt;
+  } else {
+    State.t += rawDt;
+    ctx.clearRect(0, 0, W, H);
+    if (State.mode === 'title') renderTitleScene(rawDt);
+    else if (State.mode === 'ride' || State.mode === 'vn') renderTrainRide(rawDt);
+    else if (State.mode === 'map') renderMapScene(rawDt);
+    else if (State.mode === 'battle') renderBattleScene(rawDt);
+    renderEffects(rawDt);
+  }
+  requestAnimationFrame(loop);
+}
+
+// Click on Canvas in Map Mode to jump to a Chapter!
+canvas.addEventListener('click', (e) => {
+  if (State.mode !== 'map') return;
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  CHAPTERS.forEach((ch, idx) => {
+    const px = ch.mapPos.x * W;
+    const py = ch.mapPos.y * H;
+    if (Math.hypot(mx - px, my - py) < 34) {
+      selectChapter(idx, 0);
+      setMode('ride');
+      AudioSys.sfx('whistle');
+      showToast(T(`星軌列車已調度至：${ch.nameZh}`, `Express routed to: ${ch.nameEn}`));
+    }
+  });
+});
+
+// ============================================================================
+// UI STATE & NAVIGATION
+// ============================================================================
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._tm);
+  showToast._tm = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function showCutIn(portraitKey, title, sub) {
+  const el = document.getElementById('cutIn');
+  document.getElementById('cutInImg').src = ASSETS[portraitKey] || ASSETS.p_noa;
+  document.getElementById('cutInTitle').textContent = title;
+  document.getElementById('cutInSub').textContent = sub;
+  el.classList.add('show');
+  clearTimeout(showCutIn._tm);
+  showCutIn._tm = setTimeout(() => el.classList.remove('show'), 860);
+}
+
+function setMode(m) {
+  State.mode = m;
+  document.getElementById('titleScreen').classList.toggle('hidden', m !== 'title');
+  document.getElementById('trainDock').classList.toggle('visible', m === 'ride');
+  document.getElementById('mapOverlay').classList.toggle('visible', m === 'map');
+  document.getElementById('vnOverlay').classList.toggle('visible', m === 'vn');
+  document.getElementById('battleUi').classList.toggle('visible', m === 'battle');
+  document.getElementById('endingScreen').classList.toggle('visible', m === 'ending');
+  document.getElementById('btnMapToggle').classList.toggle('active', m === 'map');
+  updateHud();
+}
+
+function updateMusicButton() {
+  const tr = TRACKS[AudioSys.trackIdx];
+  document.getElementById('btnMusic').textContent = T(tr.zh, tr.en);
+}
+
+function updateHud() {
+  const ch = CHAPTERS[State.chIdx];
+  document.getElementById('hudTitle').textContent = T('星軌自然哲學記', 'Aetheria Rails');
+  document.getElementById('hudChapter').textContent = T(ch.nameZh, ch.nameEn);
+  document.getElementById('shardVal').textContent = State.shards;
+  document.getElementById('affEmp').textContent = State.affinity.emp;
+  document.getElementById('affSym').textContent = State.affinity.sym;
+  document.getElementById('affSis').textContent = State.affinity.sis;
+  document.getElementById('btnMapToggle').textContent = T('🗺 羊皮紙鐵道圖', '🗺 Rail Map');
+  document.getElementById('btnChapterSelect').textContent = T('📖 五章跳轉', '📖 Chapters');
+  updateMusicButton();
+
+  // Train dock copy
+  document.getElementById('dockChTag').textContent = `CHAPTER ${ch.id} · ${T(ch.nameZh, ch.nameEn)}`;
+  document.getElementById('dockChTitle').textContent = T(ch.subtitleZh, ch.subtitleEn);
+  document.getElementById('dockChSub').textContent = T(
+    '可隨時點擊下方車廂進入茶室、藏書室或機關室，或鳴笛推進至本站事件！',
+    'Step inside the Salon, Observatory, or Engine Room anytime—or advance to the next station node!'
+  );
+  const stageLabels = [
+    T(`▶ 駛入站點 1/3：${ch.nameZh.split('·')[1].trim()}驛站會議`, `▶ Node 1/3: Station Council`),
+    T(`⚔ 駛入站點 2/3：${ch.vanguard.titleZh}`, `⚔ Node 2/3: ${ch.vanguard.titleEn}`),
+    T(`👑 駛入站點 3/3：${ch.boss.titleZh}`, `👑 Node 3/3: ${ch.boss.titleEn}`)
+  ];
+  document.getElementById('btnNextNode').textContent = stageLabels[State.stage] || stageLabels[0];
+
+  // Update map node list
+  const list = document.getElementById('mapNodeList');
+  list.innerHTML = '';
+  CHAPTERS.forEach((c, ci) => {
+    const nodes = [
+      { s: 0, label: T(`Ch.${c.id} 驛站會議`, `Ch.${c.id} Station Council`) },
+      { s: 1, label: T(`Ch.${c.id} ${c.vanguard.titleZh}`, `Ch.${c.id} ${c.vanguard.titleEn}`) },
+      { s: 2, label: T(`Ch.${c.id} ${c.boss.titleZh}`, `Ch.${c.id} ${c.boss.titleEn}`) }
+    ];
+    nodes.forEach(n => {
+      const done = !!State.cleared[`${ci}-${n.s}`];
+      const cur = ci === State.chIdx && n.s === State.stage;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'map-node-btn' + (done ? ' cleared' : '') + (cur ? ' current' : '');
+      btn.innerHTML = `<span>${n.label}</span><span class="badge-sm ${done ? 'done' : ''}">${done ? T('已通關', 'CLEAR') : (cur ? T('當前', 'NEXT') : T('出發', 'GO'))}</span>`;
+      btn.addEventListener('click', () => {
+        selectChapter(ci, n.s);
+        launchCurrentNode();
+      });
+      list.appendChild(btn);
+    });
+  });
+}
+
+function selectChapter(ci, stage = 0) {
+  State.chIdx = ci;
+  State.stage = stage;
+  updateHud();
+}
+
+function launchCurrentNode() {
+  AudioSys.ensureStarted();
+  if (State.stage === 0) openCouncil(State.chIdx);
+  else if (State.stage === 1) startBattle(State.chIdx, false);
+  else startBattle(State.chIdx, true);
+}
+
+// ============================================================================
+// STATION COUNCIL (VISUAL NOVEL ETHICAL DILEMMAS — ZERO QUIZ)
+// ============================================================================
+function openCouncil(ci) {
+  const ch = CHAPTERS[ci];
+  const cn = ch.council;
+  document.getElementById('vnPortrait').src = ASSETS[cn.portrait] || ASSETS.p_noa;
+  document.getElementById('vnSpeaker').textContent = T(cn.speakerZh, cn.speakerEn);
+  document.getElementById('vnText').textContent = T(cn.textZh, cn.textEn);
+  const box = document.getElementById('vnChoices');
+  box.innerHTML = '';
+
+  cn.choices.forEach((choice) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'vn-choice-btn';
+    const tagCls = choice.aff === 'emp' ? 'tag-emp' : (choice.aff === 'sym' ? 'tag-sym' : 'tag-sis');
+    btn.innerHTML = `<span class="vn-choice-tag ${tagCls}">${T(choice.tagZh, choice.tagEn)}</span>${T(choice.zh, choice.en)}`;
+    btn.addEventListener('click', () => {
+      AudioSys.sfx('card');
+      const bonus = ci === 4 ? 2 : 1;
+      State.affinity[choice.aff] += bonus;
+      // Grant meaningful narrative-linked perks
+      if (ci === 0 && choice.aff === 'emp') { State.shards += 25; State.unlockedRelics.relic_prism_of_truth = true; }
+      else if (ci === 1 && choice.aff === 'sym') { State.partyMaxHp += 20; State.partyHp = State.partyMaxHp; State.unlockedRelics.relic_occams_edge = true; }
+      else if (ci === 2 && choice.aff === 'sis') { State.unlockedRelics.relic_carnot_core = true; }
+      else if (ci === 3 && choice.aff === 'emp') { State.unlockedRelics.relic_astral_quipu = true; }
+      else if (choice.aff === 'sym') { State.partyMaxHp += 20; State.partyHp = State.partyMaxHp; }
+      else if (choice.aff === 'emp') { State.shards += 35; }
+      else { State.dmgBonusPct += 10; }
+
+      State.cleared[`${ci}-0`] = true;
+      State.stage = 1;
+      showToast(T('哲學抉擇已銘刻於星軌！準備迎戰前哨敵人。', 'Philosophical stance recorded! Prepare for the vanguard.'));
+      setMode('ride');
+    });
+    box.appendChild(btn);
+  });
+  setMode('vn');
+}
+
+// ============================================================================
+// TACTICAL ILLUSTRATED-CARD BATTLE ENGINE
+// ============================================================================
+function buildDeckForChapter(ci) {
+  // Always give a rich tactical deck that includes the exact counter tools for the current chapter
+  const base = ['prism_ray', 'shield_bash', 'astral_cmd', 'gear_blitz', 'rail_mortar', 'occam_razor', 'mycelium_bloom'];
+  if (ci >= 2) base.push('carnot_overdrive');
+  if (ci >= 3) base.push('zeno_flux');
+  if (ci === 4) base.push('carnot_overdrive', 'zeno_flux');
+  return base;
+}
+
+function startBattle(ci, isBoss) {
+  const ch = CHAPTERS[ci];
+  const enc = isBoss ? ch.boss : ch.vanguard;
+  const maxAp = State.equippedRelic === 'relic_astral_quipu' ? 5 : 4;
+  const startShield = State.equippedQuipu === 'quipu_stoic' ? 10 : 0;
+  const autoPrism = State.equippedRelic === 'relic_prism_of_truth';
+
+  State.partyHp = Math.min(State.partyMaxHp, Math.max(State.partyHp, Math.round(State.partyMaxHp * 0.75)));
+  State.battle = {
+    chIdx: ci,
+    isBoss,
+    titleZh: enc.titleZh,
+    titleEn: enc.titleEn,
+    turn: 1,
+    ap: maxAp,
+    maxAp,
+    shield: startShield,
+    prismActive: autoPrism,
+    heat: 35,
+    stasisActive: false,
+    lastCardId: null,
+    kantLockedId: null,
+    selectedIdx: 0,
+    busy: false,
+    hand: [],
+    enemies: enc.enemies.map(e => ({ ...e, flash: 0, stunned: false }))
+  };
+
+  drawHand();
+  setMode('battle');
+  renderBattleUi();
+  AudioSys.sfx('whistle');
+  setBattleLog(T(
+    `遭遇【${enc.titleZh}】！點擊手牌發動哲學與科學戰術。`,
+    `Encountered [${enc.titleEn}]! Play illustrated cards to execute tactics.`
+  ));
+}
+
+function drawHand() {
+  const b = State.battle;
+  const pool = buildDeckForChapter(b.chIdx);
+  const handSize = State.equippedQuipu === 'quipu_occam' ? 6 : 5;
+  const hand = [];
+  // Guarantee at least one key counter card for the chapter so the player is never RNG-screwed!
+  const guaranteed = [
+    b.chIdx === 0 ? 'prism_ray' : null,
+    b.chIdx === 1 ? 'occam_razor' : null,
+    b.chIdx === 2 ? 'mycelium_bloom' : null,
+    b.chIdx === 3 ? 'zeno_flux' : null,
+    b.chIdx === 4 ? 'carnot_overdrive' : null
+  ].filter(Boolean);
+
+  guaranteed.forEach(id => hand.push(id));
+  while (hand.length < handSize) {
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if (hand.filter(x => x === pick).length < 2) hand.push(pick);
+  }
+  b.hand = hand;
+}
+
+function setBattleLog(msg) {
+  document.getElementById('battleLog').textContent = msg;
+}
+
+function isInCarnotSweetSpot(heat) {
+  const lo = State.equippedRelic === 'relic_carnot_core' ? 50 : 60;
+  const hi = State.equippedRelic === 'relic_carnot_core' ? 90 : 85;
+  return heat >= lo && heat <= hi;
+}
+
+function renderBattleUi() {
+  const b = State.battle;
+  if (!b) return;
+  const ch = CHAPTERS[b.chIdx];
+
+  document.getElementById('mechTitle').textContent = T(ch.mechTitleZh, ch.mechTitleEn);
+  document.getElementById('mechDesc').textContent = T(ch.mechDescZh, ch.mechDescEn);
+
+  // Carnot Boiler Gauge
+  document.getElementById('carnotFill').style.width = `${Math.min(100, Math.max(0, b.heat))}%`;
+  const sweet = isInCarnotSweetSpot(b.heat);
+  const over = b.heat >= 95;
+  document.getElementById('carnotVal').textContent = `${b.heat}%` + (over ? T(' (過熱!)', ' (OVERHEAT!)') : (sweet ? T(' (最佳 1.8×!)', ' (SWEET 1.8×!)') : ''));
+
+  // Party HP & AP Orbs
+  document.getElementById('partyHpText').textContent = `${State.partyHp} / ${State.partyMaxHp}`;
+  document.getElementById('partyShieldText').textContent = `🛡 ${b.shield}`;
+  const orbs = document.getElementById('apOrbs');
+  orbs.innerHTML = '';
+  for (let i = 0; i < b.maxAp; i++) {
+    const d = document.createElement('div');
+    d.className = 'ap-orb' + (i >= b.ap ? ' spent' : '');
+    orbs.appendChild(d);
+  }
+
+  // Enemy Target Chips
+  const chips = document.getElementById('enemyChips');
+  chips.innerHTML = '';
+  // Auto-retarget if selected enemy died
+  if (b.enemies[b.selectedIdx] && b.enemies[b.selectedIdx].hp <= 0) {
+    const aliveIdx = b.enemies.findIndex(e => e.hp > 0);
+    if (aliveIdx >= 0) b.selectedIdx = aliveIdx;
+  }
+
+  b.enemies.forEach((en, idx) => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'enemy-chip' + (idx === b.selectedIdx ? ' selected' : '') + (en.hp <= 0 ? ' dead' : '');
+    const pct = Math.max(0, Math.round((en.hp / en.maxHp) * 100));
+    const tags = [];
+    if (en.caveShield) tags.push(`<span class="st-tag">${T('洞穴幻象盾', 'Cave Illusion')}</span>`);
+    if (en.linked) tags.push(`<span class="st-tag warn">${T('菌絲共生', 'Mycelial Link')}</span>`);
+    if (en.kantRule) tags.push(`<span class="st-tag warn">${T('康德律令', 'Kant Rule')}</span>`);
+    if (en.zenoShield) tags.push(`<span class="st-tag">${T('芝諾減半盾', 'Zeno ÷2')}</span>`);
+    if (en.stasisAura) tags.push(`<span class="st-tag danger">${T('永恆靜滯', 'Time Stasis')}</span>`);
+    if (en.stunned) tags.push(`<span class="st-tag warn">${T('眩暈', 'STUNNED')}</span>`);
+
+    el.innerHTML = `
+      <div style="display:flex;justify-content:space-between;gap:8px;font-weight:800;">
+        <span>${T(en.nameZh, en.nameEn)}</span>
+        <span style="color:var(--rose);font-family:Inter,sans-serif;">${Math.max(0, en.hp)}/${en.maxHp}</span>
+      </div>
+      <div class="hp-bar"><div class="hp-fill" style="width:${pct}%"></div></div>
+      <div class="status-row">${tags.join('')}</div>
+    `;
+    el.addEventListener('click', () => {
+      b.selectedIdx = idx;
+      renderBattleUi();
+    });
+    chips.appendChild(el);
+  });
+
+  // Render Illustrated Hand Cards
+  const handEl = document.getElementById('cardHand');
+  handEl.innerHTML = '';
+  b.hand.forEach((cid, hi) => {
+    const c = CARDS[cid];
+    const kantLocked = b.kantLockedId === cid;
+    const disabled = b.busy || b.ap < c.cost || kantLocked;
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'skill-card' + (disabled ? ' disabled' : '') + (kantLocked ? ' locked-kant' : '');
+    card.innerHTML = `
+      <img class="card-art" src="${ASSETS[c.art]}" alt="${c.nameEn}">
+      <div class="card-scrim"></div>
+      <div class="card-cost">${c.cost}</div>
+      <div class="card-tag">${kantLocked ? T('律令鎖定', 'LOCKED') : T(c.tagZh, c.tagEn)}</div>
+      <div class="card-body">
+        <div class="card-name">${T(c.nameZh, c.nameEn)}</div>
+        <div class="card-desc">${T(c.descZh, c.descEn)}</div>
+      </div>
+    `;
+    if (!disabled) {
+      card.addEventListener('click', () => playCard(hi));
+    }
+    handEl.appendChild(card);
+  });
+
+  document.getElementById('btnEndTurn').disabled = b.busy;
+}
+
+function playCard(handIndex) {
+  const b = State.battle;
+  if (!b || b.busy) return;
+  const cid = b.hand[handIndex];
+  const c = CARDS[cid];
+  if (!c || b.ap < c.cost) return;
+
+  b.busy = true;
+  b.ap -= c.cost;
+  b.hand.splice(handIndex, 1);
+
+  // Kant Categorical Imperative check: if boss/enemy has kantRule and same card played twice consecutively
+  const hasKant = b.enemies.some(e => e.hp > 0 && e.kantRule);
+  if (hasKant && b.lastCardId === cid) {
+    b.kantLockedId = cid;
+    showToast(T('康德律令觸發：重複卡牌已被普遍化鎖定至下回合！', 'Kant Rule: Repeated card universalized & locked!'));
+  }
+  b.lastCardId = cid;
+
+  // Update Carnot Heat
+  b.heat = Math.max(0, Math.min(100, b.heat + (c.heatDelta || 0)));
+
+  // Audio + Anime Portrait Cut-in
+  AudioSys.sfx(c.sfx || 'card');
+  showCutIn(c.hero, T(c.nameZh, c.nameEn), c.cutSub);
+
+  // Non-damage utility effects
+  if (c.deployPrism) {
+    b.prismActive = true;
+    spawnParticles(W * 0.42, H * 0.52, '#67e8f9', 26, 4);
+    spawnPopup(W * 0.42, H * 0.44, T('光學稜鏡展開！', 'PRISM DEPLOYED!'), '#67e8f9', 20);
+  }
+  if (c.draw) {
+    const pool = buildDeckForChapter(b.chIdx);
+    b.hand.push(pool[Math.floor(Math.random() * pool.length)]);
+  }
+  if (c.shield) {
+    b.shield += c.shield;
+    spawnPopup(W * 0.22, H * 0.44, `+${c.shield} 🛡`, '#67e8f9', 20);
+  }
+  if (c.heal) {
+    State.partyHp = Math.min(State.partyMaxHp, State.partyHp + c.heal);
+    spawnParticles(W * 0.20, H * 0.54, '#6ee7b7', 24, 3.4);
+    spawnPopup(W * 0.20, H * 0.42, `+${c.heal} HP`, '#6ee7b7', 22);
+  }
+  if (c.gainAp) {
+    b.ap = Math.min(b.maxAp + 2, b.ap + c.gainAp);
+    spawnPopup(W * 0.24, H * 0.38, `+${c.gainAp} AP!`, '#fbbf24', 24);
+  }
+  if (c.breaksStasis && b.stasisActive) {
+    b.stasisActive = false;
+    spawnPopup(W * 0.5, H * 0.34, T('時間靜滯已突破！', 'TIME STASIS BROKEN!'), '#fbbf24', 24);
+  }
+
+  // Damage Resolution
+  if (c.dmg) {
+    const targets = c.aoe
+      ? b.enemies.map((e, i) => ({ e, i })).filter(x => x.e.hp > 0)
+      : [{ e: b.enemies[b.selectedIdx], i: b.selectedIdx }].filter(x => x.e && x.e.hp > 0);
+
+    const sweetMult = isInCarnotSweetSpot(b.heat) ? 1.8 : (b.heat >= 95 ? 0.85 : 1.0);
+    const prismBase = b.prismActive ? 1.25 : 1.0;
+    const partyBonus = 1 + State.dmgBonusPct / 100;
+
+    targets.forEach(({ e, i }) => {
+      const pos = getEnemyScreenPos(i, b.enemies.length);
+      let perHit = c.dmg * partyBonus * sweetMult;
+
+      // Optical Prism refraction multiplier
+      if (c.prismMult && b.prismActive) {
+        const qBonus = State.equippedQuipu === 'quipu_doubt' ? 0.4 : 0;
+        perHit *= (c.prismMult + qBonus);
+        State.beams.push({ x1: W * 0.20, y1: H * 0.52, mx: W * 0.42, my: H * 0.52, x2: pos.x, y2: pos.y, color: '#67e8f9', w: 12, life: 1 });
+      } else {
+        perHit *= prismBase;
+        State.beams.push({ x1: W * 0.22, y1: H * 0.52, x2: pos.x, y2: pos.y, color: c.aoe ? '#fbbf24' : '#f7dc9c', w: c.aoe ? 14 : 8, life: 1 });
+      }
+
+      if (c.hits > 1 && State.equippedQuipu === 'quipu_symmetry') perHit += 2;
+
+      // Special Philosophy Shield Counters
+      if (e.caveShield) {
+        if ((c.breaksIllusion && b.prismActive) || cid === 'shield_bash' || cid === 'occam_razor') {
+          e.caveShield = false;
+          perHit *= 1.3;
+          spawnPopup(pos.x, pos.y - 68, T('幻象盾擊碎！', 'ILLUSION SHATTERED!'), '#c4b5fd', 20);
+        } else {
+          const pierce = State.equippedRelic === 'relic_occams_edge' ? 0.55 : 0.35;
+          perHit *= pierce;
+          spawnPopup(pos.x, pos.y - 68, T('洞穴幻象減傷', 'Illusion Resist'), '#c4b5fd', 15);
+        }
+      }
+
+      if (e.linked && c.seversLink) {
+        b.enemies.forEach(x => { x.linked = false; });
+        e.stunned = true;
+        perHit *= 1.4;
+        spawnPopup(pos.x, pos.y - 68, T('奧卡姆斬斷共生！眩暈！', 'LINK SEVERED! STUNNED!'), '#6ee7b7', 20);
+      }
+
+      if (e.zenoShield) {
+        if (c.breaksZeno || c.hits >= 3) {
+          e.zenoShield = false;
+          spawnPopup(pos.x, pos.y - 68, T('芝諾悖論擊碎！', 'ZENO SHATTERED!'), '#67e8f9', 20);
+        } else if (c.hits === 1) {
+          perHit *= 0.5;
+          spawnPopup(pos.x, pos.y - 68, T('芝諾二分 ÷2', 'Zeno ÷2'), '#67e8f9', 15);
+        }
+      }
+
+      const totalDmg = Math.max(2, Math.round(perHit * c.hits));
+      e.hp = Math.max(0, e.hp - totalDmg);
+      e.flash = 1;
+      State.shake = c.aoe || c.hits >= 3 ? 14 : 8;
+      State.camZoom = 1.045;
+      State.hitstop = 0.045;
+      spawnParticles(pos.x, pos.y, c.aoe ? '#fbbf24' : '#67e8f9', 22, 4.5);
+      spawnPopup(pos.x, pos.y - 24, `-${totalDmg}` + (c.hits > 1 ? ` (${c.hits}×)` : ''), '#fff3c4', 26);
+    });
+  }
+
+  // Overheat warning
+  if (b.heat >= 95) {
+    State.partyHp = Math.max(1, State.partyHp - 8);
+    spawnPopup(W * 0.22, H * 0.34, T('鍋爐過熱 -8 HP！', 'OVERHEAT -8 HP!'), '#fda4af', 18);
+  }
+
+  setBattleLog(T(
+    `施放【${c.nameZh}】！目前鍋爐熱能 ${b.heat}%`,
+    `Played [${c.nameEn}]! Carnot Boiler at ${b.heat}%`
+  ));
+
+  setTimeout(() => {
+    if (!State.battle) return;
+    b.busy = false;
+    checkBattleEnd();
+    if (State.mode === 'battle') renderBattleUi();
+  }, 420);
+}
+
+function endPlayerTurn() {
+  const b = State.battle;
+  if (!b || b.busy) return;
+  b.busy = true;
+  renderBattleUi();
+
+  setTimeout(() => {
+    if (!State.battle) return;
+    // Enemy actions
+    let logParts = [];
+    const living = b.enemies.filter(e => e.hp > 0);
+
+    // Mycelial Symbiosis regeneration if still linked
+    if (living.some(e => e.linked)) {
+      living.forEach((en, idx) => {
+        if (en.linked) {
+          en.hp = Math.min(en.maxHp, en.hp + 18);
+          const pos = getEnemyScreenPos(b.enemies.indexOf(en), b.enemies.length);
+          spawnPopup(pos.x, pos.y - 36, '+18 🍄', '#6ee7b7', 18);
+        }
+      });
+      logParts.push(T('菌絲共生回復 18 HP', 'Mycelial Link healed +18'));
+    }
+
+    living.forEach((en) => {
+      if (en.stunned) {
+        en.stunned = false;
+        logParts.push(T(`${en.nameZh} 眩暈跳過`, `${en.nameEn} stunned`));
+        return;
+      }
+      if (en.stasisAura && b.turn % 2 === 0) {
+        b.stasisActive = true;
+        logParts.push(T('靜滯君王施放時間靜滯 (-1 AP)！', 'Sovereign cast Time Stasis (-1 AP)!'));
+      }
+      const rawDmg = en.atk + (en.isBoss && b.turn % 3 === 0 ? 6 : 0);
+      const blocked = Math.min(b.shield, rawDmg);
+      b.shield -= blocked;
+      const hpLoss = rawDmg - blocked;
+      State.partyHp = Math.max(0, State.partyHp - hpLoss);
+      if (hpLoss > 0) {
+        State.shake = 10;
+        AudioSys.sfx('hit');
+        spawnPopup(W * 0.22, H * 0.50, `-${hpLoss} HP`, '#fda4af', 24);
+      } else {
+        spawnPopup(W * 0.22, H * 0.50, T('完全格擋！', 'BLOCKED!'), '#67e8f9', 19);
+      }
+    });
+
+    if (State.partyHp <= 0) {
+      State.partyHp = Math.round(State.partyMaxHp * 0.65);
+      showToast(T('星軌列車緊急拉回戰線！可調整遺物後再戰。', 'Emergency Train Extraction! Adjust relics and retry.'));
+      State.battle = null;
+      setMode('ride');
+      return;
+    }
+
+    // Next Turn Setup
+    b.turn++;
+    b.kantLockedId = null;
+    b.lastCardId = null;
+    b.heat = Math.max(15, b.heat - 10); // Passive cooling
+    b.shield = State.equippedQuipu === 'quipu_stoic' ? 10 : 0;
+    b.ap = Math.max(2, b.maxAp - (b.stasisActive ? 1 : 0));
+    drawHand();
+    b.busy = false;
+    setBattleLog(logParts.length ? logParts.join(' · ') : T(`第 ${b.turn} 回合開始！`, `Turn ${b.turn} begins!`));
+    renderBattleUi();
+  }, 520);
+}
+
+function checkBattleEnd() {
+  const b = State.battle;
+  if (!b) return;
+  if (b.enemies.every(e => e.hp <= 0)) {
+    AudioSys.sfx('win');
+    const reward = b.isBoss ? 85 : 40;
+    State.shards += reward;
+    const stageKey = `${b.chIdx}-${b.isBoss ? 2 : 1}`;
+    State.cleared[stageKey] = true;
+    State.partyHp = Math.min(State.partyMaxHp, State.partyHp + 30);
+
+    if (b.isBoss && b.chIdx === 4) {
+      // GRAND FINALE -> UNLOCK TRUE ENDING!
+      State.battle = null;
+      const topAff = getDominantAffinity();
+      openEnding(topAff);
+      return;
+    }
+
+    if (b.isBoss) {
+      State.chIdx = Math.min(4, b.chIdx + 1);
+      State.stage = 0;
+      showToast(T(`章節頭目擊破！獲 +${reward} 碎片，駛入下一區域！`, `Boss Defeated! +${reward} Shards, advancing to next region!`));
+    } else {
+      State.stage = 2;
+      showToast(T(`前哨戰勝利！獲 +${reward} 碎片，頭目戰已解鎖！`, `Skirmish Won! +${reward} Shards, Boss Duel unlocked!`));
+    }
+    State.battle = null;
+    setMode('ride');
+  }
+}
+
+function getDominantAffinity() {
+  const a = State.affinity;
+  if (a.sym >= a.emp && a.sym >= a.sis) return 'sym';
+  if (a.sis >= a.emp && a.sis >= a.sym) return 'sis';
+  return 'emp';
+}
+
+function openEnding(type) {
+  const ed = ENDINGS[type] || ENDINGS.emp;
+  document.getElementById('endingBg').src = ASSETS[ed.bg];
+  document.getElementById('endBadge').textContent = T(ed.badgeZh, ed.badgeEn);
+  document.getElementById('endTitle').textContent = T(ed.titleZh, ed.titleEn);
+  document.getElementById('endDesc').textContent = T(ed.descZh, ed.descEn);
+  setMode('ending');
+}
+
+// ============================================================================
+// TRAIN INTERIORS, CHAPTER SELECT & CODEX MODALS
+// ============================================================================
+function openModal(heroImgKey, tag, title, bodyHtml, onMount) {
+  document.getElementById('modalHeroImg').src = ASSETS[heroImgKey] || ASSETS.bg_viaduct;
+  document.getElementById('modalTag').textContent = tag;
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = bodyHtml;
+  document.getElementById('modalBackdrop').classList.add('visible');
+  if (onMount) onMount();
+}
+
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('visible');
+}
+
+function openSalonModal() {
+  const mates = [
+    { id: 'noa', p: 'p_noa', name: T('諾亞 · 光學學者', 'Noa · Optical Scholar'), quote: T('「每當我透過稜鏡看世界，就發現陰影裡其實藏著完整的光譜。」', '"Through a prism, every shadow reveals a hidden spectrum."') },
+    { id: 'heinrich', p: 'p_heinrich', name: T('海因里希 · 鐵壁騎士', 'Heinrich · Ironwall Knight'), quote: T('「盾牌不是為了逃避問題，而是為了保護夥伴直到真相水落石出。」', '"A shield isn\'t for hiding—it buys time until truth emerges."') },
+    { id: 'selena', p: 'p_selena', name: T('賽琳娜 · 星軌領航員', 'Selena · Astral Navigator'), quote: T('「茶香和星圖一樣，都需要耐心地等水溫降到剛好的刻度。」', '"Tea and star charts both reward patience at the right temperature."') },
+    { id: 'fio', p: 'p_fio', name: T('菲奧 · 蒸汽機關師', 'Fio · Carnot Engineer'), quote: T('「只要卡諾熱機保持在最佳區間，再冷的冰溝我們也能衝過去！」', '"Keep the Carnot boiler in its sweet spot and no frost trench stops us!"') }
+  ];
+  const html = `
+    <p style="font-size:13px;color:var(--muted);line-height:1.6;">${T('在薩赫勒茶室車廂與夥伴共飲紅茶，可完全回復小隊 HP 並加深羈絆（每次對話獲得 +5 碎片與靈感）。', 'Share tea with your crew in the Sahelian Salon to fully restore HP and deepen bonds.')}</p>
+    <div class="grid-2" id="salonGrid"></div>
+  `;
+  openModal('interior_sahelian_salon', 'SAHELIAN SALON CAR', T('薩赫勒茶室車廂 · 夥伴羈絆', 'Sahelian Tea Salon · Crew Bonds'), html, () => {
+    const g = document.getElementById('salonGrid');
+    mates.forEach(m => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'item-tile';
+      btn.innerHTML = `<img src="${ASSETS[m.p]}" alt="${m.id}"><div><div class="item-name">${m.name} (Lv.${State.bonds[m.id]})</div><div class="item-desc">${m.quote}</div></div>`;
+      btn.addEventListener('click', () => {
+        AudioSys.sfx('heal');
+        State.bonds[m.id]++;
+        State.partyHp = State.partyMaxHp;
+        State.shards += 5;
+        updateHud();
+        showToast(T(`與 ${m.name.split('·')[0]} 暢談哲學！HP 全滿，羈絆提升！`, `Tea with ${m.name}! Full HP restored!`));
+        openSalonModal();
+      });
+      g.appendChild(btn);
+    });
+  });
+}
+
+function openLibraryModal() {
+  const html = `
+    <div style="font-size:13px;font-weight:800;color:var(--gold);margin-bottom:6px;">${T('安第斯結繩 Quipu（擇一裝備）', 'Andean Quipu (Equip One)')}</div>
+    <div class="grid-2" id="quipuGrid"></div>
+    <div style="font-size:13px;font-weight:800;color:var(--gold);margin:16px 0 6px;">${T('自然哲學遺物 Relic（擇一裝備，可用碎片解鎖）', 'Natural Philosophy Relics (Equip One)')}</div>
+    <div class="grid-2" id="relicGrid"></div>
+  `;
+  openModal('interior_observatory_library', 'OBSERVATORY LIBRARY CAR', T('觀星藏書室 · 結繩與遺物配置', 'Observatory Library · Quipus & Relics'), html, () => {
+    const qg = document.getElementById('quipuGrid');
+    QUIPUS.forEach(q => {
+      const eq = State.equippedQuipu === q.id;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'item-tile' + (eq ? ' equipped' : '');
+      btn.innerHTML = `<img src="${ASSETS[q.icon]}" alt="${q.id}"><div><div class="item-name">${T(q.nameZh, q.nameEn)} ${eq ? '✓' : ''}</div><div class="item-desc">${T(q.descZh, q.descEn)}</div></div>`;
+      btn.addEventListener('click', () => {
+        AudioSys.sfx('card');
+        State.equippedQuipu = q.id;
+        showToast(T(`已裝備結繩：${q.nameZh}`, `Equipped: ${q.nameEn}`));
+        openLibraryModal();
+      });
+      qg.appendChild(btn);
+    });
+
+    const rg = document.getElementById('relicGrid');
+    RELICS.forEach(r => {
+      const unlocked = !!State.unlockedRelics[r.id];
+      const eq = State.equippedRelic === r.id;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'item-tile' + (eq ? ' equipped' : '');
+      btn.innerHTML = `<img src="${ASSETS[r.icon]}" alt="${r.id}"><div><div class="item-name">${T(r.nameZh, r.nameEn)} ${eq ? '✓' : (unlocked ? '' : '(60✦)')}</div><div class="item-desc">${T(r.descZh, r.descEn)}</div></div>`;
+      btn.addEventListener('click', () => {
+        if (!unlocked) {
+          if (State.shards < 60) { showToast(T('星軌碎片不足 (需 60✦)', 'Need 60 Shards')); return; }
+          State.shards -= 60;
+          State.unlockedRelics[r.id] = true;
+        }
+        AudioSys.sfx('prism');
+        State.equippedRelic = r.id;
+        updateHud();
+        showToast(T(`已裝備遺物：${r.nameZh}`, `Equipped Relic: ${r.nameEn}`));
+        openLibraryModal();
+      });
+      rg.appendChild(btn);
+    });
+  });
+}
+
+function openEngineModal() {
+  const html = `
+    <p style="font-size:13px;color:var(--muted);line-height:1.6;">${T('在蒸汽機關室強化魔導列車的鍋爐與裝甲，直接提升所有章節戰棋的戰鬥能力！', 'Upgrade the Royal Magic Train boiler & hull to permanently strengthen your party across all 5 chapters!')}</p>
+    <div class="grid-2" id="engGrid"></div>
+  `;
+  openModal('interior_engine_room', 'CARNOT ENGINE ROOM', T('蒸汽機關室 · 列車強化', 'Steam Engine Room · Train Upgrades'), html, () => {
+    const upgrades = [
+      { cost: 45, art: 'card_carnot_overdrive', name: T('強化卡諾渦輪 (+10% 全隊傷害)', 'Tune Carnot Turbine (+10% DMG)'), fn: () => { State.dmgBonusPct += 10; } },
+      { cost: 45, art: 'card_shield_bash', name: T('加厚車廂裝甲 (+25 最大 HP)', 'Reinforce Hull (+25 Max HP)'), fn: () => { State.partyMaxHp += 25; State.partyHp = State.partyMaxHp; } },
+      { cost: 30, art: 'card_mycelium_bloom', name: T('緊急鍋爐檢修 (立即全隊滿血)', 'Boiler Overhaul (Full Heal)'), fn: () => { State.partyHp = State.partyMaxHp; } }
+    ];
+    const g = document.getElementById('engGrid');
+    upgrades.forEach(u => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'item-tile';
+      btn.innerHTML = `<img src="${ASSETS[u.art]}" alt="upg"><div><div class="item-name">${u.name}</div><div class="item-desc">${T('花費', 'Cost')}: ${u.cost} ✦</div></div>`;
+      btn.addEventListener('click', () => {
+        if (State.shards < u.cost) { showToast(T('星軌碎片不足！', 'Not enough Shards!')); return; }
+        State.shards -= u.cost;
+        u.fn();
+        AudioSys.sfx('whistle');
+        updateHud();
+        showToast(T('列車強化完成！', 'Train upgraded!'));
+      });
+      g.appendChild(btn);
+    });
+  });
+}
+
+function openChapterSelectModal() {
+  const html = `
+    <p style="font-size:13px;color:var(--muted);line-height:1.6;">${T('自由跳轉至五章任意區域與頭目戰，或直接預覽三大真結局 CG！', 'Jump directly to any of the 5 chapters & bosses, or preview the 3 True Ending CGs!')}</p>
+    <div class="grid-2" id="chSelectGrid"></div>
+    <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn-secondary" id="prevEndEmp" type="button">✦ ${T('真結局 I：實證星光', 'Ending I: Empiricism')}</button>
+      <button class="btn-secondary" id="prevEndSym" type="button">✦ ${T('真結局 II：銀月共生', 'Ending II: Symbiosis')}</button>
+      <button class="btn-secondary" id="prevEndSis" type="button">✦ ${T('真結局 III：西西弗啟程', 'Ending III: Sisyphus')}</button>
+    </div>
+  `;
+  openModal('world_map_parchment', 'FIVE CHAPTER EXPRESS', T('五章全線時刻表 · 自由跳轉', '5-Chapter Express Timetable'), html, () => {
+    const g = document.getElementById('chSelectGrid');
+    CHAPTERS.forEach((c, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'item-tile' + (idx === State.chIdx ? ' equipped' : '');
+      btn.innerHTML = `<img src="${ASSETS[c.bgBattle]}" alt="ch"><div><div class="item-name">${T(c.nameZh, c.nameEn)}</div><div class="item-desc">${T(c.subtitleZh, c.subtitleEn)}</div></div>`;
+      btn.addEventListener('click', () => {
+        selectChapter(idx, 0);
+        closeModal();
+        setMode('ride');
+        AudioSys.sfx('whistle');
+        showToast(T(`已切換至 ${c.nameZh}`, `Jumped to ${c.nameEn}`));
+      });
+      g.appendChild(btn);
+    });
+    document.getElementById('prevEndEmp').addEventListener('click', () => { closeModal(); openEnding('emp'); });
+    document.getElementById('prevEndSym').addEventListener('click', () => { closeModal(); openEnding('sym'); });
+    document.getElementById('prevEndSis').addEventListener('click', () => { closeModal(); openEnding('sis'); });
+  });
+}
+
+function openCodexModal() {
+  const entries = [
+    { img: 'card_prism_ray', t: T('斯涅耳折射 × 柏拉圖洞穴', "Snell's Law × Plato's Cave"), d: T('光線穿越稜鏡會依折射率偏折；在戰棋中，繞過正面幻影、經由稜鏡折射的光束可直擊本質。', 'Refracting light through a prism pierces surface shadows to strike the underlying reality.') },
+    { img: 'card_occam_razor', t: T('奧卡姆剃刀 × 菌絲網絡', "Occam's Razor × Mycelium"), d: T('如無必要，勿增實體。精準斬斷多餘的寄生連結，同時保留真正滋養森林的共生脈絡。', 'Do not multiply entities beyond necessity—sever parasitic links while preserving true symbiosis.') },
+    { img: 'card_carnot_overdrive', t: T('卡諾熱機 × 康德絕對律令', 'Carnot Engine × Kant'), d: T('熱機效率受限於溫差與過熱損耗；康德則提醒我們：唯有能普遍化的準則才站得住腳。', 'Thermodynamic engines thrive in their sweet spot; Kant tests whether a maxim can be universalized.') },
+    { img: 'card_zeno_flux', t: T('芝諾悖論 × 微積分收斂', "Zeno's Paradox × Convergence"), d: T('無限二分看似永無止境，但連續的多段動量總和終將收斂並跨越冰淵！', 'Infinite halving cannot trap continuous motion—convergent multi-hit momentum breaks through!') }
+  ];
+  const html = `<div class="grid-2">${entries.map(e => `<div class="item-tile" style="cursor:default;"><img src="${ASSETS[e.img]}" alt="c"><div><div class="item-name">${e.t}</div><div class="item-desc">${e.d}</div></div></div>`).join('')}</div>`;
+  openModal('interior_observatory_library', 'NATURAL PHILOSOPHY CODEX', T('自然哲學與科學戰術圖鑑', 'Codex of Science & Philosophy'), html);
+}
+
+// ============================================================================
+// WIRE ALL BUTTONS & CONTROLS
+// ============================================================================
+document.getElementById('btnStartGame').addEventListener('click', () => {
+  AudioSys.ensureStarted();
+  AudioSys.sfx('whistle');
+  State.trainBoost = 1.0;
+  setMode('ride');
+});
+document.getElementById('btnTitleChapters').addEventListener('click', () => {
+  AudioSys.ensureStarted();
+  openChapterSelectModal();
+});
+document.getElementById('btnTitleMusic').addEventListener('click', () => {
+  AudioSys.ensureStarted();
+  AudioSys.playTrack(0);
+  showToast(T('古典交響配樂已啟動：德布西《月光》', 'Classical Music On: Debussy Clair de Lune'));
+});
+
+document.getElementById('btnMapToggle').addEventListener('click', () => {
+  AudioSys.ensureStarted();
+  if (State.mode === 'battle') { showToast(T('戰鬥中請先撤回列車再查看路線圖', 'Retreat to train first to view map')); return; }
+  setMode(State.mode === 'map' ? 'ride' : 'map');
+});
+document.getElementById('btnCloseMap').addEventListener('click', () => setMode('ride'));
+document.getElementById('btnChapterSelect').addEventListener('click', openChapterSelectModal);
+document.getElementById('btnMusic').addEventListener('click', () => AudioSys.nextTrack());
+document.getElementById('btnLang').addEventListener('click', () => {
+  LANG = LANG === 'zh' ? 'en' : 'zh';
+  updateHud();
+  if (State.mode === 'battle') renderBattleUi();
+  showToast(LANG === 'zh' ? '已切換為繁體中文' : 'Switched to English');
+});
+
+document.getElementById('btnWhistle').addEventListener('click', () => {
+  AudioSys.ensureStarted();
+  AudioSys.sfx('whistle');
+  State.trainBoost = 1.25;
+  showToast(T('嗚——！皇家魔導列車全速馳騁！', 'Choo-choo! Royal Magic Express at full steam!'));
+});
+document.getElementById('btnSalon').addEventListener('click', openSalonModal);
+document.getElementById('btnLibrary').addEventListener('click', openLibraryModal);
+document.getElementById('btnEngine').addEventListener('click', openEngineModal);
+document.getElementById('btnCodex').addEventListener('click', openCodexModal);
+document.getElementById('btnNextNode').addEventListener('click', launchCurrentNode);
+
+document.getElementById('btnEndTurn').addEventListener('click', endPlayerTurn);
+document.getElementById('btnRetreat').addEventListener('click', () => {
+  State.battle = null;
+  setMode('ride');
+  showToast(T('已安全撤回星軌魔導列車', 'Retreated safely to the Express'));
+});
+document.getElementById('btnModalClose').addEventListener('click', closeModal);
+document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+  if (e.target.id === 'modalBackdrop') closeModal();
+});
+
+document.getElementById('btnEndEmp').addEventListener('click', () => openEnding('emp'));
+document.getElementById('btnEndSym').addEventListener('click', () => openEnding('sym'));
+document.getElementById('btnEndSis').addEventListener('click', () => openEnding('sis'));
+document.getElementById('btnEndReturn').addEventListener('click', () => setMode('ride'));
+
+// Keyboard shortcuts
+window.addEventListener('keydown', (e) => {
+  if (State.mode === 'battle' && !State.battle?.busy) {
+    if (e.key >= '1' && e.key <= '6') {
+      const idx = parseInt(e.key, 10) - 1;
+      if (State.battle.hand[idx]) playCard(idx);
+    } else if (e.key === ' ' || e.key === 'Enter') {
+      endPlayerTurn();
+    }
+  } else if (State.mode === 'ride' && e.key === 'w') {
+    document.getElementById('btnWhistle').click();
+  }
+});
+
+window.onload = () => {
+  resizeCanvas();
+  updateHud();
+  requestAnimationFrame(loop);
+};
+</script>
 </body>
 </html>
