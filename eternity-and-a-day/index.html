@@ -5102,6 +5102,7 @@ const Render = (function () {
 
     // Ambient Traffic, Walkers, Cyclists & Steam Train
     Ambient.draw(ctx, camX, camY, x0, y0, x1, y1, tk);
+    if (typeof TransitRide !== 'undefined' && TransitRide.active) TransitRide.draw(ctx, camX, camY, tk);
 
     // NPCs & Party
     Game.npcs.forEach(n => {
@@ -5550,6 +5551,205 @@ const Journal = {
   }
 };
 
+/* ---------- Scenic Bus & Steam Train Arrival / Boarding / Riding ---------- */
+const TransitRide = {
+  active: false,
+  kind: 'bus', // 'bus' | 'train'
+  phase: 'none', // 'arriving' | 'boarding' | 'riding'
+  timer: 0,
+  x: 0, y: 0,
+  dirX: 1, dirY: 0,
+  targetArriveX: 0, targetArriveY: 0,
+  waypoints: [], wpIndex: 0,
+  fromStop: null, toStop: null,
+  smoke: [],
+
+  nearestRoadY(y) {
+    const roads = [32, 54, 68];
+    let best = 68, bd = 999;
+    roads.forEach(ry => { const d = Math.abs(y - ry); if (d < bd) { bd = d; best = ry; } });
+    return best;
+  },
+
+  playBus(fromStop, toStop) {
+    if (this.active) return;
+    if (S.mode === 'interior') Game.exitInterior();
+    Game.closeModals(); Game.closeDlg();
+    this.active = true; this.kind = 'bus'; this.phase = 'arriving'; this.timer = 0;
+    this.fromStop = fromStop; this.toStop = toStop;
+    const roadY = this.nearestRoadY(fromStop.y);
+    const destRoadY = this.nearestRoadY(toStop.y);
+    this.dirX = (toStop.x >= fromStop.x) ? 1 : -1;
+    this.dirY = 0;
+    this.x = (fromStop.x - this.dirX * 14) * TS;
+    this.y = roadY * TS;
+    this.targetArriveX = fromStop.x * TS;
+    this.targetArriveY = roadY * TS;
+    this.waypoints = [
+      { x: fromStop.x * TS, y: roadY * TS },
+      { x: toStop.x * TS,   y: roadY * TS },
+      { x: toStop.x * TS,   y: destRoadY * TS },
+      { x: toStop.x * TS,   y: toStop.y * TS }
+    ];
+    this.wpIndex = 1;
+    this.smoke = [];
+    Sfx.chord([294, 370, 440], 0.8);
+    Game.toast(`🚏 ${I18n.i(`正在【${fromStop.zh}】候車，黃色公車正駛來……`, `Waiting at ${fromStop.en} — yellow bus arriving...`)}`);
+  },
+
+  playTrain(fromStop, toStop) {
+    if (this.active) return;
+    if (S.mode === 'interior') Game.exitInterior();
+    Game.closeModals(); Game.closeDlg();
+    this.active = true; this.kind = 'train'; this.phase = 'arriving'; this.timer = 0;
+    this.fromStop = fromStop; this.toStop = toStop;
+    const fromIsNorth = (fromStop.y < 40);
+    const toIsNorth = (toStop.y < 40);
+    const startX = fromIsNorth ? 56 : fromStop.x;
+    const startY = fromIsNorth ? fromStop.y : 60;
+    const endX = toIsNorth ? 56 : toStop.x;
+    const endY = toIsNorth ? toStop.y : 60;
+
+    if (fromIsNorth) {
+      this.dirX = 0; this.dirY = 1;
+      this.x = 56 * TS; this.y = (startY - 10) * TS;
+    } else {
+      this.dirX = (endX >= startX) ? 1 : -1; this.dirY = 0;
+      this.x = (startX - this.dirX * 14) * TS; this.y = 60 * TS;
+    }
+    this.targetArriveX = startX * TS;
+    this.targetArriveY = startY * TS;
+
+    this.waypoints = [];
+    if (fromIsNorth !== toIsNorth) {
+      this.waypoints.push({ x: 56 * TS, y: 60 * TS });
+    }
+    this.waypoints.push({ x: endX * TS, y: endY * TS });
+    this.wpIndex = 0;
+    this.smoke = [];
+    Sfx.chord([220, 277, 330], 0.9);
+    Game.toast(`🚂 ${I18n.i(`正在【${fromStop.zh}】候車，《奧林匹亞快車》正進站……`, `Waiting at ${fromStop.en} — Olympia Express arriving...`)}`);
+  },
+
+  update(tk) {
+    if (!this.active) return;
+    this.timer++;
+
+    // Update steam puffs for train
+    if (this.kind === 'train' && tk % 4 === 0) {
+      this.smoke.push({ x: this.x + 16, y: this.y - 6, vy: -0.9, r: 5, a: 0.78 });
+    }
+    for (let i = this.smoke.length - 1; i >= 0; i--) {
+      const s = this.smoke[i]; s.y += s.vy; s.r += 0.16; s.a -= 0.016;
+      if (s.a <= 0) this.smoke.splice(i, 1);
+    }
+
+    if (this.phase === 'arriving') {
+      const dx = this.targetArriveX - this.x, dy = this.targetArriveY - this.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 6 || this.timer > 95) {
+        this.x = this.targetArriveX; this.y = this.targetArriveY;
+        this.phase = 'boarding'; this.timer = 0;
+        Sfx.note(523, 0.3, 'triangle', 0.06);
+        const msg = this.kind === 'train'
+          ? I18n.i(`🚂 汽笛響起！登上開往【${this.toStop.zh}】的蒸汽火車。`, `🚂 Boarding the Olympia Express to ${this.toStop.en}.`)
+          : I18n.i(`🚌 公車到站開門！登上開往【${this.toStop.zh}】的黃色巴士。`, `🚌 Boarding the yellow bus to ${this.toStop.en}.`);
+        Game.toast(msg);
+      } else {
+        const spd = Math.max(2.6, Math.min(9, dist * 0.08));
+        this.x += (dx / dist) * spd;
+        this.y += (dy / dist) * spd;
+      }
+    } else if (this.phase === 'boarding') {
+      S.alex.px += (this.x - S.alex.px) * 0.22;
+      S.alex.py += (this.y - S.alex.py) * 0.22;
+      if (this.timer > 34) {
+        this.phase = 'riding'; this.timer = 0;
+      }
+    } else if (this.phase === 'riding') {
+      const wp = this.waypoints[this.wpIndex];
+      if (!wp) { this.finish(); return; }
+      const dx = wp.x - this.x, dy = wp.y - this.y;
+      const dist = Math.hypot(dx, dy);
+      const spd = this.kind === 'train'
+        ? Math.min(18, Math.max(7.5, dist * 0.07))
+        : Math.min(16, Math.max(6.5, dist * 0.07));
+      if (dist <= spd || this.timer > 320) {
+        this.x = wp.x; this.y = wp.y; this.wpIndex++;
+        this.timer = 0;
+      } else {
+        this.dirX = dx / dist; this.dirY = dy / dist;
+        this.x += this.dirX * spd;
+        this.y += this.dirY * spd;
+      }
+      // Keep camera & party tracking the moving vehicle
+      S.alex.px = this.x; S.alex.py = this.y;
+      S.alex.x = Math.round(this.x / TS); S.alex.y = Math.round(this.y / TS);
+      if (S.boy.follow) { S.boy.px = this.x; S.boy.py = this.y; S.boy.x = S.alex.x; S.boy.y = S.alex.y; }
+    }
+  },
+
+  finish() {
+    const st = this.toStop, kind = this.kind;
+    this.active = false; this.phase = 'none'; this.smoke = [];
+    S.alex.x = st.x; S.alex.y = st.y; S.alex.px = st.x * TS; S.alex.py = st.y * TS;
+    if (S.boy.follow) { S.boy.x = st.x + 1; S.boy.y = st.y; S.boy.px = S.boy.x * TS; S.boy.py = S.boy.y * TS; }
+    World.chunkCache.clear();
+    Sfx.chord([392, 494, 587], 0.9);
+    Game.toast(`${kind === 'train' ? '🚂' : '🚌'} ${I18n.i('已抵達：' + st.zh, 'Arrived at ' + st.en)}`);
+    Game.hud(); Save.auto();
+  },
+
+  draw(ctx, camX, camY, tk) {
+    if (!this.active) return;
+    const sx = this.x - camX, sy = this.y - camY;
+    ctx.save();
+    if (this.kind === 'bus') {
+      // Vintage Yellow Thessaloniki City Bus with warm headlights
+      ctx.translate(sx, sy);
+      const facingRight = this.dirX >= -0.1;
+      const hx = facingRight ? 34 : -34;
+      const hl = ctx.createLinearGradient(hx, 14, hx + (facingRight ? 110 : -110), 14);
+      hl.addColorStop(0, 'rgba(255,232,150,0.42)'); hl.addColorStop(1, 'rgba(255,232,150,0)');
+      ctx.fillStyle = hl;
+      ctx.beginPath(); ctx.moveTo(hx, 2); ctx.lineTo(hx + (facingRight ? 110 : -110), -18);
+      ctx.lineTo(hx + (facingRight ? 110 : -110), 42); ctx.lineTo(hx, 26); ctx.closePath(); ctx.fill();
+      // Bus shadow & chassis
+      ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.fillRect(-36, 22, 76, 8);
+      ctx.fillStyle = '#e5a935'; ctx.fillRect(-36, -6, 74, 30);
+      ctx.fillStyle = '#c4891e'; ctx.fillRect(-36, 13, 74, 11);
+      ctx.fillStyle = '#ffe596';
+      for (let i = 0; i < 4; i++) ctx.fillRect(-30 + i * 16, -2, 11, 11);
+      ctx.fillStyle = '#181c22'; ctx.beginPath(); ctx.arc(-20, 24, 5.5, 0, 7); ctx.arc(20, 24, 5.5, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff8dc'; ctx.fillRect(facingRight ? 35 : -36, 14, 3, 5);
+    } else {
+      // Balkan Steam Locomotive + 3 Glowing Passenger/Dining Cars
+      this.smoke.forEach(s => {
+        ctx.fillStyle = `rgba(235,244,252,${s.a})`;
+        ctx.beginPath(); ctx.arc(s.x - camX, s.y - camY, s.r, 0, 7); ctx.fill();
+      });
+      const stepX = Math.abs(this.dirY) > Math.abs(this.dirX) ? 0 : (this.dirX >= 0 ? -44 : 44);
+      const stepY = Math.abs(this.dirY) > Math.abs(this.dirX) ? (this.dirY >= 0 ? -36 : 36) : 0;
+      for (let c = 3; c >= 0; c--) {
+        const cx = sx + c * stepX, cy = sy + c * stepY;
+        ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(cx - 18, cy + 16, 40, 7);
+        ctx.fillStyle = c === 0 ? '#1b222c' : '#8c2d2d';
+        ctx.fillRect(cx - 18, cy - 4, 40, 22);
+        ctx.strokeStyle = '#d4a24c'; ctx.lineWidth = 1.4; ctx.strokeRect(cx - 18, cy - 4, 40, 22);
+        if (c > 0) {
+          ctx.fillStyle = '#ffe596';
+          for (let w = 0; w < 3; w++) ctx.fillRect(cx - 12 + w * 11, cy + 2, 7, 8);
+        } else {
+          // Brass smokestack & headlamp
+          ctx.fillStyle = '#d4a24c'; ctx.fillRect(cx - 2, cy - 10, 6, 8);
+          ctx.fillStyle = '#fff8dc'; ctx.beginPath(); ctx.arc(cx + (this.dirX >= 0 ? 22 : -18), cy + 7, 3.5, 0, 7); ctx.fill();
+        }
+      }
+    }
+    ctx.restore();
+  }
+};
+
 /* ---------- Transit Network ---------- */
 const Transport = {
   stops: [
@@ -5561,14 +5761,25 @@ const Transport = {
     {id:'border',  x:79, y:9,  zh:'卡卡維亞邊境哨所', en:'Kakavia Border',      badge:1},
     {id:'east',    x:132,y:69, zh:'東岸郵局與露台站', en:'East Coast & Terrace',badge:3}
   ],
+  trainStops: [
+    {id:'st_west',  x:20, y:61, zh:'舊海關港灣火車站',   en:'West Port Train Station'},
+    {id:'st_main',  x:56, y:61, zh:'塞薩洛尼基舊火車站', en:'Thessaloniki Central Station'},
+    {id:'st_east',  x:136,y:61, zh:'東岸漁村火車站',     en:'East Coast Train Station'},
+    {id:'st_north', x:57, y:14, zh:'品都斯雪山邊境站',   en:'Pindus Alpine Station'}
+  ],
   open() {
     Game.openModal('m-trans');
     const box = $id('tr-body'); box.innerHTML = '';
     const info = document.createElement('p');
     info.className = 'modal-hint';
-    info.textContent = I18n.i(`快速旅行每次消耗 1 張車票（剩餘 ${S.inv.ticket || 0} 張）。也可直接搭蒸汽火車或打開 [M] 地圖點擊瞬移！`,
-      `Fast travel costs 1 Ticket (${S.inv.ticket || 0} left). You can also board the Steam Train or click anywhere on [M] Map!`);
+    info.textContent = I18n.i(`搭乘黃色公車或蒸汽火車皆會實際進站並沿途欣賞風景（每次消耗 1 張車票，剩餘 ${S.inv.ticket || 0} 張）。`,
+      `Ride a yellow bus or steam train with live arrival & scenic journey (1 Ticket each, ${S.inv.ticket || 0} left).`);
     box.appendChild(info);
+
+    const busH = document.createElement('h4');
+    busH.style.cssText = 'color:var(--amber2);margin:8px 0 6px;font-size:13px';
+    busH.textContent = I18n.i('🚌 塞薩洛尼基黃色公車（穿梭城市大道）', '🚌 Yellow City Bus (Scenic Road Ride)');
+    box.appendChild(busH);
     this.stops.forEach(st => {
       const locked = st.badge >= 0 && !S.badges[st.badge] && !S.devNoFog;
       const row = document.createElement('div');
@@ -5579,12 +5790,25 @@ const Transport = {
       if (!locked) row.onclick = () => {
         if ((S.inv.ticket || 0) <= 0) return Game.toast(I18n.i('⚠️ 車票不足！', '⚠️ Out of tickets!'));
         S.inv.ticket--; Game.hotbar();
-        if (S.mode === 'interior') Game.exitInterior();
-        S.alex.x = st.x; S.alex.y = st.y; S.alex.px = st.x * TS; S.alex.py = st.y * TS;
-        if (S.boy.follow) { S.boy.x = st.x + 1; S.boy.y = st.y; S.boy.px = S.boy.x * TS; S.boy.py = S.boy.y * TS; }
-        World.chunkCache.clear(); Game.closeModals(); Game.hud();
-        Sfx.chord([392, 494, 587], 0.8);
-        Game.toast(`🚌 ${I18n.i('抵達：' + st.zh, 'Arrived at ' + st.en)}`);
+        TransitRide.playBus({ x: S.alex.x, y: S.alex.y, zh: '目前站牌', en: 'Current Stop' }, st);
+      };
+      box.appendChild(row);
+    });
+
+    const trH = document.createElement('h4');
+    trH.style.cssText = 'color:var(--amber2);margin:14px 0 6px;font-size:13px';
+    trH.textContent = I18n.i('🚂 《奧林匹亞快車》巴爾幹蒸汽火車', '🚂 Olympia Express Steam Train');
+    box.appendChild(trH);
+    this.trainStops.forEach(st => {
+      const row = document.createElement('div');
+      row.className = 'tstop';
+      row.innerHTML = `<span class="tdot" style="background:#d96248"></span>
+        <span style="flex:1">${I18n.i(st.zh, st.en)} <small style="color:var(--dim)">(${st.x}, ${st.y})</small></span>
+        <span>🎫 1</span>`;
+      row.onclick = () => {
+        if ((S.inv.ticket || 0) <= 0) return Game.toast(I18n.i('⚠️ 車票不足！', '⚠️ Out of tickets!'));
+        S.inv.ticket--; Game.hotbar();
+        TransitRide.playTrain({ x: S.alex.x, y: S.alex.y, zh: '目前車站', en: 'Current Station' }, st);
       };
       box.appendChild(row);
     });
@@ -6081,8 +6305,11 @@ const Game = {
           return { x: Math.round(w.x), y: Math.round(w.y), label: I18n.i('📜 聽路人吟誦卡瓦菲斯', '📜 Hear Passerby Recite Cavafy'), walker: w };
         }
       }
-      if (World.map[h.y] && World.map[h.y][h.x] === TL.BUSSTOP) {
-        return { x: h.x, y: h.y, label: I18n.i('🚌 公車站牌（快速旅行）', '🚌 Bus Stop (Fast Travel)'), busStop: true };
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const bx = h.x + dx, by = h.y + dy;
+        if (World.map[by] && World.map[by][bx] === TL.BUSSTOP) {
+          return { x: bx, y: by, label: I18n.i('🚌 候車搭乘黃色公車', '🚌 Wait for Yellow Bus'), busStop: true };
+        }
       }
     }
     return best;
@@ -6108,13 +6335,18 @@ const Game = {
     if (p.id === 'gym6') return Battle.gymBattle('gym6');
     if (p.id === 'bus_door') return this.enterInterior('night_bus', p.x, p.y);
     if (p.type === 'station') {
+      const choices = Transport.trainStops
+        .filter(st => st.id !== p.id)
+        .map(st => ({
+          label: `🚂 ${I18n.i('搭火車前往：' + st.zh, 'Train to ' + st.en)}`,
+          action: () => TransitRide.playTrain(p, st)
+        }));
+      choices.push({ label: `🚃 ${I18n.i('走進移動餐車車廂', 'Enter Moving Dining Car')}`, action: () => this.enterInterior('train_cabin', p.x, p.y) });
+      choices.push({ label: I18n.i('留在月台', 'Stay on Platform'), action: () => {} });
       return this.dialog(`🚂 ${I18n.i(p.zh, p.en)}`,
-        I18n.b('《奧林匹亞快車》行駛在塞薩洛尼基與品都斯雪山之間。要走進移動餐車車廂嗎？',
-          'The Olympia Express runs between Thessaloniki and the Pindus Mountains. Board the Dining Car?'),
-        [
-          { label: `🚃 ${I18n.i('走進移動餐車車廂', 'Enter Moving Dining Car')}`, action: () => this.enterInterior('train_cabin', p.x, p.y) },
-          { label: I18n.i('留在月台', 'Stay on Platform'), action: () => {} }
-        ], 'train');
+        I18n.b('《奧林匹亞快車》正行駛在塞薩洛尼基與品都斯雪山之間。選擇目的地後，火車會駛入月台載你沿途欣賞風景！',
+          'The Olympia Express runs between Thessaloniki and the Pindus Mountains. Pick a destination to watch the steam train arrive and ride!'),
+        choices, 'train');
     }
     if (p.id === 'scarf') return this.scarfEvent();
     if (p.id === 'wood_1') { S.inv.wood = (S.inv.wood || 0) + 2; this.hotbar(); return this.toast(I18n.i('🪵 拾獲乾燥松木柴 ×2！', '🪵 Found Dry Pinewood ×2!')); }
@@ -6331,7 +6563,8 @@ function loop() {
   Game.tk++;
   Battle.watchdog();
   Ambient.update(Game.tk);
-  Game.move();
+  if (TransitRide.active) TransitRide.update(Game.tk);
+  else Game.move();
   ctx.clearRect(0, 0, cvW, cvH);
   if (S.mode === 'driving') Render.driving(Game.tk);
   else if (S.mode === 'interior') Render.interior(Game.tk);
