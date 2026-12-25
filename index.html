@@ -1976,20 +1976,7 @@
             cta: "Launch Simulator v2.2"
           }
         }
-      ],
-      citation: {
-        url: "https://jackyyuen-28.github.io/igem-dry-lab/report.html",
-        zh: {
-          kicker: "EDU 03 · 教育研究報告",
-          title: "合成生物學乾實驗室教育研究評鑑報告",
-          cta: "閱讀完整報告"
-        },
-        en: {
-          kicker: "EDU 03 · RESEARCH PUBLICATION",
-          title: "Educational Research & Curriculum Evaluation Report",
-          cta: "Read Report"
-        }
-      }
+      ]
     };
 
     const PICTURE_BOOKS = [
@@ -2306,16 +2293,7 @@
         `;
       }).join("");
 
-      const cit = EDUCATION.citation[lang];
-      citationSlot.innerHTML = `
-        <a class="citation-strip" href="${EDUCATION.citation.url}">
-          <div class="citation-left">
-            <span class="citation-kicker">${escapeHtml(cit.kicker)}</span>
-            <span class="citation-title">${escapeHtml(cit.title)}</span>
-          </div>
-          <span class="work-cta">${escapeHtml(cit.cta)} <span class="cta-arrow" aria-hidden="true">→</span></span>
-        </a>
-      `;
+      if (citationSlot) citationSlot.innerHTML = "";
     }
 
     function applyLang(lang) {
