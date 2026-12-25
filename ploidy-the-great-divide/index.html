@@ -574,11 +574,11 @@ const CARD_LIBRARY = {
         name: { zh: '雙染色單體', en: 'Chromatid Duplet' }, desc: { zh: '+1 染色單體存入資源池。', en: '+1 Chromatid to Pool.' },
         science: { zh: 'S 期半保留複製後，每條染色體由兩條基因相同的姊妹染色單體組成，在著絲粒處由黏連蛋白（Cohesin）環緊扣，直至後期被分離酶切斷。', en: 'After S-phase semiconservative replication, each chromosome consists of two identical sister chromatids held together by Cohesin rings until Anaphase.' },
         style: 'border-cyan-500/70 hover:border-cyan-300 bg-cyan-950/40 text-cyan-100' },
-    SPINDLE: { id: 'SPINDLE', img: 'assets/card_spindle.jpg', type: 'resource', resource: 'spindle', val: 1, emoji: '🕸️', qty: 9,
+    SPINDLE: { id: 'SPINDLE', img: 'assets/card_spindle.jpg', type: 'resource', resource: 'spindle', val: 1, emoji: '🕸️', qty: 11,
         name: { zh: '微管紡錘絲', en: 'Spindle Fibers' }, desc: { zh: '+1 紡錘絲存入資源池。', en: '+1 Spindle to Pool.' },
         science: { zh: '由 α/β-微管蛋白二聚體聚合而成的動態纜線，自中心體（MTOC）放射而出，附著於染色體動粒（Kinetochore）以建立雙極張力。', en: 'Dynamic microtubules polymerized from α/β-tubulin dimers radiating from centrosomes (MTOCs) to grip kinetochores and generate bipolar tension.' },
         style: 'border-emerald-500/70 hover:border-emerald-300 bg-emerald-950/40 text-emerald-100' },
-    INTERPHASE: { id: 'INTERPHASE', img: 'assets/card_interphase.jpg', type: 'phase', phase: 'Interphase', cost: { atp: 1 }, emoji: '⚪', qty: 7,
+    INTERPHASE: { id: 'INTERPHASE', img: 'assets/card_interphase.jpg', type: 'phase', phase: 'Interphase', cost: { atp: 1 }, emoji: '⚪', qty: 6,
         name: { zh: '間期 (S期)', en: 'Interphase (S)' }, desc: { zh: '啟動週期，抉擇有絲/減數。', en: 'Start cycle. Pick track.' },
         science: { zh: '合成期（S-Phase）中，解旋酶與 DNA 聚合酶複製約 30 億對鹼基對，使 DNA 含量由 2C 倍增至 4C（染色體數維持 2n）。', en: 'During Synthesis (S) phase, helicases and DNA polymerases duplicate ~3 billion bp, doubling DNA content from 2C to 4C while ploidy stays 2n.' },
         style: 'border-violet-500/75 hover:border-violet-300 bg-violet-950/45 text-violet-100' },
@@ -586,7 +586,7 @@ const CARD_LIBRARY = {
         name: { zh: '有絲前期', en: 'Prophase' }, desc: { zh: '染色質濃縮，核膜解體。', en: 'Condense; envelope breaks.' },
         science: { zh: 'Cyclin B-Cdk1 (MPF) 磷酸化凝縮蛋白（Condensin）壓縮染色質成 X 型染色體，核纖層解體，中心體移向兩極。', en: 'Cyclin B-Cdk1 (MPF) activates Condensin to compact chromatin into X-chromosomes while nuclear lamina disassembles.' },
         style: 'border-indigo-500/70 hover:border-indigo-300 bg-indigo-950/40 text-indigo-100' },
-    METAPHASE: { id: 'METAPHASE', img: 'assets/card_metaphase.jpg', type: 'phase', track: 'mitosis', phase: 'Metaphase', cost: { atp: 1, spindle: 1 }, emoji: '🟢', qty: 3,
+    METAPHASE: { id: 'METAPHASE', img: 'assets/card_metaphase.jpg', type: 'phase', track: 'mitosis', phase: 'Metaphase', cost: { atp: 2, spindle: 1 }, emoji: '🟢', qty: 3,
         name: { zh: '有絲中期', en: 'Metaphase' }, desc: { zh: '染色體整齊排列赤道板。', en: 'Align at metaphase plate.' },
         science: { zh: '染色體排上赤道板，紡錘體組裝檢查點（SAC）確認所有動粒達成雙向張力平衡後，才解除對 APC/C 的抑制。', en: 'Chromosomes align at the equator. The Spindle Assembly Checkpoint (SAC) verifies amphitelic attachment before releasing APC/C.' },
         style: 'border-teal-500/70 hover:border-teal-300 bg-teal-950/40 text-teal-100' },
@@ -606,27 +606,27 @@ const CARD_LIBRARY = {
         name: { zh: '減數中期 I', en: 'Metaphase I' }, desc: { zh: '同源四分體成對排上赤道。', en: 'Tetrads align at plate.' },
         science: { zh: '23 對同源四分體獨立隨機排列於赤道板兩側，單靠獨立分配律即可產生 2^23（超過 838 萬種）配子組合。', en: 'Independent assortment of 23 homologous tetrads along the equator generates 2^23 (>8.38 million) gamete combinations.' },
         style: 'border-teal-500/70 hover:border-teal-300 bg-teal-950/40 text-teal-100' },
-    ANAPHASE_I: { id: 'ANAPHASE_I', img: 'assets/card_anaphase_i.jpg', type: 'phase', track: 'meiosis', phase: 'Anaphase I', cost: { atp: 1, spindle: 1 }, emoji: '🔵', qty: 3,
+    ANAPHASE_I: { id: 'ANAPHASE_I', img: 'assets/card_anaphase_i.jpg', type: 'phase', track: 'meiosis', phase: 'Anaphase I', cost: { atp: 1 }, emoji: '🔵', qty: 3,
         name: { zh: '減數後期 I', en: 'Anaphase I' }, desc: { zh: '同源分離（2n→1n 減半）。', en: 'Homologs split (2n→1n).' },
         science: { zh: '臂部黏連蛋白被切斷使同源染色體分離，但著絲粒受守護蛋白（Shugoshin）保護，姊妹單體仍相連。', en: 'Arm cohesin is cleaved to separate homologs while Shugoshin protects centromeric cohesin, halving ploidy 2n→1n.' },
         style: 'border-pink-500/70 hover:border-pink-300 bg-pink-950/40 text-pink-100' },
-    TELOPHASE_I: { id: 'TELOPHASE_I', img: 'assets/card_telophase_i.jpg', type: 'phase', track: 'meiosis', phase: 'Telophase I', cost: { atp: 1 }, emoji: '🟣', qty: 3,
-        name: { zh: '減數末期 I', en: 'Telophase I' }, desc: { zh: '完成第一次減數 (1n/2C) 並獲 +1 ATP。', en: '1st division done +1 ATP!' },
+    TELOPHASE_I: { id: 'TELOPHASE_I', img: 'assets/card_telophase_i.jpg', type: 'phase', track: 'meiosis', phase: 'Telophase I', emoji: '🟣', qty: 3,
+        name: { zh: '減數末期 I', en: 'Telophase I' }, desc: { zh: '直入前期 II、+1 ATP 與 +1 行動！', en: 'Auto Pro II, +1 ATP & +1 AP!' },
         science: { zh: '形成兩個單倍體次級生殖細胞（1n/2C）。兩次分裂之間的間裂期（Interkinesis）絕不進行 DNA 複製！', en: 'Forms two haploid secondary cells (1n/2C). Crucially, NO DNA replication occurs during interkinesis.' },
         style: 'border-purple-500/70 hover:border-purple-300 bg-purple-950/40 text-purple-100' },
-    PROPHASE_II: { id: 'PROPHASE_II', img: 'assets/card_prophase_ii.jpg', type: 'phase', track: 'meiosis', phase: 'Prophase II', cost: { atp: 1 }, emoji: '🟡', qty: 3,
+    PROPHASE_II: { id: 'PROPHASE_II', img: 'assets/card_prophase_ii.jpg', type: 'phase', track: 'meiosis', phase: 'Prophase II', emoji: '🟡', qty: 3,
         name: { zh: '減數前期 II', en: 'Prophase II' }, desc: { zh: '無需再複製，雙細胞濃縮。', en: 'No S-phase; dual condense.' },
         science: { zh: '間裂期不複製 DNA，故本階段無需消耗雙染色單體，兩個單倍體次級細胞同步重組紡錘體。', en: 'No S-phase occurs before Meiosis II (0 Chromatid cost); both haploid secondary cells assemble fresh spindles.' },
         style: 'border-indigo-400/70 hover:border-indigo-300 bg-indigo-950/45 text-indigo-200' },
-    METAPHASE_II: { id: 'METAPHASE_II', img: 'assets/card_metaphase_ii.jpg', type: 'phase', track: 'meiosis', phase: 'Metaphase II', cost: { atp: 1, spindle: 1 }, emoji: '🟢', qty: 3,
+    METAPHASE_II: { id: 'METAPHASE_II', img: 'assets/card_metaphase_ii.jpg', type: 'phase', track: 'meiosis', phase: 'Metaphase II', emoji: '🟢', qty: 3,
         name: { zh: '減數中期 II', en: 'Metaphase II' }, desc: { zh: '單倍體染色體獨立排列。', en: 'Haploids align singly.' },
         science: { zh: '兩細胞內單倍體染色體排上赤道板；因前期 I 互換，此時兩條姊妹染色單體基因序列已不再相同。', en: 'Individual haploid chromosomes align in both cells; due to Prophase I crossing over, sister chromatids are genetically distinct.' },
         style: 'border-teal-400/70 hover:border-teal-300 bg-teal-950/45 text-teal-200' },
-    ANAPHASE_II: { id: 'ANAPHASE_II', img: 'assets/card_anaphase_ii.jpg', type: 'phase', track: 'meiosis', phase: 'Anaphase II', cost: { atp: 1, spindle: 1 }, emoji: '🔵', qty: 3,
+    ANAPHASE_II: { id: 'ANAPHASE_II', img: 'assets/card_anaphase_ii.jpg', type: 'phase', track: 'meiosis', phase: 'Anaphase II', cost: { atp: 1 }, emoji: '🔵', qty: 3,
         name: { zh: '減數後期 II', en: 'Anaphase II' }, desc: { zh: '著絲粒分裂，單體拉向四極。', en: 'Centromeres split to 4 poles.' },
         science: { zh: '著絲粒黏連蛋白最終被分離酶切斷，重組後的姊妹染色單體徹底分離移向四個細胞極點。', en: 'Centromeric cohesin is cleaved by Separase, separating recombinant sister chromatids toward four poles.' },
         style: 'border-pink-400/70 hover:border-pink-300 bg-pink-950/45 text-pink-200' },
-    TELOPHASE_II: { id: 'TELOPHASE_II', img: 'assets/card_telophase_ii.jpg', type: 'phase', track: 'meiosis', phase: 'Telophase II', cost: { atp: 1 }, emoji: '👑', qty: 3,
+    TELOPHASE_II: { id: 'TELOPHASE_II', img: 'assets/card_telophase_ii.jpg', type: 'phase', track: 'meiosis', phase: 'Telophase II', emoji: '👑', qty: 3,
         name: { zh: '減數末期 II', en: 'Telophase II' }, desc: { zh: '4 個獨特配子 (1n/1C)！勝！', en: '4 unique gametes! WIN!' },
         science: { zh: '誕生 4 個基因各異的單倍體配子（1n/1C），透過基因重組打破穆勒氏棘輪，成就演化韌性。', en: 'Yields 4 genetically unique haploid (1n/1C) gametes—counteracting Muller’s Ratchet for evolutionary resilience.' },
         style: 'border-rose-400/80 hover:border-rose-300 bg-rose-950/50 text-rose-100' },
@@ -638,8 +638,8 @@ const CARD_LIBRARY = {
         name: { zh: '染色體不分離', en: 'Nondisjunction' }, desc: { zh: '對手退 1 階並陷入 2n+1 異常！', en: 'Rival regresses 1 & 2n+1!' },
         science: { zh: '後期染色體未能正常拉開導致非整倍體異常（Aneuploidy），如唐氏症（21 號三體症）或透納氏症（45, X）。', en: 'Failure of chromosomes to segregate in Anaphase causes Aneuploidy (e.g., Trisomy 21 or Turner syndrome 45, X).' },
         style: 'border-red-500/80 hover:border-red-300 bg-red-950/50 text-red-100' },
-    SPINDLE_TOXIN: { id: 'SPINDLE_TOXIN', img: 'assets/card_spindle_toxin.jpg', type: 'action', action: 'attack_spindle', emoji: '☣️', qty: 3,
-        name: { zh: '紡錘體毒素', en: 'Spindle Toxin' }, desc: { zh: '秋水仙素：清空對手紡錘絲！', en: 'Colchicine: Wipe Spindles!' },
+    SPINDLE_TOXIN: { id: 'SPINDLE_TOXIN', img: 'assets/card_spindle_toxin.jpg', type: 'action', action: 'attack_spindle', emoji: '☣️', qty: 2,
+        name: { zh: '紡錘體毒素', en: 'Spindle Toxin' }, desc: { zh: '秋水仙素：對手紡錘絲 -1！', en: 'Colchicine: -1 Rival Spindle!' },
         science: { zh: '秋水仙素（Colchicine）或長春花鹼結合微管蛋白二聚體阻斷聚合；紫杉醇過度穩定微管，皆使細胞停滯於中期。', en: 'Colchicine & Vinblastine block tubulin polymerization (Paclitaxel hyper-stabilizes it), arresting cells in Metaphase.' },
         style: 'border-orange-500/80 hover:border-orange-300 bg-orange-950/50 text-orange-100' },
     CARCINOGEN: { id: 'CARCINOGEN', img: 'assets/card_carcinogen.jpg', type: 'action', action: 'attack_resources', emoji: '💀', qty: 3,
@@ -1195,11 +1195,11 @@ function triggerEnvironmentalCatastrophe() {
         if (p.track === 'mitosis') {
             if (ev.id === 'uv') {
                 if (p.resources.chromatid > 0) { p.resources.chromatid--; lines.push(`<div class="text-rose-300">• ${name} (Mitosis): -1 🧬</div>`); }
-                else if (p.phaseIndex > 0) { p.phaseIndex--; lines.push(`<div class="text-rose-400 font-bold">• ${name} (Mitosis): -1 Phase!</div>`); }
-                else lines.push(`<div class="text-slate-400">• ${name}: Escaped damage</div>`);
+                else if (p.phaseIndex > 1) { p.phaseIndex--; lines.push(`<div class="text-rose-400 font-bold">• ${name} (Mitosis): -1 Phase!</div>`); }
+                else { p.resources.atp = Math.max(0, p.resources.atp - 1); lines.push(`<div class="text-rose-300">• ${name} (Mitosis): -1 ⚡ ATP</div>`); }
             } else if (ev.id === 'colchicine') {
-                p.resources.spindle = 0;
-                lines.push(`<div class="text-orange-300">• ${name} (Mitosis): Spindles ➔ 0 🕸️</div>`);
+                p.resources.spindle = Math.max(0, p.resources.spindle - 1);
+                lines.push(`<div class="text-orange-300">• ${name} (Mitosis): -1 🕸️ Spindle</div>`);
             } else {
                 p.resources.atp = Math.max(0, p.resources.atp - 1);
                 lines.push(`<div class="text-rose-300">• ${name} (Mitosis): -1 ⚡ ATP</div>`);
@@ -1243,7 +1243,8 @@ function chargeMPF(player) {
 function targetedSynthesis() {
     const p = getActiveHumanPlayer();
     if (p.isAI || state.gameOver || state.synthUsedThisTurn) return;
-    if (p.resources.atp < 1) {
+    const synthCost = (p.track === 'meiosis' && p.phaseIndex >= 4) ? 0 : 1;
+    if (p.resources.atp < synthCost) {
         logMessage(currentLang === 'zh' ? '⚠️ 定向分化需要 1 點 ATP！' : '⚠️ Targeted Synthesis requires 1 ATP!', 'text-amber-400');
         return;
     }
@@ -1260,7 +1261,7 @@ function targetedSynthesis() {
         if (!found) return;
         targetCardId = found.id;
     }
-    p.resources.atp -= 1;
+    p.resources.atp -= synthCost;
     state.synthUsedThisTurn = true;
     const synthCard = { ...CARD_LIBRARY[targetCardId], uid: `SYNTH_${Date.now()}` };
     p.hand.push(synthCard);
@@ -1445,7 +1446,8 @@ function updateUI() {
     document.getElementById('quiz-btn').classList.toggle('opacity-45', qDis);
     document.getElementById('lbl-quiz-sub').innerText = state.quizUsedThisTurn ? t.quizDone : t.quizSub;
 
-    const sDis = !humanTurn || state.synthUsedThisTurn || viewingP.resources.atp < 1 || viewingP.hand.length >= 8;
+    const synthCostNow = (viewingP.track === 'meiosis' && viewingP.phaseIndex >= 4) ? 0 : 1;
+    const sDis = !humanTurn || state.synthUsedThisTurn || viewingP.resources.atp < synthCostNow || viewingP.hand.length >= 8;
     document.getElementById('synth-btn').disabled = sDis;
     document.getElementById('synth-btn').classList.toggle('opacity-45', sDis);
 }
@@ -1616,10 +1618,18 @@ function executeCardPlay(handIndex) {
         if (card.id === 'PROPHASE_I') triggerCrossingOver(player.idx);
         else if (card.id === 'TELOPHASE_I') {
             player.resources.atp += 1;
-            logMessage(currentLang === 'zh' ? '🔋 間裂期能量回饋：+1 ⚡ATP！' : '🔋 Interkinesis surge: +1 ⚡ATP!', 'text-amber-300 font-bold');
+            player.phaseIndex = 5; // Interkinesis skips S-phase -> auto-advance into Prophase II
+            state.actionsLeft += 1;
+            logMessage(currentLang === 'zh' ? '🔋 間裂期能量爆發：直入減數前期 II、+1 ⚡ATP、+1 行動點！' : '🔋 Interkinesis burst: Auto Prophase II, +1 ⚡ATP & +1 AP!', 'text-amber-300 font-bold');
+            triggerCutIn(card.img, `MEIOSIS II SURGE • 1n/2C`, card.name[currentLang], currentLang === 'zh' ? '免複製直入前期 II (+1 ATP / +1 AP)' : 'No S-phase -> Prophase II (+1 ATP / +1 AP)');
+        }
+        else {
+            if (player.track === 'meiosis' && player.phaseIndex >= 5 && player.phaseIndex < 8) {
+                state.actionsLeft += 1;
+                logMessage(currentLang === 'zh' ? '⚡ 減數 II 連擊動能：+1 免費行動點！' : '⚡ Meiosis II momentum: +1 Free AP!', 'text-emerald-300 font-bold');
+            }
             triggerCutIn(card.img, `${player.track.toUpperCase()} • ${getPloidyBadge(player.phaseIndex, player.track, false)}`, card.name[currentLang], card.desc[currentLang]);
         }
-        else triggerCutIn(card.img, `${player.track.toUpperCase()} • ${getPloidyBadge(player.phaseIndex, player.track, false)}`, card.name[currentLang], card.desc[currentLang]);
         if (!checkWinCondition(player.idx)) chargeMPF(player);
     } else if (card.type === 'action') {
         player.hand.splice(handIndex, 1); state.discard.push(card);
@@ -1774,10 +1784,10 @@ function executeAttackOnTarget(attackerIdx, targetIdx, card, resumeCallback = nu
     if (card.action === 'attack_phase') {
         t.aneuploid = true;
         if (t.phaseIndex > 0) { t.phaseIndex--; logMessage(currentLang === 'zh' ? `⚠️ <strong>不分離命中！</strong>${tName} 退回 1 階並出現 2n+1 非整倍體！` : `⚠️ <strong>Nondisjunction!</strong> ${tName} regressed 1 & triggered 2n+1!`, 'text-red-400 font-bold'); }
-        else if (t.phaseIndex === 0) { t.phaseIndex = -1; t.track = null; logMessage(currentLang === 'zh' ? `⚠️ ${tName} 週期中斷退回 G0！` : `⚠️ ${tName} reset to Dormant G0!`, 'text-red-400 font-bold'); }
+        else { logMessage(currentLang === 'zh' ? `⚠️ ${tName} 受到干擾，但已穩住間期起點！` : `⚠️ ${tName} disrupted, holding Interphase ground!`, 'text-amber-300 font-bold'); }
     } else if (card.action === 'attack_spindle') {
-        t.resources.spindle = 0;
-        logMessage(currentLang === 'zh' ? `☣️ <strong>秋水仙素溶解！</strong>${tName} 紡錘絲歸零！` : `☣️ <strong>Spindle Toxin!</strong> ${tName}'s Spindles wiped!`, 'text-orange-400 font-bold');
+        t.resources.spindle = Math.max(0, t.resources.spindle - 1);
+        logMessage(currentLang === 'zh' ? `☣️ <strong>秋水仙素溶解！</strong>${tName} 紡錘絲 -1！` : `☣️ <strong>Spindle Toxin!</strong> ${tName}'s Spindle -1!`, 'text-orange-400 font-bold');
     } else if (card.action === 'attack_resources') {
         t.resources.atp = Math.max(0, t.resources.atp - 1);
         t.resources.chromatid = Math.max(0, t.resources.chromatid - 1);
@@ -1901,6 +1911,7 @@ function runAIPass(aiIdx) {
                     logMessage(currentLang === 'zh' ? `⭐ ${getPlayerName(aiIdx)} 推進至 <strong>${getPhaseDisplay(nextStr)}</strong>！` : `⭐ ${getPlayerName(aiIdx)} advanced to <strong>${nextStr}</strong>!`, 'text-emerald-300');
                     playSound('play_phase');
                     if (card.id === 'PROPHASE_I') triggerCrossingOver(aiIdx);
+                    if (card.id === 'TELOPHASE_I') { ai.resources.atp += 1; ai.phaseIndex = 5; actions += 1; }
                     if (checkWinCondition(aiIdx)) { updateUI(); return; }
                     acted = true;
                 }
