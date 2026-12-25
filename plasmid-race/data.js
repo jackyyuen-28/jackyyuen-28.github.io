@@ -9,6 +9,7 @@ const BOX_FRONT_IMG = "assets/cards/BOX - front.jpg";
 const SCIENTIST_POOL = [
   {
     id: "franklin",
+    portrait: "assets/ui/sci_rf.jpg",
     name: "Rosalind Franklin",
     name_zh: "羅莎琳·富蘭克林",
     avatar: "🧬",
@@ -27,6 +28,7 @@ const SCIENTIST_POOL = [
   },
   {
     id: "doudna",
+    portrait: "assets/ui/sci_jd.jpg",
     name: "Jennifer Doudna",
     name_zh: "珍妮佛·道納",
     avatar: "✂️",
@@ -45,6 +47,7 @@ const SCIENTIST_POOL = [
   },
   {
     id: "tu",
+    portrait: "assets/ui/sci_ty.jpg",
     name: "Tu Youyou",
     name_zh: "屠呦呦",
     avatar: "🌿",
@@ -63,6 +66,7 @@ const SCIENTIST_POOL = [
   },
   {
     id: "crick",
+    portrait: "assets/ui/sci_fc.jpg",
     name: "Francis Crick",
     name_zh: "法蘭西斯·克里克",
     avatar: "📐",
@@ -81,6 +85,7 @@ const SCIENTIST_POOL = [
   },
   {
     id: "miller",
+    portrait: "assets/ui/sci_sm.jpg",
     name: "Stanley Miller",
     name_zh: "史丹利·米勒",
     avatar: "🧪",
@@ -99,6 +104,7 @@ const SCIENTIST_POOL = [
   },
   {
     id: "watson",
+    portrait: "assets/ui/sci_jw.jpg",
     name: "James Watson",
     name_zh: "詹姆斯·華生",
     avatar: "🔬",
@@ -272,9 +278,9 @@ const OFFICIAL_DECK_54 = [
   {
     uid: "22", img: "assets/cards/22 Human Insulin.jpg",
     name: "Human Insulin", name_zh: "人類胰島素基因",
-    type: "gene", req: "Eukaryotic", size: 1.4, sites: ["EcoRI", "HindIII"], score: 60,
-    desc_en: "Life-saving recombinant hormone payload. 1.4 kb, EUK, EcoRI / HindIII.",
-    desc_zh: "【真核 EUK】1.4 kb 人類胰島素基因，適配 EcoRI / HindIII，超高分 60 分！",
+    type: "gene", req: "Eukaryotic", size: 1.4, sites: ["EcoRI", "BamHI", "HindIII"], score: 60,
+    desc_en: "Life-saving recombinant hormone payload. 1.4 kb, EUK, All-Site Compatible (EcoRI / BamHI / HindIII)!",
+    desc_zh: "【真核 EUK】1.4 kb 人類胰島素基因（全切口相容平衡調整！），超高分 60 分！",
     edu_zh: "1978 年人類首次利用基因重組技術合成胰島素，終結了過去必須從數千頭豬牛胰臟萃取的時代，開啟了現代生物製藥產業！",
     edu_en: "Recombinant human insulin (1978) was biotech's first triumph, replacing animal-extracted insulin and saving millions of diabetic patients.",
     outcome_zh: "真核表達系統成功摺疊出具備完整雙硫鍵的人類胰島素，為全球糖尿病患帶來純淨救命藥物！",
@@ -283,9 +289,9 @@ const OFFICIAL_DECK_54 = [
   {
     uid: "23", img: "assets/cards/23 p53 Tumor Suppressor.jpg",
     name: "p53 Tumor Suppressor", name_zh: "p53 腫瘤抑制基因",
-    type: "gene", req: "Eukaryotic", size: 4.2, sites: ["EcoRI", "BamHI"], score: 90, guardianShield: true,
-    desc_en: "'Guardian of the Genome'. 4.2 kb EUK, EcoRI / BamHI. Built-in 1× Enzyme Immunity Shield & boosted to 90 pts!",
-    desc_zh: "【真核 EUK】「基因組守護者」！4.2 kb 巨型基因，內建「1 次限制酶免疫護盾」，積分調升至 90 分！",
+    type: "gene", req: "Eukaryotic", size: 4.2, sites: ["EcoRI", "BamHI", "HindIII"], score: 90, guardianShield: true,
+    desc_en: "'Guardian of the Genome'. 4.2 kb EUK, All-Site Compatible! Built-in 1× Enzyme Immunity Shield & 90 pts!",
+    desc_zh: "【真核 EUK】「基因組守護者」！4.2 kb（全切口相容！），內建「1 次限制酶免疫護盾」，90 分！",
     edu_zh: "p53 蛋白被譽為「基因組守護者」，當細胞 DNA 受損時它會立刻暫停細胞週期進行修復，或在無法修復時啟動凋亡以防止癌變。",
     edu_en: "Known as the 'Guardian of the Genome', p53 halts cell division to repair damaged DNA or triggers apoptosis to prevent cancer.",
     outcome_zh: "成功重組並表達 4.2 kb 巨型 p53 守護者蛋白，啟動精準抗癌細胞修復機制，震驚生醫界！",

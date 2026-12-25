@@ -104,6 +104,9 @@ function aiDelay(ms) {
 function sciBadgeHTML(sc, sizeCls = "w-7 h-7 text-[11px]") {
   const grad = sc.grad || "from-cyan-500 to-blue-600";
   const mono = sc.monogram || sc.name.slice(0, 2).toUpperCase();
+  if (sc.portrait) {
+    return `<span class="sci-badge bg-gradient-to-br ${grad} ${sizeCls}" title="${sc.name_zh} (${sc.name})"><img src="${sc.portrait}" alt="${sc.name}" /></span>`;
+  }
   return `<span class="sci-badge bg-gradient-to-br ${grad} ${sizeCls}">${mono}</span>`;
 }
 
@@ -243,12 +246,15 @@ function startTournament() {
   document.getElementById("human-scientist-name").innerText = human.scientist.name_zh;
   const hBadge = document.getElementById("human-scientist-badge");
   if (hBadge) {
-    hBadge.className = `sci-badge bg-gradient-to-br ${human.scientist.grad} w-7 h-7 text-[11px]`;
-    hBadge.innerText = human.scientist.monogram;
+    hBadge.className = `sci-badge bg-gradient-to-br ${human.scientist.grad} w-9 h-9 text-[11px]`;
+    hBadge.innerHTML = human.scientist.portrait
+      ? `<img src="${human.scientist.portrait}" alt="${human.scientist.name}" />`
+      : human.scientist.monogram;
   }
 
+  initBenchDropZones();
   clearLogFeed();
-  logFeed(`🧬 聯賽正式啟動！目標積分：${CONFIG.targetScore} 分（${CONFIG.playstyle === "dual" ? "雙動平衡模式" : "單動精準模式"}）`, "text-cyan-300 font-bold");
+  logFeed(`🧬 聯賽啟動！目標 ${CONFIG.targetScore} 分`, `text-cyan-300 font-bold`, `🧬 Tournament started! Goal: ${CONFIG.targetScore} pts`);
   startRound();
 }
 
@@ -1439,20 +1445,31 @@ function updateUI() {
   // Render Live Circular Plasmid SVG
   renderPlasmidVisualizer(human.bench);
 
-  // Render Player Hand with Clean Capsule Strip BELOW Artwork
+  // Render Player Hand with Clean Capsule Strip BELOW Artwork + Double-Click & Drag-to-Bench
   const handBox = document.getElementById("hand-container");
   handBox.innerHTML = "";
   human.hand.forEach((card, idx) => {
     const mentorCls = getCardMentorStatus(card, human.bench);
     const unit = document.createElement("div");
-    unit.className = "card-unit playable-unit w-28 sm:w-32 cursor-pointer";
+    unit.className = "card-unit playable-unit w-28 sm:w-32 cursor-grab active:cursor-grabbing";
+    unit.draggable = state.currentTurnIndex === 0 && !state.roundEnded;
+    unit.title = "點擊檢視 / 雙擊或拖曳快速裝配 | Click to inspect / Double-click or drag to bench";
     unit.innerHTML = `
       <div class="art-card w-full ${mentorCls}">
-        <img src="${card.img}" alt="${card.name}" loading="lazy" />
+        <img src="${card.img}" alt="${card.name}" loading="lazy" draggable="false" />
       </div>
       ${getCardPipsHTML(card)}
     `;
     unit.onclick = () => openCardModal(card, idx, false);
+    unit.ondblclick = (e) => {
+      e.stopPropagation();
+      tryQuickAssembleCard(idx);
+    };
+    unit.ondragstart = (e) => {
+      e.dataTransfer.setData("text/plain", String(idx));
+      highlightValidDropSlot(card, true);
+    };
+    unit.ondragend = () => highlightValidDropSlot(card, false);
     handBox.appendChild(unit);
   });
 
@@ -1615,63 +1632,38 @@ function renderAIBenchSlots(ai) {
   });
 }
 
-// --- LIVE CIRCULAR SVG PLASMID VISUALIZER (128px Upgraded) ---
+// --- LIVE CIRCULAR PLASMID RING (HIGH-RES PNG IMAGE — ZERO SVG!) ---
 function renderPlasmidVisualizer(bench) {
-  const layers = document.getElementById("plasmid-svg-layers");
-  const topTxt = document.getElementById("plasmid-svg-center-top");
-  const subTxt = document.getElementById("plasmid-svg-center-sub");
-  const seqTxt = document.getElementById("plasmid-svg-center-seq");
-  layers.innerHTML = "";
+  const img = document.getElementById("plasmid-ring-img");
+  const topTxt = document.getElementById("plasmid-ring-top");
+  const subTxt = document.getElementById("plasmid-ring-sub");
+  const seqTxt = document.getElementById("plasmid-ring-seq");
 
   const filled = countFilledSlots(bench);
   const v = validateBench(bench);
 
-  // Circumference for r=46 in viewBox 128x128
-  const C = 2 * Math.PI * 46;
-
-  // 1. Vector Backbone Ring
-  if (bench.vector) {
-    const dashArray = bench.enzyme && !bench.gene ? `${C - 28} 28` : `${C} 0`;
-    const ringColor = v.valid ? "url(#holoRing)" : "#38bdf8";
-    layers.innerHTML += `
-      <circle cx="64" cy="64" r="46" fill="none" stroke="${ringColor}" stroke-width="8"
-        stroke-dasharray="${dashArray}" stroke-dashoffset="-14" stroke-linecap="round"
-        filter="url(#glowCyan)" class="${v.valid ? "plasmid-spin" : ""}" />
-    `;
+  if (img) {
+    img.classList.toggle("plasmid-spin", v.valid);
+    if (filled === 0) {
+      img.style.opacity = "0.28";
+      img.style.filter = "grayscale(65%)";
+    } else if (v.valid) {
+      img.style.opacity = "1";
+      img.style.filter = "drop-shadow(0 0 18px rgba(52,211,153,0.75)) brightness(1.12)";
+    } else {
+      img.style.opacity = String(0.42 + filled * 0.12);
+      img.style.filter = "drop-shadow(0 0 12px rgba(34,211,238,0.42))";
+    }
   }
 
-  // 2. Enzyme Cut Marker at top
-  if (bench.enzyme) {
-    layers.innerHTML += `<circle cx="64" cy="18" r="5.5" fill="#c084fc" stroke="#0f172a" stroke-width="1.6" />`;
+  if (topTxt) {
+    topTxt.textContent = `${filled} / 5`;
+    topTxt.className = `font-mono text-sm font-black ${v.valid ? "text-emerald-300" : "text-white"}`;
   }
-
-  // 3. Promoter Arc
-  if (bench.promoter) {
-    const pColor = bench.promoter.req === "Prokaryotic" ? "#fbbf24" : "#e879f9";
-    layers.innerHTML += `
-      <circle cx="64" cy="64" r="46" fill="none" stroke="${pColor}" stroke-width="9"
-        stroke-dasharray="38 ${C - 38}" stroke-dashoffset="${C * 0.42}" stroke-linecap="round" />
-    `;
+  if (subTxt) {
+    subTxt.textContent = v.valid ? "READY!" : (bench.enzyme ? bench.enzyme.site : (bench.vector ? `${bench.vector.limit}kb` : "EMPTY"));
+    subTxt.className = `text-[9px] font-extrabold tracking-wide ${v.valid ? "text-emerald-300" : "text-cyan-300"}`;
   }
-
-  // 4. Gene Cassette Arc
-  if (bench.gene) {
-    layers.innerHTML += `
-      <circle cx="64" cy="64" r="46" fill="none" stroke="#10b981" stroke-width="10"
-        stroke-dasharray="72 ${C - 72}" stroke-dashoffset="${C * 0.22}" stroke-linecap="round" filter="url(#glowCyan)" />
-    `;
-  }
-
-  // 5. Terminator Anchor at bottom
-  if (bench.terminator) {
-    const tColor = bench.terminator.req === "Prokaryotic" ? "#f59e0b" : "#f472b6";
-    layers.innerHTML += `<circle cx="64" cy="110" r="6" fill="${tColor}" stroke="#0f172a" stroke-width="1.6" />`;
-  }
-
-  topTxt.textContent = `${filled} / 5`;
-  topTxt.setAttribute("fill", v.valid ? "#34d399" : "#f1f5f9");
-  subTxt.textContent = v.valid ? "READY!" : (bench.enzyme ? bench.enzyme.site : (bench.vector ? `${bench.vector.limit}kb` : "EMPTY"));
-  subTxt.setAttribute("fill", v.valid ? "#34d399" : "#38bdf8");
   if (seqTxt) {
     seqTxt.textContent = bench.enzyme?.seq ? bench.enzyme.seq.replace("5'-", "").replace("-3'", "") : "";
   }
@@ -1987,12 +1979,143 @@ function clearLogFeed() {
   if (feed) feed.innerHTML = "";
 }
 
-function logFeed(msg, colorClass = "text-slate-300") {
+// --- QUICK ASSEMBLE: DOUBLE-CLICK & DRAG-AND-DROP ---
+let dropZonesInitialized = false;
+function initBenchDropZones() {
+  if (dropZonesInitialized) return;
+  dropZonesInitialized = true;
+  ["vector", "enzyme", "promoter", "gene", "terminator"].forEach(slotKey => {
+    const el = document.getElementById(`slot-${slotKey}`);
+    if (!el) return;
+    el.ondragover = (e) => {
+      e.preventDefault();
+    };
+    el.ondrop = (e) => {
+      e.preventDefault();
+      highlightValidDropSlot(null, false);
+      const raw = e.dataTransfer.getData("text/plain");
+      const idx = parseInt(raw, 10);
+      if (!Number.isNaN(idx)) {
+        tryQuickAssembleCard(idx, slotKey);
+      }
+    };
+  });
+}
+
+function highlightValidDropSlot(card, active) {
+  ["vector", "enzyme", "promoter", "gene", "terminator"].forEach(slotKey => {
+    const el = document.getElementById(`slot-${slotKey}`);
+    if (!el) return;
+    if (active && card && card.type === slotKey) {
+      el.classList.add("drop-target-active");
+    } else {
+      el.classList.remove("drop-target-active");
+    }
+  });
+}
+
+function tryQuickAssembleCard(handIndex, droppedSlot = null) {
+  if (state.currentTurnIndex !== 0 || state.roundEnded) return;
+  const human = state.players[0];
+  const card = human.hand[handIndex];
+  if (!card) return;
+  const b = human.bench;
+
+  // Allow dropping T4 DNA Ligase onto the Gene slot to seal!
+  if (card.type === "ligase" && (droppedSlot === "gene" || !droppedSlot)) {
+    const isWatson = human.scientist.id === "watson";
+    if ((isWatson || canUseMainAction()) && b.gene && !b.geneSealed) {
+      playProactiveLigase(handIndex);
+    } else {
+      showVFXBanner("💡 T4 連接酶留手牌可免費反制攻擊 / Hold T4 Ligase to counter!", "purple");
+    }
+    return;
+  }
+
+  if (!["vector", "enzyme", "promoter", "gene", "terminator"].includes(card.type)) {
+    openCardModal(card, handIndex, false);
+    return;
+  }
+  if (droppedSlot && droppedSlot !== card.type) {
+    showVFXBanner(`⚠️ 此卡須放入「${card.type.toUpperCase()}」槽位 / Drop in ${card.type.toUpperCase()} slot`, "amber");
+    return;
+  }
+
+  if (["vector", "promoter", "terminator"].includes(card.type)) {
+    if (!canUseFreeBuild()) {
+      showVFXBanner("⚠️ 本回合「基礎建設」次數已用完 / Free Build used", "amber");
+      return;
+    }
+    playBuildCard(handIndex);
+    return;
+  }
+
+  if (card.type === "enzyme") {
+    if (!canUseMainAction()) {
+      showVFXBanner("⚠️ 本回合「核心操作」次數已用完 / Main Action used", "amber");
+      return;
+    }
+    if (!b.vector || !b.vector.sites.includes(card.site)) {
+      openCardModal(card, handIndex, false); // might want to attack opponent instead!
+      return;
+    }
+    playBuildCard(handIndex);
+    return;
+  }
+
+  if (card.type === "gene") {
+    if (!canUseMainAction()) {
+      showVFXBanner("⚠️ 本回合「核心操作」次數已用完 / Main Action used", "amber");
+      return;
+    }
+    if (!b.vector || !b.enzyme || !card.sites.includes(b.enzyme.site)) {
+      showVFXBanner("⚠️ 需先開環且切口相容 / Linearize with matching enzyme first", "amber");
+      return;
+    }
+    playBuildCard(handIndex);
+  }
+}
+
+function logFeed(msgZh, colorClass = "text-slate-300", msgEn = null) {
   const feed = document.getElementById("log-feed");
   if (!feed) return;
   const item = document.createElement("div");
   item.className = `py-1 border-b border-slate-800/50 leading-snug ${colorClass}`;
-  item.innerText = msg;
+  let zh = msgZh;
+  let en = msgEn;
+  if (!en && typeof msgZh === "string" && msgZh.includes(" / ")) {
+    const parts = msgZh.split(" / ");
+    zh = parts[0];
+    en = parts.slice(1).join(" / ");
+  }
+  if (!en) {
+    // Auto-generate clean English summary for common Chinese log lines so EN mode is never blank
+    en = zh
+      .replace("輪到你了！已抽取", "Your turn! Drew")
+      .replace("張卡牌。", "card(s).")
+      .replace("行動中", "acting")
+      .replace("你暗置裝配了", "Secretly placed")
+      .replace("你裝配了", "Placed vector")
+      .replace("你以", "Linearized vector with")
+      .replace("你將", "Ligated gene")
+      .replace("連接至實驗台！", "to bench!")
+      .replace("將載體線性化開環！", "!")
+      .replace("裝配了載體", "placed vector")
+      .replace("暗置放置了一張啟動子。", "placed a hidden Promoter.")
+      .replace("暗置放置了一張終止子。", "placed a hidden Terminator.")
+      .replace("使用", "used")
+      .replace("為載體開環。", "to cut vector.")
+      .replace("連接了目的基因", "ligated gene")
+      .replace("研究重置：你棄置了", "Discarded")
+      .replace("手牌溢出棄置：", "Hand-limit discard:")
+      .replace("牌庫已空，自動將棄牌堆重新洗勻配製新牌庫！", "Deck empty — reshuffled discard pile!")
+      .replace("驗證成功！", "verified plasmid! ")
+      .replace("驗證失敗：", "verification failed: ")
+      .replace("原核", "PROK")
+      .replace("真核", "EUK")
+      .replace("（", " (").replace("）", ")");
+  }
+  item.innerHTML = `<span class="zh-only">${zh}</span><span class="log-sep">/</span><span class="en-only text-slate-400">${en}</span>`;
   feed.appendChild(item);
   while (feed.children.length > 40) feed.removeChild(feed.firstChild);
   feed.scrollTop = feed.scrollHeight;
