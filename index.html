@@ -751,6 +751,71 @@
       }
     }
 
+    .books-bridge {
+      margin-top: 32px;
+      padding: 20px 24px;
+      background: var(--surface);
+      border-top: 2px solid color-mix(in srgb, var(--cat-science) 55%, transparent);
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .books-bridge-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .books-bridge-kicker {
+      font-family: var(--font-mono, ui-monospace, monospace);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cat-science);
+    }
+
+    .books-bridge-text {
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    .books-bridge-cta {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border: 1px solid var(--rule);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      transition: border-color 0.35s var(--ease-editorial), color 0.35s var(--ease-editorial), background-color 0.35s var(--ease-editorial);
+    }
+
+    .books-bridge-cta:hover {
+      border-color: var(--cat-science);
+      color: var(--cat-science);
+      background: color-mix(in srgb, var(--cat-science) 6%, transparent);
+    }
+
+    @media (max-width: 720px) {
+      .books-bridge {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 18px 20px;
+      }
+      .books-bridge-cta {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
     .work-card {
       --card-accent: var(--gold);
       position: relative;
@@ -1406,6 +1471,17 @@
         </div>
 
         <div class="books-grid" id="books-grid"></div>
+
+        <aside class="books-bridge" aria-label="Read to Lab Bridge">
+          <div class="books-bridge-copy">
+            <span class="books-bridge-kicker" data-i18n="booksBridgeKicker">讀後延伸 · 從繪本到實驗室</span>
+            <p class="books-bridge-text" data-i18n="booksBridgeText">讀完繪本想動手驗證？進入 iGEM Dry Lab 互動模擬器（支援高小 P5–P6／高中 S4–S6 雙模式），親手調整參數觀察分子動態。</p>
+          </div>
+          <a class="books-bridge-cta" href="https://jackyyuen-28.github.io/igem-dry-lab/simulator.html" target="_blank" rel="noopener noreferrer">
+            <span data-i18n="booksBridgeCta">啟動互動模擬器</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </aside>
       </div>
     </section>
   </main>
@@ -1457,6 +1533,9 @@
         sec2Desc: "專為香港高小（P5–P6）與高中（S4–S6）師生課堂教學及居家自學設計的合成生物學課程",
         sec3Eyebrow: "第三部 · 科普繪本",
         sec3Title: "雙語科普繪本",
+        booksBridgeKicker: "讀後延伸 · 從繪本到實驗室",
+        booksBridgeText: "讀完繪本想動手驗證？進入 iGEM Dry Lab 互動模擬器（支援高小 P5–P6／高中 S4–S6 雙模式），親手調整參數觀察分子動態。",
+        booksBridgeCta: "啟動互動模擬器",
         aboutLabel: "關於",
         aboutText: "阮文略（Jacky Man-leuk Yuen）是一名專注於生物化學、散文與現代詩的教育工作者與作家，現任香港中文大學生物醫學學院兼職講師及多支國際 iGEM 隊伍導師，致力於科學、文學與遊戲化教育的跨界實踐。",
         footerCopy: "© 2027 Jacky Yuen",
@@ -1484,6 +1563,9 @@
         sec2Desc: "A bilingual computational biology curriculum and browser-native laboratory designed for Hong Kong primary (P5–P6) and secondary (S4–S6) classroom instruction and self-paced study.",
         sec3Eyebrow: "SECTION III · PICTURE BOOKS",
         sec3Title: "Science Picture Books",
+        booksBridgeKicker: "NEXT STEP · FROM STORY TO LAB",
+        booksBridgeText: "Ready to test the concepts hands-on? Launch the iGEM Dry Lab Interactive Simulator (P5–P6 & S4–S6 modes) to tweak parameters and explore live molecular models.",
+        booksBridgeCta: "Open Simulator",
         aboutLabel: "ABOUT",
         aboutText: "Jacky Man-leuk Yuen is an educator, biochemist, and award-winning poet working at the intersection of science and literature. A Part-time Lecturer at CUHK’s School of Biomedical Sciences and longtime iGEM mentor, he builds games, books, and curricula that turn complex ideas into playable experiences.",
         footerCopy: "© 2027 Jacky Yuen",
