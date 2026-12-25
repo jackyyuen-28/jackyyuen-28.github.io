@@ -1115,6 +1115,61 @@
     }
 
     /* ================= FOOTER ================= */
+    .about-band {
+      background-color: var(--bg);
+      border-top: 1px solid var(--rule);
+      padding: clamp(44px, 6vw, 64px) 0;
+    }
+
+    .about-inner {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 24px 48px;
+      align-items: start;
+    }
+
+    .about-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      padding-top: 5px;
+    }
+
+    .about-text {
+      max-width: 720px;
+      font-size: 14px;
+      line-height: 1.85;
+      color: var(--ink-secondary);
+    }
+
+    .about-contact {
+      margin-top: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      border-bottom: 1px solid var(--rule-gold);
+      padding-bottom: 2px;
+      transition: color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .about-contact:hover {
+      color: var(--gold-bright);
+      border-color: var(--gold);
+    }
+
+    @media (max-width: 720px) {
+      .about-inner {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+    }
+
     .site-footer {
       border-top: 1px solid var(--rule);
       padding: 36px 0 52px;
@@ -1355,6 +1410,17 @@
     </section>
   </main>
 
+  <!-- Quiet About Colophon -->
+  <section class="about-band" id="about" aria-labelledby="about-label">
+    <div class="container about-inner">
+      <div class="about-label" id="about-label" data-i18n="aboutLabel">關於</div>
+      <div>
+        <p class="about-text" data-i18n="aboutText">阮文略（Jacky Man-leuk Yuen）是一名專注於生物化學、散文與現代詩的教育工作者與作家，現任香港中文大學生物醫學學院兼職講師及多支國際 iGEM 隊伍導師，致力於科學、文學與遊戲化教育的跨界實踐。</p>
+        <a class="about-contact" href="mailto:yopins@gmail.com">yopins@gmail.com →</a>
+      </div>
+    </div>
+  </section>
+
   <!-- Minimal Colophon Footer -->
   <footer class="site-footer">
     <div class="container footer-inner">
@@ -1363,6 +1429,7 @@
         <a href="#works" data-i18n="footerWorks">作品總覽</a>
         <a href="#education" data-i18n="footerEdu">乾實驗</a>
         <a href="#picture-books" data-i18n="footerBooks">繪本</a>
+        <a href="mailto:yopins@gmail.com">Email</a>
         <a href="https://github.com/jackyyuen-28" target="_blank" rel="noopener noreferrer">GitHub</a>
         <span class="footer-note" data-i18n="footerNote">免安裝</span>
       </div>
@@ -1390,6 +1457,8 @@
         sec2Desc: "專為香港高小（P5–P6）與高中（S4–S6）師生課堂教學及居家自學設計的合成生物學課程",
         sec3Eyebrow: "第三部 · 科普繪本",
         sec3Title: "雙語科普繪本",
+        aboutLabel: "關於",
+        aboutText: "阮文略（Jacky Man-leuk Yuen）是一名專注於生物化學、散文與現代詩的教育工作者與作家，現任香港中文大學生物醫學學院兼職講師及多支國際 iGEM 隊伍導師，致力於科學、文學與遊戲化教育的跨界實踐。",
         footerCopy: "© 2027 Jacky Yuen",
         footerWorks: "作品總覽",
         footerEdu: "乾實驗",
@@ -1415,6 +1484,8 @@
         sec2Desc: "A bilingual computational biology curriculum and browser-native laboratory designed for Hong Kong primary (P5–P6) and secondary (S4–S6) classroom instruction and self-paced study.",
         sec3Eyebrow: "SECTION III · PICTURE BOOKS",
         sec3Title: "Science Picture Books",
+        aboutLabel: "ABOUT",
+        aboutText: "Jacky Man-leuk Yuen is an educator, biochemist, and award-winning poet working at the intersection of science and literature. A Part-time Lecturer at CUHK’s School of Biomedical Sciences and longtime iGEM mentor, he builds games, books, and curricula that turn complex ideas into playable experiences.",
         footerCopy: "© 2027 Jacky Yuen",
         footerWorks: "Works",
         footerEdu: "Dry Lab",
