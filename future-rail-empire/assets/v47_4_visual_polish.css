@@ -31,6 +31,7 @@ body.v21-portal-open #v20-drawer-toggle-pill {
 /* ---------- FIX 2: Right dispatch drawer high-contrast readability (daylight) ---------- */
 /* Top control bar (#v14-aside-min-bar) — ID specificity beats late-loaded v47_bundle.css */
 html[data-v8-theme="daylight"] #v14-aside-min-bar,
+html[data-v8-theme="daylight"] body.v20-hsr-ui aside #v14-aside-min-bar,
 html[data-v8-theme="daylight"] body aside > div:first-child,
 html[data-v8-theme="daylight"] body aside .v8-drawer-head,
 html[data-v8-theme="daylight"] body aside .v14-aside-head,
@@ -41,6 +42,8 @@ html[data-v8-theme="daylight"] body aside .v47-drawer-head {
   border-bottom-color: #334155 !important;
 }
 html[data-v8-theme="daylight"] #v14-aside-min-bar *,
+html[data-v8-theme="daylight"] body.v20-hsr-ui aside #v14-aside-min-bar > span,
+html[data-v8-theme="daylight"] body.v20-hsr-ui aside #v14-aside-min-bar *,
 html[data-v8-theme="daylight"] body aside > div:first-child *,
 html[data-v8-theme="daylight"] body aside .v8-drawer-head *,
 html[data-v8-theme="daylight"] body aside .v14-aside-head *,
@@ -95,13 +98,18 @@ html[data-v8-theme="daylight"] body aside [data-portal-line] {
   white-space: nowrap !important;
   visibility: visible !important;
 }
-/* Active lines section header */
+/* Active lines section header — sits on dark navy aside body, needs light text */
+html[data-v8-theme="daylight"] body.v20-hsr-ui aside #active-lines-count,
+html[data-v8-theme="daylight"] body.v20-hsr-ui aside #tab-lines .uppercase,
+html[data-v8-theme="daylight"] body.v20-hsr-ui aside #tab-lines .uppercase *,
+html[data-v8-theme="daylight"] body.v20-hsr-ui aside #tab-ops .uppercase,
+html[data-v8-theme="daylight"] body.v20-hsr-ui aside #tab-ops .uppercase *,
 html[data-v8-theme="daylight"] body aside #active-lines-count,
 html[data-v8-theme="daylight"] body aside #tab-lines .uppercase,
 html[data-v8-theme="daylight"] body aside #tab-lines .uppercase *,
 html[data-v8-theme="daylight"] body aside #tab-ops .uppercase,
 html[data-v8-theme="daylight"] body aside #tab-ops .uppercase * {
-  color: #0f172a !important;
+  color: #e2e8f0 !important;
   background-color: transparent !important;
   font-weight: 800 !important;
 }
@@ -141,11 +149,11 @@ html[data-v8-theme="daylight"] aside #btn-night-maint {
   font-weight: 700 !important;
 }
 
-/* Active lines heading & secondary accent labels */
+/* Active lines heading & secondary accent labels (match dark navy drawer body) */
 html[data-v8-theme="daylight"] aside #active-lines-count,
 html[data-v8-theme="daylight"] aside #tab-lines .uppercase,
 html[data-v8-theme="daylight"] aside #tab-ops .uppercase {
-  color: #0f172a !important;
+  color: #e2e8f0 !important;
   font-weight: 700 !important;
 }
 html[data-v8-theme="daylight"] aside .text-cyan-200,

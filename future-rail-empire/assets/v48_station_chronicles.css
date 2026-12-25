@@ -219,7 +219,7 @@
   position: fixed;
   left: 16px;
   bottom: 62px;
-  z-index: 2147482600;
+  z-index: 45;
   display: inline-flex;
   align-items: center;
   gap: 5px;
