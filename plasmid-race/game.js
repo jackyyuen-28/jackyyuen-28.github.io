@@ -334,7 +334,11 @@ function startRound() {
     state.players.forEach(p => drawCards(p, 1));
   }
 
-  logFeed(`━━━ 第 ${state.round} 輪實驗競速開始（${CONFIG.quickSetup ? "快速開局：已預置載體" : "標準開局"}）━━━`, "text-purple-300 font-extrabold");
+  logFeed(
+    `━━━ 第 ${state.round} 輪實驗競速開始（${CONFIG.quickSetup ? "快速開局：已預置載體" : "標準開局"}）━━━`,
+    "text-purple-300 font-extrabold",
+    `━━━ Round ${state.round} Started (${CONFIG.quickSetup ? "Quick Setup: Vector Placed" : "Standard Setup"}) ━━━`
+  );
 
   state.currentTurnIndex = state.starterIndex;
   beginTurn(state.currentTurnIndex);
