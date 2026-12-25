@@ -64,6 +64,17 @@
       line-height: 1.6;
     }
 
+    /* Subtle archival cotton-paper grain overlay */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 120;
+      opacity: 0.024;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    }
+
     a {
       color: inherit;
       text-decoration: none;
@@ -624,6 +635,19 @@
       margin-bottom: 8px;
     }
 
+    .section-eyebrow::before {
+      content: "";
+      display: block;
+      width: 32px;
+      height: 2px;
+      background: var(--ink);
+      opacity: 0.65;
+      margin-bottom: 12px;
+    }
+
+    #education .section-eyebrow::before { background: var(--cat-edu); opacity: 0.85; }
+    #picture-books .section-eyebrow::before { background: var(--cat-book); opacity: 0.85; }
+
     .section-title {
       font-family: var(--font-serif);
       font-size: clamp(1.75rem, 3vw, 2.5rem);
@@ -733,9 +757,10 @@
       display: flex;
       flex-direction: column;
       background: var(--surface);
-      border: 1px solid var(--rule);
+      border: none;
       border-top: 5px solid color-mix(in srgb, var(--card-accent) 78%, transparent);
-      box-shadow: var(--shadow-card);
+      border-bottom: 1px solid var(--rule);
+      box-shadow: none;
       transition: border-color 0.45s var(--ease-editorial), background-color 0.45s var(--ease-editorial), box-shadow 0.45s var(--ease-editorial), transform 0.45s var(--ease-editorial);
       overflow: hidden;
     }
@@ -744,12 +769,11 @@
     .work-card[data-category="culture"] { --card-accent: var(--cat-culture); }
     .work-card[data-category="strategy"] { --card-accent: var(--cat-strategy); }
     .work-card[data-category="book"] { --card-accent: var(--cat-book); }
-    .edu-card { --card-accent: var(--cat-edu); border-top: 5px solid color-mix(in srgb, var(--cat-edu) 78%, transparent); }
 
     .work-card:hover,
     .edu-card:hover {
-      border-color: color-mix(in srgb, var(--card-accent) 52%, transparent);
       border-top-color: var(--card-accent);
+      border-bottom-color: color-mix(in srgb, var(--card-accent) 42%, transparent);
       background: var(--surface-hover);
       box-shadow: var(--shadow-hover);
       transform: translateY(-2px);
@@ -802,11 +826,13 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      filter: saturate(0.92) contrast(1.02);
       transition: transform 0.6s var(--ease-editorial), filter 0.6s var(--ease-editorial);
     }
 
     .work-card:hover .work-media img {
       transform: scale(1.035);
+      filter: saturate(1.05) contrast(1.03);
     }
 
     .work-media.media-poets img {
@@ -864,7 +890,13 @@
     }
 
     .work-index {
+      font-family: var(--font-serif);
+      font-size: 16.5px;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      line-height: 1;
       color: var(--ink-muted);
+      opacity: 0.62;
     }
 
     .work-titles {
@@ -889,10 +921,12 @@
     }
 
     .work-title-secondary {
-      margin-top: 5px;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      letter-spacing: 0.08em;
+      margin-top: 4px;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 14.5px;
+      font-weight: 400;
+      letter-spacing: 0.01em;
       color: var(--ink-muted);
     }
 
@@ -993,6 +1027,14 @@
       border-top: 1px solid var(--rule);
     }
 
+    #education {
+      background-color: #EFF1F2;
+    }
+
+    #picture-books {
+      background-color: #F7F3EC;
+    }
+
     .edu-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1000,22 +1042,18 @@
     }
 
     .edu-card {
+      --card-accent: var(--cat-edu);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       background: var(--surface);
-      border: 1px solid var(--rule);
-      box-shadow: var(--shadow-card);
+      border: none;
+      border-top: 5px solid color-mix(in srgb, var(--cat-edu) 78%, transparent);
+      border-bottom: 1px solid var(--rule);
+      box-shadow: none;
       padding: clamp(26px, 3vw, 36px);
       gap: 22px;
       transition: border-color 0.45s var(--ease-editorial), background-color 0.45s var(--ease-editorial), box-shadow 0.45s var(--ease-editorial), transform 0.45s var(--ease-editorial);
-    }
-
-    .edu-card:hover {
-      border-color: var(--rule-gold);
-      background: var(--surface-hover);
-      box-shadow: var(--shadow-hover);
-      transform: translateY(-2px);
     }
 
     .edu-title {
