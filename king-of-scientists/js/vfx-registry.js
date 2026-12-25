@@ -8,9 +8,19 @@
   const INSTALLED_VFX = {
     pea_punnett: "jpg",
     dna_xray: "jpg",
+    transposon_jump: "jpg",
+    gfp_rainbow: "jpg",
+    sanger_gel: "jpg",
     mrna_lnp: "jpg",
+    pcr_thermal: "jpg",
+    ipsc_reprogram: "jpg",
+    recombinant_splice: "jpg",
+    crispr_slash: "jpg",
+    directed_evo: "jpg",
     syn_genome: "jpg",
-    ipsc_reprogram: "jpg"
+    hitspark: "jpg",
+    guardspark: "jpg",
+    clash_ring: "jpg"
   };
 
   class BioVfxRegistry {
