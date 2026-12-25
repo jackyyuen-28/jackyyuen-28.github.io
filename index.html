@@ -1180,62 +1180,6 @@
     }
 
     /* ================= FOOTER ================= */
-    .about-band {
-      background-color: var(--bg);
-      border-top: 1px solid var(--rule);
-      padding: clamp(44px, 6vw, 64px) 0;
-    }
-
-    .about-inner {
-      display: grid;
-      grid-template-columns: 200px 1fr;
-      gap: 24px 48px;
-      align-items: start;
-    }
-
-    .about-label {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--gold);
-      padding-top: 5px;
-    }
-
-    .about-text {
-      max-width: 720px;
-      font-size: 14px;
-      line-height: 1.85;
-      color: var(--ink-secondary);
-      white-space: pre-line;
-    }
-
-    .about-contact {
-      margin-top: 16px;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      letter-spacing: 0.04em;
-      color: var(--ink);
-      border-bottom: 1px solid var(--rule-gold);
-      padding-bottom: 2px;
-      transition: color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .about-contact:hover {
-      color: var(--gold-bright);
-      border-color: var(--gold);
-    }
-
-    @media (max-width: 720px) {
-      .about-inner {
-        grid-template-columns: 1fr;
-        gap: 14px;
-      }
-    }
-
     .site-footer {
       border-top: 1px solid var(--rule);
       padding: 36px 0 52px;
@@ -1487,17 +1431,6 @@
     </section>
   </main>
 
-  <!-- Quiet About Colophon -->
-  <section class="about-band" id="about" aria-labelledby="about-label">
-    <div class="container about-inner">
-      <div class="about-label" id="about-label" data-i18n="aboutLabel">關於</div>
-      <div>
-        <p class="about-text" data-i18n="aboutText">阮文略（Jacky Man-leuk Yuen）是一名專注於生物化學、散文與現代詩的教育工作者與作家，現任香港中文大學生物醫學學院兼職講師及多支國際 iGEM 隊伍導師，致力於科學、文學與遊戲化教育的跨界實踐。</p>
-        <a class="about-contact" href="mailto:yopins@gmail.com">yopins@gmail.com →</a>
-      </div>
-    </div>
-  </section>
-
   <!-- Minimal Colophon Footer -->
   <footer class="site-footer">
     <div class="container footer-inner">
@@ -1537,8 +1470,6 @@
         booksBridgeKicker: "讀後延伸 · 從繪本到實驗室",
         booksBridgeText: "讀完繪本想動手驗證？進入 iGEM Dry Lab 互動模擬器（支援高小 P5–P6／高中 S4–S6 雙模式），親手調整參數觀察分子動態。",
         booksBridgeCta: "啟動互動模擬器",
-        aboutLabel: "關於",
-        aboutText: "阮文略（1986 年生於香港），香港作家、詩人、生物醫學教育工作者，致力於科學與文學的跨界實踐。\n\n畢業於香港中文大學生物醫學學院，取得生物化學博士學位。曾任中學教師、學校圖書館主任及報章專欄作家。現任香港中文大學生物醫學學院兼職講師、英國 Ayesda Bio 科研顧問、雅理加語言培訓中心（Eureka Language Services Limited）STEAM 總監，並多年擔任多地 iGEM（國際遺傳工程機器設計競賽）中學及大學隊伍導師，近年專注於遊戲化 STEM 與人文教育。\n\n曾獲香港藝術發展獎文學新秀獎、磨鐵詩歌獎年度詩人、青年文學獎、大學文學獎、中文文學創作獎及李聖華現代詩青年獎等獎項。著有詩集《突觸間隙》、《赤地藍圖》、《菀彼桑柔》、《物種繁衍》及《生態演替》等，部分作品被譯成外語於海外發表。",
         footerCopy: "© 2027 Jacky Yuen",
         footerWorks: "作品總覽",
         footerEdu: "乾實驗",
@@ -1567,8 +1498,6 @@
         booksBridgeKicker: "NEXT STEP · FROM STORY TO LAB",
         booksBridgeText: "Ready to test the concepts hands-on? Launch the iGEM Dry Lab Interactive Simulator (P5–P6 & S4–S6 modes) to tweak parameters and explore live molecular models.",
         booksBridgeCta: "Open Simulator",
-        aboutLabel: "ABOUT",
-        aboutText: "Jacky Man-leuk Yuen (b. 1986, Hong Kong) is a writer, poet, and biomedical educator working at the intersection of science and literature.\n\nHe holds a PhD in Biochemistry from the School of Biomedical Sciences at The Chinese University of Hong Kong (CUHK). He has previously served as a secondary-school teacher, school librarian, and newspaper columnist. He is currently a Part-time Lecturer at CUHK’s School of Biomedical Sciences, Scientific Consultant at Ayesda Bio (UK), STEAM Director at Eureka Language Services Limited, and a longtime mentor to secondary-school and university iGEM teams across regions, focusing in recent years on gamified STEM and humanities education.\n\nHis honors include the Hong Kong Arts Development Award for Young Artist (Literature), the Motie Poetry Award (Poet of the Year), the Youth Literary Awards, the University Literary Award, the Chinese Literary Creative Writing Award, and the Li Shenghua Youth Modern Poetry Award. He is the author of poetry collections including Synaptic Cleft, Blueprint of Wasteland, The Tender Mulberry, Propagation of Species, and Ecological Succession, with selected works translated and published abroad.",
         footerCopy: "© 2027 Jacky Yuen",
         footerWorks: "Works",
         footerEdu: "Dry Lab",
