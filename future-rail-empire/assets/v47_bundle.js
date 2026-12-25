@@ -13649,10 +13649,11 @@ try {
   function fitMapToViewport() {
     if (!lastLayout) return;
     const vp = getViewportRect();
-    const fitZ = Math.min((vp.width - 20) / lastLayout.W, (vp.height - 20) / lastLayout.H);
+    const safeH = Math.max(200, vp.height - 88);
+    const fitZ = Math.min((vp.width - 36) / lastLayout.W, safeH / lastLayout.H);
     mapZoom = Math.max(0.18, Math.min(1.35, fitZ));
     mapPanX = (vp.width - lastLayout.W * mapZoom) / 2;
-    mapPanY = (vp.height - lastLayout.H * mapZoom) / 2;
+    mapPanY = Math.max(12, (safeH - lastLayout.H * mapZoom) / 2 + 8);
     applyMapTransform();
   }
 
@@ -13814,6 +13815,7 @@ try {
       currentSourceMode = 'demo';
       highlightedLineId = null;
       refreshStudioView(true);
+    setTimeout(fitMapToViewport, 40);
     });
 
     modal.querySelector('#v34-style-tabs').addEventListener('click', (e) => {
@@ -13827,6 +13829,7 @@ try {
       highlightedLineId = null;
       customColorOverride = null;
       refreshStudioView(true);
+    setTimeout(fitMapToViewport, 40);
     });
 
     modal.querySelector('#v34-size-picker').addEventListener('click', (e) => {
@@ -14002,6 +14005,7 @@ try {
       b.classList.toggle('active', b.getAttribute('data-size') === sizeId);
     });
     refreshStudioView(true);
+    setTimeout(fitMapToViewport, 40);
   }
 
   function selectStation(stationId, openDrawer) {
@@ -14137,6 +14141,7 @@ try {
     const modal = ensureStudioModal();
     modal.classList.add('open');
     refreshStudioView(true);
+    setTimeout(fitMapToViewport, 40);
   }
 
   function closeTransitStudio() {
