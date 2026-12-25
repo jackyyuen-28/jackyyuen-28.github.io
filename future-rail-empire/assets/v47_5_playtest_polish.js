@@ -66,32 +66,56 @@
     }
   }
 
+  let isUpdatingBadges = false;
+  let observedList = null;
+
   function updateLineEfficiencyBadges() {
+    if (isUpdatingBadges) return;
     const api = window.__RAIL_API;
     const state = api && api.getState ? api.getState() : null;
     if (!state || !Array.isArray(state.lines)) return;
     const list = document.getElementById('active-lines-list');
     if (!list) return;
 
-    const cards = Array.from(list.children);
-    state.lines.forEach((line, idx) => {
-      const card = cards[idx];
-      if (!card) return;
-      const trains = state.trains.filter(t => t.lineId === line.id).length;
-      const perTrain = Math.round((line.revMonth || 0) / Math.max(1, trains));
-      let pill = card.querySelector('.v475-roi-pill');
-      if (!pill) {
-        const metaRow = card.querySelector('.flex.items-center.justify-between.text-\\[10px\\].font-mono-num');
-        if (!metaRow) return;
-        pill = document.createElement('span');
-        pill.className = 'v475-roi-pill';
-        metaRow.appendChild(pill);
-      }
-      const cls = perTrain >= 120 ? 'v475-roi-high' : perTrain >= 45 ? 'v475-roi-mid' : 'v475-roi-low';
-      pill.className = 'v475-roi-pill ' + cls;
-      pill.textContent = isEn() ? `$${perTrain}M/tr` : `$${perTrain}M/列`;
-      pill.title = isEn() ? 'Monthly revenue per active trainset' : '本月單列平均營收效率';
+    attachListObserver(list);
+    isUpdatingBadges = true;
+    try {
+      const cards = Array.from(list.children);
+      state.lines.forEach((line, idx) => {
+        const card = cards[idx];
+        if (!card) return;
+        const trains = state.trains.filter(t => t.lineId === line.id).length;
+        const perTrain = Math.round((line.revMonth || 0) / Math.max(1, trains));
+        const wantText = isEn() ? `$${perTrain}M/tr` : `$${perTrain}M/列`;
+        const wantCls = 'v475-roi-pill ' + (perTrain >= 120 ? 'v475-roi-high' : perTrain >= 45 ? 'v475-roi-mid' : 'v475-roi-low');
+        let pill = card.querySelector('.v475-roi-pill');
+        if (!pill) {
+          const metaRow = card.querySelector('.flex.items-center.justify-between.text-\\[10px\\].font-mono-num')
+            || card.querySelector('.font-mono-num');
+          if (!metaRow) return;
+          pill = document.createElement('span');
+          pill.className = wantCls;
+          pill.textContent = wantText;
+          pill.title = isEn() ? 'Monthly revenue per active trainset' : '本月單列平均營收效率';
+          metaRow.appendChild(pill);
+        } else {
+          if (pill.className !== wantCls) pill.className = wantCls;
+          if (pill.textContent !== wantText) pill.textContent = wantText;
+        }
+      });
+    } finally {
+      isUpdatingBadges = false;
+    }
+  }
+
+  function attachListObserver(list) {
+    if (observedList === list || typeof MutationObserver === 'undefined') return;
+    observedList = list;
+    const mo = new MutationObserver(() => {
+      if (isUpdatingBadges) return;
+      requestAnimationFrame(updateLineEfficiencyBadges);
     });
+    mo.observe(list, { childList: true, subtree: false });
   }
 
   function tick() {

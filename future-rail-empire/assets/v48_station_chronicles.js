@@ -182,15 +182,13 @@
 
   function injectMapButton() {
     if (document.getElementById('v48-chronicle-open-btn')) return;
-    const zoomAll = document.getElementById('btn-view-all');
-    if (!zoomAll || !zoomAll.parentElement) return;
     const btn = document.createElement('button');
     btn.id = 'v48-chronicle-open-btn';
     btn.type = 'button';
     btn.textContent = isEn() ? '📖 Stories' : '📖 車站誌';
-    btn.title = isEn() ? 'Browse World Rail Chronicles & Dreams' : '瀏覽世界鐵道通車紀行與未來夢想';
+    btn.title = isEn() ? 'Browse World Rail Chronicles & Dreams (34 Stories)' : '瀏覽 34 篇世界鐵道通車紀行與未來夢想';
     btn.addEventListener('click', openChronicleIndex);
-    zoomAll.parentElement.appendChild(btn);
+    document.body.appendChild(btn);
   }
 
   function checkNewConnections() {

@@ -966,7 +966,7 @@
     }
     if (!document.querySelector('script[data-v47-bundle]')) {
       const sc = document.createElement('script');
-      sc.src = 'assets/v47_bundle.js?v=473';
+      sc.src = 'assets/v47_bundle.js?v=482';
       sc.setAttribute('data-v47-bundle', '1');
       document.head.appendChild(sc);
     }

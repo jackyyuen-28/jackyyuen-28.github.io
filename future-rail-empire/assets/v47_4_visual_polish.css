@@ -29,42 +29,61 @@ body.v21-portal-open #v20-drawer-toggle-pill {
 }
 
 /* ---------- FIX 2: Right dispatch drawer high-contrast readability (daylight) ---------- */
-/* Top dark tab/bar inside drawer */
-html[data-v8-theme="daylight"] aside > nav,
-html[data-v8-theme="daylight"] aside > nav button {
-  background-color: #e2e8f0 !important;
-  color: #0f172a !important;
-  border-color: #cbd5e1 !important;
-}
-html[data-v8-theme="daylight"] aside > nav button.active {
-  background-color: #ffffff !important;
-  color: #0369a1 !important;
-  border-bottom: 2px solid #0284c7 !important;
-}
-/* Ensure dark header bands & panel chrome inside aside always have crisp contrast */
-html[data-v8-theme="daylight"] aside > div:first-child,
-html[data-v8-theme="daylight"] aside .v8-drawer-head,
-html[data-v8-theme="daylight"] aside .v14-aside-head,
-html[data-v8-theme="daylight"] aside .v20-drawer-hdr,
-html[data-v8-theme="daylight"] aside .v47-drawer-head {
+/* Top control bar (#v14-aside-min-bar) — ID specificity beats late-loaded v47_bundle.css */
+html[data-v8-theme="daylight"] #v14-aside-min-bar,
+html[data-v8-theme="daylight"] body aside > div:first-child,
+html[data-v8-theme="daylight"] body aside .v8-drawer-head,
+html[data-v8-theme="daylight"] body aside .v14-aside-head,
+html[data-v8-theme="daylight"] body aside .v20-drawer-hdr,
+html[data-v8-theme="daylight"] body aside .v47-drawer-head {
   background-color: #0f172a !important;
   color: #f8fafc !important;
+  border-bottom-color: #334155 !important;
 }
-html[data-v8-theme="daylight"] aside > div:first-child *,
-html[data-v8-theme="daylight"] aside .v8-drawer-head *,
-html[data-v8-theme="daylight"] aside .v14-aside-head *,
-html[data-v8-theme="daylight"] aside .v20-drawer-hdr *,
-html[data-v8-theme="daylight"] aside .v47-drawer-head * {
+html[data-v8-theme="daylight"] #v14-aside-min-bar *,
+html[data-v8-theme="daylight"] body aside > div:first-child *,
+html[data-v8-theme="daylight"] body aside .v8-drawer-head *,
+html[data-v8-theme="daylight"] body aside .v14-aside-head *,
+html[data-v8-theme="daylight"] body aside .v20-drawer-hdr *,
+html[data-v8-theme="daylight"] body aside .v47-drawer-head * {
   color: #f8fafc !important;
 }
-html[data-v8-theme="daylight"] aside > nav button.active,
-html[data-v8-theme="daylight"] aside .tab-btn.active {
-  background-color: #ffffff !important;
+html[data-v8-theme="daylight"] #v14-aside-min-bar #v14-aside-min-btn {
+  background-color: #1e293b !important;
+  border-color: #475569 !important;
+  color: #f8fafc !important;
+}
+
+/* Segmented tabs — out-rank body.v20-hsr-ui aside nav .tab-btn in late-loaded v47_bundle.css */
+html[data-v8-theme="daylight"] body aside nav,
+html[data-v8-theme="daylight"] body.v20-hsr-ui aside nav {
+  background: #e2e8f0 !important;
+  border-bottom: 1px solid #cbd5e1 !important;
+}
+html[data-v8-theme="daylight"] body aside nav button,
+html[data-v8-theme="daylight"] body aside nav .tab-btn,
+html[data-v8-theme="daylight"] body.v20-hsr-ui aside nav .tab-btn {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+  font-weight: 700 !important;
+}
+html[data-v8-theme="daylight"] body aside nav .tab-btn:hover,
+html[data-v8-theme="daylight"] body.v20-hsr-ui aside nav .tab-btn:hover {
+  background: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+html[data-v8-theme="daylight"] body aside nav button.active,
+html[data-v8-theme="daylight"] body aside nav .tab-btn.active,
+html[data-v8-theme="daylight"] body.v20-hsr-ui aside nav .tab-btn.active {
+  background: #ffffff !important;
   color: #0369a1 !important;
+  border: 1px solid #0284c7 !important;
   border-bottom: 2px solid #0284c7 !important;
   font-weight: 800 !important;
+  box-shadow: 0 1px 3px rgba(2, 132, 199, 0.2) !important;
 }
-html[data-v8-theme="daylight"] aside [data-portal-line] {
+html[data-v8-theme="daylight"] body aside [data-portal-line] {
   background-color: #dbeafe !important;
   border-color: #3b82f6 !important;
   color: #1e3a8a !important;
@@ -77,11 +96,11 @@ html[data-v8-theme="daylight"] aside [data-portal-line] {
   visibility: visible !important;
 }
 /* Active lines section header */
-html[data-v8-theme="daylight"] aside #active-lines-count,
-html[data-v8-theme="daylight"] aside #tab-lines .uppercase,
-html[data-v8-theme="daylight"] aside #tab-lines .uppercase *,
-html[data-v8-theme="daylight"] aside #tab-ops .uppercase,
-html[data-v8-theme="daylight"] aside #tab-ops .uppercase * {
+html[data-v8-theme="daylight"] body aside #active-lines-count,
+html[data-v8-theme="daylight"] body aside #tab-lines .uppercase,
+html[data-v8-theme="daylight"] body aside #tab-lines .uppercase *,
+html[data-v8-theme="daylight"] body aside #tab-ops .uppercase,
+html[data-v8-theme="daylight"] body aside #tab-ops .uppercase * {
   color: #0f172a !important;
   background-color: transparent !important;
   font-weight: 800 !important;
