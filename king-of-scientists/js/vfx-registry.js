@@ -9,7 +9,8 @@
     pea_punnett: "jpg",
     dna_xray: "jpg",
     mrna_lnp: "jpg",
-    syn_genome: "jpg"
+    syn_genome: "jpg",
+    ipsc_reprogram: "jpg"
   };
 
   class BioVfxRegistry {
