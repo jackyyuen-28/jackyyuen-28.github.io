@@ -20,7 +20,10 @@
     syn_genome: "jpg",
     hitspark: "jpg",
     guardspark: "jpg",
-    clash_ring: "jpg"
+    clash_ring: "jpg",
+    herbal_artemisinin: "jpg",
+    ethics_ccr5: "jpg",
+    photochem_storm: "jpg"
   };
 
   class BioVfxRegistry {

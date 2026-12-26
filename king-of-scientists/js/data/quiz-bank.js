@@ -619,6 +619,271 @@
       explanation: "透過多重編輯移除數十個內源病毒與排斥抗原，讓基因編輯豬器官成為解決器官捐贈短缺的新希望。",
       enExplanation: "Multiplex CRISPR removes retroviruses and rejection antigens to help address the organ shortage."
     }
+,
+    {
+      id: "q_he_jiankui_01",
+      fighterId: "he_jiankui",
+      discipline: "genetics",
+      question: "2018 年賀建奎事件引發全球科學界強烈譴責，國際間目前對『可遺傳人類生殖系（胚胎）基因編輯』的共識是什麼？",
+      enQuestion: "Following the 2018 He Jiankui controversy, what is the global scientific consensus on clinical heritable germline (embryo) gene editing?",
+      options: [
+        "因脫靶風險、嵌合體與跨世代未知影響，目前嚴格禁止用於臨床懷孕",
+        "已廣泛核准取代所有疫苗接種",
+        "證實胚胎基因編輯完全零風險",
+        "可自由應用於任何外觀增強目的"
+      ],
+      enOptions: [
+        "Strictly barred from clinical pregnancy due to off-target, mosaicism, and heritable risks",
+        "Widely approved to replace all vaccines",
+        "Proven completely risk-free across generations",
+        "Freely permitted for cosmetic trait enhancement"
+      ],
+      answerIndex: 0,
+      explanation: "正統基因治療聚焦於僅影響病患本身的『體細胞編輯』，生殖系編輯因安全性與倫理紅線仍受嚴格管制。",
+      enExplanation: "Legitimate clinical gene editing focuses on somatic cells; heritable germline editing remains barred."
+    },
+    {
+      id: "q_al_zahrawi_01",
+      fighterId: "al_zahrawi",
+      discipline: "genetics",
+      question: "古代外科先驅宰赫拉維在《醫學百科》中推廣哪一種劃時代的天然縫合材料，日後演變為現代可吸收醫用縫線？",
+      enQuestion: "Which pioneering bioabsorbable surgical material did Al-Zahrawi popularize in Kitab al-Tasrif?",
+      options: [
+        "羊腸縫線 (Catgut Suture)",
+        "生鐵細絲",
+        "未滅菌麻繩",
+        "玻璃纖維"
+      ],
+      enOptions: [
+        "Catgut suture",
+        "Cast-iron wire",
+        "Unsterilized hemp rope",
+        "Fiberglass thread"
+      ],
+      answerIndex: 0,
+      explanation: "羊腸線可於體內自然降解吸收，不必二次拆線，是現代 PLGA 可吸收縫線的始祖。",
+      enExplanation: "Catgut dissolves inside healing tissue, pioneering modern biodegradable surgical sutures."
+    },
+    {
+      id: "q_zhang_zhongjing_01",
+      fighterId: "zhang_zhongjing",
+      discipline: "genetics",
+      question: "張仲景《傷寒雜病論》確立的『辨證論治』原則，與當代哪一種醫學思維最為契合？",
+      enQuestion: "Which modern medical paradigm most closely parallels Zhang Zhongjing's stratified diagnosis and multi-herb synergy?",
+      options: [
+        "系統藥理學與個人化分層精準治療",
+        "對所有患者一律使用完全相同單一劑量",
+        "忽略所有臨床症狀觀察",
+        "完全不使用任何植物天然產物"
+      ],
+      enOptions: [
+        "Network pharmacology and stratified personalized therapy",
+        "Identical single-dose treatment for every patient",
+        "Ignoring clinical symptom progression",
+        "Rejecting all natural botanical compounds"
+      ],
+      answerIndex: 0,
+      explanation: "依據疾病階段與個體反應調整多成分協同配方，與現代系統藥理學高度呼應。",
+      enExplanation: "Tailoring multi-component synergy to disease stage anticipates modern network pharmacology."
+    },
+    {
+      id: "q_zhuang_xiaowei_01",
+      fighterId: "zhuang_xiaowei",
+      discipline: "biochem",
+      question: "莊小威發明的 STORM 超解析度顯微術，是透過哪一種光化學原理突破約 200 nm 的光學繞射極限？",
+      enQuestion: "How does Xiaowei Zhuang's STORM microscopy break the ~200 nm optical diffraction limit?",
+      options: [
+        "利用可逆光切換螢光分子稀疏隨機閃爍，逐一精準定位至奈米級並重建影像",
+        "把可見光替換為高能 X 光直接擊毀細胞",
+        "把傳統玻璃透鏡放大一百倍",
+        "完全不使用螢光分子"
+      ],
+      enOptions: [
+        "Stochastically switching sparse fluorophores ON/OFF to localize single molecules to ~20 nm",
+        "Replacing visible light with destructive high-energy X-rays",
+        "Making glass objective lenses 100x thicker",
+        "Removing all fluorophores from cells"
+      ],
+      answerIndex: 0,
+      explanation: "在時間維度上錯開發光分子以避免影像重疊，即可算出每個單分子的精確中心座標。",
+      enExplanation: "Separating blinking molecules in time lets each spot be pinpointed far beyond the diffraction limit."
+    },
+    {
+      id: "q_moerner_01",
+      fighterId: "moerner",
+      discipline: "biochem",
+      question: "威廉·莫納獲得 2014 年諾貝爾化學獎的關鍵突破之一，是發現室溫下處於暗態的 GFP 變體分子可被什麼重新『點亮』？",
+      enQuestion: "What did W. E. Moerner discover can reactivate dark-state single GFP variant molecules at room temperature?",
+      options: [
+        "特定波長雷射（如 405 nm 藍紫光）的可逆光切換激活",
+        "加熱至 200°C 沸騰",
+        "加入高濃度強酸溶解蛋白",
+        "完全放置在黑暗中一千年"
+      ],
+      enOptions: [
+        "Specific-wavelength laser illumination (e.g., 405 nm photoswitching)",
+        "Heating samples to 200°C",
+        "Dissolving protein in concentrated acid",
+        "Storing samples in pitch darkness forever"
+      ],
+      answerIndex: 0,
+      explanation: "莫納證明單一 GFP 分子能以光學開關反覆亮暗切換，奠定了 PALM 等活細胞超解析顯微技術。",
+      enExplanation: "Light-controlled GFP blinking unlocked single-molecule super-resolution imaging in live cells."
+    },
+    {
+      id: "q_calvin_01",
+      fighterId: "calvin",
+      discipline: "biochem",
+      question: "梅爾文·卡爾文追蹤光合作用固碳路徑時，使用了哪一種關鍵同位素與地球上含量最豐富的固碳酵素？",
+      enQuestion: "Which radioactive tracer and enzyme are central to Melvin Calvin's discovery of photosynthetic carbon fixation?",
+      options: [
+        "碳-14 (¹⁴C) 與 RuBisCO 酵素",
+        "鈾-235 與 Taq 聚合酶",
+        "碘-131 與 Cas9 核酸酶",
+        "氦-4 與胰島素"
+      ],
+      enOptions: [
+        "Carbon-14 (¹⁴C) and the enzyme RuBisCO",
+        "Uranium-235 and Taq polymerase",
+        "Iodine-131 and Cas9 nuclease",
+        "Helium-4 and insulin"
+      ],
+      answerIndex: 0,
+      explanation: "卡爾文以 ¹⁴CO₂ 餵養綠藻追蹤短時反應產物，完整繪出由 RuBisCO 啟動的固碳循環。",
+      enExplanation: "Tracing ¹⁴CO₂ incorporation mapped the RuBisCO-driven Calvin Cycle."
+    },
+    {
+      id: "q_hippocrates_01",
+      fighterId: "hippocrates",
+      discipline: "biotech",
+      question: "希波克拉底對現代臨床醫學與生醫倫理最深遠的貢獻為何？",
+      enQuestion: "What is Hippocrates' most enduring contribution to modern clinical medicine and bioethics?",
+      options: [
+        "主張疾病源自自然成因，建立床邊實證觀察與『首先不傷害』的醫療倫理",
+        "發明第一個 PCR 熱循環儀",
+        "首次發現人類染色體有 23 對",
+        "發明 CRISPR 基因魔剪"
+      ],
+      enOptions: [
+        "Treating disease as natural, promoting bedside observation, and the 'do no harm' ethic",
+        "Inventing the first PCR thermal cycler",
+        "Counting 23 human chromosome pairs",
+        "Inventing CRISPR-Cas9 editing"
+      ],
+      answerIndex: 0,
+      explanation: "《希波克拉底誓言》與實證紀錄精神是今日循證醫學與臨床試驗倫理審查（IRB）的起源。",
+      enExplanation: "Empirical observation and non-maleficence underpin evidence-based medicine and clinical ethics."
+    },
+    {
+      id: "q_li_shizhen_01",
+      fighterId: "li_shizhen",
+      discipline: "biotech",
+      question: "李時珍耗時二十七年編纂的《本草綱目》，在現代天然藥物開發上具備什麼重要價值？",
+      enQuestion: "Why is Li Shizhen's Compendium of Materia Medica still valuable to modern biotechnology and pharmacology?",
+      options: [
+        "保存了 1,892 種天然動植物藥材的田野分類與活性線索資料庫",
+        "首次使用基因組定序儀測定病毒",
+        "直接合成了全人類第一個合成細胞",
+        "提出量子力學波函數方程式"
+      ],
+      enOptions: [
+        "It preserves 1,892 field-verified natural-product records guiding lead compound discovery",
+        "It sequenced the first viral genome",
+        "It booted the first synthetic bacterial cell",
+        "It formulated quantum wave mechanics"
+      ],
+      answerIndex: 0,
+      explanation: "系統化的本草分類與效用紀錄為現代天然物萃取與合成生物學代謝途徑挖掘提供關鍵線索。",
+      enExplanation: "Its organized ethnobotanical records guide modern natural-product pharmacology and biosynthesis."
+    },
+    {
+      id: "q_tu_youyou_01",
+      fighterId: "tu_youyou",
+      discipline: "biotech",
+      question: "屠呦呦受古籍『絞取汁』啟發改採低溫乙醚萃取，最主要是為了保護青蒿素分子中的哪一個不耐熱核心結構？",
+      enQuestion: "Why did Tu Youyou switch to cold-ether extraction when isolating antimalarial artemisinin?",
+      options: [
+        "保護不耐熱、負責殺滅瘧原蟲的『過氧橋鍵 (Endoperoxide bridge)』",
+        "加速破壞青蒿素中的 DNA 雙螺旋",
+        "讓蛋白質變性凝固成塊",
+        "提高反應液的沸點至 200°C"
+      ],
+      enOptions: [
+        "To preserve the heat-sensitive endoperoxide bridge essential for antimalarial activity",
+        "To melt artemisinin's DNA helix",
+        "To coagulate structural proteins",
+        "To raise the boiling point to 200°C"
+      ],
+      answerIndex: 0,
+      explanation: "高溫水煎會破壞過氧橋鍵導致抗瘧活性喪失；低溫乙醚萃取成功保留此關鍵基團。",
+      enExplanation: "Boiling breaks the peroxide bond; cold ether preserved the active antimalarial core."
+    },
+    {
+      id: "q_weiss_01",
+      fighterId: "weiss",
+      discipline: "synbio",
+      question: "羅恩·韋斯將『AND 基因邏輯閘』設計進智慧型抗癌細胞療法中，主要好處是什麼？",
+      enQuestion: "What is the key clinical advantage of engineering a synthetic AND logic gate into smart cancer cell therapies?",
+      options: [
+        "必須同時偵測到多重腫瘤特異訊號才會啟動殺傷，大幅降低誤傷正常細胞的副作用",
+        "只要遇到任何健康細胞就立刻攻擊",
+        "不需要任何基因轉錄元件即可運作",
+        "能讓腫瘤細胞加速分裂"
+      ],
+      enOptions: [
+        "Fires only when multiple tumor markers match simultaneously, reducing off-target toxicity",
+        "Attacks every healthy cell on contact",
+        "Requires no transcriptional parts at all",
+        "Accelerates tumor cell division"
+      ],
+      answerIndex: 0,
+      explanation: "多重輸入邏輯分類能大幅提高腫瘤辨識專一性，使細胞療法更安全精準。",
+      enExplanation: "Multi-input Boolean classification dramatically improves therapeutic specificity."
+    },
+    {
+      id: "q_keasling_01",
+      fighterId: "keasling",
+      discipline: "synbio",
+      question: "傑·基斯林利用合成生物學改造麵包酵母發酵量產青蒿酸，最主要的產業與醫療貢獻為何？",
+      enQuestion: "What major healthcare milestone did Jay Keasling achieve by engineering baker's yeast to brew artemisinic acid?",
+      options: [
+        "建立穩定低成本的半合成青蒿素供應鏈，不再受植物氣候與農田產量限制",
+        "證明酵母菌完全不能進行發酵",
+        "取代所有抗生素的臨床使用",
+        "首次在實驗室觀測到細胞核"
+      ],
+      enOptions: [
+        "Enabled scalable, affordable semi-synthetic artemisinin supply independent of crop swings",
+        "Proved yeast cannot undergo fermentation",
+        "Replaced all clinical antibiotics",
+        "Observed the cell nucleus for the first time"
+      ],
+      answerIndex: 0,
+      explanation: "透過強化甲羥戊酸代謝途徑並植入植物酵素，將酵母轉化為高效率抗瘧藥物前驅物工廠。",
+      enExplanation: "Rewiring yeast metabolism turned fermentation tanks into reliable antimalarial drug factories."
+    },
+    {
+      id: "q_baker_01",
+      fighterId: "baker",
+      discipline: "synbio",
+      question: "大衛·貝克獲得 2024 年諾貝爾化學獎的『從頭蛋白質設計 (De Novo Design)』與傳統蛋白質工程有何不同？",
+      enQuestion: "How does David Baker's Nobel-winning de novo protein design differ from traditional protein engineering?",
+      options: [
+        "不依賴自然界既有模板，直接從物理能量與 AI 模型創造全新摺疊與功能的蛋白質",
+        "只將野生蛋白質原封不動萃取使用",
+        "只能改變蛋白質的顏色而無法改變結構",
+        "完全不需要任何電腦運算或濕實驗驗證"
+      ],
+      enOptions: [
+        "It designs brand-new protein folds and functions from scratch using physics and AI, beyond natural templates",
+        "It extracts wild proteins without modification",
+        "It only alters protein color, never structure",
+        "It skips both computation and lab validation"
+      ],
+      answerIndex: 0,
+      explanation: "透過 Rosetta 與 RFdiffusion，人類現已能從零設計奈米顆粒疫苗、微型抗病毒蛋白與全新人工酵素。",
+      enExplanation: "Tools like Rosetta and RFdiffusion sculpt novel therapeutic proteins absent from nature."
+    }
   ];
 
   if (global.BioRegistry) {

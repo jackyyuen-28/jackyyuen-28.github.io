@@ -155,6 +155,7 @@
       this.zones = []; // Mendel Punnett zones
       this.drones = []; // Venter Synthia drones
       this.xrayBeams = []; // Franklin instant beams
+      this.fermentOrbs = []; // Keasling delayed yeast ferment orbs
       this.popups = []; // Floating damage / heal / status popups
       this.mechToast = null;
 
@@ -614,7 +615,11 @@
         penicillinDot: 0,
         penicillinTick: 0,
         clockTicks: 0,
-        clockTimer: 0
+        clockTimer: 0,
+        stormWeak: 0,
+        oathAegis: 0,
+        decoctBuff: 0,
+        foldShield: 0
       };
     }
 
@@ -625,6 +630,7 @@
       this.zones = [];
       this.drones = [];
       this.xrayBeams = [];
+      this.fermentOrbs = [];
       this.popups = [];
       this.superFreeze = null;
       global.BioVfx.clear();
@@ -1250,6 +1256,147 @@
           });
         }
         this.showMechanismToast(me.fighter, spec);
+      } else if (g === "ccr5_lockout") {
+        me.moveHitDone = true;
+        me.hp = Math.max(1, me.hp - 24);
+        global.BioVfx.spawn("ethics_ccr5", foe.x, foe.y - 150, { color: "#e11d48" });
+        if (Math.abs(foe.x - me.x) <= 300) {
+          foe.sp2Cooldown = Math.max(foe.sp2Cooldown, 2.2) + 2.2;
+          this.applyDamage(me, foe, spec, false);
+        }
+        this.spawnPopup(me.x, me.y - 265, "RECOIL -24", "#e11d48");
+        this.showMechanismToast(me.fighter, spec);
+      } else if (g === "catgut_suture") {
+        me.penicillinDot = 0;
+        me.hp = Math.min(me.maxHp, me.hp + 52);
+        me.moveHitDone = true;
+        global.BioVfx.spawn("ipsc_reprogram", me.x, me.y - 150, { color: "#0284c7" });
+        if (Math.abs(foe.x - me.x) <= 190) {
+          this.applyDamage(me, foe, spec, false);
+          foe.vx = me.facing * 320;
+        }
+        this.spawnPopup(me.x, me.y - 265, "SUTURE +52", "#0284c7");
+        this.showMechanismToast(me.fighter, spec);
+      } else if (g === "decoction_balance") {
+        me.moveHitDone = true;
+        global.BioVfx.spawn("herbal_artemisinin", me.x, me.y - 150, { color: "#0d9488" });
+        if (me.hp >= me.maxHp * 0.5) {
+          me.decoctBuff = 5.0;
+          this.spawnPopup(me.x, me.y - 265, "DECOCT +16%", "#0d9488");
+        } else {
+          me.hp = Math.min(me.maxHp, me.hp + 62);
+          this.spawnPopup(me.x, me.y - 265, "BALANCE +62", "#059669");
+        }
+        if (Math.abs(foe.x - me.x) <= 185) this.applyDamage(me, foe, spec, false);
+        this.showMechanismToast(me.fighter, spec);
+      } else if (g === "storm_blink") {
+        me.moveHitDone = true;
+        global.BioVfx.spawn("photochem_storm", foe.x, foe.y - 155, { color: "#0284c7" });
+        if (Math.abs(foe.x - me.x) <= 360) {
+          this.applyDamage(me, foe, spec, false);
+          foe.hitstun = Math.max(foe.hitstun, 0.38);
+          this.spawnPopup(foe.x, foe.y - 260, "STORM +18%", "#0284c7");
+        }
+        this.showMechanismToast(me.fighter, spec);
+      } else if (g === "photo_switch") {
+        me.moveHitDone = true;
+        global.BioVfx.spawn("photochem_storm", foe.x, foe.y - 155, { color: "#0d9488" });
+        if (Math.abs(foe.x - me.x) <= 300) {
+          const dAtp = Math.min(12, foe.meter);
+          foe.meter -= dAtp;
+          me.meter = Math.min(100, me.meter + dAtp);
+          me.sp2Cooldown = Math.max(0.8, me.sp2Cooldown - 1.5);
+          this.applyDamage(me, foe, spec, false);
+          this.spawnPopup(me.x, me.y - 265, "SWITCH -1.5s", "#0d9488");
+        }
+        this.showMechanismToast(me.fighter, spec);
+      } else if (g === "carbon_fix") {
+        me.moveHitDone = true;
+        me.meter = Math.min(100, me.meter + 22);
+        me.hp = Math.min(me.maxHp, me.hp + 28);
+        global.BioVfx.spawn("pea_punnett", me.x, me.y - 150, { color: "#65a30d" });
+        if (Math.abs(foe.x - me.x) <= 180) this.applyDamage(me, foe, spec, false);
+        this.spawnPopup(me.x, me.y - 265, "+22 ATP / +28 HP", "#65a30d");
+        this.showMechanismToast(me.fighter, spec);
+      } else if (g === "oath_aegis") {
+        me.oathAegis = 3.2;
+        me.moveHitDone = true;
+        global.BioVfx.spawn("ipsc_reprogram", me.x, me.y - 150, { color: "#38bdf8" });
+        if (Math.abs(foe.x - me.x) <= 200) {
+          this.applyDamage(me, foe, spec, false);
+          foe.vx = me.facing * 420;
+        }
+        this.spawnPopup(me.x, me.y - 265, "AEGIS", "#0284c7");
+        this.showMechanismToast(me.fighter, spec);
+      } else if (g === "materia_burst") {
+        me.moveHitDone = true;
+        const roll = Math.floor(Math.random() * 3);
+        global.BioVfx.spawn("herbal_artemisinin", me.x, me.y - 150, { color: "#65a30d" });
+        if (roll === 0) {
+          me.hp = Math.min(me.maxHp, me.hp + 46);
+          this.spawnPopup(me.x, me.y - 265, "HERB +46 HP", "#059669");
+        } else if (roll === 1) {
+          foe.penicillinDot = 3.5; foe.penicillinTick = 0;
+          this.spawnPopup(foe.x, foe.y - 260, "TOXIN DoT", "#65a30d");
+        } else {
+          me.evoBuff = 4.0;
+          this.spawnPopup(me.x, me.y - 265, "TONIC BUFF", "#d97706");
+        }
+        if (Math.abs(foe.x - me.x) <= 245) this.applyDamage(me, foe, spec, false);
+        this.showMechanismToast(me.fighter, spec);
+      } else if (g === "artemisinin_burst") {
+        me.moveHitDone = true;
+        this.projectiles.push({
+          ownerId: me.id,
+          x: clamp(me.x + me.facing * 60, MIN_X, MAX_X),
+          y: me.y - 165,
+          vx: me.facing * 690,
+          dir: me.facing,
+          move: spec,
+          fighter: me.fighter,
+          life: 1.25
+        });
+        this.showMechanismToast(me.fighter, spec);
+      } else if (g === "logic_gate") {
+        me.moveHitDone = true;
+        this.projectiles.push({
+          ownerId: me.id,
+          x: clamp(me.x + me.facing * 60, MIN_X, MAX_X),
+          y: me.y - 165,
+          vx: me.facing * 690,
+          dir: me.facing,
+          move: spec,
+          fighter: me.fighter,
+          life: 1.25
+        });
+        this.spawnPopup(me.x, me.y - 265, "AND/OR GATE", "#7c3aed");
+        this.showMechanismToast(me.fighter, spec);
+      } else if (g === "yeast_ferment") {
+        me.moveHitDone = true;
+        this.fermentOrbs.push({
+          ownerId: me.id,
+          x: clamp(me.x + me.facing * 155, MIN_X, MAX_X),
+          timer: 1.4,
+          maxTimer: 1.4,
+          spec
+        });
+        this.spawnPopup(me.x + me.facing * 155, GROUND_Y - 120, "BREWING...", "#d97706");
+        this.showMechanismToast(me.fighter, spec);
+      } else if (g === "denovo_fold") {
+        me.foldShield = 1.4;
+        me.moveHitDone = true;
+        this.projectiles.push({
+          ownerId: me.id,
+          x: clamp(me.x + me.facing * 60, MIN_X, MAX_X),
+          y: me.y - 165,
+          vx: me.facing * 730,
+          dir: me.facing,
+          move: spec,
+          fighter: me.fighter,
+          life: 1.25
+        });
+        this.spawnPopup(me.x, me.y - 265, "FOLD SHIELD", "#0284c7");
+        this.showMechanismToast(me.fighter, spec);
       }
     }
 
@@ -1324,6 +1471,10 @@
       if (me.ddntpSlow > 0) me.ddntpSlow = Math.max(0, me.ddntpSlow - dt);
       if (me.evoBuff > 0) me.evoBuff = Math.max(0, me.evoBuff - dt);
       if (me.reflectTimer > 0) me.reflectTimer = Math.max(0, me.reflectTimer - dt);
+      if (me.stormWeak > 0) me.stormWeak = Math.max(0, me.stormWeak - dt);
+      if (me.oathAegis > 0) me.oathAegis = Math.max(0, me.oathAegis - dt);
+      if (me.decoctBuff > 0) me.decoctBuff = Math.max(0, me.decoctBuff - dt);
+      if (me.foldShield > 0) me.foldShield = Math.max(0, me.foldShield - dt);
       if (me.penicillinDot > 0) {
         me.penicillinDot = Math.max(0, me.penicillinDot - dt);
         me.penicillinTick += dt;
@@ -1494,6 +1645,18 @@
         this.xrayBeams[i].timer -= dt;
         if (this.xrayBeams[i].timer <= 0) this.xrayBeams.splice(i, 1);
       }
+      for (let i = this.fermentOrbs.length - 1; i >= 0; i--) {
+        const orb = this.fermentOrbs[i];
+        orb.timer -= dt;
+        if (orb.timer <= 0) {
+          const owner = orb.ownerId === "p1" ? this.p1 : this.p2;
+          const foe = orb.ownerId === "p1" ? this.p2 : this.p1;
+          global.BioVfx.spawn("directed_evo", orb.x, GROUND_Y - 120, { color: "#d97706", isSuper: true });
+          if (Math.abs(foe.x - orb.x) <= 230) this.applyDamage(owner, foe, orb.spec, false);
+          this.triggerShake(9, 0.2);
+          this.fermentOrbs.splice(i, 1);
+        }
+      }
       for (let i = this.popups.length - 1; i >= 0; i--) {
         this.popups[i].y -= 48 * dt;
         this.popups[i].timer -= dt;
@@ -1530,6 +1693,7 @@
       if (spec.gimmick === "gfp_tag") def.gfpTagged = 6.0;
       if (spec.gimmick === "ddntp_lock") def.ddntpSlow = 3.0;
       if (spec.gimmick === "penicillin_dot") { def.penicillinDot = 4.0; def.penicillinTick = 0; }
+      if (spec.gimmick === "storm_blink") def.stormWeak = 4.0;
 
       const paradigmMult = this.reg.getParadigmBonus(atk.fighter.discipline, def.fighter.discipline);
       const atkSyns = atk.id === "p1" ? this.p1Synergies : this.p2Synergies;
@@ -1542,10 +1706,16 @@
       const lnpDefMult = def.lnpShield > 0 ? 0.65 : 1;
       const opAtkMult = atk.operonState === 1 ? 1.18 : 1;
       const opDefMult = def.operonState === -1 ? 0.72 : 1;
+      const stormMult = def.stormWeak > 0 ? 1.18 : 1;
+      const decoctAtkMult = atk.decoctBuff > 0 ? 1.16 : 1;
+      const aegisDefMult = def.oathAegis > 0 ? 0.65 : 1;
+      const foldDefMult = def.foldShield > 0 ? 0.60 : 1;
+      const artMult = (spec.gimmick === "artemisinin_burst" && (def.hp < def.maxHp * 0.5 || def.gfpTagged > 0 || def.ddntpSlow > 0 || def.penicillinDot > 0)) ? 1.3 : 1;
+      const logicMult = (spec.gimmick === "logic_gate" && (atk.evoBuff > 0 || atk.decoctBuff > 0 || atk.operonState === 1 || def.gfpTagged > 0 || def.stormWeak > 0 || def.ddntpSlow > 0)) ? 1.35 : 1;
       const comboScale = Math.max(0.55, 1 - atk.comboCount * 0.08);
       const pacingScale = 0.56; // Tuned via 10,000-match sim for ~18s tactical rounds
 
-      const raw = spec.damage * pacingScale * comboScale * (atk.fighter.stats.atk / 100) * atk.atkMult * paradigmMult * synSuperMult * zoneMult * defZoneMult * evoMult * gfpMult * ddntpDmgMult * def.defMult * lnpDefMult * opAtkMult * opDefMult;
+      const raw = spec.damage * pacingScale * comboScale * (atk.fighter.stats.atk / 100) * atk.atkMult * paradigmMult * synSuperMult * zoneMult * defZoneMult * evoMult * gfpMult * ddntpDmgMult * def.defMult * lnpDefMult * opAtkMult * opDefMult * stormMult * decoctAtkMult * aegisDefMult * foldDefMult * artMult * logicMult;
       const blocked = def.blocking && !isSuper;
       const dmg = Math.max(6, Math.round(blocked ? raw * 0.22 : raw));
 
@@ -2291,6 +2461,20 @@
 
       global.BioSprites.drawFighter(ctx, this.p1, GROUND_Y, this.timeSec);
       global.BioSprites.drawFighter(ctx, this.p2, GROUND_Y, this.timeSec);
+
+      // Keasling brewing yeast fermentation orbs
+      for (const orb of this.fermentOrbs) {
+        const p = 1 - orb.timer / orb.maxTimer;
+        ctx.save();
+        ctx.fillStyle = "rgba(217, 119, 6, 0.25)";
+        ctx.strokeStyle = "#d97706";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(orb.x, GROUND_Y - 75, 22 + p * 34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
 
       // Venter Synthia hovering Bio-Drones
       for (const d of this.drones) {

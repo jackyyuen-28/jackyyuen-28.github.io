@@ -245,6 +245,10 @@
       }
       if (state.penicillinDot > 0) this.drawStatusPill(ctx, x, y - 336, "LYSIS DoT", "#65a30d");
       if (state.clockTicks > 0) this.drawStatusPill(ctx, x, y - 336, `CLOCK ×${state.clockTicks}`, "#0d9488");
+      if (state.stormWeak > 0) this.drawStatusPill(ctx, x, y - 336, "STORM +18%", "#0284c7");
+      if (state.oathAegis > 0) this.drawStatusPill(ctx, x, y - 336, "AEGIS", "#0284c7");
+      if (state.decoctBuff > 0) this.drawStatusPill(ctx, x, y - 336, "DECOCT +16%", "#0d9488");
+      if (state.foldShield > 0) this.drawStatusPill(ctx, x, y - 336, "FOLD SHIELD", "#0284c7");
 
       // Sanger Chain-Termination lock indicator
       if (state.ddntpSlow > 0) {
