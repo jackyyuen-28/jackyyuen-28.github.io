@@ -11,10 +11,19 @@
   const MODES = [
     { id: "1v1", label: "1V1 VERSUS", sub: "1P vs CPU", teamSize: 1, twoPlayer: false },
     { id: "3v3", label: "3V3 TEAM", sub: "Lab Relay · Synergy", teamSize: 3, twoPlayer: false },
-    { id: "arcade", label: "ARCADE", sub: "4-Stage Gauntlet", teamSize: 1, twoPlayer: false },
+    { id: "arcade", label: "ARCADE", sub: "5-Stage Story Route", teamSize: 1, twoPlayer: false },
     { id: "endless", label: "ENDLESS", sub: "Survival Lab", teamSize: 1, twoPlayer: false },
-    { id: "2p", label: "2P VERSUS", sub: "Local Split Keyboard", teamSize: 1, twoPlayer: true }
+    { id: "2p", label: "2P VERSUS", sub: "Local Split Keyboard", teamSize: 1, twoPlayer: true },
+    { id: "training", label: "TRAINING LAB", sub: "Infinite ATP · Test SP2s", teamSize: 1, twoPlayer: false }
   ];
+
+  const STORY_ROUTES = {
+    gene: { id: "gene", ids: ["mendel", "franklin", "sanger", "he_jiankui", "doudna"] },
+    herbal: { id: "herbal", ids: ["zhang_zhongjing", "li_shizhen", "tu_youyou", "keasling", "venter"] },
+    optics: { id: "optics", ids: ["calvin", "tsien", "moerner", "zhuang_xiaowei", "baker"] },
+    random: { id: "random", ids: null }
+  };
+  const BADGE_KEY = "kos_badges_v1";
 
   // Exact King of Poets keyboard mapping & presets
   const KEYBIND_KEY = "kos_keybinds_v1";
@@ -138,7 +147,13 @@
       this.selectedStageId = this.reg.stages[0] ? this.reg.stages[0].id : null;
       this.arcadeQueue = [];
       this.arcadeLevel = 0;
+      this.arcadeRoute = "gene";
       this.endlessStreak = 0;
+      this.nextEurekaBuff = false;
+      this.quizBreak = null;
+      this.trainingDummy = "STAND"; // STAND, GUARD, CPU
+      this.trainingInfAtp = true;
+      this.clearedBadges = this.loadBadges();
 
       this.roundNum = 1;
       this.p1Wins = 0;
@@ -483,6 +498,23 @@
       return this.mouse.x >= x && this.mouse.x <= x + w && this.mouse.y >= y && this.mouse.y <= y + h;
     }
 
+    loadBadges() {
+      try {
+        const raw = localStorage.getItem(BADGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    saveBadge(routeId) {
+      if (!routeId || this.clearedBadges.includes(routeId)) return;
+      this.clearedBadges.push(routeId);
+      try {
+        localStorage.setItem(BADGE_KEY, JSON.stringify(this.clearedBadges));
+      } catch (_) {}
+    }
+
     selectMode(index) {
       this.modeIndex = index;
       this.mode = MODES[index];
@@ -492,6 +524,8 @@
       this.discFilter = "all";
       this.arcadeLevel = 0;
       this.endlessStreak = 0;
+      this.nextEurekaBuff = false;
+      this.quizBreak = null;
       this.updateModeBadge();
       global.BioAudio.play("choose");
       this.screen = "CHAR_SELECT";
@@ -506,7 +540,7 @@
           this.p1Team.push(fighter);
         }
         if (this.p1Team.length >= size) {
-          if (this.mode.id === "1v1" || this.mode.id === "3v3" || this.mode.id === "2p") {
+          if (this.mode.id === "1v1" || this.mode.id === "3v3" || this.mode.id === "2p" || this.mode.id === "training") {
             this.pickTurn = "p2";
           } else {
             this.autoBuildOpponents();
@@ -528,7 +562,15 @@
       const pool = this.reg.fighters.filter((f) => !this.p1Team.some((p) => p.id === f.id));
       const shuffled = [...pool].sort(() => Math.random() - 0.5);
       if (this.mode.id === "arcade") {
-        this.arcadeQueue = shuffled.slice(0, 4);
+        const route = STORY_ROUTES[this.arcadeRoute];
+        if (route && route.ids) {
+          const picked = route.ids
+            .map((id) => this.reg.fighters.find((f) => f.id === id))
+            .filter(Boolean);
+          this.arcadeQueue = picked.length >= 4 ? picked : shuffled.slice(0, 5);
+        } else {
+          this.arcadeQueue = shuffled.slice(0, 5);
+        }
         this.arcadeLevel = 0;
         this.p2Team = [this.arcadeQueue[0]];
       } else if (this.mode.id === "endless") {
@@ -601,6 +643,8 @@
         blocking: false,
         comboCount: 0,
         comboTimer: 0,
+        cancelWindow: 0,
+        blockJustTimer: 0,
         aiCooldown: 0.25,
         // Unique scientist gimmick states & tactical cooldowns
         sp2Cooldown: 0,
@@ -647,6 +691,26 @@
 
       if (keepHpP1 !== null) this.p1.hp = keepHpP1;
       if (keepHpP2 !== null) this.p2.hp = keepHpP2;
+
+      // Apply Eureka Quiz Buff on Round 1 if earned
+      if (this.nextEurekaBuff && roundNum === 1) {
+        this.p1.meter = Math.min(100, this.p1.meter + 35);
+        this.p1.atkMult += 0.1;
+        this.p1.eurekaActive = true;
+      }
+
+      // Apply Final Boss boost on Arcade final stage
+      if (this.mode.id === "arcade" && this.arcadeQueue.length > 0 && this.arcadeLevel === this.arcadeQueue.length - 1) {
+        this.p2.maxHp = Math.round(this.p2.maxHp * 1.18);
+        this.p2.hp = this.p2.maxHp;
+        this.p2.meter = Math.min(100, this.p2.meter + 20);
+        this.p2.isBoss = true;
+      }
+
+      if (this.mode.id === "training") {
+        this.p1.meter = 100;
+        this.p2.meter = 100;
+      }
 
       this.screen = "FIGHT";
       const rk = roundNum <= 3 ? `round_${roundNum}` : "fight";
@@ -720,9 +784,27 @@
           return;
         }
 
-        this.roundTimer = Math.max(0, this.roundTimer - dt);
+        if (this.mode.id !== "training") {
+          this.roundTimer = Math.max(0, this.roundTimer - dt);
+        }
         this.updateFighterInput(this.p1, this.p2, false);
-        if (this.p2.isCpu) {
+        if (this.mode.id === "training") {
+          if (this.trainingInfAtp) this.p1.meter = 100;
+          if (this.p2.comboTimer <= 0 && this.p2.hitstun <= 0 && this.p2.hp < this.p2.maxHp) {
+            this.p2.hp = Math.min(this.p2.maxHp, this.p2.hp + 480 * dt);
+          }
+          if (this.p1.hp < this.p1.maxHp && this.p1.hitstun <= 0) {
+            this.p1.hp = Math.min(this.p1.maxHp, this.p1.hp + 260 * dt);
+          }
+          if (this.trainingDummy === "CPU") {
+            this.updateCpuAi(this.p2, this.p1, dt);
+          } else {
+            this.p2.facing = this.p1.x >= this.p2.x ? 1 : -1;
+            this.p2.blocking = this.trainingDummy === "GUARD";
+            this.p2.vx = 0;
+            if (this.p2.hitstun <= 0) this.p2.action = this.trainingDummy === "GUARD" ? "crouch" : "idle";
+          }
+        } else if (this.p2.isCpu) {
           this.updateCpuAi(this.p2, this.p1, dt);
         } else {
           this.updateFighterInput(this.p2, this.p1, true);
@@ -736,7 +818,7 @@
         this.updateZonesAndDrones(dt);
         global.BioVfx.update(dt);
 
-        if (this.p1.hp <= 0 || this.p2.hp <= 0 || this.roundTimer <= 0) {
+        if (this.mode.id !== "training" && (this.p1.hp <= 0 || this.p2.hp <= 0 || this.roundTimer <= 0)) {
           this.finishRound();
         }
         return;
@@ -767,7 +849,11 @@
 
     enterMatchOver() {
       this.screen = "MATCH_OVER";
+      this.nextEurekaBuff = false;
       if (this.matchWinner === "p1") {
+        if (this.mode.id === "arcade" && this.arcadeLevel + 1 >= this.arcadeQueue.length) {
+          this.saveBadge(this.arcadeRoute);
+        }
         if (this.p1 && this.p1.hp >= this.p1.maxHp * 0.98) {
           global.BioAudio.play("flawless");
         } else {
@@ -847,7 +933,26 @@
       if (me.hitstun > 0) return;
 
       const busy = ["light", "heavy", "special", "special2", "throw", "roll", "striker", "super"].includes(me.action);
-      if (busy) return;
+      if (busy) {
+        // KOF-style Cancel System: chain Light -> Heavy -> Special -> SP2 -> Super on hit
+        if (me.cancelWindow > 0) {
+          const cur = me.action;
+          const canSuper = c.super && me.meter >= 100 && (cur === "light" || cur === "heavy" || cur === "special");
+          const canSp2 = c.special2 && me.fighter.moves.special2 && me.sp2Cooldown <= 0 && (cur === "light" || cur === "heavy" || cur === "special");
+          const canSp1 = c.special && (cur === "light" || cur === "heavy");
+          const canHeavy = c.heavy && cur === "light";
+          if (canSuper || canSp2 || canSp1 || canHeavy) {
+            me.cancelWindow = 0;
+            me.facing = foe.x >= me.x ? 1 : -1;
+            this.spawnPopup(me.x, me.y - 255, "CANCEL!", "#0284c7");
+            if (canSuper) { this.triggerMove(me, foe, "super"); return; }
+            if (canSp2) { this.triggerSpecial2(me, foe); return; }
+            if (canSp1) { this.triggerMove(me, foe, "special"); return; }
+            if (canHeavy) { this.triggerMove(me, foe, "heavy"); return; }
+          }
+        }
+        return;
+      }
 
       me.facing = foe.x >= me.x ? 1 : -1;
 
@@ -884,10 +989,14 @@
         return;
       }
 
+      const wasBlocking = me.blocking;
       const backHeld = (me.facing === 1 && c.left) || (me.facing === -1 && c.right);
       const foeAtk = ["light", "heavy", "special", "special2", "super"].includes(foe.action);
       me.crouching = c.down && me.y >= GROUND_Y;
       me.blocking = me.y >= GROUND_Y && (c.down || (backHeld && foeAtk));
+      if (me.blocking && !wasBlocking) {
+        me.blockJustTimer = 0.18; // Just Guard / Peer Review Parry window
+      }
 
       if (me.crouching) {
         me.vx = 0;
@@ -962,30 +1071,62 @@
       me.action = "striker";
       me.actionTimer = 0.38;
       global.BioAudio.play("special");
+
+      // In 3v3 team mode, summon the next living teammate with their signature SP2 effect
+      const team = me.id === "p1" ? this.p1Team : this.p2Team;
+      const idx = me.id === "p1" ? this.p1Idx : this.p2Idx;
+      let assist = me.fighter;
+      if (team && team.length > 1) {
+        assist = team[(idx + 1) % team.length] || me.fighter;
+      }
+      const sp2 = assist.moves.special2 || assist.moves.special;
+      const g = sp2 ? sp2.gimmick : "";
+      const vfxId = (sp2 && sp2.vfx) || assist.moves.special.vfx;
       const targetX = clamp(me.x + me.facing * 180, MIN_X, MAX_X);
-      global.BioVfx.spawn(me.fighter.moves.special.vfx, targetX, GROUND_Y - 155, {
+
+      global.BioVfx.spawn(vfxId, targetX, GROUND_Y - 155, {
         dir: me.facing,
-        color: me.fighter.colors.glow,
+        color: assist.colors.glow,
         isSuper: true
       });
+      this.spawnPopup(me.x, me.y - 265, `ASSIST: ${this.i18n.pick(assist.name, assist.enName)}`, assist.colors.primary);
+
+      // Signature teammate archetype bonus
+      if (["oskm_heal", "catgut_suture", "proofread_purge", "insulin_surge", "decoction_balance", "carbon_fix"].includes(g)) {
+        me.hp = Math.min(me.maxHp, me.hp + 34);
+        me.penicillinDot = 0;
+        this.spawnPopup(me.x, me.y - 235, "+34 HP ASSIST", "#059669");
+      } else if (["lnp_shield", "oath_aegis", "denovo_fold", "crystal_reflect", "directed_mutate", "operon_toggle", "punnett_zone"].includes(g)) {
+        me.evoBuff = Math.max(me.evoBuff, 2.5);
+        me.oathAegis = Math.max(me.oathAegis, 1.8);
+      } else if (g === "storm_blink" && Math.abs(foe.x - me.x) <= 380) {
+        foe.stormWeak = 3.0;
+        foe.hitstun = Math.max(foe.hitstun, 0.28);
+      } else if (g === "x_linked_pull" && Math.abs(foe.x - me.x) <= 460) {
+        foe.x = clamp(me.x + me.facing * 120, MIN_X, MAX_X);
+      }
+
+      const projMove = {
+        name: `ASSIST · ${sp2 ? sp2.name : assist.moves.special.name}`,
+        enName: `ASSIST · ${sp2 ? sp2.enName : assist.moves.special.enName}`,
+        mechanism: sp2 ? sp2.mechanism : assist.discovery,
+        enMechanism: sp2 ? sp2.enMechanism : assist.enDiscovery,
+        gimmick: ["gfp_tag", "ddntp_lock", "penicillin_dot", "storm_blink"].includes(g) ? g : undefined,
+        vfx: vfxId,
+        damage: 126,
+        meterGain: 0
+      };
       this.projectiles.push({
         ownerId: me.id,
         x: clamp(me.x + me.facing * 60, MIN_X, MAX_X),
         y: me.y - 160,
         vx: me.facing * 720,
         dir: me.facing,
-        move: {
-          name: "LAB ASSIST",
-          enName: "LAB ASSIST",
-          mechanism: me.fighter.discovery,
-          enMechanism: me.fighter.enDiscovery,
-          vfx: me.fighter.moves.special.vfx,
-          damage: 132,
-          meterGain: 0
-        },
-        fighter: me.fighter,
-        life: 1.2
+        move: projMove,
+        fighter: assist,
+        life: 1.25
       });
+      this.showMechanismToast(assist, projMove);
     }
 
     triggerSpecial2(me, foe) {
@@ -1467,6 +1608,8 @@
 
     updateFighterPhysics(me, dt) {
       if (me.sp2Cooldown > 0) me.sp2Cooldown = Math.max(0, me.sp2Cooldown - dt);
+      if (me.cancelWindow > 0) me.cancelWindow = Math.max(0, me.cancelWindow - dt);
+      if (me.blockJustTimer > 0) me.blockJustTimer = Math.max(0, me.blockJustTimer - dt);
       if (me.hitFlash > 0) me.hitFlash = Math.max(0, me.hitFlash - dt);
       if (me.invulnTimer > 0) me.invulnTimer = Math.max(0, me.invulnTimer - dt);
       if (me.gfpTagged > 0) me.gfpTagged = Math.max(0, me.gfpTagged - dt);
@@ -1721,6 +1864,26 @@
 
       const raw = spec.damage * pacingScale * comboScale * (atk.fighter.stats.atk / 100) * atk.atkMult * paradigmMult * synSuperMult * zoneMult * defZoneMult * evoMult * gfpMult * ddntpDmgMult * def.defMult * lnpDefMult * opAtkMult * opDefMult * stormMult * decoctAtkMult * aegisDefMult * foldDefMult * artMult * logicMult;
       const blocked = def.blocking && !isSuper;
+
+      // Just Guard: Peer Review Parry (0 damage + 15 ATP + brief counter opening)
+      if (blocked && def.blockJustTimer > 0) {
+        def.blockJustTimer = 0;
+        def.meter = Math.min(100, def.meter + 15);
+        atk.hitstun = Math.max(atk.hitstun, 0.22);
+        this.hitstop = 0.09;
+        this.triggerShake(6, 0.14);
+        global.BioAudio.play("clash");
+        global.BioVfx.spawn("clash_ring", (atk.x + def.x) / 2, def.y - 165, { duration: 0.36 });
+        this.spawnPopup(def.x, def.y - 230, "PEER PARRY! +15 ATP", "#d97706");
+        this.mechToast = {
+          customKey: "peerParry",
+          customSubKey: "peerParrySub",
+          color: "#d97706",
+          timer: 1.8
+        };
+        return;
+      }
+
       const dmg = Math.max(6, Math.round(blocked ? raw * 0.22 : raw));
 
       def.hp = Math.max(0, def.hp - dmg);
@@ -1742,6 +1905,9 @@
         }
         atk.comboCount++;
         atk.comboTimer = 1.6;
+        if (atk.action === "light" || atk.action === "heavy" || atk.action === "special") {
+          atk.cancelWindow = 0.28;
+        }
         global.BioAudio.play(isSuper ? "super" : spec.damage >= 100 ? "heavy" : "light");
         this.hitstop = isSuper ? 0.12 : 0.055;
         this.triggerShake(isSuper ? 16 : 6, isSuper ? 0.3 : 0.12);
@@ -1817,6 +1983,8 @@
         this.renderStageSelect(ctx);
       } else if (this.screen === "VS_INTRO") {
         this.renderVsIntro(ctx);
+      } else if (this.screen === "QUIZ_BREAK") {
+        this.renderQuizBreak(ctx);
       } else if (this.screen === "FIGHT" || this.screen === "ROUND_OVER" || this.screen === "MATCH_OVER") {
         this.renderBattleScene(ctx);
         if (this.superFreeze) this.renderSuperCutIn(ctx);
@@ -1894,13 +2062,13 @@
       ctx.lineTo(CANVAS_W / 2 + 180, 206);
       ctx.stroke();
 
-      // Clean frosted white mode buttons (bilingual, exact hitboxes)
+      // Clean frosted white mode buttons (6 modes including Training Lab)
       const cardW = 380;
-      const cardH = 54;
-      const startY = 238;
+      const cardH = 48;
+      const startY = 224;
       MODES.forEach((m, idx) => {
         const x = CANVAS_W / 2 - cardW / 2;
-        const y = startY + idx * 66;
+        const y = startY + idx * 57;
         const hovered = this.isHover(x, y, cardW, cardH);
         if (hovered) this.modeIndex = idx;
         const active = idx === this.modeIndex;
@@ -1915,24 +2083,32 @@
 
         ctx.textAlign = "left";
         ctx.fillStyle = active ? "#0284c7" : "#0f172a";
-        ctx.font = "800 17px 'Noto Sans TC', 'Orbitron', sans-serif";
-        ctx.fillText(this.i18n.t("mode_" + m.id), x + 22, y + 25);
+        ctx.font = "800 16px 'Noto Sans TC', 'Orbitron', sans-serif";
+        ctx.fillText(this.i18n.t("mode_" + m.id), x + 20, y + 22);
 
         ctx.fillStyle = "#64748b";
-        ctx.font = "500 12px 'Noto Sans TC', 'JetBrains Mono', monospace";
-        ctx.fillText(this.i18n.t("modeSub_" + m.id), x + 22, y + 43);
+        ctx.font = "500 11.5px 'Noto Sans TC', 'JetBrains Mono', monospace";
+        ctx.fillText(this.i18n.t("modeSub_" + m.id), x + 20, y + 39);
 
         ctx.textAlign = "right";
         ctx.fillStyle = "#0d9488";
         ctx.font = "700 14px 'JetBrains Mono', monospace";
-        if (active) ctx.fillText("➔", x + cardW - 20, y + 32);
+        if (active) ctx.fillText("➔", x + cardW - 18, y + 29);
 
         this.addHotspot(x, y, cardW, cardH, () => this.selectMode(idx));
       });
 
+      // Story Route Clear Badges (if any)
+      if (this.clearedBadges && this.clearedBadges.length > 0) {
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#0d9488";
+        ctx.font = "700 12px 'Noto Sans TC', 'JetBrains Mono', monospace";
+        ctx.fillText(`${this.i18n.t("badgeClear")}: ${this.clearedBadges.map((b) => this.i18n.t("route_" + b)).join(" · ")}`, CANVAS_W - 28, 36);
+      }
+
       // Bio-Codex CTA
       const bx = CANVAS_W / 2 - 160;
-      const by = 588;
+      const by = 582;
       const bHover = this.isHover(bx, by, 320, 44);
       ctx.fillStyle = bHover ? "#0f766e" : "#0d9488";
       ctx.beginPath();
@@ -1957,6 +2133,37 @@
       ctx.font = "800 23px 'Noto Sans TC', 'Orbitron', sans-serif";
       const targetWho = this.pickTurn === "p1" ? this.i18n.t("selectP1") : this.i18n.t("selectP2");
       ctx.fillText(`${this.i18n.t("mode_" + this.mode.id)} · ${targetWho}`, 36, 46);
+
+      // Story Route selector pills for Arcade mode
+      if (this.mode.id === "arcade") {
+        let rx = 500;
+        ctx.fillStyle = "#475569";
+        ctx.font = "700 12px 'Noto Sans TC', sans-serif";
+        ctx.fillText(this.i18n.t("routeLabel"), rx, 44);
+        rx += 120;
+        for (const rKey of ["gene", "herbal", "optics", "random"]) {
+          const active = this.arcadeRoute === rKey;
+          const label = this.i18n.t("route_" + rKey) + (this.clearedBadges.includes(rKey) ? " ✓" : "");
+          const rw = 148;
+          ctx.fillStyle = active ? "#0d9488" : "#ffffff";
+          ctx.strokeStyle = active ? "#0d9488" : "#cbd5e1";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(rx, 24, rw, 30, 8);
+          ctx.fill();
+          ctx.stroke();
+          ctx.textAlign = "center";
+          ctx.fillStyle = active ? "#ffffff" : "#0f172a";
+          ctx.font = "700 11.5px 'Noto Sans TC', sans-serif";
+          ctx.fillText(fitText(ctx, label, rw - 10), rx + rw / 2, 43);
+          this.addHotspot(rx, 24, rw, 30, () => {
+            this.arcadeRoute = rKey;
+            global.BioAudio.play("ui");
+          });
+          rx += rw + 8;
+        }
+        ctx.textAlign = "left";
+      }
 
       const filters = [
         { id: "all", label: `${this.i18n.t("allDisciplines")} (${this.reg.fighters.length})` },
@@ -2084,22 +2291,31 @@
 
         const sp2 = hoveredFighter.moves.special2;
         ctx.fillStyle = "#7c3aed";
-        ctx.font = "600 12px 'Noto Sans TC', sans-serif";
-        if (sp2) ctx.fillText(fitText(ctx, `SP2: ${this.i18n.pick(sp2.name, sp2.enName)}`, 226), px + 144, py + 118);
+        ctx.font = "700 12px 'Noto Sans TC', sans-serif";
+        if (sp2) {
+          ctx.fillText(fitText(ctx, `SP2: ${this.i18n.pick(sp2.name, sp2.enName)}`, 226), px + 144, py + 114);
+          ctx.fillStyle = "#475569";
+          ctx.font = "500 11px 'Noto Sans TC', sans-serif";
+          const mechText = this.i18n.pick(sp2.mechanism, sp2.enMechanism).replace(/\*\*/g, "");
+          const mLines = wrapText(ctx, mechText, pw - 36, 2);
+          mLines.forEach((ln, li) => {
+            ctx.fillText(ln, px + 18, py + 146 + li * 15);
+          });
+        }
 
         const cxBtn = px + 18;
-        const cyBtn = py + 144;
+        const cyBtn = py + 174;
         ctx.fillStyle = "#f0fdfa";
         ctx.strokeStyle = "#0d9488";
         ctx.beginPath();
-        ctx.roundRect(cxBtn, cyBtn, pw - 36, 34, 8);
+        ctx.roundRect(cxBtn, cyBtn, pw - 36, 30, 8);
         ctx.fill();
         ctx.stroke();
         ctx.textAlign = "center";
         ctx.fillStyle = "#0d9488";
-        ctx.font = "700 13px 'Noto Sans TC', sans-serif";
-        ctx.fillText(this.i18n.t("viewDossier"), px + pw / 2, cyBtn + 22);
-        this.addHotspot(cxBtn, cyBtn, pw - 36, 34, () => {
+        ctx.font = "700 12.5px 'Noto Sans TC', sans-serif";
+        ctx.fillText(this.i18n.t("viewDossier"), px + pw / 2, cyBtn + 20);
+        this.addHotspot(cxBtn, cyBtn, pw - 36, 30, () => {
           global.BioAudio.play("ui");
           global.BioEduHub.openCodex(hoveredFighter.id, "dossier");
         });
@@ -2549,16 +2765,76 @@
       ctx.stroke();
 
       ctx.textAlign = "center";
-      ctx.fillStyle = this.roundTimer <= 15 ? "#e11d48" : "#0f172a";
+      ctx.fillStyle = this.mode.id === "training" ? "#0d9488" : this.roundTimer <= 15 ? "#e11d48" : "#0f172a";
       ctx.font = "900 32px 'Orbitron', monospace";
-      ctx.fillText(String(Math.ceil(this.roundTimer)).padStart(2, "0"), CANVAS_W / 2, 55);
+      ctx.fillText(this.mode.id === "training" ? "∞" : String(Math.ceil(this.roundTimer)).padStart(2, "0"), CANVAS_W / 2, 55);
 
       ctx.fillStyle = "#64748b";
       ctx.font = "700 10px 'Noto Sans TC', 'JetBrains Mono', monospace";
-      const roundLabel = this.i18n.lang === "zh"
-        ? `${this.i18n.t("roundPrefix")} ${this.roundNum} ${this.i18n.t("roundSuffix")}`
-        : `${this.i18n.t("roundPrefix")} ${this.roundNum}`;
+      const roundLabel = this.mode.id === "training"
+        ? "TRAINING"
+        : this.i18n.lang === "zh"
+          ? `${this.i18n.t("roundPrefix")} ${this.roundNum} ${this.i18n.t("roundSuffix")}`
+          : `${this.i18n.t("roundPrefix")} ${this.roundNum}`;
       ctx.fillText(roundLabel, CANVAS_W / 2, 72);
+
+      // Eureka Buff / Boss HUD tags
+      if (this.p1.eurekaActive) {
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#d97706";
+        ctx.font = "800 12px 'Noto Sans TC', sans-serif";
+        ctx.fillText(this.i18n.t("eurekaBuffActive"), 24, 126);
+      }
+      if (this.p2.isBoss) {
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#e11d48";
+        ctx.font = "900 13px 'Orbitron', 'Noto Sans TC', sans-serif";
+        ctx.fillText(this.i18n.t("finalBossTag"), CANVAS_W - 24, 126);
+      }
+
+      // Training Lab interactive toolbar
+      if (this.mode.id === "training") {
+        const pills = [
+          {
+            label: this.trainingDummy === "STAND" ? this.i18n.t("trainDummyStand") : this.trainingDummy === "GUARD" ? this.i18n.t("trainDummyGuard") : this.i18n.t("trainDummyCpu"),
+            fn: () => {
+              this.trainingDummy = this.trainingDummy === "STAND" ? "GUARD" : this.trainingDummy === "GUARD" ? "CPU" : "STAND";
+            }
+          },
+          {
+            label: this.trainingInfAtp ? this.i18n.t("trainAtpInf") : this.i18n.t("trainAtpNorm"),
+            fn: () => { this.trainingInfAtp = !this.trainingInfAtp; }
+          },
+          {
+            label: this.i18n.t("trainReset"),
+            fn: () => {
+              this.p1.x = 340; this.p2.x = 940; this.p1.hp = this.p1.maxHp; this.p2.hp = this.p2.maxHp;
+              this.p1.sp2Cooldown = 0; this.p2.sp2Cooldown = 0;
+            }
+          },
+          {
+            label: this.i18n.t("homeBtn"),
+            fn: () => { this.screen = "TITLE"; }
+          }
+        ];
+        let tx = CANVAS_W / 2 - 266;
+        pills.forEach((pl) => {
+          const pw = 128;
+          ctx.fillStyle = "rgba(255,255,255,0.92)";
+          ctx.strokeStyle = "#0284c7";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(tx, 114, pw, 28, 7);
+          ctx.fill();
+          ctx.stroke();
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "700 11.5px 'Noto Sans TC', sans-serif";
+          ctx.fillText(pl.label, tx + pw / 2, 132);
+          this.addHotspot(tx, 114, pw, 28, () => { global.BioAudio.play("ui"); pl.fn(); });
+          tx += pw + 8;
+        });
+      }
 
       if (this.p1.comboCount >= 2) {
         ctx.textAlign = "left";
@@ -2757,10 +3033,12 @@
           label: `${this.i18n.t("nextStage")} (${this.arcadeLevel + 2}/${this.arcadeQueue.length})`,
           col: "#0d9488",
           fn: () => {
-            this.arcadeLevel++;
-            this.p2Team = [this.arcadeQueue[this.arcadeLevel]];
-            this.selectedStageId = this.p2Team[0].stageId;
-            this.beginMatch();
+            this.openEurekaQuiz(() => {
+              this.arcadeLevel++;
+              this.p2Team = [this.arcadeQueue[this.arcadeLevel]];
+              this.selectedStageId = this.p2Team[0].stageId;
+              this.beginMatch();
+            });
           }
         });
       } else if (this.matchWinner === "p1" && this.mode.id === "endless") {
@@ -2768,11 +3046,13 @@
           label: `${this.i18n.t("continueEndless")} (${this.i18n.t("streak")} ${this.endlessStreak + 1})`,
           col: "#0d9488",
           fn: () => {
-            this.endlessStreak++;
-            const pool = this.reg.fighters.filter((f) => f.id !== this.p1Team[0].id);
-            this.p2Team = [pool[Math.floor(Math.random() * pool.length)]];
-            this.selectedStageId = this.p2Team[0].stageId;
-            this.beginMatch();
+            this.openEurekaQuiz(() => {
+              this.endlessStreak++;
+              const pool = this.reg.fighters.filter((f) => f.id !== this.p1Team[0].id);
+              this.p2Team = [pool[Math.floor(Math.random() * pool.length)]];
+              this.selectedStageId = this.p2Team[0].stageId;
+              this.beginMatch();
+            });
           }
         });
       }
@@ -2812,6 +3092,122 @@
           b.fn();
         });
         bx += bw + gap;
+      });
+    }
+
+    openEurekaQuiz(onProceed) {
+      const pool = this.reg.quizzes || [];
+      if (!pool.length) { onProceed(); return; }
+      const foeId = this.p2 && this.p2.fighter ? this.p2.fighter.id : null;
+      const related = pool.filter((q) => q.fighterId === foeId);
+      const q = related.length ? related[Math.floor(Math.random() * related.length)] : pool[Math.floor(Math.random() * pool.length)];
+      this.quizBreak = { q, chosen: -1, onProceed };
+      this.screen = "QUIZ_BREAK";
+    }
+
+    renderQuizBreak(ctx) {
+      this.drawCleanroomBackdrop(ctx);
+      const qb = this.quizBreak;
+      if (!qb) return;
+      const q = qb.q;
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#0d9488";
+      ctx.font = "900 26px 'Noto Sans TC', 'Orbitron', sans-serif";
+      ctx.fillText(this.i18n.t("eurekaChallenge"), CANVAS_W / 2, 82);
+      ctx.fillStyle = "#475569";
+      ctx.font = "600 14px 'Noto Sans TC', sans-serif";
+      ctx.fillText(this.i18n.t("eurekaSub"), CANVAS_W / 2, 112);
+
+      // Question Card
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(140, 140, CANVAS_W - 280, 110, 14);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "700 18px 'Noto Sans TC', sans-serif";
+      const qText = this.i18n.pick(q.question, q.enQuestion);
+      const qLines = wrapText(ctx, qText, CANVAS_W - 340, 3);
+      qLines.forEach((ln, idx) => ctx.fillText(ln, CANVAS_W / 2, 182 + idx * 28));
+
+      // 4 Options
+      const opts = this.i18n.lang === "en" && q.enOptions ? q.enOptions : q.options;
+      opts.forEach((opt, idx) => {
+        const ox = 160;
+        const oy = 274 + idx * 62;
+        const ow = CANVAS_W - 320;
+        const oh = 50;
+        const answered = qb.chosen !== -1;
+        let bg = "#ffffff";
+        let bd = "#cbd5e1";
+        if (answered) {
+          if (idx === q.answerIndex) { bg = "#ecfdf5"; bd = "#059669"; }
+          else if (idx === qb.chosen) { bg = "#fff1f2"; bd = "#e11d48"; }
+        } else if (this.isHover(ox, oy, ow, oh)) {
+          bg = "#f0f9ff"; bd = "#0284c7";
+        }
+        ctx.fillStyle = bg;
+        ctx.strokeStyle = bd;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(ox, oy, ow, oh, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "600 14.5px 'Noto Sans TC', sans-serif";
+        ctx.fillText(fitText(ctx, `${String.fromCharCode(65 + idx)}. ${opt}`, ow - 36), ox + 18, oy + 30);
+
+        if (!answered) {
+          this.addHotspot(ox, oy, ow, oh, () => {
+            qb.chosen = idx;
+            if (idx === q.answerIndex) {
+              this.nextEurekaBuff = true;
+              global.BioAudio.play("you_win");
+            } else {
+              this.nextEurekaBuff = false;
+              global.BioAudio.play("block");
+            }
+          });
+        }
+      });
+
+      // Explanation & Continue / Skip CTA
+      if (qb.chosen !== -1) {
+        const exp = this.i18n.pick(q.explanation, q.enExplanation);
+        ctx.textAlign = "center";
+        ctx.fillStyle = qb.chosen === q.answerIndex ? "#059669" : "#e11d48";
+        ctx.font = "700 14px 'Noto Sans TC', sans-serif";
+        const expLines = wrapText(ctx, exp, CANVAS_W - 320, 2);
+        expLines.forEach((ln, li) => ctx.fillText(ln, CANVAS_W / 2, 548 + li * 22));
+      }
+
+      const btnW = 320;
+      const btnX = CANVAS_W / 2 - btnW / 2;
+      const btnY = 612;
+      const btnLabel = qb.chosen === -1
+        ? this.i18n.t("eurekaSkip")
+        : qb.chosen === q.answerIndex
+          ? this.i18n.t("eurekaContinue")
+          : this.i18n.t("eurekaContinuePlain");
+      ctx.fillStyle = qb.chosen === q.answerIndex ? "#0d9488" : "#0284c7";
+      ctx.beginPath();
+      ctx.roundRect(btnX, btnY, btnW, 48, 12);
+      ctx.fill();
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 15px 'Noto Sans TC', sans-serif";
+      ctx.fillText(btnLabel, CANVAS_W / 2, btnY + 30);
+      this.addHotspot(btnX, btnY, btnW, 48, () => {
+        global.BioAudio.play("confirm");
+        const fn = qb.onProceed;
+        this.quizBreak = null;
+        fn();
       });
     }
 
