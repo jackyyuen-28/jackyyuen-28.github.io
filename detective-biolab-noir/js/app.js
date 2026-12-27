@@ -64,6 +64,9 @@ const App = (() => {
         else if (caseData.labType === 'titration') LabTitration.rerender();
         else if (caseData.labType === 'gcms') LabGCMS.rerender();
         else if (caseData.labType === 'kinetics') LabKinetics.rerender();
+        else if (caseData.labType === 'western') LabWestern.rerender();
+        else if (caseData.labType === 'sanger') LabSanger.rerender();
+        else if (caseData.labType === 'polarimeter') LabPolarimeter.rerender();
       }
     }
   }
@@ -75,6 +78,15 @@ const App = (() => {
         I18n.setMode(btn.getAttribute('data-lang'));
       });
     });
+
+    const voiceBtn = document.getElementById('btn-voice-toggle');
+    if (voiceBtn && typeof VoiceActor !== 'undefined') {
+      voiceBtn.textContent = VoiceActor.isEnabled() ? '🎙 Voice: ON' : '🎙 Voice: OFF';
+      voiceBtn.addEventListener('click', () => {
+        const on = VoiceActor.toggle();
+        voiceBtn.textContent = on ? '🎙 Voice: ON' : '🎙 Voice: OFF';
+      });
+    }
 
     document.getElementById('btn-bgm-toggle').addEventListener('click', () => {
       const on = SoundFX.toggleBGM();
@@ -101,6 +113,10 @@ const App = (() => {
       openHub();
     });
 
+    document.getElementById('btn-dialogue-replay').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (typeof VoiceActor !== 'undefined') VoiceActor.replay();
+    });
     document.getElementById('btn-dialogue-next').addEventListener('click', (e) => { e.stopPropagation(); advanceDialogue(); });
     document.getElementById('btn-dialogue-skip').addEventListener('click', (e) => { e.stopPropagation(); closeDialogue(); });
     document.getElementById('vn-dialogue-bar').addEventListener('click', advanceDialogue);
@@ -285,6 +301,9 @@ const App = (() => {
       else if (caseData.labType === 'titration') LabTitration.mount(mountEl, callbacks);
       else if (caseData.labType === 'gcms') LabGCMS.mount(mountEl, callbacks);
       else if (caseData.labType === 'kinetics') LabKinetics.mount(mountEl, callbacks);
+      else if (caseData.labType === 'western') LabWestern.mount(mountEl, callbacks);
+      else if (caseData.labType === 'sanger') LabSanger.mount(mountEl, callbacks);
+      else if (caseData.labType === 'polarimeter') LabPolarimeter.mount(mountEl, callbacks);
     } else if (state.phase === 'deduction') {
       SoundFX.setTheme('deduction');
       DeductionEngine.mount(caseData, mountEl, {
@@ -319,6 +338,9 @@ const App = (() => {
     document.getElementById('vn-speaker').innerHTML = `<span class="${nameColor}">${I18n.t(char.name, char.nameEn)}</span> <span class="text-[11px] text-slate-400 font-normal ml-2">${I18n.t(char.title, char.titleEn)}</span>`;
     document.getElementById('vn-text').innerHTML = I18n.block(line.text, line.textEn, 'text-[11px] text-sky-200/80 mt-1 block');
     document.getElementById('vn-counter').textContent = `${state.dialogueIdx + 1} / ${state.dialogueQueue.length}`;
+    if (typeof VoiceActor !== 'undefined') {
+      VoiceActor.speak(line.speaker, line.text, line.textEn);
+    }
   }
 
   function advanceDialogue() {
@@ -332,6 +354,7 @@ const App = (() => {
   }
 
   function closeDialogue() {
+    if (typeof VoiceActor !== 'undefined') VoiceActor.stop();
     document.getElementById('vn-dialogue-bar').classList.add('hidden');
     state.dialogueQueue = [];
     state.dialogueIdx = 0;
@@ -343,6 +366,9 @@ const App = (() => {
     document.getElementById('cutin-sub').textContent = subtitle;
     overlay.classList.remove('hidden');
     SoundFX.cutIn();
+    if (typeof VoiceActor !== 'undefined') {
+      VoiceActor.speak('soma', '真相永遠只有一個！', 'There is only one truth!');
+    }
     setTimeout(() => {
       overlay.classList.add('hidden');
     }, 2050);

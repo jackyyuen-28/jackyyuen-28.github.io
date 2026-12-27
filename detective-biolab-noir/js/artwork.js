@@ -10,7 +10,10 @@ const AnimeArtwork = {
     harbor: { img: 'assets/scene_harbor.jpg', credit: 'Wikimedia Commons · CC BY-SA 4.0' },
     study: { img: 'assets/scene_study.jpg', credit: 'Wikimedia Commons · CC0' },
     train: { img: 'assets/scene_train.jpg', credit: 'Wikimedia Commons · CC BY-SA 3.0' },
-    controlroom: { img: 'assets/scene_controlroom.jpg', credit: 'Public Domain' }
+    controlroom: { img: 'assets/scene_controlroom.jpg', credit: 'Public Domain' },
+    cleanroom: { img: 'assets/scene_cleanroom.jpg', credit: '' },
+    greenhouse: { img: 'assets/scene_greenhouse.jpg', credit: '' },
+    summit: { img: 'assets/scene_summit.jpg', credit: '' }
   },
 
   renderForensicOverlay(sceneKey, mode) {
@@ -87,6 +90,27 @@ const AnimeArtwork = {
         <g class="animate-luminol">
           <rect x="596" y="388" width="112" height="72" rx="6" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2"/>
           <text x="652" y="376" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="bold">Km' = Km(1+[I]/Ki)</text>
+        </g>
+      `;
+    } else if (sceneKey === 'cleanroom' && isUV) {
+      shapes = `
+        <g class="animate-luminol">
+          <circle cx="725" cy="435" r="34" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 3"/>
+          <text x="725" y="392" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="bold">${I18n.t('UV：門禁卡殘留蛋白印記 (42 kDa)！', 'UV: Badge Protein Trace (42 kDa)!')}</text>
+        </g>
+      `;
+    } else if (sceneKey === 'greenhouse' && isUV) {
+      shapes = `
+        <g class="animate-luminol">
+          <circle cx="520" cy="445" r="40" fill="rgba(34,197,94,0.24)" stroke="#4ade80" stroke-width="2.5" stroke-dasharray="5 3"/>
+          <text x="520" y="396" text-anchor="middle" fill="#86efac" font-size="12" font-weight="bold">${I18n.t('UV：GFP 螢光工程菌外洩！', 'UV: GFP Engineered Bacteria Spill!')}</text>
+        </g>
+      `;
+    } else if (sceneKey === 'summit' && isUV) {
+      shapes = `
+        <g class="animate-luminol">
+          <circle cx="745" cy="360" r="34" fill="rgba(244,63,94,0.24)" stroke="#fb7185" stroke-width="2.5" stroke-dasharray="4 3"/>
+          <text x="745" y="316" text-anchor="middle" fill="#fda4af" font-size="12" font-weight="bold">${I18n.t('UV：黑鴉羽毛暗記 [α] = −42°', 'UV: Raven Feather Code [α] = −42°')}</text>
         </g>
       `;
     }

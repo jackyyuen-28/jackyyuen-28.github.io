@@ -41,6 +41,9 @@
       <button id="btn-open-encyclopedia" class="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-xs font-bold text-sky-300 transition-colors">
         📘 <span class="zh-only">科學手冊</span><span class="en-only">Manual</span>
       </button>
+      <button id="btn-voice-toggle" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-xs font-bold text-rose-200 transition-colors">
+        🎙 Voice: ON
+      </button>
       <button id="btn-bgm-toggle" class="px-3 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-xs font-bold text-indigo-200 transition-colors">
         🎵 BGM: ON
       </button>
@@ -101,15 +104,15 @@
             </h2>
             <p class="text-sm text-slate-300 leading-relaxed max-w-2xl zh-only">
               化身天才高中生鑑識偵探<strong>「白羽 蒼真」</strong>，與生化實驗室主任<strong>「橘 凜」</strong>聯手對抗神秘毒理犯罪集團<strong>「黑鴉組織 (NOIR)」</strong>。
-              親手勘查 7 大案發現場、運用 <strong>UV 紫外光與魯米諾發光</strong>蒐證，並操作 <strong>ELISA、PCR/DNA 電泳、TLC 層析、血型凝集、酸鹼滴定、GC-MS 質譜、酵素動力學</strong> 揪出真兇！
+              親手勘查 10 大案發現場、搭配<strong>角色語音配音與動態動漫配樂</strong>，親手操作 <strong>ELISA、PCR/DNA 電泳、TLC、血型凝集、酸鹼滴定、GC-MS、酵素動力學、Western Blot、桑格定序、旋光儀</strong> 揪出真兇！
             </p>
             <p class="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-2xl en-only">
               Step into the shoes of prodigy detective <strong>Shirohane Soma</strong> and biochemist <strong>Tachibana Rin</strong> against the <strong>NOIR</strong> syndicate.
-              Investigate 7 crime scenes with <strong>UV &amp; Luminol</strong>, and run <strong>ELISA, PCR/Gel Electrophoresis, TLC, ABO/Rh Typing, Titration, GC-MS &amp; Enzyme Kinetics</strong>!
+              Investigate 10 crime scenes with <strong>Voice Acting &amp; Anime BGM</strong>, and run <strong>ELISA, PCR/Gel, TLC, ABO/Rh Typing, Titration, GC-MS, Enzyme Kinetics, Western Blot, Sanger Sequencing &amp; Polarimetry</strong>!
             </p>
             <div class="flex flex-wrap items-center gap-3 pt-1">
               <span id="hub-progress-badge" class="px-4 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono-sci font-bold text-emerald-400">
-                0 / 7
+                0 / 10
               </span>
               <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-400">
                 🎓 <span class="zh-only">中學選修生物/化學 ～ 大學分子生物學</span><span class="en-only">High School Bio/Chem ~ Univ. Biochemistry</span>
@@ -149,7 +152,7 @@
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-serif-jp font-bold text-white flex items-center gap-2">
             <span class="w-1.5 h-5 bg-sky-400 rounded-full"></span>
-            <span class="zh-only">機密案件檔案 </span><span class="en-only text-sky-300 font-tech">CASE DOSSIERS (7 CASES)</span>
+            <span class="zh-only">機密案件檔案 </span><span class="en-only text-sky-300 font-tech">CASE DOSSIERS (10 CASES)</span>
           </h3>
         </div>
         <div id="case-cards-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-5"></div>
@@ -174,6 +177,9 @@
         </div>
         <div id="vn-text" class="text-xs sm:text-sm text-slate-100 leading-relaxed min-h-[2.5rem]"></div>
         <div class="flex justify-end gap-2 mt-2">
+          <button id="btn-dialogue-replay" class="px-3 py-1 rounded-lg text-[11px] text-rose-300 hover:text-white bg-rose-950/50 border border-rose-500/40">
+            🎙 <span class="zh-only">重播</span><span class="en-only">Replay</span>
+          </button>
           <button id="btn-dialogue-skip" class="px-3 py-1 rounded-lg text-[11px] text-slate-400 hover:text-white bg-slate-900 border border-slate-700">
             <span class="zh-only">跳過</span><span class="en-only">Skip</span>
           </button>
@@ -204,6 +210,7 @@
   <!-- ================= SCRIPTS ================= -->
   <script src="js/i18n.js"></script>
   <script src="js/audio.js"></script>
+  <script src="js/voice.js"></script>
   <script src="js/artwork.js"></script>
   <script src="js/cases.js"></script>
   <script src="js/scene.js"></script>
@@ -214,6 +221,9 @@
   <script src="js/lab-titration.js"></script>
   <script src="js/lab-gcms.js"></script>
   <script src="js/lab-kinetics.js"></script>
+  <script src="js/lab-western.js"></script>
+  <script src="js/lab-sanger.js"></script>
+  <script src="js/lab-polarimeter.js"></script>
   <script src="js/deduction.js"></script>
   <script src="js/app.js"></script>
 </body>

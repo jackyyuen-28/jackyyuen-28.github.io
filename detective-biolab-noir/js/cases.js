@@ -174,6 +174,63 @@ const ENCYCLOPEDIA_ENTRIES = [
       '<strong>Competitive Inhibition</strong>: Inhibitor competes at the active site—apparent <strong>Km increases</strong>, while <strong>Vmax stays unchanged</strong> (lines intersect on the Y-axis in Lineweaver-Burk plots).',
       '<strong>Non-competitive Inhibition</strong>: Binds an allosteric site—<strong>Vmax decreases</strong> while <strong>Km stays unchanged</strong> (lines intersect on the X-axis).'
     ]
+  },
+  {
+    id: 'western-blot',
+    tag: '蛋白質體學 / 免疫印跡',
+    tagEn: 'Proteomics / Immunoblotting',
+    title: '西方墨點法 (Western Blot) 與 SDS-PAGE 分子量鑑定',
+    titleEn: 'SDS-PAGE & Western Blot (ECL Chemiluminescence)',
+    level: '大學生物化學 / 分子生物學',
+    levelEn: 'Univ. Biochemistry / Molecular Biology',
+    summary: '先以 SDS-PAGE 依蛋白質分子量 (kDa) 分離，再電轉漬至 PVDF 膜並利用一抗／HRP 二抗與 ECL 化學發光專一偵測目標毒蛋白。',
+    summaryEn: 'Separates denatured proteins by molecular weight (kDa) via SDS-PAGE, transfers to PVDF membrane, and detects target bands via Primary/HRP-Secondary antibodies + ECL.',
+    details: [
+      '<strong>SDS 變性與均勻負電</strong>：界面活性劑 SDS 打開蛋白質三級結構並賦予一致的負電荷密度，使泳動速率嚴格反比於分子量 (kDa)。',
+      '<strong>解決 ELISA 交叉反應</strong>：當檢體含有結構相似的干擾蛋白 (68 kDa) 時，Western Blot 能同時驗證「抗體專一性」與「精確分子量 (42 kDa)」。'
+    ],
+    detailsEn: [
+      '<strong>SDS Denaturation</strong>: SDS unfolds proteins and coats them uniformly with negative charge so migration depends strictly on molecular weight (kDa).',
+      '<strong>Overcoming Cross-Reactivity</strong>: Verifies both antibody specificity and exact kDa size (42 kDa vs. 68 kDa interferent).'
+    ]
+  },
+  {
+    id: 'sanger-seq',
+    tag: '基因體學 / 分子遺傳學',
+    tagEn: 'Genomics / Molecular Genetics',
+    title: '桑格 DNA 定序法 (Sanger Sequencing) 與點突變分析',
+    titleEn: 'Sanger DNA Sequencing (ddNTP Chain Termination)',
+    level: '高中選修生物 ～ 大學基因體學',
+    levelEn: 'AP Biology ~ Univ. Genomics',
+    summary: '利用缺乏 3\'-OH 的四色螢光雙去氧核苷酸 (ddNTP) 隨機終止 DNA 合成，經毛細管電泳與雷射讀出單鹼基解析度的 DNA 序列。',
+    summaryEn: 'Uses 4 fluorescent dideoxynucleotides (ddNTPs lacking 3\'-OH) to terminate DNA extension at every base, read by capillary laser electrophoresis.',
+    details: [
+      '<strong>鏈終止機理</strong>：ddNTP 缺少 3\' 端羥基 (−OH)，無法與下一個核苷酸形成磷酸二酯鍵，產生相差 1 nt 的完整片段階梯。',
+      '<strong>錯義突變 (Missense Mutation)</strong>：單一鹼基置換 (如 GGA → AGA) 會改變轉譯出的胺基酸 (Gly → Arg)，賦予工程菌異常產毒能力。'
+    ],
+    detailsEn: [
+      '<strong>Chain Termination</strong>: Without a 3\'-OH group, ddNTP halts DNA polymerase, yielding a single-base ladder sorted by capillary electrophoresis.',
+      '<strong>Missense Mutation</strong>: A single nucleotide swap (GGA → AGA) alters the encoded amino acid (Gly → Arg), creating a traceable genetic signature.'
+    ]
+  },
+  {
+    id: 'polarimetry',
+    tag: '有機立體化學 / 藥物化學',
+    tagEn: 'Stereochemistry / Medicinal Chemistry',
+    title: '旋光儀 (Polarimetry) 與手性對映異構物 (Enantiomers)',
+    titleEn: 'Optical Polarimetry & Chiral Enantiomers',
+    level: '大學有機化學 / 藥物化學',
+    levelEn: 'Univ. Organic & Medicinal Chemistry',
+    summary: '一對手性鏡像異構物 (R)/(S) 擁有完全相同的熔點、TLC Rf 與質譜，唯獨使平面偏振光朝相反方向旋轉，可用旋光儀精準區分救命藥與致命毒物。',
+    summaryEn: 'Chiral enantiomers (R)/(S) share identical melting points, TLC Rf, and mass spectra—only their opposite rotation of plane-polarized light distinguishes medicine from poison.',
+    details: [
+      '<strong>比旋光度公式</strong>：<code>[α] = α / (l · c)</code>，其中 α 為觀測旋光角，l 為樣品管長 (dm)，c 為濃度 (g/mL)。右旋標為 (+)，左旋標為 (−)。',
+      '<strong>消旋混合物 (Racemic Mixture)</strong>：等量 (50:50) 的 (R) 與 (S) 異構物旋光效應互相抵銷，觀測旋光度為 0°。'
+    ],
+    detailsEn: [
+      '<strong>Specific Rotation</strong>: <code>[α] = α / (l · c)</code>, where α is observed rotation, l is path length (dm), and c is concentration (g/mL).',
+      '<strong>Racemic Mixture</strong>: A 50:50 mixture of (R) and (S) cancels out optical rotation to 0°.'
+    ]
   }
 ];
 
@@ -908,6 +965,291 @@ const CASES = [
       ],
       scienceSummary: '本案運用米氏酵素動力學與 Lineweaver-Burk 雙倒數作圖：觀測加入毒劑後 Vmax 不變 (100 μmol/min) 且表觀 Km 升高 (2.0 → 8.0 mM)，確診為競爭性抑制劑並啟動競爭性解毒方案化解危機。',
       scienceSummaryEn: 'Michaelis-Menten & Lineweaver-Burk kinetics confirm Vmax unchanged (100 μmol/min) and Km rising (2.0 → 8.0 mM)—competitive inhibition solved by high-dose competitive activator.'
+    }
+  },
+
+  // =========================================================================
+  // CASE 08: 偽造的蛋白指紋 (Western Blot / SDS-PAGE)
+  // =========================================================================
+  {
+    id: 'case8',
+    code: 'CASE 08',
+    title: '偽造的蛋白指紋',
+    titleEn: 'The Forged Protein Print',
+    subtitle: '無菌藥廠 SDS-PAGE 與西方墨點法追兇',
+    subtitleEn: 'Cleanroom SDS-PAGE & Western Blot Mystery',
+    labType: 'western',
+    labName: 'SDS-PAGE 與西方墨點法 (Western Blot)',
+    labNameEn: 'SDS-PAGE & Western Blot (ECL)',
+    difficulty: '★ ★ ★ ★',
+    scienceTags: ['SDS-PAGE', 'Western Blot', '42 kDa ECL'],
+    briefing: '製藥集團總裁注射胰島素後陷入深度昏迷！一般 ELISA 因檢體含 68 kDa 相似蛋白發生交叉反應而無法定案。運用 SDS-PAGE 依分子量分離並以西方墨點法 (ECL) 專一揪出 42 kDa 的黑鴉毒蛋白 NOIR-P42！',
+    briefingEn: 'A pharma CEO fell into a coma after an insulin injection! Standard ELISA cross-reacted with a harmless 68 kDa protein. Use SDS-PAGE and ECL Western Blot to isolate the lethal 42 kDa NOIR-P42 toxin!',
+    introDialogues: [
+      { speaker: 'rin', text: '蒼真，總裁注射的胰島素裡混有 68 kDa 穩定劑蛋白，導致快篩 ELISA 出現嚴重交叉反應！', textEn: 'Soma, a harmless 68 kDa stabilizer in the insulin caused cross-reactivity on standard ELISA!' },
+      { speaker: 'soma', text: '那就上「SDS-PAGE + 西方墨點法」！同時鎖定分子量 42 kDa 與抗體專一性，讓黑鴉毒蛋白無所遁形！', textEn: 'Then we run SDS-PAGE + Western Blot—locking down both exact 42 kDa size and antibody specificity!' }
+    ],
+    sceneKey: 'cleanroom',
+    requiredClues: ['c8_syringe', 'c8_fridge', 'c8_badge'],
+    hotspots: [
+      {
+        id: 'c8_syringe', x: 50, y: 58,
+        label: '生物安全櫃上的針筒', labelEn: 'Syringe in Biosafety Hood',
+        modeRequired: 'any',
+        evidenceTitle: '核心檢體：現場針筒殘液 (Victim Syringe)', evidenceTitleEn: 'Core Sample: Victim Syringe',
+        evidenceDesc: '總裁注射後的殘留胰島素液，外觀清澈，需以 SDS-PAGE 確認是否藏有 42 kDa 異常條帶。',
+        evidenceDescEn: 'Clear residual insulin from the victim’s syringe—ready for SDS-PAGE and Western Blot.',
+        dialogue: { speaker: 'rin', text: '針筒殘液採樣完成！我們馬上跑膠確認裡面的蛋白質組成！', textEn: 'Syringe sample secured—let’s separate its proteins by kDa!' }
+      },
+      {
+        id: 'c8_fridge', x: 22, y: 48,
+        label: '微開的冷鏈冰箱門', labelEn: 'Ajar Cold-Storage Fridge',
+        modeRequired: 'any',
+        evidenceTitle: '冷鏈樣本：Vial A 與 Vial B', evidenceTitleEn: 'Cold-Chain Vials A & B',
+        evidenceDesc: '冷藏庫內僅存林主任經手的 Batch #A 與森田研究員經手的 Batch #B 兩批胰島素原液。',
+        evidenceDescEn: 'Only two insulin batches were accessed tonight: Dr. Lin’s Batch #A and Morita’s Batch #B.',
+        dialogue: { speaker: 'soma', text: '兩批樣本都在這裡了，等等一起點上膠片對照！', textEn: 'Both suspect batches collected—let’s run them side by side!' }
+      },
+      {
+        id: 'c8_badge', x: 75, y: 80,
+        label: '掉落的無菌室門禁卡', labelEn: 'Dropped Cleanroom Badge',
+        modeRequired: 'uv',
+        evidenceTitle: 'UV 顯影：門禁卡 42 kDa 殘留印記', evidenceTitleEn: 'UV Trace: 42 kDa Protein Smudge',
+        evidenceDesc: 'UV 燈下門禁卡背面的微弱蛋白液漬與黑鴉毒蛋白標記批號一致，進出時間指向深夜 01:40。',
+        evidenceDescEn: 'UV reveals a faint protein smudge on the dropped badge logged at 01:40 AM.',
+        dialogue: { speaker: 'soma', text: '01:40 偷偷潛入冷鏈庫調包的人，就藏在兩批檢體之中！', textEn: 'Whoever swapped the vials at 01:40 AM left their protein signature right here!' }
+      }
+    ],
+    suspects: [
+      { id: 'lin', name: '林 主任 (Dr. Lin)', nameEn: 'Dr. Lin', role: '品管部主任', roleEn: 'QA Director', alibi: '「Batch #A 只含胰島素與 68 kDa 白蛋白穩定劑，絕無 42 kDa 毒蛋白！」', alibiEn: '"Batch #A only holds insulin and 68 kDa albumin stabilizer—zero 42 kDa toxin!"', motive: '經手 Vial A。', motiveEn: 'Handled Vial A.' },
+      { id: 'morita', name: '森田 研究員 (Morita)', nameEn: 'Morita', role: '蛋白工程師', roleEn: 'Protein Engineer', alibi: '「Batch #B 是我親手從總部冷鏈領出來的，和現場針筒完全無關！」', alibiEn: '"I signed out Batch #B straight from HQ—it has nothing to do with the syringe!"', motive: '經手 Vial B，且專長為重組毒蛋白表現。', motiveEn: 'Handled Vial B; specialist in recombinant toxin expression.' }
+    ],
+    deduction: {
+      intro: 'ECL 化學發光膠片已經曝光完成！那道 42 kDa 的冰藍亮帶指向誰？',
+      introEn: 'The ECL chemiluminescence blot is exposed! Who owns the glowing 42 kDa band?',
+      steps: [
+        {
+          question: '第一步【SDS-PAGE 原理】：為什麼 SDS-PAGE 能夠嚴格依據蛋白質分子量 (kDa) 將 68 kDa 與 42 kDa 分開？',
+          questionEn: 'Step 1 [SDS-PAGE]: Why does SDS-PAGE separate 68 kDa and 42 kDa proteins strictly by molecular weight?',
+          options: [
+            { id: 'a', text: 'SDS 使蛋白質變性展開並賦予均勻負電荷密度，使電泳遷移速率僅取決於分子大小。', textEn: 'SDS denatures proteins and imparts uniform negative charge-to-mass ratio, sorting strictly by size.', correct: true, feedback: '精準無誤！這正是 SDS-PAGE 排除蛋白質原本電荷與形狀干擾的原理。', feedbackEn: 'Exact! Uniform negative charge isolates molecular weight as the sole factor.' },
+            { id: 'b', text: 'SDS 會直接溶解所有 68 kDa 蛋白使其消失。', textEn: 'SDS dissolves 68 kDa proteins away.', correct: false, feedback: 'SDS 不會溶解蛋白，只是變性並帶上負電！', feedbackEn: 'SDS denatures and coats proteins; it does not destroy them!' }
+          ]
+        },
+        {
+          question: '第二步【ECL 判讀】：在 ECL 化學發光顯影中，除了標準品外，哪兩道泳道同時出現專一性的 42 kDa 亮帶？',
+          questionEn: 'Step 2 [ECL Blot]: Besides the standard, which two lanes glow specifically at 42 kDa?',
+          options: [
+            { id: 'a', text: '現場針筒殘液 與 森田的 Vial B (Batch #B)', textEn: 'Victim Syringe & Morita’s Vial B', correct: true, feedback: '完全吻合！Vial A 僅含無害的 68 kDa 蛋白，唯獨 Vial B 與現場針筒含 42 kDa 毒蛋白！', feedbackEn: 'Exact match! Only Victim Syringe and Vial B contain the 42 kDa NOIR-P42 band!' },
+            { id: 'b', text: '現場針筒殘液 與 林主任的 Vial A (Batch #A)', textEn: 'Victim Syringe & Dr. Lin’s Vial A', correct: false, feedback: 'Vial A 在 ECL 墨點圖中完全沒有 42 kDa 亮帶！', feedbackEn: 'Vial A showed zero 42 kDa signal on the ECL blot!' }
+          ]
+        },
+        {
+          question: '第三步【指認真兇】：誰在無菌室冷鏈庫調包了 NOIR-P42 重組毒蛋白？',
+          questionEn: 'Step 3 [Culprit]: Who swapped in the recombinant NOIR-P42 toxin?',
+          options: [
+            { id: 'lin', text: '林 主任 (Dr. Lin)', textEn: 'Dr. Lin', correct: false, feedback: '林主任的 Vial A 完全清白！', feedbackEn: 'Dr. Lin’s Vial A is clean!' },
+            { id: 'morita', text: '森田 研究員 (Morita)', textEn: 'Morita', correct: true, feedback: '真相只有一個！森田，42 kDa 的 ECL 亮帶就是你的罪證！', feedbackEn: 'There is only one truth! That 42 kDa ECL band convicts you, Morita!' }
+          ]
+        }
+      ],
+      epilogue: [
+        { speaker: 'soma', text: '森田被捕後供出，製造這批毒蛋白的工程菌株來自某間秘密溫室實驗室！', textEn: 'Morita confessed the toxin-producing bacteria came from a clandestine greenhouse lab!' },
+        { speaker: 'rin', text: '我們已經鎖定那座溫室生技中心，馬上出發做桑格 DNA 定序追蹤突變源頭！', textEn: 'We’ve located the biotech greenhouse—let’s run Sanger sequencing to trace the mutant strain!' }
+      ],
+      scienceSummary: '本案運用 SDS-PAGE 變性電泳與西方墨點法 (Western Blot)：先依分子量分離，再電轉漬至 PVDF 膜並以一抗／HRP 二抗與 ECL 化學發光專一偵測 42 kDa 毒蛋白，徹底排除 68 kDa 交叉干擾。',
+      scienceSummaryEn: 'SDS-PAGE + ECL Western Blot separates proteins by kDa and specifically detects the 42 kDa NOIR-P42 band while ruling out 68 kDa cross-reactivity.'
+    }
+  },
+
+  // =========================================================================
+  // CASE 09: 雙重螺旋的密碼 (Sanger DNA Sequencing)
+  // =========================================================================
+  {
+    id: 'case9',
+    code: 'CASE 09',
+    title: '雙重螺旋的密碼',
+    titleEn: 'Cipher of the Double Helix',
+    subtitle: '生技溫室桑格定序與點突變追源',
+    subtitleEn: 'Greenhouse Sanger DNA Sequencing',
+    labType: 'sanger',
+    labName: '桑格 DNA 定序法 (Sanger Sequencing)',
+    labNameEn: 'Sanger DNA Sequencing (4-Color ddNTP)',
+    difficulty: '★ ★ ★ ★',
+    scienceTags: ['Sanger Sequencing', 'ddNTP', 'Missense Mutation'],
+    briefing: '深夜植物生技溫室驚傳基因改造毒菌外洩！三間生技公司都否認培育過產毒菌株。利用四色螢光 ddNTP 桑格定序法比對四色電泳峰圖，找出單一鹼基錯義突變 (nt 104)，揪出暗中替黑鴉養菌的幕後實驗室！',
+    briefingEn: 'An engineered toxin-producing bacterium leaked inside a midnight biotech greenhouse! Three rival labs deny involvement. Run 4-color ddNTP Sanger Sequencing to pinpoint the single-base missense mutation at nt 104!',
+    introDialogues: [
+      { speaker: 'rin', text: '這株工程菌和無害野生型幾乎一模一樣，只有單一鹼基突變讓它開始合成黑鴉毒素！', textEn: 'This strain is nearly identical to harmless wild-type—only a single point mutation turns on toxin synthesis!' },
+      { speaker: 'soma', text: '普通凝膠電泳分不出單一鹼基差異，必須動用「桑格 DNA 定序法」直接讀出每一個鹼基！', textEn: 'Standard gels cannot resolve a single nucleotide swap—we need Sanger Sequencing to read every base!' }
+    ],
+    sceneKey: 'greenhouse',
+    requiredClues: ['c9_flask', 'c9_usb', 'c9_spill'],
+    hotspots: [
+      {
+        id: 'c9_flask', x: 74, y: 42,
+        label: '發光細菌培養瓶', labelEn: 'Glowing Culture Flasks',
+        modeRequired: 'any',
+        evidenceTitle: '核心菌株：溫室培養液樣本 (Scene Broth)', evidenceTitleEn: 'Core Sample: Greenhouse Broth',
+        evidenceDesc: '正在表達綠色螢光的改造大腸桿菌，已純化其質體 DNA 準備進行桑格定序。',
+        evidenceDescEn: 'Fluorescent engineered E. coli plasmid DNA purified for Sanger sequencing.',
+        dialogue: { speaker: 'rin', text: '質體 DNA 純度極高，可以立刻加入四色螢光 ddNTP 定序！', textEn: 'Plasmid DNA is ultra-pure—ready for 4-color ddNTP Sanger sequencing!' }
+      },
+      {
+        id: 'c9_usb', x: 52, y: 80,
+        label: '地上的加密隨身碟', labelEn: 'Fallen Encrypted USB',
+        modeRequired: 'any',
+        evidenceTitle: '三間嫌疑實驗室比對序列庫', evidenceTitleEn: '3 Suspect Lab Plasmid Samples',
+        evidenceDesc: '隨身碟內含東都 (Lab A)、黑曜 (Lab B)、新星 (Lab C) 三間實驗室本週的質體存檔檢體。',
+        evidenceDescEn: 'Contains archived plasmid samples from Toto (Lab A), Obsidian (Lab B), and Nova (Lab C).',
+        dialogue: { speaker: 'soma', text: '三家實驗室的檢體都齊了，只要比對出誰的突變位點完全一致就破案！', textEn: 'All three suspect lab strains acquired—now let’s compare their chromatograms!' }
+      },
+      {
+        id: 'c9_spill', x: 52, y: 86,
+        label: '地面螢光培養液漬', labelEn: 'Fluorescent Broth Spill',
+        modeRequired: 'uv',
+        evidenceTitle: 'UV 確認：外洩點位於密碼子 104–106', evidenceTitleEn: 'UV Note: Target Region nt 100–110',
+        evidenceDesc: 'UV 燈下培養液呈鮮明綠色螢光，標記目標突變區段位於 nt 100–110 的關鍵活性密碼子。',
+        evidenceDescEn: 'Bright GFP fluorescence confirms the engineered gene cassette spanning nt 100–110.',
+        dialogue: { speaker: 'soma', text: '目標鎖定在 nt 100–110 區段！回實驗室上定序儀！', textEn: 'Target region locked at nt 100–110—let’s sequence it!' }
+      }
+    ],
+    suspects: [
+      { id: 'lab_a', name: '東都生技 Lab A', nameEn: 'Toto Bio Lab A', role: '合法醫藥廠', roleEn: 'Licensed Pharma', alibi: '「我們只培養標準野生型無毒菌株 (GGA)。」', alibiEn: '"We only culture harmless wild-type GGA strains."', motive: '序列待定序核對。', motiveEn: 'Pending Sanger trace.' },
+      { id: 'lab_b', name: '黑曜生技 Lab B', nameEn: 'Obsidian Lab B', role: '神秘私營實驗室', roleEn: 'Private Biotech', alibi: '「溫室外洩與我們無關，我們沒動過 104 號位點！」', alibiEn: '"We never touched nucleotide 104!"', motive: '資金流向疑似與黑鴉組織重疊。', motiveEn: 'Funding linked to NOIR shell accounts.' },
+      { id: 'lab_c', name: '新星生技 Lab C', nameEn: 'Nova Bio Lab C', role: '大學育成中心', roleEn: 'Campus Incubator', alibi: '「我們做的是其他位置的無害突變研究！」', alibiEn: '"Our study edits a totally different harmless site!"', motive: '序列待定序核對。', motiveEn: 'Pending Sanger trace.' }
+    ],
+    deduction: {
+      intro: '四色螢光電泳峰圖已讀出每一個鹼基！揪出替黑鴉製造突變毒菌的秘密實驗室！',
+      introEn: 'The 4-color Sanger chromatogram has spoken! Expose the clandestine lab!',
+      steps: [
+        {
+          question: '第一步【鏈終止原理】：桑格定序中，為什麼加入雙去氧核苷酸 (ddNTP) 會讓 DNA 合成精準停止？',
+          questionEn: 'Step 1 [Sanger Mechanism]: Why does incorporating a ddNTP halt DNA extension?',
+          options: [
+            { id: 'a', text: 'ddNTP 缺乏 3\' 端羥基 (−OH)，無法與下一個核苷酸形成磷酸二酯鍵。', textEn: 'ddNTP lacks a 3\'-OH group, preventing phosphodiester bond formation with the next nucleotide.', correct: true, feedback: '滿分分子生物學！這正是 ddNTP 鏈終止法的核心。', feedbackEn: 'Exact molecular biology! No 3\'-OH means immediate chain termination.' },
+            { id: 'b', text: 'ddNTP 會直接把雙股 DNA 剪斷成兩半。', textEn: 'ddNTP cuts double-stranded DNA in half.', correct: false, feedback: '剪斷 DNA 是限制酶的功能，ddNTP 是終止延伸！', feedbackEn: 'Cutting is done by restriction enzymes; ddNTP halts polymerization!' }
+          ]
+        },
+        {
+          question: '第二步【突變判讀】：現場菌株於 nt 104 發生 G → A 點突變，使密碼子由 GGA (Gly) 變為 AGA (Arg)。這屬於何種突變？',
+          questionEn: 'Step 2 [Mutation Type]: nt 104 changed G → A (GGA Gly → AGA Arg). What type of mutation is this?',
+          options: [
+            { id: 'a', text: '錯義突變 (Missense Mutation)：單一鹼基替換改變了編碼的胺基酸。', textEn: 'Missense Mutation: a single base substitution changes the encoded amino acid.', correct: true, feedback: '完全正確！Gly → Arg 賦予了菌株合成毒素的能力！', feedbackEn: 'Spot on! Gly → Arg activates the toxin pathway!' },
+            { id: 'b', text: '同義突變 (Silent Mutation)：胺基酸完全沒變。', textEn: 'Silent Mutation: amino acid unchanged.', correct: false, feedback: '甘胺酸 (Gly) 已變成精胺酸 (Arg)，並非同義突變！', feedbackEn: 'Glycine changed to Arginine—so it is missense, not silent!' }
+          ]
+        },
+        {
+          question: '第三步【鎖定幕後實驗室】：哪間實驗室的定序峰圖與現場毒菌 (nt 104 = A, 密碼子 AGA) 100% 吻合？',
+          questionEn: 'Step 3 [Culprit Lab]: Which lab’s chromatogram matches nt 104 = A (AGA) 100%?',
+          options: [
+            { id: 'lab_a', text: '東都生技 Lab A (GGA)', textEn: 'Toto Bio Lab A (GGA)', correct: false, feedback: 'Lab A 是無毒野生型！', feedbackEn: 'Lab A is harmless wild-type!' },
+            { id: 'lab_b', text: '黑曜生技 Lab B (ATCCAGAACGT)', textEn: 'Obsidian Lab B (ATCCAGAACGT)', correct: true, feedback: '真相只有一個！黑曜生技就是黑鴉組織的地下產毒基地！', feedbackEn: 'There is only one truth! Obsidian Lab B is NOIR’s secret bio-factory!' },
+            { id: 'lab_c', text: '新星生技 Lab C (nt 107 突變)', textEn: 'Nova Bio Lab C (nt 107 edit)', correct: false, feedback: 'Lab C 的突變位置不在 nt 104！', feedbackEn: 'Lab C’s edit is at nt 107, not nt 104!' }
+          ]
+        }
+      ],
+      epilogue: [
+        { speaker: 'soma', text: '警方查封了黑曜生技，但我們在主機裡發現了「苦艾」的最終暗殺計畫——目標是今晚東京國際化學峰會的諾貝爾獎得主！', textEn: 'Obsidian Lab is shut down—but its server revealed Absinthe’s ultimate plot at tonight’s Tokyo International Chemistry Summit!' },
+        { speaker: 'absinthe', text: '（語音留言）白羽蒼真，這次我用的毒藥在 TLC、質譜儀、熔點測試裡和救命藥完全一模一樣！來看看你的光學與立體化學夠不夠格吧！', textEn: '(Voice message) Soma, this time my poison has the exact same TLC, MS, and melting point as the medicine! Let’s test your stereochemistry!' }
+      ],
+      scienceSummary: '本案運用桑格 DNA 定序法 (Sanger Sequencing)：利用缺乏 3\'-OH 的四色螢光 ddNTP 終止 DNA 合成並經毛細管雷射讀取序列，精準定位 nt 104 (G→A) 錯義突變並鎖定黑曜生技。',
+      scienceSummaryEn: 'Sanger Sequencing with 4-color ddNTPs (no 3\'-OH) resolved the single-base missense mutation at nt 104 (G→A, Gly→Arg), tracing the strain to Obsidian Lab B.'
+    }
+  },
+
+  // =========================================================================
+  // CASE 10 (TRUE GRAND FINALE): 結晶裡的鏡像殺機 (Polarimetry & Chirality)
+  // =========================================================================
+  {
+    id: 'case10',
+    code: 'CASE 10 // GRAND FINALE',
+    title: '結晶裡的鏡像殺機',
+    titleEn: 'Mirror-Image Kill in the Crystal',
+    subtitle: '國際化學峰會・旋光儀與手性對映體最終決戰',
+    subtitleEn: 'Chemistry Summit Polarimetry Grand Finale',
+    labType: 'polarimeter',
+    labName: '旋光儀 (Polarimetry) 與手性異構物鑑定',
+    labNameEn: 'Optical Polarimetry & Chiral Enantiomers',
+    difficulty: '★ ★ ★ ★ ★',
+    scienceTags: ['Polarimetry', 'Chirality (R)/(S)', 'Specific Rotation [α]'],
+    briefing: '真正的大結局！苦艾在國際化學峰會貴賓室調包了諾貝爾得主的心臟急救膠囊：右旋 (R)-異構物 (+42°) 是救命藥，而它的鏡像左旋 (S)-異構物 (−42°) 是致命神經毒！兩者 TLC 與質譜完全相同，唯有「旋光儀」能揭穿這場完美鏡像魔術！',
+    briefingEn: 'True Grand Finale! Absinthe swapped a Nobel laureate’s heart capsules: the (R)-enantiomer (+42°) is life-saving medicine, while its mirror-image (S)-enantiomer (−42°) is lethal! With identical TLC and MS, only a Polarimeter can shatter the illusion!',
+    introDialogues: [
+      { speaker: 'absinthe', text: '歡迎來到最終帷幕，名偵探。這顆白色膠囊的分子量、質譜、Rf 值都與心臟藥分毫不差——你憑什麼說它是毒藥？', textEn: 'Welcome to the final curtain, detective. This white capsule has the exact same mass spectrum and Rf as the heart medicine—how can you prove it’s poison?' },
+      { speaker: 'soma', text: '苦艾，你忘了「分子的手性 (Chirality)」！只要讓平面偏振光穿過旋光儀，左旋還是右旋立刻現形！', textEn: 'You forgot molecular chirality, Absinthe! Pass plane-polarized light through a Polarimeter, and left vs. right rotation exposes everything!' }
+    ],
+    sceneKey: 'summit',
+    requiredClues: ['c10_capsule', 'c10_water', 'c10_feather'],
+    hotspots: [
+      {
+        id: 'c10_capsule', x: 46, y: 66,
+        label: '銀色藥盒與白色膠囊', labelEn: 'Silver Pill Case & Capsules',
+        modeRequired: 'any',
+        evidenceTitle: '核心檢體：現場膠囊萃取液 (Victim Capsule)', evidenceTitleEn: 'Core Sample: Victim Capsule Extract',
+        evidenceDesc: '與原裝心臟藥外觀、熔點、質譜完全一致，已配製為 1.0 g/mL 溶液裝入 1.0 dm 旋光管。',
+        evidenceDescEn: 'Identical in appearance, melting point, and MS to the real medicine—prepared at 1.0 g/mL in a 1.0 dm polarimeter tube.',
+        dialogue: { speaker: 'rin', text: '樣品管準備好了！我們馬上旋轉檢偏鏡，量測它的精確比旋光度 [α]！', textEn: 'Polarimeter tube ready! Let’s rotate the analyzer lens and measure [α]!' }
+      },
+      {
+        id: 'c10_water', x: 30, y: 58,
+        label: '水晶水瓶與藥單', labelEn: 'Crystal Carafe & Prescription',
+        modeRequired: 'any',
+        evidenceTitle: '處方箋：限用純 (R)-右旋異構物 (+42°)', evidenceTitleEn: 'Rx: Pure (R)-Enantiomer (+42°) Only',
+        evidenceDesc: '藥典註明：(R)-對映體 ([α] = +42°) 為強心劑；(S)-對映體 ([α] = −42°) 為劇毒神經阻斷劑；消旋體為 0°。',
+        evidenceDescEn: 'Pharmacopoeia: (R) = +42° medicine; (S) = −42° lethal neurotoxin; racemic = 0°.',
+        dialogue: { speaker: 'soma', text: '只要證明這顆膠囊使偏振光向左旋轉到 −42°，苦艾就無從狡辯！', textEn: 'If the capsule rotates polarized light to −42°, Absinthe has nowhere left to run!' }
+      },
+      {
+        id: 'c10_feather', x: 76, y: 66,
+        label: '化妝鏡旁的黑色羽毛', labelEn: 'Black Feather by Mirror',
+        modeRequired: 'uv',
+        evidenceTitle: 'UV 暗號：苦艾的最後挑戰 [α] = −42°', evidenceTitleEn: 'UV Code: Absinthe’s Final Mark',
+        evidenceDesc: 'UV 燈下羽毛根部浮現黑鴉徽記與手性符號，證實苦艾就在峰會後台親自調包！',
+        evidenceDescEn: 'UV reveals NOIR’s raven crest on the feather—Absinthe made the swap in person!',
+        dialogue: { speaker: 'soma', text: '苦艾就在這棟大樓裡！進實驗室鎖定旋光數據，這次徹底將他繩之以法！', textEn: 'Absinthe is still in this building! Lock the polarimetry data and end this!' }
+      }
+    ],
+    suspects: [
+      { id: 'r_med', name: '假說 A：正常 (R)-心臟藥 (+42°)', nameEn: 'Hypothesis A: Normal (R)-Drug (+42°)', role: '右旋救命藥', roleEn: 'Dextrorotatory Medicine', alibi: '若為正常藥品，檢偏鏡將於 +42° 達成雙半圓等亮。', alibiEn: 'Analyzer matches split-field at +42°.', motive: '無毒。', motiveEn: 'Safe.' },
+      { id: 's_tox', name: '假說 B：苦艾調包的純 (S)-毒物 (−42°)', nameEn: 'Hypothesis B: Swapped Pure (S)-Toxin (−42°)', role: '左旋致命神經毒', roleEn: 'Levorotatory Neurotoxin', alibi: '若遭調包，檢偏鏡將於 −42° 達成雙半圓等亮，證明純 (S) 鏡像異構物！', alibiEn: 'Analyzer matches split-field at −42°, proving pure (S)-enantiomer swap!', motive: '黑鴉幹部苦艾蓄意下毒！', motiveEn: 'Deliberate chiral swap by Absinthe!' }
+    ],
+    deduction: {
+      intro: '檢偏鏡的雙半圓光場已經完美對齊！用立體化學的終極鐵證，為這場與黑鴉組織的智鬥畫下句點！',
+      introEn: 'The split-field polarimeter eyepiece is locked! Deliver the final stereochemical verdict!',
+      steps: [
+        {
+          question: '第一步【立體化學原理】：為什麼一般 TLC 層析與 GC-MS 質譜儀都無法區分 (R)-救命藥與 (S)-毒物？',
+          questionEn: 'Step 1 [Stereochemistry]: Why can neither standard TLC nor GC-MS distinguish (R) from (S) enantiomers?',
+          options: [
+            { id: 'a', text: '對映異構物在非手性環境下具有完全相同的分子量、極性、沸點與碎片模式，僅旋光方向相反。', textEn: 'Enantiomers share identical mass, polarity, boiling point, and MS fragments in achiral environments—differing only in optical rotation.', correct: true, feedback: '教科書等級的有機化學洞察！唯有手性環境或平面偏振光能區分它們。', feedbackEn: 'Textbook organic chemistry! Only chiral selectors or plane-polarized light distinguish them.' },
+            { id: 'b', text: '因為 (S)-異構物的分子量是 (R)-異構物的兩倍。', textEn: '(S) has double the molecular weight of (R).', correct: false, feedback: '鏡像異構物的分子式與分子量完全相同！', feedbackEn: 'Enantiomers have identical molecular formulas and weights!' }
+          ]
+        },
+        {
+          question: '第二步【旋光判讀】：旋光儀量得現場膠囊萃取液 (l=1 dm, c=1 g/mL) 的旋光度 α = −42.0°，代表裡面裝的是什麼？',
+          questionEn: 'Step 2 [Polarimetry Reading]: The capsule solution measured α = −42.0°. What does it contain?',
+          options: [
+            { id: 'a', text: '高純度的致命左旋 (S)-對映異構物 ([α] = −42°)，絕非 +42° 的心臟藥！', textEn: 'Pure lethal levorotatory (S)-enantiomer ([α] = −42°), NOT the +42° medicine!', correct: true, feedback: '無可辯駁！精準擊穿苦艾的鏡像偽裝！', feedbackEn: 'Irrefutable! You shattered Absinthe’s mirror-image trick!' },
+            { id: 'b', text: '等量混合的消旋混合物 (Racemic 50:50)。', textEn: 'A 50:50 racemic mixture.', correct: false, feedback: '消旋混合物的旋光度互相抵銷，讀值應為 0°！', feedbackEn: 'A 50:50 racemic mixture cancels out to 0°!' }
+          ]
+        },
+        {
+          question: '第三步【最終將軍】：憑藉 −42° 的手性旋光鐵證與黑鴉羽毛，揭開這場十連案的終極勝利！',
+          questionEn: 'Step 3 [Final Checkmate]: With α = −42° and the raven feather, seal the victory over Absinthe!',
+          options: [
+            { id: 'a', text: '當場攔截調包膠囊，以純 (S)-對映體毒物證據將「苦艾 (Absinthe)」逮捕歸案！', textEn: 'Intercept the swapped (S)-capsules and arrest Absinthe on airtight chiral proof!', correct: true, feedback: '真相永遠只有一個！十宗黑鴉大案全數告破，科學與正義獲得最終勝利！', feedbackEn: 'There is always only one truth! All 10 NOIR cases solved—science prevails!' },
+            { id: 'b', text: '認定這只是藥廠合成時產生的無害消旋副產物。', textEn: 'Dismiss it as harmless racemic byproduct.', correct: false, feedback: '純 −42° 絕不可能是自然消旋，必為蓄意合成調包！', feedbackEn: 'Pure −42° proves deliberate enantioselective swap, not racemization!' }
+          ]
+        }
+      ],
+      epilogue: [
+        { speaker: 'absinthe', text: '（被警方包圍，摘下黑色禮帽微微一笑）……−42°。真不愧是我選中的宿敵，白羽蒼真。這場十局生化對決，我心服口服。', textEn: '(Surrounded by police, tipping his fedora with a smirk) …−42°. Truly worthy of being my rival, Shirohane Soma. I concede this 10-case duel.' },
+        { speaker: 'rin', text: '太棒了蒼真！諾貝爾得主平安無事，黑鴉組織的毒理部門也被我們徹底瓦解了！', textEn: 'We did it, Soma! The laureate is safe and NOIR’s entire toxicology division is dismantled!' },
+        { speaker: 'soma', text: '從 ELISA 到旋光儀，分子世界裡沒有「完美犯罪」。謝謝你一直以來的推理相伴——我們下個謎題再見！', textEn: 'From ELISA to polarimetry, there is no perfect crime at the molecular level. Until our next mystery!' }
+      ],
+      scienceSummary: '本案運用旋光儀 (Polarimetry) 與有機立體化學：手性鏡像異構物 (R)/(S) 物理性質與質譜皆相同，唯獨旋轉平面偏振光方向相反；透過 [α] = α / (l·c) 測得 −42.0° 確證純 (S)-毒物調包，徹底擊敗苦艾。',
+      scienceSummaryEn: 'Optical Polarimetry distinguishes chiral (R)/(S) enantiomers invisible to TLC/MS; measuring [α] = −42.0° proved the pure (S)-toxin swap and defeated Absinthe.'
     }
   }
 ];
