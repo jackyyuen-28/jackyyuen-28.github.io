@@ -179,7 +179,18 @@
         </div>
       </div>
 
-      <div class="canvas-wrap" id="canvasWrap">
+      <div class="canvas-wrap board-frame" id="canvasWrap">
+        <span class="hud-corner tl" aria-hidden="true"></span>
+        <span class="hud-corner tr" aria-hidden="true"></span>
+        <span class="hud-corner bl" aria-hidden="true"></span>
+        <span class="hud-corner br" aria-hidden="true"></span>
+        <div class="tactical-card-toast" id="tacticalCardToast" aria-live="polite">
+          <img id="tacticalToastImg" src="assets/cards/card_cruise_strike.jpg" alt="">
+          <div class="tactical-toast-body">
+            <div class="tactical-toast-tag" id="tacticalToastTag">STRATEGIC EVENT</div>
+            <div class="tactical-toast-text" id="tacticalToastText">-</div>
+          </div>
+        </div>
         <canvas id="boardCanvas" width="640" height="640"></canvas>
       </div>
 
@@ -204,6 +215,18 @@
         <span id="statusIndicator" style="color:var(--accent-green);font-family:var(--font-mono);font-size:10px;">ONLINE</span>
       </div>
       <div class="panel-body">
+        <button type="button" class="trump-card-panel" id="trumpCardPanel" title="點擊發動本戰役戰略王牌">
+          <div class="trump-card-art">
+            <img id="trumpCardImg" src="assets/cards/card_cruise_strike.jpg" alt="">
+            <span class="trump-card-badge" id="trumpCardBadge">-1 DEFCON</span>
+            <span class="trump-card-used-stamp" id="trumpCardUsedStamp">已發動</span>
+          </div>
+          <div class="trump-card-meta">
+            <div class="trump-card-kicker">STRATEGIC TRUMP CARD • 戰略王牌</div>
+            <div class="trump-card-title" id="trumpCardTitle">-</div>
+            <div class="trump-card-desc" id="trumpCardDesc">-</div>
+          </div>
+        </button>
         <div class="info-card" id="advisorBox" style="display:none; border-color:var(--accent-cyan);">
           <div class="info-title"><span>🧠 聯合作戰參謀建議</span></div>
           <div class="info-text" id="advisorText">-</div>

@@ -1175,6 +1175,7 @@
       byId('btnUndo')?.addEventListener('click', () => this.handleUndo());
       byId('btnAdvisor')?.addEventListener('click', () => this.handleAdvisor());
       byId('btnTrump')?.addEventListener('click', () => this.handleTrump());
+      byId('trumpCardPanel')?.addEventListener('click', () => this.handleTrump());
       byId('btnRestart')?.addEventListener('click', () => this.loadCampaign(this.currentCampaign.id, false));
       byId('btnAudit')?.addEventListener('click', () => this.handleSelfAuditUI());
       byId('btnWorldAudit')?.addEventListener('click', () => this.handleSelfAuditUI());
@@ -1450,9 +1451,26 @@
       const ev = [];
       this.undoStack.push(cloneState(this.state));
       useStrategicTrump(this.state, this.currentCampaign, ev);
+      const eff = (this.currentCampaign.trumpCard && this.currentCampaign.trumpCard.effect) || 'cruise_strike';
+      const cardImg = `assets/cards/card_${eff}.jpg`;
+      this.showTacticalCardBanner(cardImg, 'STRATEGIC TRUMP ACTIVATED • 戰略王牌發動', (this.currentCampaign.trumpCard ? this.currentCampaign.trumpCard.nameZh : '戰略王牌') + (this.state.defcon <= 1 ? ' — 觸發 DEFCON 1！' : `（DEFCON ${this.state.defcon}）`));
       this.processEventsVFX(ev, 'news');
       this.updateHUD();
       if (this.state.winner) this.showResultModal();
+    }
+
+    showTacticalCardBanner(imgSrc, tag, text) {
+      const box = document.getElementById('tacticalCardToast');
+      const img = document.getElementById('tacticalToastImg');
+      const tagEl = document.getElementById('tacticalToastTag');
+      const txtEl = document.getElementById('tacticalToastText');
+      if (!box) return;
+      if (img && imgSrc) img.src = imgSrc;
+      if (tagEl) tagEl.textContent = tag || 'STRATEGIC EVENT';
+      if (txtEl) txtEl.textContent = text || '';
+      box.classList.add('show');
+      if (this._cardToastTimer) clearTimeout(this._cardToastTimer);
+      this._cardToastTimer = setTimeout(() => { box.classList.remove('show'); }, 3200);
     }
 
     handleSaveGame() {
@@ -1517,6 +1535,10 @@
           this.audio.play('ew');
         } else if (item.type === 'civ' || item.type === 'mad') {
           this.audio.play('news');
+        }
+        if (item.type === 'event') {
+          const ch = (this.currentCampaign && this.currentCampaign.chapter >= 1 && this.currentCampaign.chapter <= 6) ? this.currentCampaign.chapter : 4;
+          this.showTacticalCardBanner(`assets/eras/era_${ch}.jpg`, 'HISTORICAL EVENT • 史實突發事件', item.text);
         }
       }
       if (ev.length) {
@@ -1587,9 +1609,30 @@
       const btnEnd = byId('btnEndTurn');
       if (btnEnd) btnEnd.disabled = this.aiBusy || !!this.state.winner || this.state.activeSide !== 'blue';
       const btnTrump = byId('btnTrump');
+      const tc = this.currentCampaign.trumpCard || { nameZh: '戰略王牌', effect: 'cruise_strike', desc: '發動戰略支援（DEFCON -1）' };
+      const tcEff = tc.effect || 'cruise_strike';
+      const isWarn = tcEff === 'defcon_warn';
       if (btnTrump) {
         btnTrump.disabled = this.aiBusy || !!this.state.winner || this.state.trumpUsed;
-        btnTrump.textContent = `☢️ ${this.currentCampaign.trumpCard ? this.currentCampaign.trumpCard.nameZh : '戰略王牌'} (-1 DEFCON)`;
+        btnTrump.textContent = `☢️ ${tc.nameZh} (-1 DEFCON)`;
+      }
+      const panel = byId('trumpCardPanel');
+      if (panel) {
+        panel.disabled = this.aiBusy || !!this.state.winner || this.state.trumpUsed;
+        panel.classList.toggle('used', !!this.state.trumpUsed);
+        panel.classList.toggle('warn', isWarn);
+        const img = byId('trumpCardImg');
+        if (img) {
+          const validEff = ['cruise_strike', 'ew_pulse', 'will_heal', 'air_boost', 'defcon_warn'].includes(tcEff) ? tcEff : 'cruise_strike';
+          img.src = `assets/cards/card_${validEff}.jpg`;
+          img.alt = tc.nameZh;
+        }
+        const badge = byId('trumpCardBadge');
+        if (badge) badge.textContent = isWarn ? '⚠️ DEFCON 1 危險' : '-1 DEFCON';
+        const title = byId('trumpCardTitle');
+        if (title) title.textContent = tc.nameZh;
+        const desc = byId('trumpCardDesc');
+        if (desc) desc.textContent = tc.desc || '';
       }
     }
 
