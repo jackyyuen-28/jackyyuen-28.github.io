@@ -993,6 +993,8 @@ function initGame() {
     state.gameOver = false;
     state.xp = 0;
     state.pendingG2 = null;
+    state._stormDoneForCycle = null;
+    state.nextStorm = ENV_EVENTS[Math.floor(Math.random() * ENV_EVENTS.length)];
     state.stats = { quizCorrect: 0, quizTotal: 0, blocks: 0, mpfBursts: 0 };
 
     for (let i = 0; i < 4; i++) state.market.push(drawCardFromDeck());
@@ -1184,7 +1186,9 @@ function beginHumanTurnExecution() {
 }
 
 function triggerEnvironmentalCatastrophe() {
-    const ev = ENV_EVENTS[Math.floor(Math.random() * ENV_EVENTS.length)];
+    const ev = state.nextStorm || ENV_EVENTS[Math.floor(Math.random() * ENV_EVENTS.length)];
+    // Roll next forecasted storm for tactical planning
+    state.nextStorm = ENV_EVENTS[Math.floor(Math.random() * ENV_EVENTS.length)];
     document.getElementById('ev-img').src = ev.img;
     document.getElementById('ev-title').innerText = ev.title[currentLang];
     document.getElementById('ev-desc').innerText = ev.desc[currentLang];
@@ -1281,7 +1285,10 @@ function updateUI() {
     document.getElementById('turn-indicator').innerText = `${getPlayerName(state.turnIndex)}${t.turnSuffix}`;
     document.getElementById('turn-counter').innerText = `CYCLE #${state.cycleCount}`;
     document.getElementById('deck-counter').innerText = `DECK ${state.deck.length}`;
-    document.getElementById('event-countdown').innerText = currentLang === 'zh' ? `🌪️ 風暴倒數 ${cyclesToStorm}` : `🌪️ STORM IN ${cyclesToStorm}`;
+    const stormShort = state.nextStorm
+        ? (state.nextStorm.id === 'uv' ? (currentLang === 'zh' ? '☀️UV' : '☀️UV') : state.nextStorm.id === 'colchicine' ? (currentLang === 'zh' ? '☣️秋水仙素' : '☣️COLCH') : (currentLang === 'zh' ? '🔥活性氧' : '🔥ROS'))
+        : '🌪️';
+    document.getElementById('event-countdown').innerText = currentLang === 'zh' ? `${stormShort} 倒數 ${cyclesToStorm}` : `${stormShort} IN ${cyclesToStorm}`;
     document.getElementById('xp-counter').innerText = `XP ${state.xp}`;
 
     // 1. Players Arena
@@ -1430,10 +1437,12 @@ function updateUI() {
             if (nextCard) {
                 goalTextEl.innerText = currentLang === 'zh' ? `🎯 下一階：【${nextCard.name.zh}】` : `🎯 Next: [${nextCard.name.en}]`;
                 const parts = [];
-                if (nextCard.cost?.atp) parts.push(`⚡${nextCard.cost.atp}`);
+                const totalAtp = (nextCard.cost?.atp || 0) + (viewingP.aneuploid ? 1 : 0);
+                if (totalAtp) parts.push(`⚡${totalAtp}`);
                 if (nextCard.cost?.chromatid) parts.push(`🧬${nextCard.cost.chromatid}`);
                 if (nextCard.cost?.spindle) parts.push(`🕸️${nextCard.cost.spindle}`);
-                goalCostEl.innerText = (currentLang === 'zh' ? '需 ' : 'Cost ') + parts.join(' ');
+                const aneuHint = viewingP.aneuploid ? (currentLang === 'zh' ? ' (含2n+1修復)' : ' (+2n+1 fix)') : '';
+                goalCostEl.innerText = (currentLang === 'zh' ? '需 ' : 'Cost ') + parts.join(' ') + aneuHint;
             } else {
                 goalTextEl.innerText = currentLang === 'zh' ? '🏆 已達終點階段！' : '🏆 Final phase reached!';
                 goalCostEl.innerText = '';
@@ -1551,19 +1560,21 @@ function getCardPlayability(card, player) {
                 detail: zh ? `⏭️ 階段順序未到：必須先完成【${needName}】，才能打出【${card.name.zh}】！（若缺【${needName}】，可花 1 ATP 按「🧬 定向分化」直接合成）` : `⏭️ Play in order: complete [${path[nextIdx]}] before [${card.name.en}]! (Use 🧬 Synthesize for 1 ATP if needed.)`
             };
         }
-        if (card.cost) {
-            const missing = [];
-            if (card.cost.atp && player.resources.atp < card.cost.atp) missing.push(`⚡${card.cost.atp - player.resources.atp}`);
-            if (card.cost.chromatid && player.resources.chromatid < card.cost.chromatid) missing.push(`🧬${card.cost.chromatid - player.resources.chromatid}`);
-            if (card.cost.spindle && player.resources.spindle < card.cost.spindle) missing.push(`🕸️${card.cost.spindle - player.resources.spindle}`);
-            if (missing.length > 0) {
-                const missStr = missing.join(' ');
-                return {
-                    ok: false,
-                    shortTag: zh ? `缺 ${missStr}` : `Need ${missStr}`,
-                    detail: zh ? `🔋 資源池不足（缺少 ${missStr}）！提醒：手牌裡的資源卡要先點擊打出存入上方資源池，才能拿來支付【${card.name.zh}】。` : `🔋 Pool resources short (missing ${missStr})! Remember to play resource cards from hand into your pool first to pay for [${card.name.en}].`
-                };
-            }
+        const reqAtp = (card.cost?.atp || 0) + (player.aneuploid ? 1 : 0);
+        const missing = [];
+        if (reqAtp && player.resources.atp < reqAtp) missing.push(`⚡${reqAtp - player.resources.atp}`);
+        if (card.cost?.chromatid && player.resources.chromatid < card.cost.chromatid) missing.push(`🧬${card.cost.chromatid - player.resources.chromatid}`);
+        if (card.cost?.spindle && player.resources.spindle < card.cost.spindle) missing.push(`🕸️${card.cost.spindle - player.resources.spindle}`);
+        if (missing.length > 0) {
+            const missStr = missing.join(' ');
+            const aneuNote = player.aneuploid
+                ? (zh ? '（含 ⚠️2n+1 修復 +1 ATP，可先答對「細胞問答」免費消除！）' : ' (incl. ⚠️2n+1 repair +1 ATP — pass Bio-Quiz to cure for free!)')
+                : '';
+            return {
+                ok: false,
+                shortTag: zh ? `缺 ${missStr}` : `Need ${missStr}`,
+                detail: zh ? `🔋 資源池不足（缺少 ${missStr}）${aneuNote}！提醒：手牌裡的資源卡要先點擊打出存入上方資源池，才能拿來支付【${card.name.zh}】。` : `🔋 Pool resources short (missing ${missStr})${aneuNote}! Remember to play resource cards from hand into your pool first to pay for [${card.name.en}].`
+            };
         }
         return { ok: true, shortTag: '', detail: '' };
     }
@@ -1603,10 +1614,12 @@ function executeCardPlay(handIndex) {
         player.hand.splice(handIndex, 1); state.discard.push(card);
         document.getElementById('modal-track-decision').classList.remove('hidden');
     } else if (card.type === 'phase') {
-        if (card.cost) {
-            if (card.cost.atp) player.resources.atp -= card.cost.atp;
-            if (card.cost.chromatid) player.resources.chromatid -= card.cost.chromatid;
-            if (card.cost.spindle) player.resources.spindle -= card.cost.spindle;
+        const totalAtp = (card.cost?.atp || 0) + (player.aneuploid ? 1 : 0);
+        if (totalAtp) player.resources.atp -= totalAtp;
+        if (card.cost?.chromatid) player.resources.chromatid -= card.cost.chromatid;
+        if (card.cost?.spindle) player.resources.spindle -= card.cost.spindle;
+        if (player.aneuploid) {
+            logMessage(currentLang === 'zh' ? '🛠️ 消耗額外 1 ATP 修復 2n+1 非整倍體異常！' : '🛠️ Paid +1 ATP to repair 2n+1 aneuploidy!', 'text-amber-300 font-bold');
         }
         const path = player.track === 'mitosis' ? PATH_MITOSIS : PATH_MEIOSIS;
         player.phaseIndex = path.indexOf(card.phase);
@@ -1988,9 +2001,15 @@ function submitQuizAnswer(origIdx, btnEl) {
         state.stats.quizCorrect++;
         p.resources.atp += 1;
         state.xp += 100;
+        let curedMsg = '';
+        if (p.aneuploid) {
+            p.aneuploid = false;
+            curedMsg = currentLang === 'zh' ? '<div class="font-black text-lime-300 mt-1">🛠️ p53 修復觸發：已免費消除 ⚠️2n+1 非整倍體異常！</div>' : '<div class="font-black text-lime-300 mt-1">🛠️ p53 Repair triggered: ⚠️2n+1 aneuploidy cured for free!</div>';
+            logMessage(currentLang === 'zh' ? '🛠️ <strong>p53 修復成功！</strong>答對細胞學問答，免費消除 2n+1 異常！' : '🛠️ <strong>p53 Repair!</strong> Bio-Quiz cured 2n+1 aneuploidy for free!', 'text-lime-300 font-bold');
+        }
         btnEl.classList.add('border-emerald-400', 'bg-emerald-950/70');
         fb.className = 'p-3 rounded-lg border border-emerald-400/70 bg-emerald-950/45 text-emerald-200 text-xs leading-relaxed mb-3';
-        fb.innerHTML = `<div class="font-black mb-1">${t.quizCorrect}</div><div>${activeQuiz.exp[currentLang]}</div>`;
+        fb.innerHTML = `<div class="font-black mb-1">${t.quizCorrect}</div>${curedMsg}<div>${activeQuiz.exp[currentLang]}</div>`;
         playSound('quiz_ok');
         chargeMPF(p);
     } else {
