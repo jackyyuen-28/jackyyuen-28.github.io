@@ -364,10 +364,11 @@
 
       <!-- EXPANDED FULL-WIDTH FIFO HAND QUEUE TRAY -->
       <div class="w-full bg-[#FAF9F6] border border-[rgba(24,24,27,0.1)] rounded-2xl px-4 py-2.5 shrink-0 shadow-[0_2px_12px_rgba(24,24,27,0.04)]">
-        <div class="flex justify-between items-center mb-1.5">
-          <div class="flex items-center gap-2">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-1.5">
+          <div class="flex items-center gap-2.5">
             <span class="inline-block w-2 h-2 rounded-full bg-[#7A6342]"></span>
             <span class="text-[11px] text-[#5C492E] font-bold tracking-wide" data-i18n="queueFront">最前端（優先合成） →</span>
+            <button id="btn-helicase-shift" onclick="useHelicaseShift()" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-white hover:bg-[#EFECE5] border border-[#7A6342]/35 text-[10px] font-semibold text-[#5C492E] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"></button>
           </div>
           <span class="text-[11px] text-[#858076] font-medium hidden md:inline" data-i18n="queueHint">嚴格先進先出隊列：後方分子處於待機狀態，需依序合成推進</span>
           <span class="text-[11px] text-[#858076] font-semibold tracking-wide" data-i18n="queueBack">← 隊列尾端</span>
@@ -417,8 +418,8 @@
           </ul>
         </div>
         <div class="bg-white border border-[rgba(24,24,27,0.08)] rounded-2xl p-4">
-          <h3 class="font-bold text-[#18181B] mb-1" data-i18n="manRule3Title">經費收割矩陣</h3>
-          <p data-i18n="manRule3Body">僅計算完整配對的鹼基對數（單鏈不計分）：2對=1分 · 3對=2分 · 4對=3分 · 5對=4分 · 6對滿管=6分（含+2獎勵）。</p>
+          <h3 class="font-bold text-[#18181B] mb-1" data-i18n="manRule3Title">經費收割矩陣與 GC 熱穩定機制</h3>
+          <p data-i18n="manRule3Body">僅計算完整配對的鹼基對數（單鏈不計分）：2對=1分 · 3對=2分 · 4對=3分 · 5對=4分 · 6對滿管=6分（含+2獎勵）。若收割時 GC（C≡G）配對比例 ≥ 50%，額外獲得 +1 熱穩定加成；若 GC 配對達 3 對以上，則觸發「GC 護盾」抵擋 CRISPR 一半破壞！</p>
         </div>
       </div>
     </div>
@@ -471,8 +472,8 @@
         manRule2C: '胞嘧啶 (C) ↔ 鳥嘌呤 (G)：3 條氫鍵 (≡)',
         manRule2W: '萬能鹼基 (W)：可與任何分子互補配對',
         manRule2M: 'CRISPR 突變劑 (M)：可定向剪切並清空對手任意一支非空試管',
-        manRule3Title: '經費收割矩陣',
-        manRule3Body: '僅計算完整配對的鹼基對數（單鏈不計分）：2對=1分 · 3對=2分 · 4對=3分 · 5對=4分 · 6對滿管=6分（含+2獎勵）。',
+        manRule3Title: '經費收割矩陣與 GC 熱穩定機制',
+        manRule3Body: '僅計算完整配對的鹼基對數（單鏈不計分）：2對=1分 · 3對=2分 · 4對=3分 · 5對=4分 · 6對滿管=6分（含+2獎勵）。GC（C≡G）配對比例 ≥ 50% 時額外 +1 熱穩定加成；達 3 對以上啟動「GC 護盾」，受 CRISPR 攻擊僅損失一半！每局另含 2 次「解旋酶滑動」可將隊列最前端卡牌移至尾端。',
         opponentsTitle: '對手定序儀',
         benchBadge: '雙試管合成工作檯',
         lblGrants: '累計經費',
@@ -527,6 +528,11 @@
         statusDraw: (name) => `${name} 正在補充 2 張試劑至隊列尾端...`,
         statusAiThink: (name) => `${name} 正在進行自動化鹼基配對運算...`,
         statusAiCleave: (ai, target) => `${ai} 部署 CRISPR 突變劑，清空了 ${target} 的試管序列！`,
+        statusAiCleaveShield: (ai, target) => `${ai} 的 CRISPR 擊中 ${target}，但被 GC 護盾（≥3 對 C≡G）擋下並保留底段！`,
+        statusPlayerCleaveShield: (target) => `你的 CRISPR 擊中 ${target}，對方因 GC 護盾（≥3 對 C≡G）僅失去上段！`,
+        statusHelicaseUsed: (left) => `已啟動解旋酶滑動：將最前端鹼基移至隊列尾端（剩餘 ${left} 次）。`,
+        btnHelicase: (left) => `解旋酶滑動 (${left})`,
+        gcShieldBadge: 'GC 護盾',
         statusAiHarvest: (ai) => `${ai} 收割試管經費以騰出合成空間。`,
         statusAiMarket: (ai) => `${ai} 正在篩選試劑市場資源...`,
         statusMutagenDiscard: '場上無任何對手試管可剪切，突變劑已安全棄置。',
@@ -594,8 +600,8 @@
         manRule2C: 'Cytosine (C) ↔ Guanine (G): 3 H-bonds (≡)',
         manRule2W: 'Wildcard (W): pairs with any base.',
         manRule2M: 'CRISPR Mutagen (M): cleaves and clears any rival non-empty tube.',
-        manRule3Title: 'Grant Yield Matrix',
-        manRule3Body: 'Only completed base pairs score on harvest (unpaired templates score 0): 2=1pt · 3=2pts · 4=3pts · 5=4pts · 6=6pts (+2 bonus).',
+        manRule3Title: 'Grant Yield, GC Stability & Helicase Shift',
+        manRule3Body: 'Only completed pairs score on harvest (unpaired templates score 0): 2=1pt · 3=2pts · 4=3pts · 5=4pts · 6=6pts (+2 bonus). Tubes with ≥50% C≡G pairs earn +1 thermal bonus; ≥3 C≡G pairs activate a GC Shield that halves CRISPR cleavage! You also get 2 Helicase Shifts per game to rotate your front card to the back of the queue.',
         opponentsTitle: 'Opponents',
         benchBadge: 'Synthesis Workbench',
         lblGrants: 'Total Grants',
@@ -650,6 +656,11 @@
         statusDraw: (name) => `${name} drawing 2 reagents to the back of queue...`,
         statusAiThink: (name) => `${name} running automated base-pairing sequence...`,
         statusAiCleave: (ai, target) => `${ai} deployed CRISPR Mutagen and cleaved ${target}'s tube!`,
+        statusAiCleaveShield: (ai, target) => `${ai} hit ${target}'s tube, but the GC Shield (≥3 C≡G pairs) saved the lower duplex!`,
+        statusPlayerCleaveShield: (target) => `Your CRISPR struck ${target}, but their GC Shield (≥3 C≡G pairs) preserved the lower half!`,
+        statusHelicaseUsed: (left) => `Helicase Shift used: rotated front base to the back of your queue (${left} left).`,
+        btnHelicase: (left) => `Helicase Shift (${left})`,
+        gcShieldBadge: 'GC Shield',
         statusAiHarvest: (ai) => `${ai} harvested a tube to clear space for mandatory synthesis.`,
         statusAiMarket: (ai) => `${ai} filtering Reagent Pool resources...`,
         statusMutagenDiscard: 'No non-empty opponent tubes exist—Mutagen discarded safely.',
@@ -990,7 +1001,8 @@
           name: i === 0 ? t().youName : t().aiNames[i - 1],
           hand: deck.splice(0, 5),
           tubes: [{ left: [], right: [] }, { left: [], right: [] }],
-          bank: 0
+          bank: 0,
+          shiftsLeft: 2
         });
       }
 
@@ -1030,6 +1042,55 @@
       return YIELDS[len] || 0;
     }
 
+    function countGcPairs(tube) {
+      let gc = 0;
+      for (let j = 0; j < tube.right.length; j++) {
+        const l = tube.left[j], r = tube.right[j];
+        if (!l || !r) continue;
+        if (l.id === 'W' || r.id === 'W') continue;
+        if (l.id === 'C' || l.id === 'G' || r.id === 'C' || r.id === 'G') gc++;
+      }
+      return gc;
+    }
+
+    function getGcBonus(tube) {
+      const pairs = tube.right.length;
+      if (pairs < 2) return 0;
+      return countGcPairs(tube) * 2 >= pairs ? 1 : 0;
+    }
+
+    function getTotalYield(tube) {
+      return getYield(tube.right.length) + getGcBonus(tube);
+    }
+
+    function hasGcShield(tube) {
+      return countGcPairs(tube) >= 3;
+    }
+
+    function applyMutagenCleave(targetTube) {
+      if (hasGcShield(targetTube)) {
+        const keep = Math.floor(targetTube.right.length / 2);
+        targetTube.left = targetTube.left.slice(0, keep);
+        targetTube.right = targetTube.right.slice(0, keep);
+        return 'SHIELDED';
+      }
+      targetTube.left = [];
+      targetTube.right = [];
+      return 'FULL';
+    }
+
+    function useHelicaseShift() {
+      const bh = gs.bh;
+      const human = bh.players[0];
+      if (!human || bh.turnIdx !== 0 || bh.mutagenTargeting) return;
+      if (bh.phase !== 'PLAY1' && bh.phase !== 'PLAY2') return;
+      if (human.shiftsLeft <= 0 || human.hand.length < 2) return;
+      human.hand.push(human.hand.shift());
+      human.shiftsLeft--;
+      setStatus('statusHelicaseUsed', human.shiftsLeft);
+      renderBohnanza();
+    }
+
     function hasAnyMutagenTargets(actorIdx) {
       return gs.bh.players.some(p =>
         p.id !== actorIdx && p.tubes.some(tb => tb.left.length > 0 || tb.right.length > 0)
@@ -1039,7 +1100,7 @@
     function harvestStrand(pIdx, tIdx) {
       const p = gs.bh.players[pIdx];
       if (p.tubes[tIdx].left.length > 0) {
-        p.bank += getYield(p.tubes[tIdx].right.length);
+        p.bank += getTotalYield(p.tubes[tIdx]);
         p.tubes[tIdx] = { left: [], right: [] };
         renderBohnanza();
       }
@@ -1249,11 +1310,11 @@
         const move = chooseAiMove(activeP, card, bh.phase);
 
         if (move.type === 'MUTAGEN') {
-          move.target.p.tubes[move.target.tIdx] = { left: [], right: [] };
+          const outcome = applyMutagenCleave(move.target.p.tubes[move.target.tIdx]);
           activeP.hand.shift();
-          setStatus('statusAiCleave', activeP.name, move.target.p.name);
+          setStatus(outcome === 'SHIELDED' ? 'statusAiCleaveShield' : 'statusAiCleave', activeP.name, move.target.p.name);
           renderBohnanza();
-          await delay(850);
+          await delay(900);
           if (gameId !== gs.bh.gameId) return;
           advancePlayPhase();
         } else if (move.type === 'DISCARD_M') {
@@ -1334,11 +1395,13 @@
     }
     function resolveMutagen(targetPIdx, targetSIdx) {
       if (!gs.bh.mutagenTargeting) return;
-      const targetTube = gs.bh.players[targetPIdx].tubes[targetSIdx];
+      const targetP = gs.bh.players[targetPIdx];
+      const targetTube = targetP.tubes[targetSIdx];
       if (targetTube.left.length === 0 && targetTube.right.length === 0) return;
-      gs.bh.players[targetPIdx].tubes[targetSIdx] = { left: [], right: [] };
+      const outcome = applyMutagenCleave(targetTube);
       gs.bh.players[0].hand.shift();
       cancelMutagen();
+      if (outcome === 'SHIELDED') setStatus('statusPlayerCleaveShield', targetP.name);
       advancePlayPhase();
     }
 
@@ -1403,7 +1466,11 @@
       // Render Primary Twin Tubes
       for (let i = 0; i < 2; i++) {
         const tb = human.tubes[i];
-        document.getElementById(`bh-p-s${i}-val`).innerText = getYield(tb.right.length);
+        const baseVal = getYield(tb.right.length);
+        const gcBonus = getGcBonus(tb);
+        const shield = hasGcShield(tb);
+        const totalVal = baseVal + gcBonus;
+        document.getElementById(`bh-p-s${i}-val`).innerHTML = `${totalVal}${gcBonus ? ` <span class="text-[10px] text-[#0369A1]">(+1GC)</span>` : ''}${shield ? ` <span class="text-[9px] px-1.5 py-0.5 rounded bg-[#F0F9FF] border border-[#BAE6FD] text-[#0369A1] font-sans font-semibold ml-1">${dict.gcShieldBadge}</span>` : ''}`;
 
         let cardsHtml = '';
         for (let j = 0; j < 6; j++) {
@@ -1427,10 +1494,10 @@
         const btnHarv = document.getElementById(`btn-harvest-s${i}`);
         btnHarv.disabled = !active || tb.left.length === 0;
         btnHarv.style.opacity = (!active || tb.left.length === 0) ? '0.45' : '1';
-        const yNow = getYield(tb.right.length);
+        const yNow = totalVal;
         if (tb.right.length >= 6) {
           btnHarv.className = 'flex-1 py-1.5 bg-[#15803D] hover:bg-[#166534] text-white border border-[#15803D] rounded-xl text-xs font-bold transition-colors cursor-pointer';
-          btnHarv.textContent = `${dict.btnHarvest} (+6!)`;
+          btnHarv.textContent = `${dict.btnHarvest} (+${yNow}!)`;
         } else if (tb.left.length > 0 && yNow === 0) {
           btnHarv.className = 'flex-1 py-1.5 bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A] rounded-xl text-xs font-semibold transition-colors cursor-pointer';
           btnHarv.textContent = `${dict.btnHarvest} (0)`;
@@ -1446,6 +1513,13 @@
           btnExt.classList.add('hidden');
           btnPair.classList.add('hidden');
         }
+      }
+
+      const shiftBtn = document.getElementById('btn-helicase-shift');
+      if (shiftBtn) {
+        const canShift = active && (bh.phase === 'PLAY1' || bh.phase === 'PLAY2') && !bh.mutagenTargeting && human.hand.length >= 2 && human.shiftsLeft > 0;
+        shiftBtn.disabled = !canShift;
+        shiftBtn.textContent = dict.btnHelicase(human.shiftsLeft || 0);
       }
 
       // Render Expanded Illustrated Hand Queue
@@ -1531,7 +1605,8 @@
     function renderMiniTube(ai, tIdx, pIdx) {
       const dict = t();
       const tube = ai.tubes[tIdx];
-      const val = getYield(tube.right.length);
+      const val = getTotalYield(tube);
+      const shield = hasGcShield(tube);
       const canMutate = gs.bh.mutagenTargeting && (tube.left.length > 0 || tube.right.length > 0);
 
       let pairsHtml = '';
@@ -1551,7 +1626,7 @@
       return `
         <div class="bg-[#FAF9F6] rounded-lg border ${canMutate ? 'cursor-pointer border-[#6D28D9] bg-[#F5F3FF] ring-2 ring-[#6D28D9]/30' : 'border-[rgba(24,24,27,0.08)]'} p-1.5 flex flex-col items-center relative min-h-[72px] transition-all" ${canMutate ? `onclick="resolveMutagen(${pIdx}, ${tIdx})"` : ''}>
           <div class="w-full flex justify-between items-center text-[8px] font-mono-ed font-semibold mb-1 pb-0.5 border-b border-[rgba(24,24,27,0.06)]">
-            <span class="text-[#57534E]">T${tIdx + 1}</span>
+            <span class="text-[#57534E]">T${tIdx + 1}${shield ? ' · GC' : ''}</span>
             <span class="text-[#15803D]">${val}</span>
           </div>
           <div class="w-full flex-1 flex flex-col items-center justify-start">
@@ -1563,7 +1638,7 @@
 
     function handleGameOver() {
       gs.bh.players.forEach(p => {
-        p.bank += getYield(p.tubes[0].right.length) + getYield(p.tubes[1].right.length);
+        p.bank += getTotalYield(p.tubes[0]) + getTotalYield(p.tubes[1]);
         p.tubes = [{ left: [], right: [] }, { left: [], right: [] }];
       });
       renderBohnanza();
