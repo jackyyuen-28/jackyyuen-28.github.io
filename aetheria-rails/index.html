@@ -182,6 +182,9 @@ input[type=range].throttle::-webkit-slider-thumb {
 }
 .modal-content { padding: 16px 18px 20px; }
 
+.t-card.held { border-color:#fbbf24 !important; box-shadow:0 0 0 2px #fbbf24, 0 0 16px rgba(251,191,36,0.55) !important; transform:translateY(-4px); }
+.t-card-pin { position:absolute; top:6px; right:6px; background:#fbbf24; color:#18140d; font-size:9px; font-weight:900; padding:2px 6px; border-radius:999px; z-index:4; }
+.btn-hold-active { background:linear-gradient(180deg,#fbbf24,#d97706) !important; color:#18140d !important; font-weight:900 !important; }
 /* Single-cell 2x2 sprite viewport & Card Battle juice */
 .spr-crop { position:relative; width:138px; height:138px; overflow:hidden; display:flex; align-items:flex-start; justify-content:flex-start; filter:drop-shadow(0 10px 18px rgba(0,0,0,0.6)); }
 .spr-crop img { position:absolute; top:0; left:0; width:200% !important; height:200% !important; max-width:none !important; object-fit:contain; }
@@ -313,6 +316,7 @@ input[type=range].throttle::-webkit-slider-thumb {
       <div class="pill" title="版圖與哲學三軸羅盤">
         版圖 <span class="num" id="resPct">18%</span> · 光<span class="num" id="affEmp">0</span> 菌<span class="num" id="affSym">0</span> 志<span class="num" id="affSis">0</span>
       </div>
+      <button class="pill" id="btnContract" type="button" title="點擊查看目前限時貿易委託" style="border-color:rgba(251,191,36,0.55);color:#fde68a;">📦 委託載入中</button>
       <button class="pill" id="btnMusic" type="button">♪ 德布西：月光</button>
       <button class="pill" id="btnWorldMap" type="button">🧭 全圖</button>
     </div>
@@ -480,8 +484,9 @@ input[type=range].throttle::-webkit-slider-thumb {
               <div style="display:flex;justify-content:space-between;"><span>🔥 卡諾鍋爐 (過90%扣血鎖牌)</span><strong id="cbHeatNum" style="color:var(--amber);">30%</strong></div>
               <div class="hp-track"><div id="cbHeatFill" class="hp-fill enemy" style="width:30%;"></div></div>
             </div>
-            <div style="display:flex;align-items:center;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span class="pill">AP: <strong id="cbApNum" class="num">3/3</strong></span>
+              <button class="btn-dark" id="btnCbHold" type="button" title="開啟後點一張手牌將保留到下回合">📌 留牌模式</button>
               <button class="btn-gold" id="btnCbEndTurn" type="button">結束回合 ⟳</button>
             </div>
           </div>
@@ -569,6 +574,23 @@ input[type=range].throttle::-webkit-slider-thumb {
         <button class="btn-dark" id="btnEndSym" type="button">✦ 銀月共生</button>
         <button class="btn-dark" id="btnEndSis" type="button">✦ 西西弗啟程</button>
         <button class="btn-gold" id="btnEndBack" type="button">🚂 返回鐵道王國繼續遊玩</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Travel Encounter Modal -->
+  <div id="travelModal" class="modal-bg">
+    <div class="modal-card" style="max-width:560px;">
+      <div class="modal-head">
+        <div>
+          <div style="font-size:10px;color:var(--gold);font-weight:800;letter-spacing:0.12em;">🚂 鐵道旅途事件 · TRAVEL ENCOUNTER</div>
+          <h3 id="travelTitle" style="margin:2px 0 0;font-size:18px;color:var(--cream);">事件</h3>
+        </div>
+      </div>
+      <div class="modal-body">
+        <img id="travelBg" alt="event" style="width:100%;height:150px;object-fit:cover;border-radius:10px;border:1px solid rgba(231,194,120,0.35);margin-bottom:12px;">
+        <p id="travelDesc" style="margin:0 0 14px;font-size:13px;line-height:1.65;color:var(--cream);"></p>
+        <div id="travelChoices" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
     </div>
   </div>
@@ -785,7 +807,9 @@ const State = {
   nearestIdx: 0,
   keys: {},
   recruited: ['noa', 'heinrich'],
-  ruinsCleared: 0
+  ruinsCleared: 0,
+  unlockedCards: [], // Boss & carriage unlock bonus cards!
+  contract: null     // Timed trade contract { good, cityId, bonus, secsLeft }
 };
 
 // 180x180 World Grid & Tile-by-Tile Tracks
@@ -1449,10 +1473,11 @@ function checkWalkNear() {
         </div>`;
       COMMODITIES.forEach(c => {
         const buy = c.prod === st.biome ? Math.round(c.base * 0.65) : c.base;
-        const sell = Math.round(c.base * (c.demand === st.biome ? 2.0 : 1.15));
+        const isTargetContract = State.contract && State.contract.cityId === st.id && State.contract.good === c.id;
+        const sell = Math.round(c.base * (c.demand === st.biome ? 2.0 : 1.15) * (isTargetContract ? 2.0 : 1.0));
         const qty = State.cargo[c.id] || 0;
-        html += `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.08);">
-          <span>${c.name} (${qty}t)</span>
+        html += `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.08);${isTargetContract ? 'background:rgba(251,191,36,0.12);padding:4px 6px;border-radius:6px;' : ''}">
+          <span>${c.name} (${qty}t) ${isTargetContract ? '<strong style="color:#fde68a;">★限時2×</strong>' : ''}</span>
           <div style="display:flex;gap:4px;">
             <button class="btn-dark" data-cbuy="${c.id}" data-p="${buy}" type="button" style="padding:3px 7px;font-size:10px;">買2t (-${buy*2}G)</button>
             <button class="btn-gold" data-csell="${c.id}" data-p="${sell}" type="button" style="padding:3px 7px;font-size:10px;">全賣 (+${sell}/t)</button>
@@ -1478,8 +1503,15 @@ function checkWalkNear() {
       actEl.querySelectorAll('[data-csell]').forEach(b => b.onclick = () => {
         const id = b.getAttribute('data-csell'), p = Number(b.getAttribute('data-p'));
         const q = State.cargo[id] || 0; if (q <= 0) return;
-        State.gold += q * p; State.cargo[id] = 0; AudioSys.sfx('win'); updateHud(); checkWalkNear();
-        showToast(`💰 跑商獲利 +${q * p}G！`);
+        State.gold += q * p; State.cargo[id] = 0; AudioSys.sfx('win');
+        if (State.contract && State.contract.cityId === st.id && State.contract.good === id) {
+          State.gold += State.contract.bonus; State.mana += 12;
+          showToast(`🎯 完成限時貿易委託！雙倍收購 +${q * p}G 再加獎金 +${State.contract.bonus}G 與 +12 魔晶！`);
+          spawnTradeContract();
+        } else {
+          showToast(`💰 跑商獲利 +${q * p}G！`);
+        }
+        updateHud(); checkWalkNear();
       });
     } else if (near.id === 'yard') {
       nameEl.textContent = '⚒️ 機關車廠'; subEl.textContent = `鍋爐 Lv.${State.boilerLevel} · 已掛載 ${State.attachedCars.length} 節功能車廂`; spEl.textContent = near.desc;
@@ -1497,12 +1529,13 @@ function checkWalkNear() {
       document.getElementById('waCarPrism').onclick = () => {
         if (State.gold < 90 || State.iron < 8) { showToast('需 90G 與 8 精鐵！'); return; }
         State.gold -= 90; State.iron -= 8; State.attachedCars.push('car_prism');
-        AudioSys.sfx('prism'); updateHud(); checkWalkNear(); showToast('💎 光學稜鏡車廂已掛載上列車！');
+        if (!State.unlockedCards.includes('prism_ray_plus')) State.unlockedCards.push('prism_ray_plus');
+        AudioSys.sfx('prism'); updateHud(); checkWalkNear(); showToast('💎 光學稜鏡車廂已掛載！解鎖新牌【斯涅耳折光＋】！');
       };
       document.getElementById('waCarMortar').onclick = () => {
         if (State.gold < 110 || State.iron < 10) { showToast('需 110G 與 10 精鐵！'); return; }
         State.gold -= 110; State.iron -= 10; State.attachedCars.push('car_mortar');
-        AudioSys.sfx('win'); updateHud(); checkWalkNear(); showToast('💥 軌道迫擊砲車廂已掛載上列車！');
+        AudioSys.sfx('win'); updateHud(); checkWalkNear(); showToast('💥 軌道迫擊砲車廂已掛載！解鎖新牌【列車軌道砲】！');
       };
       document.getElementById('waBoiler').onclick = () => {
         if (State.gold < 80 || State.iron < 8) { showToast('需 80G 與 8 精鐵！'); return; }
@@ -1729,7 +1762,11 @@ const CB_CARDS = {
   mycelium_bloom: { id: 'mycelium_bloom', art: 'card_mycelium_bloom', cost: 1, name: '菌絲冷卻', desc: '回+20HP、鍋爐降溫 -32%', heal: 20, heat: -32 },
   rail_mortar: { id: 'rail_mortar', art: 'card_rail_mortar', cost: 2, name: '列車軌道砲', desc: '3連擊(各10傷)，破芝諾盾', dmg: 10, hits: 3, heat: 26 },
   zeno_flux: { id: 'zeno_flux', art: 'card_zeno_flux', cost: 2, name: '芝諾流光斬', desc: '4連擊(各8傷)，粉碎二分護甲', dmg: 8, hits: 4, heat: 20 },
-  carnot_overdrive: { id: 'carnot_overdrive', art: 'card_carnot_overdrive', cost: 0, name: '卡諾過載', desc: '+2AP、破靜滯，但鍋爐+34%', gainAp: 2, breakStasis: true, heat: 34 }
+  carnot_overdrive: { id: 'carnot_overdrive', art: 'card_carnot_overdrive', cost: 0, name: '卡諾過載', desc: '+2AP、破靜滯，但鍋爐+34%', gainAp: 2, breakStasis: true, heat: 34 },
+  prism_ray_plus: { id: 'prism_ray_plus', art: 'card_prism_ray', cost: 2, name: '斯涅耳折光＋', desc: '36傷；破幻象×1.6｜僅14熱', dmg: 36, hits: 1, prism: true, breaksCave: true, heat: 14 },
+  occam_plus: { id: 'occam_plus', art: 'card_occam_razor', cost: 1, name: '奧卡姆剃刀＋', desc: '26傷；斷再生破盾並抽1牌', dmg: 26, hits: 1, sever: true, draw: 1, heat: 8 },
+  kant_ward: { id: 'kant_ward', art: 'card_shield_bash', cost: 1, name: '康德律令盾', desc: '+26盾、12傷、鍋爐降溫 -10%', dmg: 12, hits: 1, shield: 26, breaksCave: true, heat: -10 },
+  zeno_plus: { id: 'zeno_plus', art: 'card_zeno_flux', cost: 2, name: '流光連斬＋', desc: '5連擊(各9傷)，粉碎二分護甲', dmg: 9, hits: 5, heat: 18 }
 };
 
 let CB = null;
@@ -1794,6 +1831,7 @@ function initCardBattle(st) {
     zenoArmor: st.law === 'zeno' || st.law === 'stasis',
     stasisNext: st.law === 'stasis',
     intent: rollNextIntent(st, 1),
+    holdMode: false, heldCard: null,
     hand: []
   };
   document.getElementById('cbBg').src = ASSETS[st.bg] || ASSETS.bg_emerald_meadow;
@@ -1808,7 +1846,12 @@ function initCardBattle(st) {
 function drawCbHand() {
   const pool = ['prism_ray', 'shield_bash', 'astral_cmd', 'occam_razor', 'mycelium_bloom', 'zeno_flux', 'carnot_overdrive'];
   if (State.attachedCars.includes('car_mortar')) pool.push('rail_mortar');
+  (State.unlockedCards || []).forEach(id => { if (CB_CARDS[id] && !pool.includes(id)) pool.push(id); });
   CB.hand = [];
+  if (CB.heldCard && CB_CARDS[CB.heldCard]) {
+    CB.hand.push(CB.heldCard);
+    CB.heldCard = null;
+  }
   while (CB.hand.length < 5) {
     const pick = pool[Math.floor(Math.random() * pool.length)];
     if (!CB.hand.includes(pick)) CB.hand.push(pick);
@@ -1836,16 +1879,23 @@ function renderCb() {
   };
   document.getElementById('cbLawDesc').textContent = lawMap[CB.st.law] || lawMap.cave;
 
+  const holdBtn = document.getElementById('btnCbHold');
+  if (holdBtn) {
+    holdBtn.classList.toggle('btn-hold-active', !!CB.holdMode);
+    holdBtn.textContent = CB.holdMode ? '📌 點牌保留中…' : (CB.heldCard ? '📌 已保留 1 張' : '📌 留牌模式');
+  }
   const handEl = document.getElementById('cbHand');
   handEl.innerHTML = '';
   CB.hand.forEach((cid, idx) => {
     const c = CB_CARDS[cid];
+    const isHeld = CB.heldCard === cid;
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 't-card';
-    btn.disabled = CB.lockedCard || CB.ap < c.cost;
+    btn.className = 't-card' + (isHeld ? ' held' : '');
+    btn.disabled = !CB.holdMode && (CB.lockedCard || CB.ap < c.cost);
     btn.innerHTML = `<img src="${ASSETS[c.art]}" alt="${c.name}"><div class="t-card-scrim"></div>
       <div class="t-card-cost">${c.cost}</div>
+      ${isHeld ? '<div class="t-card-pin">📌 保留</div>' : ''}
       <div class="t-card-body"><div style="font-size:12px;font-weight:900;color:#fff8e7;">${c.name}</div>
       <div style="font-size:10px;color:#d6dced;margin-top:2px;">${c.desc}</div></div>`;
     btn.onclick = () => playCbCard(idx);
@@ -1854,8 +1904,19 @@ function renderCb() {
 }
 
 function playCbCard(idx) {
-  const c = CB_CARDS[CB.hand[idx]];
-  if (!c || CB.ap < c.cost || CB.lockedCard) return;
+  const cid = CB.hand[idx];
+  const c = CB_CARDS[cid];
+  if (!c) return;
+  if (CB.holdMode) {
+    CB.heldCard = (CB.heldCard === cid) ? null : cid;
+    CB.holdMode = false;
+    AudioSys.sfx('track');
+    cbPopup('cbHeroStand', CB.heldCard ? `保留【${c.name}】` : '取消保留', '#fbbf24');
+    renderCb();
+    return;
+  }
+  if (CB.ap < c.cost || CB.lockedCard) return;
+  if (CB.heldCard === cid) CB.heldCard = null;
   CB.ap -= c.cost;
   CB.hand.splice(idx, 1);
   CB.heat = Math.max(0, Math.min(100, CB.heat + (c.heat || 0)));
@@ -1983,11 +2044,18 @@ function finishVictory(st) {
     recalcTerritory();
   }
   document.getElementById('battleModal').classList.remove('open');
+  // Boss defeat card unlocks!
+  let unlockedMsg = '';
+  const bossUnlock = { silvermoon_halt: 'occam_plus', ironforge_city: 'kant_ward', frosthold_gate: 'zeno_plus' }[st.id];
+  if (bossUnlock && !State.unlockedCards.includes(bossUnlock)) {
+    State.unlockedCards.push(bossUnlock);
+    unlockedMsg = `｜解鎖新牌【${CB_CARDS[bossUnlock].name}】`;
+  }
   updateHud();
   if (st.isFinalBoss) {
     openEnding(getTopAffinity());
   } else {
-    showToast(`🏆 勝利！奪下【${st.name}】，繳獲 +140G、+12精鐵、+20煤炭！`);
+    showToast(`🏆 勝利！奪下【${st.name}】，繳獲 +140G、+12精鐵、+20煤炭${unlockedMsg}！`);
   }
 }
 
@@ -2279,7 +2347,104 @@ function updateHud() {
   strip.innerHTML = order.map(k => `<img src="${ASSETS[k]}" alt="${k}">`).join('');
 }
 
-let lastNow = performance.now(), ecoTimer = 0, coalTimer = 0;
+// ============================================================================
+// #1 TRAVEL EVENTS & TIMED TRADE CONTRACTS
+// ============================================================================
+const TRAVEL_EVENTS = [
+  {
+    bg: 'bg_viaduct',
+    title: '⛰️ 隧道落石阻塞',
+    desc: '前方高架山隧突然滾下巨石！列車正在緊急減速，站長你要如何處置？',
+    choices: [
+      { label: '🔥 增壓衝開碎石 (-10 煤炭｜迅速通過 +20G)', fn: () => { State.coal = Math.max(0, State.coal - 10); State.gold += 20; return '💥 蒸汽轟鳴衝破碎石，搶下時刻表獎金 +20G！'; } },
+      { label: '⛏️ 派員加固支撐 (-6 精鐵｜經驗論 +1，+12 魔晶)', fn: () => { State.iron = Math.max(0, State.iron - 6); State.affinity.emp += 1; State.mana += 12; return '🔧 工程團隊精密測算並加固岩壁！經驗論 +1，+12 魔晶！'; } },
+      { label: '🛤️ 改道慢行繞過（列車耐久 +10%｜西西弗 +1）', fn: () => { State.trainHp = Math.min(100, State.trainHp + 10); State.affinity.sis += 1; return '😌 放慢速度欣賞峽谷風景，士氣回升耐久 +10%！'; } }
+    ]
+  },
+  {
+    bg: 'bg_frosthold_trench',
+    title: '❄️ 暴風雪求救商隊',
+    desc: '鐵道旁的雪坡上有支受困商隊正在揮舞暖燈求救！',
+    choices: [
+      { label: '🤝 分享煤炭救助 (-10 煤炭｜+60G、共生 +1)', fn: () => { State.coal = Math.max(0, State.coal - 10); State.gold += 60; State.affinity.sym += 1; return '🔥 商隊感激不盡，送上感謝金 +60G！共生 +1！'; } },
+      { label: '🧭 留下記號與星象指針（+15 魔晶、經驗論 +1）', fn: () => { State.mana += 15; State.affinity.emp += 1; return '✨ 對方贈予古代觀測水晶！+15 魔晶！'; } }
+    ]
+  },
+  {
+    bg: 'bg_silvermoon_woods',
+    title: '🏮 迷霧折射燈塔',
+    desc: '濃霧裡浮現一座發出翡翠色折射光的古老燈塔，似乎蘊含魔導能量。',
+    choices: [
+      { label: '💎 展開稜鏡採光（+20 魔晶、經驗論 +1）', fn: () => { State.mana += 20; State.affinity.emp += 1; return '💎 成功捕獲折射星光！+20 魔晶！'; } },
+      { label: '🔧 修繕燈塔透鏡 (-5 精鐵｜+70G、共生 +1)', fn: () => { State.iron = Math.max(0, State.iron - 5); State.gold += 70; State.affinity.sym += 1; return '🏮 燈塔重燃照亮整片森林！+70G！'; } }
+    ]
+  },
+  {
+    bg: 'bg_emerald_meadow',
+    title: '🎻 鐵道吟遊詩人',
+    desc: '一位揹著魯特琴的旅人請求搭一段便車，願意以樂曲和故事交換。',
+    choices: [
+      { label: '🎵 邀進茶室舉辦音樂會 (-15G｜耐久 +28%、西西弗 +1)', fn: () => { if (State.gold >= 15) State.gold -= 15; State.trainHp = Math.min(100, State.trainHp + 28); State.affinity.sis += 1; return '🎶 溫柔的旋律讓全車廂精神煥發！耐久 +28%！'; } },
+      { label: '🗺️ 交換沿線補給情報（+18 煤炭、+6 古木）', fn: () => { State.coal += 18; State.wood += 6; return '🔥 順利在詩人指引的廢站撿到 +18 煤炭與 +6 古木！'; } }
+    ]
+  },
+  {
+    bg: 'bg_ironforge_gorge',
+    title: '📦 軌道旁漂流貨箱',
+    desc: '路邊發現幾個遺落的黃銅密封貨箱，鎖扣已略微鬆動。',
+    choices: [
+      { label: '🔓 回收全部建材（+8 精鐵、+8 古木、+35G）', fn: () => { State.iron += 8; State.wood += 8; State.gold += 35; return '📦 整理完畢：+8 精鐵、+8 古木、+35G！'; } },
+      { label: '⚖️ 帶回作為貿易特產（+2 貨物）', fn: () => { State.cargo.steel = (State.cargo.steel || 0) + 2; return '⚖️ 已將精良鋼材裝入貨艙 (+2t)！'; } }
+    ]
+  }
+];
+
+function openTravelEvent() {
+  const ev = TRAVEL_EVENTS[Math.floor(Math.random() * TRAVEL_EVENTS.length)];
+  State.throttle = 0;
+  document.getElementById('throttleSlider').value = 0;
+  document.getElementById('travelBg').src = ASSETS[ev.bg] || ASSETS.bg_emerald_meadow;
+  document.getElementById('travelTitle').textContent = ev.title;
+  document.getElementById('travelDesc').textContent = ev.desc;
+  const chBox = document.getElementById('travelChoices');
+  chBox.innerHTML = '';
+  ev.choices.forEach(ch => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn-gold';
+    b.style.textAlign = 'left';
+    b.textContent = ch.label;
+    b.onclick = () => {
+      const msg = ch.fn();
+      document.getElementById('travelModal').classList.remove('open');
+      AudioSys.sfx('win');
+      updateHud();
+      showToast(msg);
+    };
+    chBox.appendChild(b);
+  });
+  AudioSys.sfx('whistle');
+  document.getElementById('travelModal').classList.add('open');
+}
+
+function spawnTradeContract() {
+  const owned = STATIONS.filter(s => s.faction === 'player');
+  const poolCities = owned.length >= 2 ? owned : STATIONS.slice(0, 4);
+  const target = poolCities[Math.floor(Math.random() * poolCities.length)];
+  const cObj = COMMODITIES[Math.floor(Math.random() * COMMODITIES.length)];
+  State.contract = { good: cObj.id, goodName: cObj.name, cityId: target.id, cityName: target.name, bonus: 65 + Math.floor(Math.random() * 35), secsLeft: 180 };
+  updateContractPill();
+}
+
+function updateContractPill() {
+  const el = document.getElementById('btnContract');
+  if (!el || !State.contract) return;
+  const m = Math.floor(State.contract.secsLeft / 60);
+  const s = String(Math.floor(State.contract.secsLeft % 60)).padStart(2, '0');
+  el.textContent = `📦 ${State.contract.goodName.slice(0, 4)}→${State.contract.cityName.slice(0, 4)} 2× (${m}:${s})`;
+}
+
+let lastNow = performance.now(), ecoTimer = 0, coalTimer = 0, travelTimer = 0, contractTimer = 0;
 function mainLoop(now) {
   requestAnimationFrame(mainLoop);
   const dt = Math.min(0.05, (now - lastNow) / 1000);
@@ -2328,6 +2493,20 @@ function mainLoop(now) {
   if (State.speed > 5) {
     coalTimer += dt * State.timeWarp * bm.coalMul / Math.max(1, State.boilerLevel * 0.75);
     if (coalTimer >= 2.6) { coalTimer = 0; State.coal = Math.max(0, State.coal - 1); updateHud(); }
+    if (!Walk.active && !document.querySelector('.modal-bg.open')) {
+      travelTimer += dt * State.timeWarp;
+      if (travelTimer >= 26) { travelTimer = 0; openTravelEvent(); }
+    }
+  }
+  if (!State.contract) spawnTradeContract();
+  else {
+    contractTimer += dt;
+    if (contractTimer >= 1.0) {
+      contractTimer = 0;
+      State.contract.secsLeft = Math.max(0, State.contract.secsLeft - 1);
+      if (State.contract.secsLeft <= 0) spawnTradeContract();
+      else updateContractPill();
+    }
   }
 
   document.getElementById('speedNum').textContent = Math.round(State.speed);
@@ -2447,6 +2626,16 @@ document.getElementById('btnSwitchCard').onclick = () => switchBattleView('card'
 document.getElementById('btnSwitchChess').onclick = () => switchBattleView('chess');
 document.getElementById('btnBattleClose').onclick = () => document.getElementById('battleModal').classList.remove('open');
 document.getElementById('btnCbEndTurn').onclick = endCbTurn;
+document.getElementById('btnCbHold').onclick = () => {
+  if (!CB) return;
+  CB.holdMode = !CB.holdMode;
+  renderCb();
+};
+document.getElementById('btnContract').onclick = () => {
+  if (!State.contract) spawnTradeContract();
+  const c = State.contract;
+  showToast(`📦 限時委託：將【${c.goodName}】運往【${c.cityName}】出售可享 2× 收購價＋${c.bonus}G 獎金！`);
+};
 document.getElementById('btnChessReset').onclick = () => initClassicChess(CHESS.st);
 document.getElementById('btnChessHint').onclick = () => {
   for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
