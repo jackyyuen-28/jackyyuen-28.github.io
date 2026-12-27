@@ -95,6 +95,11 @@
 
         <div id="setup-org-preview" class="p-3 rounded-xl border-2 border-slate-900 bg-slate-50"></div>
 
+        <div class="grid grid-cols-2 gap-2">
+          <button id="mode-btn-ladder" type="button" onclick="setGameMode('ladder')" class="manga-btn py-2 px-3 rounded-xl bg-amber-300 text-slate-900 font-black text-xs sm:text-sm" data-i18n="modeLadder">🏆 4 關錦標賽模式</button>
+          <button id="mode-btn-quick" type="button" onclick="setGameMode('quick')" class="manga-btn py-2 px-3 rounded-xl bg-white text-slate-700 font-black text-xs sm:text-sm" data-i18n="modeQuick">⚡ 單場快速對戰</button>
+        </div>
+
         <button id="btn-start" type="button" onclick="startGame()" disabled class="manga-btn w-full py-3.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-slate-900 font-black text-base tracking-wide" data-i18n="startBattleBtn">
           ⚡ 進入漫畫對決場 (INITIALIZE)
         </button>
@@ -106,8 +111,9 @@
   <main id="screen-battle" class="hidden flex-1 w-full max-w-[1440px] mx-auto px-2.5 sm:px-5 py-3 flex flex-col gap-3">
     <!-- Battle Status Strip -->
     <div class="manga-panel-sm px-3 py-2 flex flex-wrap items-center justify-between gap-2 bg-white">
-      <div class="flex items-center gap-1.5">
+      <div class="flex items-center gap-1.5 flex-wrap">
         <div id="ui-turn" class="px-3 py-1 rounded-lg border-2 border-slate-900 bg-cyan-300 text-slate-900 text-xs font-black">PLAYER TURN</div>
+        <div id="ui-stage" class="hidden px-2.5 py-1 rounded-lg border-2 border-slate-900 bg-violet-200 text-violet-950 text-[11px] font-black">STAGE 1/4</div>
         <div id="ui-round" class="px-2.5 py-1 rounded-lg border-2 border-slate-900 bg-slate-900 text-amber-300 text-[11px] font-mono-lab font-black">R1</div>
       </div>
       <div id="ui-log" class="flex-1 mx-2 px-3 py-1 rounded-lg border-2 border-slate-900 text-[11px] font-mono-lab font-bold truncate text-center bg-emerald-100 text-slate-900">...</div>
@@ -292,6 +298,7 @@
       <h1 id="end-title" class="font-manga-display text-4xl mb-2 text-amber-300">VICTORY</h1>
       <p id="end-desc" class="text-sm text-slate-300 mb-6"></p>
       <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button id="btn-next-stage" type="button" onclick="nextLadderStage()" class="hidden manga-btn px-6 py-2.5 rounded-xl bg-emerald-400 text-slate-900 font-black text-sm" data-i18n="nextStageBtn">挑戰下一關 →</button>
         <button type="button" onclick="location.reload()" class="manga-btn px-6 py-2.5 rounded-xl bg-amber-300 text-slate-900 font-black text-sm" data-i18n="restartBtn">重新部署 RESTART</button>
         <a href="https://jackyyuen-28.github.io/" class="manga-btn px-6 py-2.5 rounded-xl bg-white text-slate-900 font-black text-sm" data-i18n="backPortalBtn">返回作品館</a>
       </div>

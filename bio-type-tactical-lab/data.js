@@ -80,7 +80,19 @@ window.I18N = {
     backPortalBtn: '返回作品館',
     manualTitle: 'BIO-TYPE: TACTICAL LAB 官方雙語戰術說明書',
     manualTabs: ['戰鬥機制與評分', '17 種模式生物 (68招)', '16 位 MBTI 科研官', '152 張質粒卡牌全書'],
-    battleInitLog: '實驗室對決啟動！點擊手牌裝配重組質粒或施放生物技能！'
+    battleInitLog: '實驗室對決啟動！點擊手牌裝配重組質粒或施放生物技能！',
+    modeLadder: '🏆 4 關錦標賽模式',
+    modeQuick: '⚡ 單場快速對戰',
+    nextStageBtn: '挑戰下一關 →',
+    championTitle: '總冠軍！LAB CHAMPION',
+    championDesc: '連破 4 位國際實驗室強敵，徹底稱霸 BIO-TYPE 戰術競技場！',
+    passiveLbl: '專屬微被動',
+    ejectBtn: '↺ 拆解',
+    compatOk: '✅ 相容',
+    compatWarn: '⚠️ 跨界',
+    comboReady: '✨ 成套組合！',
+    tagInBreak: '🔥 換角突破！+1 ATP & 下擊×1.2！',
+    switchLimitLbl: '本回合已切換'
   },
   en: {
     backArchive: 'Archive',
@@ -161,7 +173,19 @@ window.I18N = {
     backPortalBtn: 'Back to Archive',
     manualTitle: 'BIO-TYPE: TACTICAL LAB — Official Bilingual Manual',
     manualTabs: ['Rules & Grading', '17 Organisms (68 Moves)', '16 MBTI Commanders', '152-Card Plasmid Deck'],
-    battleInitLog: 'Arena initialized! Equip plasmid parts or trigger organism skills!'
+    battleInitLog: 'Arena initialized! Equip plasmid parts or trigger organism skills!',
+    modeLadder: '🏆 4-Stage Lab Ladder',
+    modeQuick: '⚡ Quick Match',
+    nextStageBtn: 'Next Stage →',
+    championTitle: 'LAB CHAMPION!',
+    championDesc: 'Defeated all 4 international lab rivals to conquer the Bio-Type arena!',
+    passiveLbl: 'Micro-Passive',
+    ejectBtn: '↺ Eject',
+    compatOk: '✅ Match',
+    compatWarn: '⚠️ Mismatch',
+    comboReady: '✨ Combo Ready!',
+    tagInBreak: '🔥 TAG-IN BREAK! +1 ATP & ×1.2 Next Hit!',
+    switchLimitLbl: 'Switched this turn'
   }
 };
 
@@ -228,13 +252,15 @@ window.MBTI_SKILLS = {
   SJ_RES: {
     id: 'SJ_RES',
     zh: '資源調配', en: 'Resource Allocation',
-    descZh: '立即調撥後勤，獲得 +3 ATP 與 +3 MAT（上限 10）。',
-    descEn: 'Immediately gain +3 ATP and +3 MAT (capped at 10).',
+    descZh: '立即調撥後勤：獲得 +2 ATP、+2 MAT 與 18 點護盾。',
+    descEn: 'Gain +2 ATP, +2 MAT, and 18 Shield (capped at 45).',
     sfx: 'チャージ!! SUPPLY!',
     effect: (p, _e, ctx) => {
-      p.res.atp = Math.min(10, p.res.atp + 3);
-      p.res.mat = Math.min(10, p.res.mat + 3);
-      ctx.log(ctx.lang === 'zh' ? `${p.label} 發動「資源調配」，ATP+3、MAT+3！` : `${p.label} used Resource Allocation (+3 ATP, +3 MAT)!`);
+      p.res.atp = Math.min(10, p.res.atp + 2);
+      p.res.mat = Math.min(10, p.res.mat + 2);
+      const o = p.roster[p.activeIdx];
+      if (o) o.status.shield = Math.min(45, (o.status.shield || 0) + 18);
+      ctx.log(ctx.lang === 'zh' ? `${p.label} 發動「資源調配」，ATP+2、MAT+2、護盾+18！` : `${p.label} used Resource Allocation (+2 ATP/MAT, +18 Shield)!`);
     }
   },
   SP_BURST: {
@@ -262,12 +288,14 @@ window.MBTI_SKILLS = {
   NF_HEAL: {
     id: 'NF_HEAL',
     zh: '生命願景', en: 'Vision of Life',
-    descZh: '注入生命能量，立即回復己方當前生物 +40 HP。',
-    descEn: 'Immediately restore +40 HP to your active organism (up to MaxHP).',
+    descZh: '注入生命能量：回復己方當前生物 +32 HP，並清除流血狀態。',
+    descEn: 'Restore +32 HP to active organism and purge Bleed.',
     sfx: 'ヒール!! HEAL!',
     effect: (p, _e, ctx) => {
-      ctx.healOrg(p, 40);
-      ctx.log(ctx.lang === 'zh' ? `${p.label} 發動「生命願景」，回復 +40 HP！` : `${p.label} used Vision of Life (+40 HP)!`);
+      ctx.healOrg(p, 32);
+      const o = p.roster[p.activeIdx];
+      if (o) o.status.bleed = 0;
+      ctx.log(ctx.lang === 'zh' ? `${p.label} 發動「生命願景」，回復 +32 HP 並淨化流血！` : `${p.label} used Vision of Life (+32 HP & purge Bleed)!`);
     }
   },
   NF_BUFF: {
@@ -331,6 +359,8 @@ window.MBTI_ROSTER = [
     careersEn: 'CRISPR Gene Therapy Architect · Bioinformatics Scientist · SynBio Systems Engineer',
     quoteZh: '「想靠運氣贏過我的邏輯迴路？抱歉，連你的突變我都在五步前算好了。」',
     quoteEn: '“Trying to beat my logic circuit with luck? Sorry—I calculated even your mutations five turns ago.”',
+    passiveZh: '質粒完成時額外永久 ATK +1',
+    passiveEn: 'Plasmid completion grants +1 extra ATK',
     skill: 'NT_DRAW'
   },
   {
@@ -346,6 +376,8 @@ window.MBTI_ROSTER = [
     careersEn: 'Computational Structural Biologist · AI Protein Designer · Systems Modeling Analyst',
     quoteZh: '「等一下……只要把這個胺基酸突變成丙胺酸，整條反應通路就全通了！」',
     quoteEn: '“Hold on... mutate this single residue to alanine, and the whole pathway unlocks!”',
+    passiveZh: '發動抽牌技時額外 +1 MAT（每回合限 1 次）',
+    passiveEn: 'Drawing via skills grants +1 MAT (1/turn)',
     skill: 'NT_DMG'
   },
   {
@@ -361,6 +393,8 @@ window.MBTI_ROSTER = [
     careersEn: 'Biotech Startup CSO · iGEM Team Director · Bioprocess R&D Lead',
     quoteZh: '「資源不會自己增殖！把每一滴 ATP 投入回報率最高的表達匣裡！」',
     quoteEn: '“Resources don’t scale themselves! Pour every drop of ATP into peak-yield cassettes!”',
+    passiveZh: '攻擊 HP <50% 敵方時額外 +4 傷害',
+    passiveEn: '+4 bonus DMG vs enemies below 50% HP',
     skill: 'SJ_RES'
   },
   {
@@ -376,6 +410,8 @@ window.MBTI_ROSTER = [
     careersEn: 'SynBio Founder · Biosensor R&D Consultant · Creative Genome Engineer',
     quoteZh: '「教科書說這兩個啟動子不能串在一起？那我就偏要裝起來炸給你看！」',
     quoteEn: '“Textbooks say these promoters can’t stack? Watch me wire them up and blow the roof!”',
+    passiveZh: '施放即時卡 [R]/[E] 時造成 4 點真傷',
+    passiveEn: 'Playing [R]/[E] cards deals 4 True DMG',
     skill: 'SP_BURST'
   },
   {
@@ -391,6 +427,8 @@ window.MBTI_ROSTER = [
     careersEn: 'Bioethics Policy Advisor · Regenerative Medicine Researcher · Genetic Counselor',
     quoteZh: '「基因改寫的力量不是用來毀滅的——請感受細胞重新跳動的生命韻律吧。」',
     quoteEn: '“Gene editing is not a weapon of ruin—feel the steady pulse of life restored.”',
+    passiveZh: '回合初若當前 HP <50%，回復 +6 HP',
+    passiveEn: 'Turn start below 50% HP: heal +6 HP',
     skill: 'NF_HEAL'
   },
   {
@@ -406,6 +444,8 @@ window.MBTI_ROSTER = [
     careersEn: 'Tissue Repair Scientist · Science Illustrator & Author · Conservation Geneticist',
     quoteZh: '「別怕，我用螢光為你點亮修補的道路……每一個生命都值得溫柔以待。」',
     quoteEn: '“Don’t be afraid—this fluorescent glow will guide your repair. Every cell matters.”',
+    passiveZh: '質粒完成時額外回復 +10 HP',
+    passiveEn: 'Plasmid completion heals +10 HP',
     skill: 'NF_HEAL'
   },
   {
@@ -421,6 +461,8 @@ window.MBTI_ROSTER = [
     careersEn: 'International iGEM Mentor · Public Health Vaccine Lead · STEM Outreach Lecturer',
     quoteZh: '「還沒結束呢夥伴們！把我們的信念化為 ATP，一口氣逆轉整個戰局！」',
     quoteEn: '“It’s not over yet, squad! Turn our conviction into pure ATP and turn the tide!”',
+    passiveZh: '備戰區切換上場時回復 +8 HP',
+    passiveEn: 'Switching in heals +8 HP',
     skill: 'NF_BUFF'
   },
   {
@@ -436,6 +478,8 @@ window.MBTI_ROSTER = [
     careersEn: 'Science Communicator · Green Bioenergy Researcher · Biotech Product Manager',
     quoteZh: '「哇！如果把藍細菌跟酵母菌的想法混在一起會怎樣？抽三張卡來試試看！」',
     quoteEn: '“Ooh! What if we mash cyanobacteria with yeast circuits? Draw three cards and let’s see!”',
+    passiveZh: '開局起手額外多抽 1 張牌（共 6 張）',
+    passiveEn: 'Start with +1 bonus card (6 opening hand)',
     skill: 'NT_DRAW'
   },
   {
@@ -451,6 +495,8 @@ window.MBTI_ROSTER = [
     careersEn: 'GMP QA Director · Biosafety Level-4 Auditor · Regulatory Affairs Specialist',
     quoteZh: '「雜菌零容忍。所有流血與異常減益，現在依標準流程全數淨化。」',
     quoteEn: '“Zero tolerance for contamination. All anomalies purged per Standard Operating Procedure.”',
+    passiveZh: '開局首發生物獲得 +10 護盾',
+    passiveEn: 'Lead organism starts with +10 Shield',
     skill: 'SJ_SHIELD'
   },
   {
@@ -466,6 +512,8 @@ window.MBTI_ROSTER = [
     careersEn: 'Stem Cell Biobank Curator · Molecular Diagnostics Technologist · Clinical Data Specialist',
     quoteZh: '「培養皿溫度剛剛好了喔……大家再撐一下，我立刻為你們補充修復營養！」',
     quoteEn: '“Incubator temperature is just right... hang in there, restorative nutrients incoming!”',
+    passiveZh: '所有護盾技能額外 +4 護盾',
+    passiveEn: 'All Shield effects grant +4 extra Shield',
     skill: 'NF_HEAL'
   },
   {
@@ -481,6 +529,8 @@ window.MBTI_ROSTER = [
     careersEn: 'Automated Lab Operations Lead · Industrial Fermentation Manager · Biotech Project Executive',
     quoteZh: '「實驗講求準時與執行力！備用 ATP 與核苷酸物資，3 秒內全數到位！」',
     quoteEn: '“Science runs on execution! Reserve ATP and nucleotides—deployed in three seconds flat!”',
+    passiveZh: '前 5 回合所有攻擊額外 +3 傷害',
+    passiveEn: 'Attacks deal +3 bonus DMG in Rounds 1–5',
     skill: 'SJ_RES'
   },
   {
@@ -496,6 +546,8 @@ window.MBTI_ROSTER = [
     careersEn: 'Clinical Research Coordinator · Cold-Chain Bio-Logistics Manager · Open-Bio Community Lead',
     quoteZh: '「別擔心材料不夠，我剛跟隔壁生科所調撥好物資了，大家一起上吧！」',
     quoteEn: '“Don’t sweat the reagents—I just secured fresh stock from the lab next door. Let’s go!”',
+    passiveZh: '每回合初自動回復 +4 HP',
+    passiveEn: 'Auto-heal +4 HP at start of turn',
     skill: 'SJ_RES'
   },
   {
@@ -511,6 +563,8 @@ window.MBTI_ROSTER = [
     careersEn: 'Microfluidic Hardware Engineer · Sequencing Instrument R&D · Molecular Cloning Specialist',
     quoteZh: '「少說廢話。給我一個載體骨架，剩下的連接反應我一瞬間就組好給你看。」',
     quoteEn: '“Less talk. Give me a backbone—I’ll ligate the rest before you blink.”',
+    passiveZh: '完成含 ≥2 基因質粒時額外 ATK +2',
+    passiveEn: '+2 extra ATK on plasmids with ≥2 genes',
     skill: 'SP_BURST'
   },
   {
@@ -526,6 +580,8 @@ window.MBTI_ROSTER = [
     careersEn: 'Bio-Art & Fluorescence Imaging Designer · Natural Biosynthesis Chemist · Marine SynBio Researcher',
     quoteZh: '「科學也是一場色彩與光芒的即興畫作——看這一發來自深海靈感的突襲！」',
     quoteEn: '“Science is an improvised canvas of color and light—catch this deep-sea burst!”',
+    passiveZh: '敵方灼燒／流血每跳額外 +2 真傷',
+    passiveEn: 'Enemy Burn/Bleed ticks deal +2 True DMG',
     skill: 'SP_STRIKE'
   },
   {
@@ -539,8 +595,10 @@ window.MBTI_ROSTER = [
     synbioEn: 'Paper-based CRISPR field diagnostics & rapid directed evolution',
     careersZh: '急診分子快篩現場工程師 · 生物防禦應急研究員 · 定向演化競技專家',
     careersEn: 'Point-of-Care Diagnostics Engineer · Biodefense Field Specialist · Directed Evolution Lead',
-    quoteZh: '「等不及慢吞吞的反應時間了！手牌直接當彈藥轟出去——25 點真實傷害直擊！」',
-    quoteEn: '“No time to wait for slow kinetics! Burning a card as ammo—25 True Damage coming through!”',
+    quoteZh: '「等不及慢吞吞的反應時間了！手牌直接當彈藥轟出去——20 點真實傷害直擊！」',
+    quoteEn: '“No time to wait for slow kinetics! Burning a card as ammo—20 True Damage coming through!”',
+    passiveZh: '多段連擊技能每段額外 +2 傷害',
+    passiveEn: 'Multi-hit skills deal +2 DMG per hit',
     skill: 'SP_STRIKE'
   },
   {
@@ -556,6 +614,8 @@ window.MBTI_ROSTER = [
     careersEn: 'Science Festival Host · Educational Bio-Game Designer · Biotech Brand Ambassador',
     quoteZh: '「燈光、移液器、Action！這場華麗的實驗秀，一口氣連抽三張驚喜卡牌！」',
     quoteEn: '“Lights, pipette, action! Time for a dazzling three-card encore!”',
+    passiveZh: '施放科研官大招後額外 +1 ATP',
+    passiveEn: 'Using Commander Skill grants +1 ATP',
     skill: 'NT_DRAW'
   }
 ];
@@ -570,7 +630,7 @@ window.ORGANISMS = [
       { zh: '超音速鞭毛連擊', en: 'Supersonic Flagellar Flurry', taglineZh: '極速推進連環鞭打！', taglineEn: 'High-RPM twin-whip rush!', cost: { atp: 1, mat: 0 }, dmgBase: 6, multiHit: 2, fx: 'flurry', sfx: 'シュババ!! 2-HIT!', descZh: '2 段高速連擊（每段 6 基傷 + 有效攻），輕易突破殘血！', descEn: '2-hit combo (6 base dmg + ActATK per hit)!' },
       { zh: 'Shiga 毒素擴散', en: 'Toxin Cascade', taglineZh: '滲透基因組的腐蝕劇毒！', taglineEn: 'Corrosive ribosome shutdown!', cost: { atp: 2, mat: 1 }, dmgBase: 10, effect: { type: 'bleed', val: 3 }, fx: 'toxin', sfx: 'ジュワッ!! TOXIN!', descZh: '10 基傷，附加 3 回合流血（每回合 5 真傷）。', descEn: '10 base dmg + 3-turn Bleed (5 True Dmg/turn).' },
       { zh: '指數倍增分裂', en: 'Exponential Binary Fission', taglineZh: '20 分鐘一代的暴力再生！', taglineEn: '20-minute doubling overdrive!', cost: { atp: 3, mat: 2 }, heal: 35, regen: 2, fx: 'regen', sfx: 'グングン!! REGEN!', descZh: '立即回復 35 HP，並獲得 2 回合再生（每回合 +10 HP）！', descEn: 'Restores 35 HP + grants 2-turn Regen (+10 HP/turn)!' },
-      { zh: 'F-質粒接合超載', en: 'Conjugation Overdrive', taglineZh: '跨膜 DNA 傳輸，戰力極限覺醒！', taglineEn: 'Pilus link surge—next strike ×1.4!', cost: { atp: 1, mat: 1 }, giveAtp: 2, overcharge: true, drawCards: 1, fx: 'overcharge', sfx: 'バチバチ!! OVERCHARGE!', descZh: '抽 1 張牌、+2 ATP，並使下一次攻擊傷害 ×1.4！', descEn: 'Draw 1 card, +2 ATP, and next attack deals ×1.4 damage!' }
+      { zh: 'F-質粒接合超載', en: 'Conjugation Overdrive', taglineZh: '跨膜 DNA 傳輸，戰力極限覺醒！', taglineEn: 'Pilus link surge—next strike ×1.4!', cost: { atp: 1, mat: 1 }, giveAtp: 2, shield: 10, overcharge: true, drawCards: 1, fx: 'overcharge', sfx: 'バチバチ!! OVERCHARGE!', descZh: '抽 1 張牌、+2 ATP、10 護盾，下次攻擊 ×1.4！', descEn: 'Draw 1 card, +2 ATP, 10 Shield & next attack ×1.4!' }
     ]
   },
   {
@@ -651,7 +711,7 @@ window.ORGANISMS = [
     descZh: '將基因永久嵌入宿主，兼具逆轉錄補材與高傷吸血。',
     descEn: 'Integrates into host DNA with rapid MAT synthesis and lifesteal.',
     skills: [
-      { zh: '超速逆轉錄構築', en: 'Hyper Reverse Transcription', taglineZh: 'RNA 瞬間反寫雙鏈 cDNA！', taglineEn: 'Rapid RNA-to-cDNA synthesis!', cost: { atp: 1, mat: 0 }, giveMat: 2, drawCards: 1, fx: 'cardDraw', sfx: 'カチャ!! +2 MAT!', descZh: '憑空合成 +2 MAT，並額外抽 1 張手牌！', descEn: 'Synthesizes +2 MAT and draws 1 card!' },
+      { zh: '超速逆轉錄構築', en: 'Hyper Reverse Transcription', taglineZh: 'RNA 瞬間反寫雙鏈 cDNA！', taglineEn: 'Rapid RNA-to-cDNA synthesis!', cost: { atp: 1, mat: 0 }, giveMat: 2, shield: 10, drawCards: 1, fx: 'cardDraw', sfx: 'カチャ!! +2 MAT!', descZh: '合成 +2 MAT、10 護盾並額外抽 1 張手牌！', descEn: 'Synthesizes +2 MAT, 10 Shield & draws 1 card!' },
       { zh: '潛伏嵌合裂傷', en: 'Proviral Integration', taglineZh: '在宿主染色體埋下不定時炸彈！', taglineEn: 'Permanent proviral bleed wound!', cost: { atp: 2, mat: 1 }, dmgBase: 13, effect: { type: 'bleed', val: 3 }, fx: 'toxin', sfx: 'ズブッ!! LATENT!', descZh: '13 基傷並附加 3 回合流血！', descEn: '13 base dmg + 3-turn Bleed!' },
       { zh: '深紅細胞凋亡', en: 'Crimson Apoptosis', taglineZh: '誘導癌變細胞自毀並吞噬生機！', taglineEn: 'Trigger host apoptosis & drain 40%!', cost: { atp: 3, mat: 2 }, dmgBase: 26, lifesteal: 0.4, fx: 'drain', sfx: 'ゴゴゴ!! APOPTOSIS!', descZh: '26 基傷，將最終傷害 40% 吸血回復自身！', descEn: '26 base dmg with 40% lifesteal!' },
       { zh: '假型套膜影襲', en: 'VSV-G Shadow Strike', taglineZh: '偽裝外殼繞過所有防禦！', taglineEn: 'Broad-tropism twin piercing slash!', cost: { atp: 2, mat: 2 }, dmgBase: 11, multiHit: 2, pierce: true, fx: 'flurry', sfx: 'シュバッ!! 2-HIT!', descZh: '2 段貫穿連擊（每段 11 基傷），無視護盾！', descEn: '2-hit piercing combo (11 base each)!' }
@@ -676,9 +736,9 @@ window.ORGANISMS = [
     descEn: 'Human embryonic kidney powerhouse with Cytokine Storm.',
     skills: [
       { zh: '受體鎖定連拳', en: 'Ligand-Receptor Rush', taglineZh: '高親和力配體雙重轟擊！', taglineEn: 'Dual high-affinity receptor impact!', cost: { atp: 1, mat: 0 }, dmgBase: 7, multiHit: 2, fx: 'flurry', sfx: 'バシバシ!! 2-HIT!', descZh: '2 段連擊（每段 7 基傷 + 有效攻）！', descEn: '2-hit combo (7 base + ActATK each)!' },
-      { zh: 'EGF 生長因子覺醒', en: 'EGF Growth Surge', taglineZh: '自分泌促分裂與細胞增生！', taglineEn: 'Autocrine proliferation & +2 ATP!', cost: { atp: 2, mat: 2 }, heal: 22, giveAtp: 2, regen: 2, fx: 'regen', sfx: 'フワッ!! GROW!', descZh: '回血 22、+2 ATP 並獲 2 回合再生！', descEn: 'Heal 22 HP, +2 ATP & 2-turn Regen!' },
+      { zh: 'EGF 生長因子覺醒', en: 'EGF Growth Surge', taglineZh: '自分泌促分裂與細胞增生！', taglineEn: 'Autocrine proliferation & +2 ATP!', cost: { atp: 2, mat: 1 }, heal: 22, giveAtp: 2, regen: 2, fx: 'regen', sfx: 'フワッ!! GROW!', descZh: '回血 22、+2 ATP 並獲 2 回合再生！', descEn: 'Heal 22 HP, +2 ATP & 2-turn Regen!' },
       { zh: '超新星免疫風暴', en: 'Supernova Cytokine Storm', taglineZh: '全身細胞因子全面失控引爆！', taglineEn: 'Blazing cytokine inferno!', cost: { atp: 4, mat: 3 }, dmgBase: 40, burn: 2, fx: 'nuke', sfx: 'ゴォォォ!! STORM!', descZh: '40 基傷毀滅風暴，並附加 2 回合灼燒！', descEn: '40 base dmg inferno + 2-turn Burn!' },
-      { zh: '外泌體精準空投', en: 'Exosome Supply Drop', taglineZh: '釋放雙層膜囊泡補給戰場手牌！', taglineEn: 'Deploy cargo exosomes for 2 cards!', cost: { atp: 1, mat: 1 }, shield: 15, drawCards: 2, fx: 'cardDraw', sfx: 'シュッ!! EXOSOME!', descZh: '獲得 15 護盾，並立即抽 2 張手牌！', descEn: 'Gain 15 Shield & immediately draw 2 cards!' }
+      { zh: '外泌體精準空投', en: 'Exosome Supply Drop', taglineZh: '釋放雙層膜囊泡補給戰場手牌！', taglineEn: 'Deploy cargo exosomes for 2 cards!', cost: { atp: 1, mat: 1 }, shield: 18, giveAtp: 1, drawCards: 2, fx: 'cardDraw', sfx: 'シュッ!! EXOSOME!', descZh: '獲 18 護盾、+1 ATP，並立即抽 2 張手牌！', descEn: 'Gain 18 Shield, +1 ATP & draw 2 cards!' }
     ]
   },
   {
@@ -690,7 +750,7 @@ window.ORGANISMS = [
       { zh: 'T-DNA 聖槍突刺', en: 'T-DNA Lance Thrust', taglineZh: '跨界單鏈質粒貫穿結界！', taglineEn: 'Cross-kingdom lance pierces Shields!', cost: { atp: 1, mat: 0 }, dmgBase: 11, pierce: true, fx: 'pierce', sfx: 'シュッ!! PIERCE!', descZh: '11 基傷跨界槍擊，無視護盾貫穿！', descEn: '11 base dmg; PIERCES enemy Shields!' },
       { zh: '冠癭腫瘤誘發', en: 'Crown Gall Tumor', taglineZh: '強行插入癌化基因引發長期流血！', taglineEn: '4-turn oncogenic bleed curse!', cost: { atp: 2, mat: 2 }, dmgBase: 9, effect: { type: 'bleed', val: 4 }, fx: 'toxin', sfx: 'グサッ!! GALL!', descZh: '9 基傷，附加超長 4 回合流血！', descEn: '9 base dmg + massive 4-turn Bleed!' },
       { zh: 'Ti-質粒豪奪強襲', en: 'Ti-Plasmid Heist', taglineZh: '強制轉染敵人並搶走全部底物！', taglineEn: 'Rob enemy MAT mid-strike!', cost: { atp: 3, mat: 2 }, dmgBase: 25, stealMat: 2, fx: 'slash', sfx: 'ドガッ!! STEAL!', descZh: '25 基傷強襲，並從敵方奪取 2 MAT！', descEn: '25 base dmg + steal 2 MAT from enemy!' },
-      { zh: 'VirG 雙組分增幅', en: 'VirG Signal Overdrive', taglineZh: '感測植物傷口訊號，蓄力爆發！', taglineEn: 'Wound-sensing virulence surge!', cost: { atp: 1, mat: 1 }, giveMat: 2, overcharge: true, fx: 'overcharge', sfx: 'ギューン!! OVERCHARGE!', descZh: '獲得 +2 MAT，且下次攻擊傷害 ×1.4！', descEn: 'Gain +2 MAT & next attack deals ×1.4 damage!' }
+      { zh: 'VirG 雙組分增幅', en: 'VirG Signal Overdrive', taglineZh: '感測植物傷口訊號，蓄力爆發！', taglineEn: 'Wound-sensing virulence surge!', cost: { atp: 1, mat: 1 }, dmgBase: 10, giveMat: 2, overcharge: true, fx: 'overcharge', sfx: 'ギューン!! OVERCHARGE!', descZh: '10 基傷、+2 MAT，且下次攻擊傷害 ×1.4！', descEn: '10 base dmg, +2 MAT & next attack ×1.4!' }
     ]
   },
   {
@@ -702,7 +762,7 @@ window.ORGANISMS = [
       { zh: '藻膽體烈日閃光', en: 'Phycobilisome Solar Ray', taglineZh: '捕光天線聚能直射灼燒！', taglineEn: 'Solar-antenna ray with Burn!', cost: { atp: 1, mat: 0 }, dmgBase: 10, burn: 2, fx: 'burn', sfx: 'ピカーッ!! SOLAR!', descZh: '10 基傷，並附加 2 回合灼燒（6 真傷/回合）！', descEn: '10 base dmg + 2-turn Burn (6 True Dmg/turn)!' },
       { zh: '羧酶體晶格防禦', en: 'Carboxysome Crystal Shield', taglineZh: '幾何蛋白外殼同步固碳供能！', taglineEn: 'Icosahedral shell + 2 ATP!', cost: { atp: 0, mat: 1 }, giveAtp: 2, shield: 14, fx: 'shield', sfx: 'シュワー!! +2 ATP!', descZh: '零 ATP 消耗：獲 +2 ATP 並生成 14 點護盾！', descEn: '0 ATP cost: +2 ATP & 14 Shield!' },
       { zh: 'KaiABC 時鐘三連共振', en: 'KaiABC Circadian Tri-Strike', taglineZh: '24 小時精密節律三重連擊！', taglineEn: '24-hour circadian 3-hit combo!', cost: { atp: 3, mat: 2 }, dmgBase: 8, multiHit: 3, giveAtp: 1, fx: 'flurry', sfx: 'カチカチッ!! 3-HIT!', descZh: '3 段連擊（每段 8 基傷）並返還 +1 ATP！', descEn: '3-hit combo (8 base each) + refund +1 ATP!' },
-      { zh: '光系統 II 過載', en: 'Photosystem II Overcharge', taglineZh: '水裂解電子傳遞鏈極限充能！', taglineEn: 'Water-splitting electron surge!', cost: { atp: 1, mat: 0 }, heal: 12, overcharge: true, drawCards: 1, fx: 'overcharge', sfx: 'ピカッ!! OVERCHARGE!', descZh: '回血 12、抽 1 張牌，且下次攻擊 ×1.4！', descEn: 'Heal 12 HP, draw 1 card & next attack ×1.4!' }
+      { zh: '光系統 II 過載', en: 'Photosystem II Overcharge', taglineZh: '水裂解電子傳遞鏈極限充能！', taglineEn: 'Water-splitting electron surge!', cost: { atp: 1, mat: 0 }, heal: 12, shield: 12, giveAtp: 1, overcharge: true, drawCards: 1, fx: 'overcharge', sfx: 'ピカッ!! OVERCHARGE!', descZh: '回血 12、12 護盾、+1 ATP、抽 1 牌且下次攻擊 ×1.4！', descEn: 'Heal 12, 12 Shield, +1 ATP, draw 1 & ×1.4!' }
     ]
   },
   {
@@ -712,9 +772,9 @@ window.ORGANISMS = [
     descEn: 'Classic genetics titan wielding GAL4/UAS & Hox morphogenesis.',
     skills: [
       { zh: '複眼鎖定極速拳', en: 'Compound-Eye Mach Punch', taglineZh: '800 個小眼同時鎖定死角！', taglineEn: '800-ommatidia hyper-speed twin punch!', cost: { atp: 1, mat: 0 }, dmgBase: 7, multiHit: 2, fx: 'flurry', sfx: 'オラァ!! 2-HIT!', descZh: '2 段高速複眼連擊（每段 7 基傷 + 有效攻）！', descEn: '2-hit flurry (7 base + ActATK each)!' },
-      { zh: 'GAL4/UAS 雙元超載', en: 'GAL4/UAS Binary Drive', taglineZh: '雙重轉錄開關開啟全資源暴漲！', taglineEn: 'Binary promoter resource & power surge!', cost: { atp: 1, mat: 1 }, giveAtp: 2, giveMat: 2, overcharge: true, fx: 'overcharge', sfx: 'ブースト!! OVERCHARGE!', descZh: '+2 ATP、+2 MAT，且下次攻擊傷害 ×1.4！', descEn: '+2 ATP, +2 MAT & next attack ×1.4!' },
+      { zh: 'GAL4/UAS 雙元超載', en: 'GAL4/UAS Binary Drive', taglineZh: '雙重轉錄開關開啟全資源暴漲！', taglineEn: 'Binary promoter resource & power surge!', cost: { atp: 1, mat: 1 }, dmgBase: 8, giveAtp: 2, giveMat: 2, overcharge: true, fx: 'overcharge', sfx: 'ブースト!! OVERCHARGE!', descZh: '8 基傷、+2 ATP、+2 MAT，下次攻擊 ×1.4！', descEn: '8 base dmg, +2 ATP/MAT & next attack ×1.4!' },
       { zh: 'Hox 體節崩壞波', en: 'Hox Morphogenesis Crush', taglineZh: '改寫前後軸線的空間崩解！', taglineEn: 'Rewrite body-plan axis & Weaken 3 turns!', cost: { atp: 3, mat: 2 }, dmgBase: 28, effect: { type: 'weaken', val: 3 }, fx: 'debuff', sfx: 'ドゴォ!! HOX!', descZh: '28 基傷重寫體節發育並虛弱對手 3 回合！', descEn: '28 base dmg + 3-turn developmental Weaken!' },
-      { zh: '平衡器染色體洗牌', en: 'Balancer Chromosome Flip', taglineZh: '禁止重組、瞬間抽牌逆轉手牌！', taglineEn: 'Prevent recombination—draw 2 cards!', cost: { atp: 2, mat: 0 }, dmgBase: 11, drawCards: 2, fx: 'cardDraw', sfx: 'バサッ!! DRAW 2!', descZh: '11 基傷，並立即抽取 2 張戰術手牌！', descEn: '11 base dmg + immediately draw 2 cards!' }
+      { zh: '平衡器染色體洗牌', en: 'Balancer Chromosome Flip', taglineZh: '禁止重組、瞬間抽牌逆轉手牌！', taglineEn: 'Prevent recombination—draw 2 cards!', cost: { atp: 2, mat: 0 }, dmgBase: 14, drawCards: 2, fx: 'cardDraw', sfx: 'バサッ!! DRAW 2!', descZh: '14 基傷，並立即抽取 2 張戰術手牌！', descEn: '14 base dmg + immediately draw 2 cards!' }
     ]
   },
   {
@@ -726,7 +786,7 @@ window.ORGANISMS = [
       { zh: '側線超聲水脈衝', en: 'Lateral-Line Sonic Pulse', taglineZh: '感知水波震盪的貫穿衝擊！', taglineEn: 'Hydrodynamic armor-piercing pulse!', cost: { atp: 1, mat: 0 }, dmgBase: 15, pierce: true, fx: 'beam', sfx: 'ザバーッ!! PIERCE!', descZh: '15 基傷，無視護盾直接貫穿！', descEn: '15 base dmg; PIERCES enemy Shields!' },
       { zh: '芽基斷肢完全再生', en: 'Blastema Full Regen', taglineZh: '脊椎動物罕見的奇蹟心鰭再生！', taglineEn: 'Miraculous heart & fin regeneration!', cost: { atp: 2, mat: 1 }, heal: 28, regen: 2, clearSelfWeaken: true, fx: 'regen', sfx: 'キラーン!! REGEN!', descZh: '回血 28、清除虛弱並獲 2 回合再生！', descEn: 'Heal 28, clear Weaken & 2-turn Regen!' },
       { zh: '透明胚胎光遺傳閃', en: 'Optogenetic Flash', taglineZh: '穿透晶體魚身的高能生物雷射！', taglineEn: 'Crystal-body laser + 2-turn Bleed!', cost: { atp: 3, mat: 2 }, dmgBase: 26, effect: { type: 'bleed', val: 2 }, fx: 'toxin', sfx: 'パシャッ!! FLASH!', descZh: '26 基傷雷射並附加 2 回合流血！', descEn: '26 base dmg laser + 2-turn Bleed!' },
-      { zh: '銀藍鱗甲水幕盾', en: 'Silver-Stripe Hydro Shield', taglineZh: '流體護罩抵擋一切爆發傷害！', taglineEn: 'Hydrodynamic 30-HP barrier!', cost: { atp: 2, mat: 1 }, shield: 30, giveAtp: 1, fx: 'shield', sfx: 'ゴォッ!! SHIELD!', descZh: '獲得 30 點強效護盾並返還 +1 ATP！', descEn: 'Gain 30 Shield & +1 ATP!' }
+      { zh: '銀藍鱗甲水幕盾', en: 'Silver-Stripe Hydro Shield', taglineZh: '流體護罩抵擋一切爆發傷害！', taglineEn: 'Hydrodynamic 30-HP barrier!', cost: { atp: 2, mat: 1 }, shield: 30, heal: 10, giveAtp: 1, fx: 'shield', sfx: 'ゴォッ!! SHIELD!', descZh: '獲得 30 點護盾、回血 10 並返還 +1 ATP！', descEn: 'Gain 30 Shield, heal 10 & +1 ATP!' }
     ]
   },
   {
@@ -736,9 +796,9 @@ window.ORGANISMS = [
     descEn: 'Unicellular green alga source of ChR2 & bio-hydrogen production.',
     skills: [
       { zh: '雙鞭毛十字斬', en: 'Dual-Flagella Cross Slash', taglineZh: '同步擺動形成的雙重氣浪！', taglineEn: 'Twin anterior flagella cross-cut!', cost: { atp: 1, mat: 0 }, dmgBase: 6, multiHit: 2, fx: 'flurry', sfx: 'バシバシ!! 2-HIT!', descZh: '2 段高速鞭擊（每段 6 基傷 + 有效攻）！', descEn: '2-hit twin-flagella combo (6 base each)!' },
-      { zh: 'ChR2 藍光離子開關', en: 'ChR2 Blue-Light Gate', taglineZh: '470nm 藍光瞬間開啟陽離子洪流！', taglineEn: 'Instant blue-light ion channel surge!', cost: { atp: 1, mat: 0 }, giveAtp: 2, heal: 14, overcharge: true, fx: 'overcharge', sfx: 'ピカッ!! CHR2!', descZh: '+2 ATP、回血 14 且下次攻擊 ×1.4！', descEn: '+2 ATP, heal 14 HP & next attack ×1.4!' },
+      { zh: 'ChR2 藍光離子開關', en: 'ChR2 Blue-Light Gate', taglineZh: '470nm 藍光瞬間開啟陽離子洪流！', taglineEn: 'Instant blue-light ion channel surge!', cost: { atp: 1, mat: 0 }, dmgBase: 8, giveAtp: 2, heal: 14, overcharge: true, fx: 'overcharge', sfx: 'ピカッ!! CHR2!', descZh: '8 基傷、+2 ATP、回血 14 且下次攻擊 ×1.4！', descEn: '8 base dmg, +2 ATP, heal 14 & ×1.4!' },
       { zh: '鐵氫化酶氫爆烈焰', en: 'Bio-Hydrogen Supernova', taglineZh: '生物氫氣壓縮點燃的超燃爆！', taglineEn: 'Clean-fuel hydrogen plasma blast!', cost: { atp: 3, mat: 2 }, dmgBase: 28, burn: 3, fx: 'burn', sfx: 'ドッカーン!! H2-BURN!', descZh: '28 基傷大爆炸，並附加 3 回合灼燒！', descEn: '28 base dmg explosion + 3-turn Burn!' },
-      { zh: '紅眼點趨光抽牌', en: 'Eyespot Phototaxis', taglineZh: '精準追蹤光源方位、搶佔戰術先機！', taglineEn: 'Track light vectors—draw 2 cards!', cost: { atp: 1, mat: 1 }, drawCards: 2, shield: 12, fx: 'cardDraw', sfx: 'ピッ!! DRAW 2!', descZh: '獲得 12 點護盾，並立即抽 2 張手牌！', descEn: 'Gain 12 Shield & draw 2 cards!' }
+      { zh: '紅眼點趨光抽牌', en: 'Eyespot Phototaxis', taglineZh: '精準追蹤光源方位、搶佔戰術先機！', taglineEn: 'Track light vectors—draw 2 cards!', cost: { atp: 1, mat: 1 }, drawCards: 2, shield: 16, giveAtp: 1, fx: 'cardDraw', sfx: 'ピッ!! DRAW 2!', descZh: '獲 16 護盾、+1 ATP，並立即抽 2 張手牌！', descEn: 'Gain 16 Shield, +1 ATP & draw 2 cards!' }
     ]
   },
   {
@@ -762,7 +822,7 @@ window.ORGANISMS = [
       { zh: '衣殼受體破盾刺', en: 'Capsid Tropism Pierce', taglineZh: '精準識別器官受體、直穿一切屏障！', taglineEn: 'Tissue-tropic Shield-piercing lance!', cost: { atp: 1, mat: 0 }, dmgBase: 14, pierce: true, fx: 'pierce', sfx: 'ズバッ!! PIERCE!', descZh: '14 基傷，無視護盾直接貫穿！', descEn: '14 base dmg; PIERCES enemy Shields!' },
       { zh: '游離基因長效護罩', en: 'Episomal Gene Shield', taglineZh: '不嵌入基因組卻穩定持續運作！', taglineEn: 'Safe episomal Shield + 2 MAT!', cost: { atp: 2, mat: 1 }, heal: 18, shield: 20, giveMat: 2, fx: 'shield', sfx: 'フワッ!! SHIELD!', descZh: '回血 18、獲 20 點護盾並補充 +2 MAT！', descEn: 'Heal 18 HP, gain 20 Shield & +2 MAT!' },
       { zh: '跨血腦屏障終極遞送', en: 'BBB Payload Delivery', taglineZh: '突破人體最嚴密防線的治療級重擊！', taglineEn: 'Breach the blood-brain barrier!', cost: { atp: 4, mat: 2 }, dmgBase: 36, pierce: true, lifesteal: 0.35, fx: 'nuke', sfx: 'ドゴォォ!! DELIVERY!', descZh: '36 基傷無視護盾貫穿，且 35% 吸血回復！', descEn: '36 base dmg PIERCE + 35% lifesteal!' },
-      { zh: '血清型雙倍增幅', en: 'Serotype-9 Overdrive', taglineZh: '精準調控遞送劑量、蓄力再抽出！', taglineEn: 'Precision vector boost + draw 1!', cost: { atp: 1, mat: 1 }, drawCards: 1, overcharge: true, stealAtp: 1, fx: 'overcharge', sfx: 'ギューン!! OVERCHARGE!', descZh: '抽 1 張牌、奪取敵方 1 ATP 並使下次攻擊 ×1.4！', descEn: 'Draw 1 card, steal 1 ATP & next attack ×1.4!' }
+      { zh: '血清型雙倍增幅', en: 'Serotype-9 Overdrive', taglineZh: '精準調控遞送劑量、蓄力再抽出！', taglineEn: 'Precision vector boost + draw 1!', cost: { atp: 1, mat: 1 }, dmgBase: 10, drawCards: 1, overcharge: true, stealAtp: 1, fx: 'overcharge', sfx: 'ギューン!! OVERCHARGE!', descZh: '10 基傷、抽 1 牌、奪取 1 ATP 並使下次攻擊 ×1.4！', descEn: '10 base dmg, draw 1, steal 1 ATP & ×1.4!' }
     ]
   }
 ];
@@ -978,5 +1038,40 @@ window.AI_PERSONAS = [
     introZh: '讓我們把這段 DNA 直接 Push 到線上環境吧！', introEn: 'Time to ship this DNA construct straight to prod!',
     lowHpZh: 'Whoa, 出現 Critical Bug 了，快 Rollback！', lowHpEn: 'Whoa, critical bug! Rolling back!',
     koZh: 'Server 徹底 Crash 了……你贏了！', koEn: 'Total bio-stack crash... GG!'
+  }
+];
+
+window.LADDER_STAGES = [
+  {
+    stage: 1,
+    personaId: 'miyuki',
+    mbtiId: 'ESFP',
+    rosterIds: ['ecoli', 'yeast', 'arabi'],
+    zh: 'STAGE 1/4 · 新手快攻：京都先端研',
+    en: 'STAGE 1/4 · Speed Debut: Kyoto BioTech'
+  },
+  {
+    stage: 2,
+    personaId: 'alex',
+    mbtiId: 'ISTP',
+    rosterIds: ['chlamy', 'drosophila', 'synecho'],
+    zh: 'STAGE 2/4 · 基因編程：矽谷新創',
+    en: 'STAGE 2/4 · Bio-Stack: Silicon Valley'
+  },
+  {
+    stage: 3,
+    personaId: 'prof_zhao',
+    mbtiId: 'ISFJ',
+    rosterIds: ['celegans', 'tobacco', 'neurospora'],
+    zh: 'STAGE 3/4 · 穩健壁壘：國家重點室',
+    en: 'STAGE 3/4 · Iron Fortress: Key Lab'
+  },
+  {
+    stage: 4,
+    personaId: 'dr_k',
+    mbtiId: 'INTJ',
+    rosterIds: ['phage', 'lenti', 'hek293'],
+    zh: 'STAGE 4/4 · 最終魔王：柏林生科所',
+    en: 'STAGE 4/4 · Final Boss: Berlin BioLab'
   }
 ];

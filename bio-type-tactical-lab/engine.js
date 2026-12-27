@@ -15,13 +15,35 @@
     deck: [],
     turn: 'player',
     round: 1,
-    turnData: { recycled: false },
+    gameMode: 'ladder',
+    ladderStage: 1,
+    turnData: { recycled: false, switched: false, ejected: false, intpMat: false },
     selHandIdx: null,
     manualTab: 0,
     previewOrgId: 'ecoli',
     lastReport: null
   };
   const MAX_SHIELD = 45;
+
+  window.setGameMode = function (mode) {
+    G.gameMode = mode === 'quick' ? 'quick' : 'ladder';
+    if (G.gameMode === 'ladder') G.ladderStage = 1;
+    const bL = document.getElementById('mode-btn-ladder');
+    const bQ = document.getElementById('mode-btn-quick');
+    if (bL && bQ) {
+      bL.className = `manga-btn py-2 px-3 rounded-xl font-black text-xs sm:text-sm ${G.gameMode === 'ladder' ? 'bg-amber-300 text-slate-900' : 'bg-white text-slate-700'}`;
+      bQ.className = `manga-btn py-2 px-3 rounded-xl font-black text-xs sm:text-sm ${G.gameMode === 'quick' ? 'bg-cyan-300 text-slate-900' : 'bg-white text-slate-700'}`;
+    }
+    if (window.SFX) window.SFX.play('click');
+  };
+
+  window.nextLadderStage = function () {
+    document.getElementById('modal-end').classList.add('hidden');
+    if (G.ladderStage < 4) {
+      G.ladderStage++;
+      startGame(true);
+    }
+  };
 
   function getEscalationMult() {
     if (G.round < 10) return 1.0;
@@ -221,6 +243,11 @@
         <div class="p-1.5 rounded-lg border border-slate-900/25 bg-violet-50">
           <span class="font-black text-violet-950">⚡ ${t('profileSkill')}: ${zh ? skill.zh : skill.en}</span> — <span class="text-slate-700">${zh ? skill.descZh : skill.descEn}</span>
         </div>
+        ${m.passiveZh ? `
+        <div class="p-1.5 rounded-lg border border-slate-900/25 bg-amber-50">
+          <span class="font-black text-amber-900">✦ ${t('passiveLbl')}: </span>
+          <span class="font-bold text-slate-800">${zh ? m.passiveZh : m.passiveEn}</span>
+        </div>` : ''}
       </div>
     `;
   }
@@ -362,7 +389,7 @@
     return {
       ...o,
       maxHp: o.hp,
-      status: { bleed: 0, weaken: 0, weakenImmune: 0, shield: 0, regen: 0, overcharge: 0, burn: 0 },
+      status: { bleed: 0, weaken: 0, weakenImmune: 0, shield: 0, regen: 0, overcharge: 0, burn: 0, tagInBoost: 0 },
       plasmids: [],
       lastSkillIdx: -1
     };
@@ -389,27 +416,41 @@
     if (side === G.player && window.SFX) window.SFX.play('cardDraw');
   }
 
-  window.startGame = function () {
+  window.startGame = function (keepStage = false) {
     if (!(G.player.mbti && G.player.roster.length === 3)) return;
     if (window.SFX) window.SFX.play('mbtiSkill');
 
+    if (G.gameMode === 'ladder' && !keepStage) G.ladderStage = 1;
+
+    // Reset player roster HP/status cleanly for each match/stage
+    G.player.roster = G.player.roster.map((o) => {
+      const base = window.ORGANISMS.find((x) => x.id === o.id) || o;
+      return cloneOrg(base);
+    });
     G.player.activeIdx = 0;
     G.player.res = { atp: 3, mat: 3 };
     G.player.hand = [];
     G.player.slots = [[], [], []];
     G.player.mbtiCd = 0;
 
-    const aiDraft = [...window.ORGANISMS].sort(() => Math.random() - 0.5).slice(0, 3);
-    G.ai.roster = aiDraft.map(cloneOrg);
+    if (G.gameMode === 'ladder' && window.LADDER_STAGES) {
+      const st = window.LADDER_STAGES[G.ladderStage - 1] || window.LADDER_STAGES[0];
+      G.ai.roster = st.rosterIds.map((id) => cloneOrg(window.ORGANISMS.find((x) => x.id === id) || window.ORGANISMS[0]));
+      G.ai.mbti = window.MBTI_ROSTER.find((m) => m.id === st.mbtiId) || window.MBTI_ROSTER[0];
+      G.ai.persona = window.AI_PERSONAS.find((p) => p.id === st.personaId) || window.AI_PERSONAS[0];
+    } else {
+      const aiDraft = [...window.ORGANISMS].sort(() => Math.random() - 0.5).slice(0, 3);
+      G.ai.roster = aiDraft.map(cloneOrg);
+      G.ai.mbti = window.MBTI_ROSTER[Math.floor(Math.random() * window.MBTI_ROSTER.length)];
+      G.ai.persona = window.AI_PERSONAS[Math.floor(Math.random() * window.AI_PERSONAS.length)];
+    }
     G.ai.activeIdx = 0;
     G.ai.res = { atp: 3, mat: 3 };
     G.ai.hand = [];
     G.ai.slots = [[], [], []];
     G.ai.mbtiCd = 0;
-    G.ai.mbti = window.MBTI_ROSTER[Math.floor(Math.random() * window.MBTI_ROSTER.length)];
-    G.ai.persona = window.AI_PERSONAS[Math.floor(Math.random() * window.AI_PERSONAS.length)];
 
-    // Passive Synergy SJ + Bacteria (+15 MaxHP & HP)
+    // Passive Synergy SJ + Bacteria (+15 MaxHP & HP) + ISTJ opening shield
     [G.player, G.ai].forEach((side) => {
       if (side.mbti.type === 'SJ') {
         side.roster.forEach((o) => {
@@ -419,6 +460,9 @@
           }
         });
       }
+      if (side.mbti.id === 'ISTJ' && side.roster[0]) {
+        side.roster[0].status.shield = Math.min(MAX_SHIELD, side.roster[0].status.shield + 10);
+      }
     });
 
     buildDeck();
@@ -426,6 +470,9 @@
       drawCard(G.player);
       drawCard(G.ai);
     }
+    // ENFP micro-passive: +1 opening card
+    if (G.player.mbti.id === 'ENFP') drawCard(G.player);
+    if (G.ai.mbti.id === 'ENFP') drawCard(G.ai);
     // Guarantee at least 1 Backbone [B] vector in opening hand to prevent early plasmid deadlocks
     [G.player, G.ai].forEach((side) => {
       if (!side.hand.some((c) => c.type === 'B')) {
@@ -442,7 +489,7 @@
     G.screen = 'battle';
     G.turn = 'player';
     G.round = 1;
-    G.turnData = { recycled: false };
+    G.turnData = { recycled: false, switched: false, ejected: false, intpMat: false };
     G.selHandIdx = null;
 
     document.getElementById('screen-setup').classList.add('hidden');
@@ -466,14 +513,18 @@
     let condBonus = 0;
     if (skill.executeBonus && dOrg && dOrg.hp < dOrg.maxHp * 0.5) condBonus += skill.executeBonus;
     if (skill.selfLowBonus && aOrg && aOrg.hp < aOrg.maxHp * 0.5) condBonus += skill.selfLowBonus;
+    if (atkSide.mbti.id === 'ENTJ' && dOrg && dOrg.hp < dOrg.maxHp * 0.5) condBonus += 4;
+    if (atkSide.mbti.id === 'ESTJ' && G.round <= 5) condBonus += 3;
+    if (atkSide.mbti.id === 'ESTP' && (skill.multiHit || 1) > 1) condBonus += 2;
     const fKingdom = window.KINGDOMS[aOrg.kingdom].beats === dOrg.kingdom ? 1.5 : 1.0;
     const fMbti = window.MBTI_TYPES[atkSide.mbti.type].beats === defSide.mbti.type ? 1.2 : 1.0;
     const fOver = aOrg.status.overcharge > 0 ? 1.4 : 1.0;
+    const fTag = aOrg.status.tagInBoost > 0 ? 1.2 : 1.0;
     const fEsc = getEscalationMult();
     const hits = skill.multiHit || 1;
-    const perHitDmg = skill.dmgBase ? Math.floor((skill.dmgBase + actAtk + synergyBonus + condBonus) * fKingdom * fMbti * fOver * fEsc) : 0;
+    const perHitDmg = skill.dmgBase ? Math.floor((skill.dmgBase + actAtk + synergyBonus + condBonus) * fKingdom * fMbti * fOver * fTag * fEsc) : 0;
     const finalDmg = perHitDmg * hits;
-    return { actAtk, synergyBonus, condBonus, fKingdom, fMbti, fOver, fEsc, hits, perHitDmg, finalDmg };
+    return { actAtk, synergyBonus, condBonus, fKingdom, fMbti, fOver, fTag, fEsc, hits, perHitDmg, finalDmg };
   }
 
   // ---------------- VFX & MANGA CUT-INS ----------------
@@ -763,6 +814,16 @@
     renderSkills(pOrg);
     renderSlots();
     renderHand();
+    const stageEl = document.getElementById('ui-stage');
+    if (stageEl) {
+      if (G.gameMode === 'ladder' && window.LADDER_STAGES) {
+        const st = window.LADDER_STAGES[G.ladderStage - 1];
+        stageEl.textContent = st ? (G.lang === 'zh' ? st.zh : st.en) : `STAGE ${G.ladderStage}/4`;
+        stageEl.classList.remove('hidden');
+      } else {
+        stageEl.classList.add('hidden');
+      }
+    }
     const roundEl = document.getElementById('ui-round');
     if (roundEl) {
       const fEsc = getEscalationMult();
@@ -915,10 +976,19 @@
       } else {
         const cap = slot[0].cap || 3;
         const gCount = slot.filter((c) => c.type === 'G').length;
+        const activeOrg = G.player.roster[G.player.activeIdx];
+        let effDomain = (activeOrg && activeOrg.domain) || 'prokaryote';
+        if (activeOrg && activeOrg.id === 'phage') effDomain = 'prokaryote';
+        else if (activeOrg && (activeOrg.id === 'lenti' || activeOrg.id === 'aav')) effDomain = 'eukaryote';
+        const hasMismatch = slot.some((c) => (c.type === 'B' || c.type === 'P' || c.type === 'T') && c.hostDomain && c.hostDomain !== 'universal' && c.hostDomain !== effDomain);
+        const gIds = new Set(slot.filter((c) => c.type === 'G').map((g) => g.id));
+        const hasCombo = (gIds.has('G_CAS9') && gIds.has('G_HEAL')) || (gIds.has('G_GFP') && (gIds.has('G_MCHERRY') || gIds.has('G_LUC'))) || (gIds.has('G_AMP') && (gIds.has('G_INS') || gIds.has('G_TOX') || gIds.has('G_CAS9'))) || (gIds.has('G_INS') && gIds.has('G_HEAL'));
+        const canEject = G.turn === 'player' && !G.turnData.ejected;
         el.innerHTML = `
-          <div class="flex items-center justify-between text-[9px] font-mono-lab font-bold text-slate-600 mb-1">
+          <div class="flex items-center justify-between text-[9px] font-mono-lab font-bold text-slate-600 mb-1 gap-1">
             <span>SLOT ${idx + 1}</span>
-            <span>G: ${gCount}/${cap}</span>
+            <span class="${hasMismatch ? 'text-rose-700' : 'text-emerald-700'} font-black">${hasMismatch ? t('compatWarn') : t('compatOk')}</span>
+            <span>G:${gCount}/${cap}</span>
           </div>
           <div class="flex flex-col gap-0.5">
             ${slot.map((c) => `
@@ -927,7 +997,9 @@
               </div>
             `).join('')}
           </div>
-          ${isActive ? `<div class="text-[9px] font-black text-center text-sky-700 mt-1">${t('clickToEquip')}</div>` : ''}
+          ${hasCombo ? `<div class="text-[9px] font-black text-center text-emerald-700 mt-0.5">${t('comboReady')}</div>` : ''}
+          ${isActive ? `<div class="text-[9px] font-black text-center text-sky-700 mt-0.5">${t('clickToEquip')}</div>` : ''}
+          ${canEject ? `<button type="button" onclick="event.stopPropagation(); ejectSlot(${idx})" class="mt-1 w-full py-0.5 rounded border border-slate-900/40 bg-slate-100 hover:bg-rose-100 text-[8.5px] font-black text-slate-700">${t('ejectBtn')}</button>` : ''}
         `;
       }
       if (isActive) el.onclick = () => tryEquip(idx);
@@ -964,6 +1036,9 @@
           if (window.SFX) window.SFX.play(c.type === 'E' ? 'superEffective' : 'heal');
           const ctx = makeEffectContext();
           c.effect(G.player, G.ai, ctx);
+          if (G.player.mbti && G.player.mbti.id === 'ENTP') {
+            dealDmg(G.ai, 4, true, { fx: 'pierce' });
+          }
           G.player.hand.splice(idx, 1);
           G.selHandIdx = null;
           const cardFx = c.id === 'E_CRISPR' ? 'pierce' : c.id === 'E_NUKE' ? 'nuke' : c.id === 'R_OVERDRIVE' ? 'overcharge' : 'energy';
@@ -1264,6 +1339,18 @@
     `;
   }
 
+  window.ejectSlot = function (slotIdx) {
+    if (G.turn !== 'player' || G.turnData.ejected || G.screen === 'end') return;
+    const slot = G.player.slots[slotIdx];
+    if (!slot || slot.length === 0) return;
+    if (window.SFX) window.SFX.play('click');
+    const popped = slot.pop();
+    if (G.player.hand.length < 7) G.player.hand.push(popped);
+    G.turnData.ejected = true;
+    logSys(G.lang === 'zh' ? `拆解組件：${popped.zh}` : `Ejected part: ${popped.en}`);
+    updateBattleUI();
+  };
+
   function resolvePlasmid(side, slotIdx, isBurst) {
     const slot = side.slots[slotIdx];
     if (isBurst) {
@@ -1295,6 +1382,9 @@
     };
 
     const report = evaluateRecombinantPlasmid(slot, org, statsSummary);
+    if (side.mbti && side.mbti.id === 'INTJ') org.atk += 1;
+    if (side.mbti && side.mbti.id === 'INFP') healOrg(side, 10);
+    if (side.mbti && side.mbti.id === 'ISTP' && slot.filter((c) => c.type === 'G').length >= 2) org.atk += 2;
     if (report.peerBonus) {
       side.res.atp = Math.min(10, side.res.atp + 1);
       side.res.mat = Math.min(10, side.res.mat + 1);
@@ -1350,6 +1440,7 @@
         const preview = calcSkillPreview(atkSide, defSide, skill);
         const isSuper = preview.fKingdom > 1 || preview.fMbti > 1;
         if (preview.fOver > 1) aOrg.status.overcharge = 0;
+        if (preview.fTag > 1) aOrg.status.tagInBoost = 0;
 
         if (isSuper || (skill.dmgBase >= 25) || preview.hits > 1) {
           triggerArenaShake();
@@ -1386,8 +1477,9 @@
 
       if (skill.heal) healOrg(atkSide, skill.heal);
       if (skill.shield) {
+        const bonusSh = (atkSide.mbti && atkSide.mbti.id === 'ISFJ') ? 4 : 0;
         const beforeSh = aOrg.status.shield;
-        aOrg.status.shield = Math.min(MAX_SHIELD, aOrg.status.shield + skill.shield);
+        aOrg.status.shield = Math.min(MAX_SHIELD, aOrg.status.shield + skill.shield + bonusSh);
         const gainedSh = aOrg.status.shield - beforeSh;
         showFxOnSide(atkSide, 'shield');
         showDmgPopup(atkSide, gainedSh > 0 ? `+🛡${gainedSh}` : `🛡MAX`, 'bg-sky-300 text-slate-900', -6);
@@ -1402,6 +1494,10 @@
       if (skill.giveMat) atkSide.res.mat = Math.min(10, atkSide.res.mat + skill.giveMat);
       if (skill.drawCards) {
         for (let d = 0; d < skill.drawCards; d++) drawCard(atkSide);
+        if (atkSide === G.player && atkSide.mbti && atkSide.mbti.id === 'INTP' && !G.turnData.intpMat) {
+          atkSide.res.mat = Math.min(10, atkSide.res.mat + 1);
+          G.turnData.intpMat = true;
+        }
       }
       if (skill.stealAtp) {
         const stolenA = Math.min(defSide.res.atp, skill.stealAtp);
@@ -1451,11 +1547,32 @@
 
   function switchOrganism(side, idx) {
     if (side === G.player && G.turn !== 'player') return;
-    if (!side.roster[idx] || side.roster[idx].hp <= 0) return;
+    if (side === G.player && G.turnData.switched) {
+      logSys(t('switchLimitLbl'), true);
+      return;
+    }
+    if (!side.roster[idx] || side.roster[idx].hp <= 0 || idx === side.activeIdx) return;
     if (window.SFX) window.SFX.play('click');
     side.activeIdx = idx;
-    if (side === G.player) G.selHandIdx = null;
-    logSys(G.lang === 'zh' ? `陣線切換：${side.roster[idx].zh}` : `Switched to ${side.roster[idx].en}`);
+    const incoming = side.roster[idx];
+    const opp = side === G.player ? G.ai : G.player;
+    const oppOrg = opp.roster[opp.activeIdx];
+    if (side.mbti && side.mbti.id === 'ENFJ') healOrg(side, 8);
+    if (oppOrg && window.KINGDOMS[incoming.kingdom].beats === oppOrg.kingdom) {
+      side.res.atp = Math.min(10, side.res.atp + 1);
+      incoming.status.tagInBoost = 1;
+      if (side === G.player) {
+        if (window.SFX) window.SFX.play('overcharge');
+        showDmgPopup(side, 'TAG-IN! +1ATP', 'bg-amber-300 text-slate-900', -8);
+        logSys(t('tagInBreak'));
+      }
+    } else {
+      logSys(G.lang === 'zh' ? `陣線切換：${incoming.zh}` : `Switched to ${incoming.en}`);
+    }
+    if (side === G.player) {
+      G.turnData.switched = true;
+      G.selHandIdx = null;
+    }
     updateBattleUI();
   }
 
@@ -1468,6 +1585,11 @@
     if (window.SFX) window.SFX.play('mbtiSkill');
     const mbtiFxMap = { NT: 'cardDraw', NF: 'regen', SJ: 'shield', SP: 'overcharge' };
     showMangaCutIn(G.player.mbti.img || school.img, `${G.player.mbti.id} · ${G.lang === 'zh' ? skill.zh : skill.en}`, G.lang === 'zh' ? skill.descZh : skill.descEn, skill.sfx, false, '', mbtiFxMap[G.player.mbti.type] || 'overcharge');
+    if (G.player.mbti.id === 'ESFP') G.player.res.atp = Math.min(10, G.player.res.atp + 1);
+    if (G.player.mbti.id === 'INTP' && G.player.mbti.skill === 'NT_DRAW' && !G.turnData.intpMat) {
+      G.player.res.mat = Math.min(10, G.player.res.mat + 1);
+      G.turnData.intpMat = true;
+    }
     G.player.mbtiCd = 3;
     checkDeath(G.ai);
     updateBattleUI();
@@ -1502,19 +1624,25 @@
     if (side.mbti.type === 'NF' && o.kingdom === 'Plant') {
       healOrg(side, 10);
     }
+    if (side.mbti.id === 'INFJ' && o.hp < o.maxHp * 0.5) healOrg(side, 6);
+    if (side.mbti.id === 'ESFJ') healOrg(side, 4);
+    const oppSide = side === G.player ? G.ai : G.player;
+    const dotBonus = (oppSide.mbti && oppSide.mbti.id === 'ISFP') ? 2 : 0;
     if (o.status.regen > 0) {
       healOrg(side, 10);
       o.status.regen--;
     }
     if (o.status.burn > 0 && o.hp > 0) {
-      dealDmg(side, 6, true, { fx: 'burn' });
-      logSys(G.lang === 'zh' ? `🔥 ${o.zh} 受到 6 點灼燒傷害` : `🔥 ${o.en} took 6 Burn damage`, true);
+      const bDmg = 6 + dotBonus;
+      dealDmg(side, bDmg, true, { fx: 'burn' });
+      logSys(G.lang === 'zh' ? `🔥 ${o.zh} 受到 ${bDmg} 點灼燒傷害` : `🔥 ${o.en} took ${bDmg} Burn damage`, true);
       o.status.burn--;
       checkDeath(side);
     }
     if (o.status.bleed > 0 && o.hp > 0) {
-      dealDmg(side, 5, true, { fx: 'toxin' });
-      logSys(G.lang === 'zh' ? `🩸 ${o.zh} 受到 5 點流血傷害` : `🩸 ${o.en} took 5 Bleed damage`, true);
+      const blDmg = 5 + dotBonus;
+      dealDmg(side, blDmg, true, { fx: 'toxin' });
+      logSys(G.lang === 'zh' ? `🩸 ${o.zh} 受到 ${blDmg} 點流血傷害` : `🩸 ${o.en} took ${blDmg} Bleed damage`, true);
       o.status.bleed--;
       checkDeath(side);
     }
@@ -1538,7 +1666,7 @@
     if (G.screen === 'end') return;
     G.round++;
     G.turn = 'player';
-    G.turnData = { recycled: false };
+    G.turnData = { recycled: false, switched: false, ejected: false, intpMat: false };
     processUpkeep(G.player);
     updateBattleUI();
   }
@@ -1701,10 +1829,17 @@
   }
 
   function renderEndModal(playerWins) {
-    document.getElementById('end-icon').textContent = playerWins ? '🏆' : '💥';
-    document.getElementById('end-title').textContent = playerWins ? t('victoryTitle') : t('defeatTitle');
+    const isChamp = playerWins && G.gameMode === 'ladder' && G.ladderStage >= 4;
+    const hasNext = playerWins && G.gameMode === 'ladder' && G.ladderStage < 4;
+    document.getElementById('end-icon').textContent = isChamp ? '👑' : (playerWins ? '🏆' : '💥');
+    document.getElementById('end-title').textContent = isChamp ? t('championTitle') : (playerWins ? t('victoryTitle') : t('defeatTitle'));
     document.getElementById('end-title').className = `font-manga-display text-4xl sm:text-5xl mb-2 ${playerWins ? 'text-amber-300' : 'text-rose-400'}`;
-    document.getElementById('end-desc').textContent = playerWins ? t('victoryDesc') : t('defeatDesc');
+    document.getElementById('end-desc').textContent = isChamp ? t('championDesc') : (playerWins ? t('victoryDesc') : t('defeatDesc'));
+    const nextBtn = document.getElementById('btn-next-stage');
+    if (nextBtn) {
+      nextBtn.classList.toggle('hidden', !hasNext);
+      if (hasNext) nextBtn.textContent = `${t('nextStageBtn')} (${G.ladderStage + 1}/4)`;
+    }
   }
 
   function logSys(msg, isErr = false) {
