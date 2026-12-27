@@ -23,6 +23,7 @@ const LabTLC = (() => {
   let tlcState = 'idle';
   let uv254 = false;
   let inspectedId = null;
+  let expertRfInput = '';
   let container = null;
   let onLabComplete = null;
 
@@ -86,6 +87,14 @@ const LabTLC = (() => {
       App.showToast(I18n.t('請補齊 Vial C 點樣！', 'Please spot Vial C!'), 'warning');
       return;
     }
+    if (typeof App !== 'undefined' && App.isExpertMode && App.isExpertMode()) {
+      const parsed = parseFloat(expertRfInput);
+      if (isNaN(parsed) || Math.abs(parsed - 0.74) > 0.025) {
+        SoundFX.error();
+        App.showToast(I18n.t('專家模式：請依 d_spot / 10.0 自行填入毒酒萃取液的正確 Rf 值！', 'Expert Mode: Calculate and enter the Wine Extract Rf value!'), 'error');
+        return;
+      }
+    }
     SoundFX.victory();
     App.showToast(I18n.t('TLC 層析 (Rf = 0.74) 確認完畢！揭穿苦艾真面目！', 'TLC (Rf = 0.74) confirmed! Unmask Absinthe!'), 'success');
     if (onLabComplete) onLabComplete();
@@ -141,7 +150,12 @@ const LabTLC = (() => {
               <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1.5 text-xs">
                 <div class="flex justify-between"><span class="text-slate-400">${I18n.t('檢視樣品', 'Spot')}:</span><span class="font-bold text-white">${I18n.t(inspected.name, inspected.nameEn)}</span></div>
                 <div class="flex justify-between font-mono-sci"><span class="text-slate-400">d_spot:</span><span class="text-sky-300 font-bold">${(effRf * 10).toFixed(1)} cm</span></div>
-                <div class="flex justify-between font-mono-sci"><span class="text-slate-400">Rf = d_spot / 10.0:</span><span class="text-emerald-400 font-bold text-sm">${effRf.toFixed(2)}</span></div>
+                <div class="flex justify-between font-mono-sci"><span class="text-slate-400">Rf = d_spot / 10.0:</span>
+                  ${typeof App !== 'undefined' && App.isExpertMode && App.isExpertMode()
+                    ? `<input id="expert-rf-input" type="number" step="0.01" placeholder="0.??" value="${expertRfInput}" class="w-20 bg-slate-900 border border-amber-400/60 rounded px-1.5 py-0.5 text-right font-mono-sci text-xs text-amber-200"/>`
+                    : `<span class="text-emerald-400 font-bold text-sm">${effRf.toFixed(2)}</span>`
+                  }
+                </div>
                 <div class="flex justify-between font-mono-sci pt-1 border-t border-slate-800"><span class="text-slate-400">UV-Vis λmax:</span><span class="text-rose-300 font-bold">${inspected.lambda} nm</span></div>
               </div>
             ` : `<p class="text-[11px] text-slate-500">${I18n.t('展開並開啟 UV 254nm 後點擊暗斑測量 Rf 值。', 'Develop and enable UV 254nm, then click any spot to measure Rf.')}</p>`}
@@ -242,6 +256,8 @@ const LabTLC = (() => {
         render();
       });
     });
+    const rfIn = container.querySelector('#expert-rf-input');
+    if (rfIn) rfIn.addEventListener('input', e => { expertRfInput = e.target.value; });
     container.querySelector('#tlc-verify').addEventListener('click', verifyAndFinish);
   }
 

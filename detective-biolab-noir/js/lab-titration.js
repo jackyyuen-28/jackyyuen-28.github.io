@@ -10,6 +10,7 @@ const LabTitration = (() => {
   let indicatorAdded = false;
   let volNaOH = 0.0;
   let history = [];
+  let expertMaInput = '';
   let container = null;
   let onLabComplete = null;
 
@@ -71,6 +72,14 @@ const LabTitration = (() => {
       SoundFX.error();
       App.showToast(I18n.t('過滴誤差太大！請重置並精準到達微粉紅終點 (30.0 mL)。', 'Over-titrated! Reset and stop cleanly at 30.0 mL.'), 'error');
       return;
+    }
+    if (typeof App !== 'undefined' && App.isExpertMode && App.isExpertMode()) {
+      const parsed = parseFloat(expertMaInput);
+      if (isNaN(parsed) || Math.abs(parsed - 0.120) > 0.006) {
+        SoundFX.error();
+        App.showToast(I18n.t('專家模式：請用 M_a = (M_b × V_b) / V_a 自行計算並填入正確莫耳濃度 (M)！', 'Expert Mode: Calculate and enter the exact molarity M_a = (M_b × V_b) / V_a!'), 'error');
+        return;
+      }
     }
     SoundFX.victory();
     App.showToast(I18n.t('測得 V_eq = 30.0 mL → 濃度 0.120 M！進入推理對決！', 'V_eq = 30.0 mL → 0.120 M! Proceeding to Deduction!'), 'success');
@@ -174,7 +183,13 @@ const LabTitration = (() => {
           <div class="anime-card rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
             <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800"><div class="text-[10px] text-slate-400 uppercase">V_a (${I18n.t('未知酸', 'Acid')})</div><div class="text-lg font-mono-sci font-bold text-white mt-0.5">25.0 mL</div></div>
             <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800"><div class="text-[10px] text-slate-400 uppercase">V_b (NaOH)</div><div class="text-lg font-mono-sci font-bold text-sky-300 mt-0.5">${volNaOH.toFixed(1)} mL</div></div>
-            <div class="p-3 rounded-xl bg-slate-950/80 border border-amber-500/35"><div class="text-[10px] text-amber-300 uppercase">M_a = M_b·V_b/V_a</div><div class="text-lg font-mono-sci font-bold text-amber-300 mt-0.5">${estMa} M</div></div>
+            <div class="p-3 rounded-xl bg-slate-950/80 border border-amber-500/35">
+              <div class="text-[10px] text-amber-300 uppercase">M_a = M_b·V_b/V_a</div>
+              ${typeof App !== 'undefined' && App.isExpertMode && App.isExpertMode()
+                ? `<div class="mt-1 flex items-center justify-center gap-1"><input id="expert-ma-input" type="number" step="0.001" placeholder="0.???" value="${expertMaInput}" class="w-24 bg-slate-900 border border-amber-400/60 rounded px-2 py-0.5 text-center font-mono-sci text-sm text-amber-200"/><span class="text-xs font-mono-sci text-amber-300">M</span></div>`
+                : `<div class="text-lg font-mono-sci font-bold text-amber-300 mt-0.5">${estMa} M</div>`
+              }
+            </div>
           </div>
           <div class="text-[11px] text-slate-400 px-1">
             💡 ${I18n.t('嫌疑人鹽酸濃度對照：賽巴斯汀 (0.050 M) ｜ 浩二 (0.120 M) ｜ 杉田 (0.240 M)', 'Suspect HCl Bottles: Sebastian (0.050 M) | Koji (0.120 M) | Sugita (0.240 M)')}
@@ -193,6 +208,8 @@ const LabTitration = (() => {
       render();
     });
     container.querySelector('#btn-reset-titr').addEventListener('click', () => { SoundFX.wash(); resetFlask(); });
+    const maIn = container.querySelector('#expert-ma-input');
+    if (maIn) maIn.addEventListener('input', e => { expertMaInput = e.target.value; });
     container.querySelector('#btn-verify-titr').addEventListener('click', verifyAndProceed);
   }
 

@@ -196,7 +196,7 @@ const LabELISA = (() => {
   function render() {
     const anyStopped = wells.some(w => w.isStopped);
     const activeWellObj = hoveredWell !== null ? wells[hoveredWell] : wells[0];
-    const recId = getRecommendedReagentId();
+    const recId = (typeof App !== 'undefined' && App.isExpertMode && App.isExpertMode()) ? null : getRecommendedReagentId();
 
     container.innerHTML = `
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 animate-fade-up">

@@ -29,6 +29,19 @@ const CHARACTERS = {
   }
 };
 
+const NOIR_ARCHIVES = [
+  { caseId: 'case1', code: 'FILE #01', title: '黑鴉的誕生：Sweet-X 計畫', titleEn: 'Project Sweet-X Genesis', text: '黑鴉組織最初以「分子美食贊助商」名義滲透政商晚宴，Sweet-X 是他們第一代可透過免疫風暴偽裝成過敏休克的合成毒劑。', textEn: 'NOIR first infiltrated high-society galas as molecular gastronomy patrons. Sweet-X was their Gen-1 allergen-mimicking neurotoxin.' },
+  { caseId: 'case2', code: 'FILE #02', title: '聖星大學內鬼名單', titleEn: 'St. Star University Mole Roster', text: '佐伯研究員生前破譯的硬碟顯示，黑鴉在三所頂尖大學都安插了客座研究員，專門竊取未發表的生物合成專利。', textEn: 'Saeki’s encrypted backup revealed NOIR planted visiting fellows across three top universities to steal synthetic biology patents.' },
+  { caseId: 'case3', code: 'FILE #03', title: '銀色黑鴉袖扣的意義', titleEn: 'The Silver Raven Cufflink', text: '只有黑鴉毒理部門「前五順位」的核心幹部才獲頒銀色黑鴉袖扣——苦艾正是其中的第二順位「化學魔術師」。', textEn: 'Only the top five executives of NOIR’s Toxicology Wing receive silver raven cufflinks—Absinthe ranks #2, the "Chemical Illusionist".' },
+  { caseId: 'case4', code: 'FILE #04', title: '橫濱港 04 號暗線', titleEn: 'Yokohama Pier 04 Smuggling Line', text: '這批被劫的原料原定送往東京灣的移動式海上合成船，龍二的背叛意外讓警方提早掌握了黑鴉的原料供應鏈。', textEn: 'The sabotaged pier shipment was bound for a mobile synthesis vessel in Tokyo Bay; Ryu’s greed inadvertently exposed NOIR’s supply chain.' },
+  { caseId: 'case5', code: 'FILE #05', title: '金流遺囑與白羽家', titleEn: 'The Ledger & The Shirohane Name', text: '遭強酸燒毀的遺囑殘頁角落，其實曾出現「白羽 誠一（蒼真之父）」的名字——五年前他也是在追查 NOIR 金流時失蹤的。', textEn: 'The acid-charred will once bore the name Seiichi Shirohane—Soma’s father, who vanished five years ago investigating NOIR’s finances.' },
+  { caseId: 'case6', code: 'FILE #06', title: '新幹線幽靈氣霧專案', titleEn: 'Shinkansen Aerosol Protocol', text: 'NOIR-GAS 152 專為密閉交通工具設計，利用常見薰衣草芳樟醇掩蓋沸點相近的酯類毒氣，若無 GC-MS 幾乎無法定罪。', textEn: 'NOIR-GAS 152 was engineered for sealed transit cabins, masked by lavender linalool—virtually undetectable without GC-MS.' },
+  { caseId: 'case7', code: 'FILE #07', title: 'NOIR-OMEGA 的設計弱點', titleEn: 'NOIR-OMEGA’s Deliberate Flaw', text: '橘凜在分析完 AChE 動力學後驚覺：苦艾刻意將 NOIR-OMEGA 設計成可逆的競爭性抑制劑，似乎並不想真的毀滅整座城市，而是想測試蒼真。', textEn: 'Rin realized Absinthe intentionally designed NOIR-OMEGA as a reversible competitive inhibitor—not to destroy the city, but to test Soma.' },
+  { caseId: 'case8', code: 'FILE #08', title: '42 kDa 重組毒蛋白秘辛', titleEn: 'The 42 kDa Recombinant Secret', text: 'NOIR-P42 刻意模仿人體白蛋白表位以欺騙常規 ELISA，這項技術源自黑鴉首領「烏鴉之王」早年的蛋白質摺疊研究。', textEn: 'NOIR-P42 mimics human albumin epitopes to fool standard ELISA—derived from early protein-folding work by NOIR’s unseen Leader.' },
+  { caseId: 'case9', code: 'FILE #09', title: '密碼子 104 的基因簽名', titleEn: 'Codon 104 Genetic Watermark', text: '黑曜生技在 nt 104 留下的 G→A 突變不只是產毒開關，同時也是一段基因浮水印，指向歐洲某間神秘製藥基金會。', textEn: 'Obsidian Lab’s G→A edit at nt 104 acts as both a toxin switch and a genetic watermark pointing to a shadow European pharma trust.' },
+  { caseId: 'case10', code: 'FILE #10 // TRUE END', title: '苦艾的真實身分與父親的下落', titleEn: 'Absinthe’s True Identity', text: '被捕前苦艾留給蒼真一張折疊紙條：「你父親還活著，就在歐洲總部『鏡像塔』裡。我一直用化學考驗你，是為了讓你足夠強大去救他。」', textEn: 'Before arrest, Absinthe slipped Soma a note: "Your father lives—held in Europe’s Mirror Tower. Every chemical duel was my way of preparing you to save him."' }
+];
+
 const ENCYCLOPEDIA_ENTRIES = [
   {
     id: 'elisa',

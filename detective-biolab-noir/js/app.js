@@ -8,6 +8,10 @@ const App = (() => {
     caseId: null,
     phase: 'scene',
     shields: 3,
+    expertMode: false,
+    crisisSeconds: 0,
+    crisisPaused: false,
+    crisisInterval: null,
     clearedCases: {},
     dialogueQueue: [],
     dialogueIdx: 0
@@ -16,7 +20,48 @@ const App = (() => {
   try {
     const saved = localStorage.getItem('noir_biodetective_progress');
     if (saved) state.clearedCases = JSON.parse(saved);
+    if (localStorage.getItem('noir_expert_mode') === 'true') state.expertMode = true;
   } catch (e) {}
+
+  function isExpertMode() {
+    return state.expertMode;
+  }
+
+  function stopCrisisTimer() {
+    if (state.crisisInterval) {
+      clearInterval(state.crisisInterval);
+      state.crisisInterval = null;
+    }
+    const el = document.getElementById('hud-crisis-timer');
+    if (el) el.classList.add('hidden');
+  }
+
+  function startCrisisTimer(caseId) {
+    stopCrisisTimer();
+    if (caseId !== 'case6' && caseId !== 'case7' && caseId !== 'case10') return;
+    state.crisisSeconds = 300;
+    state.crisisPaused = false;
+    const el = document.getElementById('hud-crisis-timer');
+    if (!el) return;
+    el.classList.remove('hidden');
+    el.classList.add('inline-flex');
+    const draw = () => {
+      const m = String(Math.floor(state.crisisSeconds / 60)).padStart(2, '0');
+      const s = String(state.crisisSeconds % 60).padStart(2, '0');
+      el.textContent = state.crisisPaused ? `⏸ ${m}:${s}` : `⏱ ${m}:${s}`;
+    };
+    draw();
+    state.crisisInterval = setInterval(() => {
+      if (state.crisisPaused) return;
+      if (state.crisisSeconds > 0) {
+        state.crisisSeconds--;
+        draw();
+      } else {
+        stopCrisisTimer();
+        showToast(I18n.t('⏰ 危機倒數歸零！請加緊速度完成鑑識與推理！', '⏰ Crisis timer expired! Hurry to solve the case!'), 'warning');
+      }
+    }, 1000);
+  }
 
   function saveProgress() {
     try {
@@ -50,6 +95,8 @@ const App = (() => {
     }
     if (state.view === 'hub') {
       renderHub();
+    } else if (state.view === 'endless') {
+      EndlessEngine.rerender();
     } else {
       updateHUD();
       const caseData = CASES.find(c => c.id === state.caseId);
@@ -98,6 +145,54 @@ const App = (() => {
       document.getElementById('btn-sound-toggle').textContent = isMuted ? '🔇 SFX: OFF' : '🔊 SFX: ON';
     });
 
+    const diffBtn = document.getElementById('btn-difficulty-toggle');
+    const syncDiffBtn = () => {
+      if (!diffBtn) return;
+      if (state.expertMode) {
+        diffBtn.textContent = I18n.t('🔴 專家模式', '🔴 Expert');
+        diffBtn.className = 'px-3 py-1.5 rounded-lg bg-rose-500/25 hover:bg-rose-500/35 border border-rose-400/50 text-xs font-bold text-rose-200 transition-colors';
+      } else {
+        diffBtn.textContent = I18n.t('🟢 實習生', '🟢 Normal');
+        diffBtn.className = 'px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-xs font-bold text-emerald-200 transition-colors';
+      }
+    };
+    syncDiffBtn();
+    if (diffBtn) {
+      diffBtn.addEventListener('click', () => {
+        state.expertMode = !state.expertMode;
+        try { localStorage.setItem('noir_expert_mode', String(state.expertMode)); } catch (e) {}
+        SoundFX.click();
+        syncDiffBtn();
+        showToast(state.expertMode
+          ? I18n.t('已切換【🔴 鑑識專家模式】：關閉步驟提示、需自行計算數值，無失誤可奪 S+！', 'Switched to 🔴 Expert Mode: No step hints, manual calculations, unlock S+ Rank!')
+          : I18n.t('已切換【🟢 實習生模式】：顯示推薦步驟與即時輔助讀值。', 'Switched to 🟢 Normal Mode: Guided steps & live readouts enabled.'), 'info');
+        refreshCurrentView();
+      });
+    }
+
+    const timerBtn = document.getElementById('hud-crisis-timer');
+    if (timerBtn) {
+      timerBtn.addEventListener('click', () => {
+        state.crisisPaused = !state.crisisPaused;
+        SoundFX.click();
+      });
+    }
+
+    document.getElementById('btn-open-endless').addEventListener('click', () => {
+      SoundFX.cutIn();
+      openEndless();
+    });
+
+    document.getElementById('btn-open-archives').addEventListener('click', () => {
+      SoundFX.click();
+      renderArchives();
+      document.getElementById('modal-archives').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-archives').addEventListener('click', () => {
+      SoundFX.click();
+      document.getElementById('modal-archives').classList.add('hidden');
+    });
+
     document.getElementById('btn-open-encyclopedia').addEventListener('click', () => {
       SoundFX.click();
       document.getElementById('modal-encyclopedia').classList.remove('hidden');
@@ -125,9 +220,10 @@ const App = (() => {
     window.addEventListener('keydown', (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
       const encModal = document.getElementById('modal-encyclopedia');
-      if (e.key === 'Escape' && !encModal.classList.contains('hidden')) {
-        encModal.classList.add('hidden');
-        return;
+      const arcModal = document.getElementById('modal-archives');
+      if (e.key === 'Escape') {
+        if (encModal && !encModal.classList.contains('hidden')) { encModal.classList.add('hidden'); return; }
+        if (arcModal && !arcModal.classList.contains('hidden')) { arcModal.classList.add('hidden'); return; }
       }
       const vnBar = document.getElementById('vn-dialogue-bar');
       if (!vnBar.classList.contains('hidden') && (e.key === ' ' || e.key === 'Enter')) {
@@ -149,6 +245,8 @@ const App = (() => {
   function openHub() {
     state.view = 'hub';
     state.caseId = null;
+    stopCrisisTimer();
+    if (DeductionEngine.detachKeys) DeductionEngine.detachKeys();
     closeDialogue();
     SoundFX.setTheme('noir');
     document.getElementById('case-hud').classList.add('hidden');
@@ -158,9 +256,41 @@ const App = (() => {
     renderHub();
   }
 
+  function openEndless() {
+    state.view = 'endless';
+    state.caseId = null;
+    stopCrisisTimer();
+    closeDialogue();
+    SoundFX.setTheme('lab');
+    document.getElementById('case-hud').classList.add('hidden');
+    document.getElementById('btn-hub-return').classList.remove('hidden');
+    document.getElementById('hub-view').classList.add('hidden');
+    document.getElementById('workspace-view').classList.remove('hidden');
+    EndlessEngine.mount(document.getElementById('workspace-content'));
+  }
+
+  function renderArchives() {
+    const list = document.getElementById('archives-list');
+    if (!list || typeof NOIR_ARCHIVES === 'undefined') return;
+    list.innerHTML = NOIR_ARCHIVES.map(a => {
+      const r = state.clearedCases[a.caseId];
+      const unlocked = r === 'S' || r === 'S+';
+      return `
+        <div class="p-4 rounded-2xl border ${unlocked ? 'bg-slate-900/90 border-rose-500/40' : 'bg-slate-950/70 border-slate-800 opacity-65'}">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[11px] font-mono-sci font-bold ${unlocked ? 'text-rose-400' : 'text-slate-500'}">${a.code}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded font-mono-sci ${unlocked ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-500'}">${unlocked ? `UNLOCKED (${r})` : 'LOCKED · NEED S RANK'}</span>
+          </div>
+          <h4 class="text-sm font-bold text-white mb-1">${unlocked ? I18n.t(a.title, a.titleEn) : I18n.t('██████ 機密鎖定中', '██████ CLASSIFIED')}</h4>
+          <p class="text-xs text-slate-300 leading-relaxed">${unlocked ? I18n.block(a.text, a.textEn) : I18n.t('以 S 或 S+ 評級偵破對應案件即可解鎖此黑鴉組織機密檔案。', 'Clear the corresponding case with S or S+ rank to decrypt this dossier.')}</p>
+        </div>
+      `;
+    }).join('');
+  }
+
   function renderHub() {
     const clearedCount = Object.keys(state.clearedCases).length;
-    const sCount = Object.values(state.clearedCases).filter(r => r === 'S').length;
+    const sCount = Object.values(state.clearedCases).filter(r => r === 'S' || r === 'S+').length;
     const grid = document.getElementById('case-cards-grid');
     document.getElementById('hub-progress-badge').textContent = I18n.t(
       `已偵破：${clearedCount} / ${CASES.length} ｜ S級：${sCount}`,
@@ -226,6 +356,7 @@ const App = (() => {
     document.getElementById('btn-hub-return').classList.remove('hidden');
 
     updateHUD();
+    startCrisisTimer(caseId);
     mountCurrentPhase();
 
     if (caseData.introDialogues) {
@@ -237,6 +368,7 @@ const App = (() => {
     if (DeductionEngine.detachKeys) DeductionEngine.detachKeys();
     state.phase = newPhase;
     updateHUD();
+    startCrisisTimer(caseId);
     mountCurrentPhase();
   }
 
@@ -429,6 +561,7 @@ const App = (() => {
     triggerCutIn,
     damageShield,
     resetShields,
+    isExpertMode,
     jumpToPhase: setPhase,
     showToast
   };

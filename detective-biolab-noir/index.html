@@ -38,6 +38,9 @@
         <button data-lang="en" class="lang-switch-btn px-2.5 py-1 rounded-md transition-colors">EN</button>
       </div>
 
+      <button id="btn-difficulty-toggle" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-xs font-bold text-emerald-200 transition-colors">
+        🟢 Normal
+      </button>
       <button id="btn-open-encyclopedia" class="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-xs font-bold text-sky-300 transition-colors">
         📘 <span class="zh-only">科學手冊</span><span class="en-only">Manual</span>
       </button>
@@ -61,6 +64,9 @@
         <span class="text-[10px] text-slate-400 mr-1"><span class="zh-only">推理值</span><span class="en-only">Shields</span></span>
         <span id="hud-shields" class="flex gap-0.5"></span>
       </div>
+      <button id="hud-crisis-timer" class="hidden items-center gap-1.5 px-3 py-1 rounded-full bg-rose-950/80 border border-rose-500/60 text-rose-200 text-xs font-mono-sci font-bold animate-pulse" title="Click to Pause/Resume">
+        ⏱ 05:00
+      </button>
     </div>
     <div id="hud-stepper" class="flex items-center gap-1.5"></div>
   </div>
@@ -110,13 +116,16 @@
               Step into the shoes of prodigy detective <strong>Shirohane Soma</strong> and biochemist <strong>Tachibana Rin</strong> against the <strong>NOIR</strong> syndicate.
               Investigate 10 crime scenes with <strong>Voice Acting &amp; Anime BGM</strong>, and run <strong>ELISA, PCR/Gel, TLC, ABO/Rh Typing, Titration, GC-MS, Enzyme Kinetics, Western Blot, Sanger Sequencing &amp; Polarimetry</strong>!
             </p>
-            <div class="flex flex-wrap items-center gap-3 pt-1">
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
               <span id="hub-progress-badge" class="px-4 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono-sci font-bold text-emerald-400">
                 0 / 10
               </span>
-              <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-400">
-                🎓 <span class="zh-only">中學選修生物/化學 ～ 大學分子生物學</span><span class="en-only">High School Bio/Chem ~ Univ. Biochemistry</span>
-              </span>
+              <button id="btn-open-endless" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-xs font-black shadow-lg shadow-amber-500/25 transition-all">
+                🎲 <span class="zh-only">無盡隨機案件</span><span class="en-only">Endless Lab</span>
+              </button>
+              <button id="btn-open-archives" class="px-4 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200 text-xs font-bold transition-all">
+                📁 <span class="zh-only">黑鴉機密檔案室</span><span class="en-only">NOIR Archives</span>
+              </button>
             </div>
           </div>
 
@@ -207,6 +216,22 @@
     </div>
   </div>
 
+  <!-- ================= NOIR SECRET ARCHIVES MODAL ================= -->
+  <div id="modal-archives" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="anime-card rounded-3xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden border-rose-500/45">
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <div class="text-[10px] font-mono-sci tracking-widest text-rose-400 uppercase">CLASSIFIED // UNLOCK VIA S / S+ RANK</div>
+          <h3 class="text-xl font-serif-jp font-black text-white">
+            📁 <span class="zh-only">黑鴉組織機密檔案室</span><span class="en-only text-rose-300">NOIR Secret Archives</span>
+          </h3>
+        </div>
+        <button id="btn-close-archives" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+      </div>
+      <div id="archives-list" class="p-5 overflow-y-auto space-y-3"></div>
+    </div>
+  </div>
+
   <!-- ================= SCRIPTS ================= -->
   <script src="js/i18n.js"></script>
   <script src="js/audio.js"></script>
@@ -224,6 +249,7 @@
   <script src="js/lab-western.js"></script>
   <script src="js/lab-sanger.js"></script>
   <script src="js/lab-polarimeter.js"></script>
+  <script src="js/endless.js"></script>
   <script src="js/deduction.js"></script>
   <script src="js/app.js"></script>
 </body>
