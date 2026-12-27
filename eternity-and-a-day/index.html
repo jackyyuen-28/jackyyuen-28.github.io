@@ -859,6 +859,8 @@ body.touch #tact { display: flex; }
         <div class="bacts">
           <div class="mgrid" id="bt-moves"></div>
           <div class="cstrip" id="bt-cmds">
+            <button class="cb hi-gold" id="bc-era" onclick="Battle.shiftEra()">⏳ <span class="zh">切時空</span><span class="sep">/</span><span class="en">Era (R)</span></button>
+            <button class="cb hi-green" id="bc-boy" onclick="Battle.boyWhisper()">👦 <span class="zh">男孩提示</span><span class="sep">/</span><span class="en">Boy</span></button>
             <button class="cb purple" id="bc-recite" onclick="Battle.openRecite()">✒️ <span class="zh">對詩解封</span><span class="sep">/</span><span class="en">Recite</span></button>
             <button class="cb" id="bc-coin" onclick="Battle.seal('coin')"></button>
             <button class="cb" id="bc-note" onclick="Battle.seal('note')"></button>
@@ -2439,6 +2441,8 @@ function applyEra(is1966) {
       if (is1966) {
         if (t === TL.DEADTREE) t = TL.FLOWER;
         else if (t === TL.WIRE && y < 3) t = TL.SNOW;
+        // 1966 Time-Fold Shortcut: collapsed Byzantine wall arch (x=52..53, y=46) opens in 1966 Summer!
+        else if (y === 46 && (x === 52 || x === 53)) t = TL.COBBLE;
       }
       m[y][x] = t;
     }
@@ -2846,6 +2850,37 @@ function levelCheck(c) {
   return evoMsg;
 }
 
+/* ---------- Deck Poetry Synergies (Poet's Anthology Passives) ---------- */
+const DeckSynergy = {
+  analyze(deck) {
+    const cnt = { NOS: 0, SOL: 0, PAS: 0, EPH: 0 };
+    (deck || []).forEach(c => { if (cnt[c.el] !== undefined) cnt[c.el]++; });
+    const list = [];
+    let atkMul = 1.0, comboBonus = 1.0, startSun = false, mistCloak = 0;
+    if (cnt.NOS >= 2) {
+      startSun = true;
+      list.push({ icon: '🌊', zh: '雙重鄉愁（開局喚醒 1966 陽光）', en: 'Twin Nostalgia (Start in 1966 Sun)' });
+    }
+    if (cnt.SOL >= 2) {
+      mistCloak = 2;
+      list.push({ icon: '❄️', zh: '冬霧同行（前 2 回合減傷 20%）', en: 'Winter Mist Pact (-20% DMG for 2 turns)' });
+    }
+    if (cnt.PAS >= 2) {
+      atkMul *= 1.15;
+      list.push({ icon: '🔥', zh: '流亡篝火（全隊攻擊 +15%）', en: "Exile's Bonfire (+15% Team ATK)" });
+    }
+    if (cnt.EPH >= 2) {
+      comboBonus = 1.35;
+      list.push({ icon: '⏳', zh: '時間詩集（三連韻共鳴 +35%）', en: 'Chronos Anthology (+35% Verse Combo DMG)' });
+    }
+    if (cnt.NOS && cnt.SOL && cnt.PAS && cnt.EPH) {
+      atkMul *= 1.12;
+      list.push({ icon: '🌈', zh: '四季詩篇（四元素共鳴 +12% 全能）', en: 'Four-Season Poem (+12% All-Element Resonance)' });
+    }
+    return { list, atkMul, comboBonus, startSun, mistCloak };
+  }
+};
+
 const Cards = {
   tab_: 'deck',
   open() { Game.openModal('m-cards'); this.tab(this.tab_); },
@@ -2883,10 +2918,18 @@ const Cards = {
   },
   renderDeck(box) {
     const bar = document.createElement('div');
-    bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px';
+    bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px';
     bar.innerHTML = `<button class="cb" onclick="Cards.healAll()">☕ ${I18n.i('詩人沉思：全隊回滿', 'Poet’s Rest: Full Team Heal')}</button>
       <span style="font-size:11.5px;color:var(--dim)">${I18n.i(`牌組 ${S.deck.length}/6 ｜ 點擊設為首發或查看招式`, `Deck ${S.deck.length}/6 · Click a card to set lead or inspect`)}</span>`;
     box.appendChild(bar);
+    const syn = DeckSynergy.analyze(S.deck);
+    if (syn.list.length) {
+      const sb = document.createElement('div');
+      sb.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;padding:7px 10px;background:rgba(232,185,99,0.09);border:1px solid rgba(232,185,99,0.38);border-radius:6px;font-size:11px;color:var(--amber2)';
+      sb.innerHTML = `<b>✨ ${I18n.i('詩集共鳴啟動：', 'Active Anthology Synergies:')}</b>` +
+        syn.list.map(x => `<span style="background:rgba(8,12,20,0.75);padding:2px 8px;border-radius:10px;border:1px solid rgba(232,185,99,0.35)">${x.icon} ${I18n.i(x.zh, x.en)}</span>`).join('');
+      box.appendChild(sb);
+    }
     const g = document.createElement('div'); g.className = 'deckgrid';
     S.deck.forEach((c, i) => {
       g.appendChild(this._cardEl(CARD_BY_ID[c.id], true, {
@@ -3016,7 +3059,10 @@ const GYMS = {
     we:'Together with the boy you defeated the trafficker! 🏅 Earned [Rain Courage Badge] — Pindus Snow Mountains unlocked!' },
   gym3: { i:2, rec:12, photo:'pindus',
     nz:'第三道館：卡卡維亞邊境指揮官', ne:'Gym III: Kakavia Border Commander',
-    foe:{ id:'s4', lv:13, hp:560, atk:32, mv:['wire_gaze','border_silence','cold_rain'] },
+    foe:{ id:'s4', lv:13, hp:680, atk:32, mv:['wire_gaze','border_silence','cold_rain'] },
+    phase2:{ el:'EPH', wx:'RAIN', shield:true,
+      zh:'⚠️ 【第二階段】邊境暴雪鎖住了時間！指揮官元素轉為【⏳ 流逝】並展開鐵網防護！',
+      en:'⚠️ [PHASE 2] Alpine blizzard freezes time! Commander shifts to [⏳ Ephemera] & raises Wire Guard!' },
     wz:'母語詩篇穿透了邊境鐵絲網！🏅 獲得【風雪邊界徽章】，海濱大道深夜黃色巴士已經進站！',
     we:'Mother-tongue verse pierced the border wire! 🏅 Earned [Snow Border Badge] — The Yellow Night Bus has arrived!' },
   gym4: { i:3, rec:16, photo:'solomos',
@@ -3027,11 +3073,17 @@ const GYMS = {
   gym5: { i:4, rec:20, photo:'train',
     nz:'第五道館：時間的收稅人', ne:'Gym V: The Collector of Time',
     foe:{ id:'s9', lv:21, hp:980, atk:44, mv:['hourglass','pendulum','bulldozer','fog_veil'] },
+    phase2:{ el:'PAS', wx:'FOG', heal:0.15,
+      zh:'⚠️ 【第二階段】沙漏倒轉！時間收稅人回復 15% HP，元素轉為【🔥 狂熱】！',
+      en:'⚠️ [PHASE 2] The Hourglass reverses! Collector heals 15% HP and shifts to [🔥 Passion]!' },
     wz:'收稅人闔上帳本：「這一天我不再追討。」🏅 獲得【沙漏徽章】，東岸最終露台迷霧消散！',
     we:'The Collector closes his ledger: "This day is yours." 🏅 Earned [Hourglass Badge] — East Coast Terrace unlocked!' },
   gym6: { i:5, rec:24, photo:'aegean_sunset',
     nz:'最終道館：永恆的守門人', ne:'Final Gym VI: Gatekeeper of Eternity',
     foe:{ id:'e10', lv:25, hp:1320, atk:50, mv:['eternal_sun','solomos_ode','lenin_gaze','terrace_dance'] },
+    phase2:{ el:'NOS', wx:'SUN', heal:0.15,
+      zh:'⚠️ 【第二階段】1966 年的陽光降臨戰場！守門人元素轉為【🌊 鄉愁】：「告訴我，明天有多久？」',
+      en:'⚠️ [PHASE 2] 1966 Sunlight floods the arena! Gatekeeper shifts to [🌊 Nostalgia]: "How long is tomorrow?"' },
     wz:'守門人讓開道路：「安娜在 1966 白色露台等你三十二年了。」🏅 獲得【永恆徽章】！',
     we:'The Gatekeeper steps aside: "Anna has waited thirty-two years on the 1966 terrace." 🏅 Earned [Eternity Badge]!' }
 };
@@ -3061,7 +3113,7 @@ const VerseCombo = {
       const vz = this.syllables.map(k => this.LINES[k].zh).join('');
       const ve = this.syllables.map(k => this.LINES[k].en).join('');
       this.syllables = [];
-      const bonus = Math.max(12, Math.round(Battle.foe.maxHp * 0.24));
+      const bonus = Math.max(12, Math.round(Battle.foe.maxHp * 0.24 * (Battle.syn ? Battle.syn.comboBonus : 1)));
       Battle.foe.hp = (!Battle.gym && Battle.foe.hp - bonus < 1) ? 1 : Math.max(0, Battle.foe.hp - bonus);
       Battle.foe.st = 'REV';
       if (me) me.hp = Math.min(me.maxHp, me.hp + Math.round(me.maxHp * 0.25));
@@ -3090,7 +3142,10 @@ const VerseCombo = {
 
 /* ---------- Battle Core ---------- */
 const Battle = {
-  on: false, gym: null, foe: null, wx: 'FOG', busy: false, busySince: 0, session: 0, logs: [], lastMoveKey: null,
+  on: false, gym: null, foe: null, wx: 'FOG', busy: false, busySince: 0, session: 0, logs: [],
+  lastMoveKey: null, staleStreak: 0, cadenceStreak: 0,
+  eraShifted: false, boyUsed: false, boyReciteBoost: false, phase2Done: false,
+  syn: null, mistCloakTurns: 0,
 
   wxMul(el) {
     if (this.wx === 'SUN' && el === 'NOS') return 1.35;
@@ -3129,8 +3184,12 @@ const Battle = {
 
   start({ gym, foe, title, photo }) {
     Object.keys(Game.keys).forEach(k => Game.keys[k] = false);
-    this.session++; this.on = true; this.gym = gym; this.foe = foe; this.logs = []; this.lastMoveKey = null;
-    this.wx = S.era1966 ? 'SUN' : (S.alex.y < 26 ? 'RAIN' : 'FOG');
+    this.session++; this.on = true; this.gym = gym; this.foe = foe; this.logs = [];
+    this.lastMoveKey = null; this.staleStreak = 0; this.cadenceStreak = 0;
+    this.eraShifted = false; this.boyUsed = false; this.boyReciteBoost = false; this.phase2Done = false;
+    this.syn = (typeof DeckSynergy !== 'undefined') ? DeckSynergy.analyze(S.deck) : { list: [], atkMul: 1, comboBonus: 1, startSun: false, mistCloak: 0 };
+    this.mistCloakTurns = this.syn.mistCloak || 0;
+    this.wx = this.syn.startSun ? 'SUN' : (S.era1966 ? 'SUN' : (S.alex.y < 26 ? 'RAIN' : 'FOG'));
     let a = S.deck.findIndex(c => c.hp > 0);
     if (a < 0) { S.deck.forEach(c => c.hp = c.maxHp); a = 0; }
     S.active = a;
@@ -3143,6 +3202,11 @@ const Battle = {
     ['bc-coin', 'bc-note', 'bc-scroll', 'bc-flee', 'bc-recite'].forEach(id => {
       const e = $id(id); if (e) e.style.display = isG ? 'none' : 'inline-block';
     });
+    const bBoy = $id('bc-boy');
+    if (bBoy) bBoy.style.display = (S.boy.follow || S.trust >= 50) ? 'inline-block' : 'none';
+    if (this.syn.list.length) {
+      this.log(`✨ ${I18n.i('詩集共鳴：', 'Anthology Synergy: ')}` + this.syn.list.map(x => `${x.icon}${I18n.i(x.zh, x.en)}`).join(' · '));
+    }
     this.log(isG
       ? I18n.b(`⚔️ ${gym.g.nz}（建議 Lv.${gym.g.rec}）！贏得徽章解開迷霧！`, `⚔️ ${gym.g.ne} (Rec. Lv.${gym.g.rec})!`)
       : I18n.b(`🌫️ 野生詞語卡牌【${cardName(foe)}】浮現！\n提示：用〈溫柔留白〉打到剩 1 HP，或用「✒️對詩解封」和平買下！`,
@@ -3160,6 +3224,8 @@ const Battle = {
       const e = $id('bc-' + k); if (e) e.disabled = dis || !!this.gym || (S.inv[k] || 0) <= 0;
     });
     ['bc-summon', 'bc-recite'].forEach(id => { const e = $id(id); if (e) e.disabled = dis; });
+    const bEra = $id('bc-era'); if (bEra) bEra.disabled = dis || this.eraShifted;
+    const bBoy = $id('bc-boy'); if (bBoy) bBoy.disabled = dis || this.boyUsed;
     const fl = $id('bc-flee'); if (fl) fl.disabled = dis || !!this.gym;
     const ex = $id('bc-exit'); if (ex) ex.disabled = false;
   },
@@ -3208,7 +3274,13 @@ const Battle = {
       b.style.borderLeftColor = E.color || '#e8b963';
       const w = this.wxMul(mv.el);
       const eff = mv.pw > 0 ? (E.strong === foe.el ? ' ⚡1.6×' : (E.weak === foe.el ? ' ▽0.65×' : '')) : '';
-      b.innerHTML = `<div class="mv-top"><span><span class="mv-key">${idx + 1}</span><b>${I18n.i(mv.zh, mv.en)}</b></span><span style="font-size:10px;color:${E.glow};white-space:nowrap">[${elName(mv.el)}${mv.pw ? ' ' + Math.round(mv.pw * w) : ''}${eff}]</span></div><span style="font-size:10.5px;color:#cfd8e4">${I18n.i(mv.dz, mv.de)}</span>`;
+      const mk = mv.zh + '|' + mv.el;
+      const cadTag = mv.pw > 0 && this.lastMoveKey
+        ? (this.lastMoveKey === mk
+            ? (this.staleStreak >= 1 ? ' 🔁-40%' : ' 🔁-25%')
+            : (this.cadenceStreak >= 1 ? ' 🎵+30%' : ' 🎵+15%'))
+        : '';
+      b.innerHTML = `<div class="mv-top"><span><span class="mv-key">${idx + 1}</span><b>${I18n.i(mv.zh, mv.en)}</b></span><span style="font-size:10px;color:${E.glow};white-space:nowrap">[${elName(mv.el)}${mv.pw ? ' ' + Math.round(mv.pw * w) : ''}${eff}${cadTag}]</span></div><span style="font-size:10.5px;color:#cfd8e4">${I18n.i(mv.dz, mv.de)}</span>`;
       b.onclick = () => this.move(mv);
       g.appendChild(b);
     });
@@ -3249,18 +3321,24 @@ const Battle = {
       else if (E.weak === foe.el) { mult *= 0.65; }
       if (me.el === mv.el) mult *= 1.2;
       if (S.coffee === 'ATK') mult *= 1.35;
+      if (this.syn && this.syn.atkMul) mult *= this.syn.atkMul;
       mult *= (1 + (me.buff || 0));
-      // Poetic Variety anti-fatigue system: reward weaving varied verses, penalize mindless spamming
+      // Escalating Poetic Variety anti-fatigue system
       const moveKey = mv.zh + '|' + mv.el;
       if (this.lastMoveKey && this.lastMoveKey === moveKey) {
-        mult *= 0.80;
-        L.push(`🔁 ${I18n.i('陳詞濫調 (-20%)：換一首詩行可獲得共鳴加成！', 'Stale Verse (-20%): weave a different move for Fresh Cadence!')}`);
+        this.staleStreak++; this.cadenceStreak = 0;
+        const pen = this.staleStreak >= 2 ? 0.60 : 0.75;
+        mult *= pen;
+        L.push(`🔁 ${I18n.i(`陳詞濫調 (-${Math.round((1 - pen) * 100)}%)：換一首詩行可觸發韻律連段！`, `Stale Verse (-${Math.round((1 - pen) * 100)}%): switch moves for Cadence!`)}`);
       } else if (this.lastMoveKey) {
-        mult *= 1.15;
-        L.push(`🎵 ${I18n.i('韻律流轉 (+15%)！', 'Fresh Cadence (+15%)!')}`);
+        this.cadenceStreak++; this.staleStreak = 0;
+        const bon = this.cadenceStreak >= 2 ? 1.30 : 1.15;
+        mult *= bon;
+        L.push(`🎵 ${I18n.i(`韻律流轉 (+${Math.round((bon - 1) * 100)}%)！`, `Fresh Cadence (+${Math.round((bon - 1) * 100)}%)!`)}`);
       }
       this.lastMoveKey = moveKey;
       let dmg = Math.max(5, Math.round(mv.pw * (0.55 + Math.sqrt(me.atk) / 8) * mult * (0.9 + Math.random() * 0.2)));
+      if (foe.shield) { dmg = Math.max(4, Math.round(dmg * (1 - foe.shield))); foe.shield = 0; L.push(`🛡️ ${I18n.i('對手護盾減傷！', 'Foe shield softened the blow!')}`); }
       if (mv.fs && foe.hp - dmg < 1) {
         dmg = Math.max(0, foe.hp - 1);
         L.push(`✒️ ${I18n.i('〈溫柔留白〉精準留下 1 HP！快封印！', 'Gentle Blank Space left 1 HP — seal it now!')}`);
@@ -3276,6 +3354,17 @@ const Battle = {
       L.push(`💫 ${I18n.i('對手陷入情感共鳴狀態，封印率大幅提升！', 'Foe moved emotionally — higher seal rate!')}`);
     }
     VerseCombo.onMove(mv);
+    // Boss Phase 2 Poetic Shift at <= 50% HP
+    if (this.gym && this.gym.g.phase2 && !this.phase2Done && foe.hp > 0 && foe.hp <= foe.maxHp * 0.5) {
+      this.phase2Done = true;
+      const p2 = this.gym.g.phase2;
+      if (p2.el) foe.el = p2.el;
+      if (p2.wx) this.wx = p2.wx;
+      if (p2.shield) foe.shield = 0.5;
+      if (p2.heal) { const hh = Math.round(foe.maxHp * p2.heal); foe.hp = Math.min(foe.maxHp, foe.hp + hh); this.popFx('foe', `+${hh}`, '#ffd76a'); }
+      Sfx.chord([220, 311, 392, 466], 1.2);
+      L.push(I18n.b(p2.zh, p2.en));
+    }
     this.log(L.join('\n')); this.ui();
     if (foe.hp <= 0) {
       setTimeout(() => { if (ses === this.session && this.on) this.won(); }, 420);
@@ -3297,6 +3386,7 @@ const Battle = {
     if (EL[mv.el].strong === me.el) mult *= 1.5; else if (EL[mv.el].weak === me.el) mult *= 0.65;
     let dmg = Math.max(3, Math.round((mv.pw || 40) * (foe.atk / 30) * mult * 0.56 * (0.9 + Math.random() * 0.2)));
     if (me.shield) { dmg = Math.round(dmg * (1 - me.shield)); me.shield = 0; }
+    if (this.mistCloakTurns > 0) { dmg = Math.max(2, Math.round(dmg * 0.8)); this.mistCloakTurns--; }
     if (S.umbrella) dmg = Math.max(2, Math.round(dmg * 0.88));
     me.hp = Math.max(0, me.hp - dmg);
     L.push(`🌩️ ${cardName(foe)}: ${I18n.i(mv.zh, mv.en)} → -${dmg} HP`);
@@ -3307,6 +3397,7 @@ const Battle = {
       else {
         S.deck.forEach(c => { c.hp = Math.round(c.maxHp * 0.65); c.st = null; });
         this.on = false; this.setBusy(false); $id('bt-ov').style.display = 'none';
+    if (typeof Game !== 'undefined') Game.mistGrace = 10;
         Game.toast(I18n.i('⏳ 思緒中斷，已在長椅上醒來（全隊回復 65% HP）。', '⏳ Rested on a bench — team restored to 65% HP.'));
         Game.hud(); return;
       }
@@ -3319,6 +3410,7 @@ const Battle = {
     const gain = foe.level * 14; me.exp += gain;
     const evo = levelCheck(me);
     this.on = false; this.setBusy(false); $id('bt-ov').style.display = 'none';
+    if (typeof Game !== 'undefined') Game.mistGrace = 10;
     if (this.gym) {
       const { key, g } = this.gym;
       S.badges[g.i] = true; S.trust = Math.min(100, S.trust + 12);
@@ -3363,6 +3455,7 @@ const Battle = {
     if (S.deck.length < 6) S.deck.push(c);
     S.dex.add(c.dex); S.stats.sealed++; S.trust = Math.min(100, S.trust + 4);
     this.on = false; this.setBusy(false); $id('bt-ov').style.display = 'none';
+    if (typeof Game !== 'undefined') Game.mistGrace = 10;
     Save.auto(); Game.hud(); Quests.onSeal();
     Game.dialog(`✨ ${I18n.i(`成功封印【${CARD_BY_ID[c.id].zh}】！`, `Sealed [${CARD_BY_ID[c.id].en}]!`)}`,
       I18n.b(`圖鑑進度：${S.dex.size} / 40。按 [V] 查看牌組、融合或詩句鍛造。`,
@@ -3386,10 +3479,53 @@ const Battle = {
     this.log(`✒️ 「${word}……」`);
     setTimeout(() => {
       if (ses !== this.session || !this.on) return;
-      const ok = (this.foe.hp / this.foe.maxHp < 0.7) || (S.trust >= 55) || (Math.random() < 0.6);
+      const ok = this.boyReciteBoost || (this.foe.hp / this.foe.maxHp < 0.7) || (S.trust >= 55) || (Math.random() < 0.6);
       if (ok) this._sealSuccess(this.foe);
       else { this.log(I18n.b('💨 對方仍在猶豫！', '💨 The spirit hesitates!')); this.foeTurn(); }
     }, 1000);
+  },
+
+  /* Free 1x In-Battle Era Time-Fold (1998 Winter <-> 1966 Summer) */
+  shiftEra() {
+    if (!this.on || this.busy || this.eraShifted) return;
+    this.eraShifted = true;
+    const me = S.deck[S.active];
+    this.wx = (this.wx === 'SUN') ? 'FOG' : 'SUN';
+    Sfx.chord(this.wx === 'SUN' ? [392, 494, 587, 784] : [261, 311, 392], 1.1);
+    if (me) {
+      const h = Math.round(me.maxHp * 0.10);
+      me.hp = Math.min(me.maxHp, me.hp + h);
+      this.popFx('me', `+${h}`, '#ffd76a');
+    }
+    this.log(this.wx === 'SUN'
+      ? I18n.b('⏳ 【懷錶折疊時空】喚醒 1966 夏日陽光（鄉愁×1.35）並回復 10% HP！（不消耗回合）',
+               '⏳ [TIME-FOLD] Evoked 1966 Sunlight (Nostalgia ×1.35) & healed +10% HP! (Free action)')
+      : I18n.b('⏳ 【懷錶折疊時空】切回 1998 愛琴海濃霧（流逝×1.35）並回復 10% HP！（不消耗回合）',
+               '⏳ [TIME-FOLD] Shifted to 1998 Aegean Mist (Ephemera ×1.35) & healed +10% HP! (Free action)'));
+    this.ui();
+  },
+
+  /* Free 1x Boy's Whisper Assist */
+  boyWhisper() {
+    if (!this.on || this.busy || this.boyUsed) return;
+    this.boyUsed = true;
+    const me = S.deck[S.active];
+    Sfx.chord([523, 659, 784], 1.0);
+    if (!this.gym) {
+      this.foe.st = 'REV';
+      this.boyReciteBoost = true;
+      this.popFx('foe', '💭 REV', '#c586ff');
+      this.log(I18n.b('👦 【小男孩耳語】男孩輕聲念出遺失的母語音節！對手陷入【💭 恍惚睡眠】，且本場「對詩解封」必成功！',
+                      "👦 [BOY'S WHISPER] The boy whispers the lost syllable! Foe enters Reverie & Peaceful Recite is guaranteed!"));
+    } else if (me) {
+      const h = Math.round(me.maxHp * 0.25);
+      me.hp = Math.min(me.maxHp, me.hp + h);
+      me.buff = (me.buff || 0) + 0.20;
+      this.popFx('me', `+${h} / +20%⚔`, '#64f5a1');
+      this.log(I18n.b(`👦 【小男孩助陣】男孩緊握你的手！回復 ${h} HP 並提升攻擊 +20%！`,
+                      `👦 [BOY'S CHEER] The boy squeezes your hand! Restored ${h} HP & +20% ATK!`));
+    }
+    this.ui();
   },
 
   openSummon() {
@@ -3423,10 +3559,13 @@ const Battle = {
   }
 };
 
-/* Keyboard 1-4 Quick-Cast Shortcuts during Battle */
+/* Keyboard 1-4 Quick-Cast & R Era-Shift Shortcuts during Battle */
 window.addEventListener('keydown', e => {
   if (!Battle.on || Battle.busy) return;
   if ($id('mg') && $id('mg').style.display === 'block') return;
+  if ((e.key === 'r' || e.key === 'R') && !Battle.eraShifted) {
+    e.preventDefault(); Battle.shiftEra(); return;
+  }
   const idx = ['1', '2', '3', '4'].indexOf(e.key);
   if (idx >= 0) {
     const me = S.deck[S.active];
@@ -6010,7 +6149,7 @@ function UpdateChantBar() {
 /* ---------- Main Game Controller ---------- */
 const Game = {
   tk: 0, keys: {}, dlgOn: false, modal: null, cool: 0, idleTicks: 0, gazeOn: false,
-  isMoving: false, slideDX: 0, slideDY: 0, holdHand: false,
+  isMoving: false, slideDX: 0, slideDY: 0, holdHand: false, mistGrace: 0,
   npcs: [
     { x: 14, y: 65, kind: 'anna', era: 1966, q: 'anna_garden', zh: '年輕的安娜 (1966)', en: 'Young Anna (1966)' },
     { x: 149, y: 66, kind: 'anna', era: 1966, q: 'ending', zh: '露台上的安娜', en: 'Anna on the Terrace' },
@@ -6211,11 +6350,11 @@ const Game = {
 
     this.isMoving = !!(dx || dy);
 
-    // Hold Hands in Snow (Shift)
+    // Hold Hands in Snow (Shift): 2x faster Warmth recovery & calmer mist traversal
     if (this.holdHand && S.boy.follow && S.mode === 'overworld') {
       $id('hands-hud').style.display = 'block';
-      $id('hands-hud').textContent = I18n.i('🤝 緊握小男孩的手（防滑・體溫與羈絆上升）', '🤝 Holding the Boy’s Hand (Warmth & Bond rising)');
-      if (this.tk % 60 === 0) { S.warmth = Math.min(100, S.warmth + 1); S.trust = Math.min(100, S.trust + 0.5); }
+      $id('hands-hud').textContent = I18n.i('🤝 緊握小男孩的手（雙倍回溫・羈絆上升・迷霧遇敵減半）', '🤝 Holding the Boy’s Hand (2× Warmth, Bond & -50% Mist Encounters)');
+      if (this.tk % 30 === 0) { S.warmth = Math.min(100, S.warmth + 1); S.trust = Math.min(100, S.trust + 0.5); }
     } else $id('hands-hud').style.display = 'none';
 
     // Angelopoulos Sequence-Shot Gaze (idle 4s outdoors)
@@ -6249,7 +6388,9 @@ const Game = {
       S.surf = (t === TL.SEA);
       if (S.char === 'alex' && S.boy.follow) { S.boy.x = prevX; S.boy.y = prevY; }
       if (S.dog.follow && !S.dog.delivered) { S.dog.x = prevX; S.dog.y = prevY; }
-      if (S.mode === 'overworld' && t === TL.MIST && Math.random() < 0.18) {
+      if (this.mistGrace > 0) this.mistGrace--;
+      const encRate = (this.holdHand && S.boy.follow) ? 0.09 : 0.18;
+      if (S.mode === 'overworld' && t === TL.MIST && this.mistGrace <= 0 && Math.random() < encRate) {
         const r = regionAt(tx, ty);
         const lv = r === 'border' ? 13 : (r === 'mountain' ? 9 : (r === 'foothills' ? 6 : 3));
         Battle.wild(lv, REGIONS[r].pool);
@@ -6355,6 +6496,14 @@ const Game = {
             : { label: `🚂 ${I18n.i('搭火車前往：' + st.zh, 'Train to ' + st.en)}`, action: () => TransitRide.playTrain(p, st) };
         });
       choices.push({ label: `🚃 ${I18n.i('走進移動餐車車廂', 'Enter Moving Dining Car')}`, action: () => this.enterInterior('train_cabin', p.x, p.y) });
+      choices.push({
+        label: `🪑 ${I18n.i('在月台長椅小憩（免費全隊回滿）', 'Rest on Platform Bench (Free Full Heal)')}`,
+        action: () => {
+          S.warmth = 100; S.deck.forEach(c => { c.hp = c.maxHp; c.st = null; });
+          Sfx.chord([392, 494, 587], 0.8); this.hud();
+          this.toast(I18n.i('🪑 在月台長椅歇息片刻，全隊 HP 與體溫已恢復至 100%！', '🪑 Rested on the platform bench — Team HP & Warmth restored to 100%!'));
+        }
+      });
       choices.push({ label: I18n.i('留在月台', 'Stay on Platform'), action: () => {} });
       return this.dialog(`🚂 ${I18n.i(p.zh, p.en)}`,
         I18n.b('《奧林匹亞快車》正行駛在塞薩洛尼基與品都斯雪山之間。選擇目的地後，火車會駛入月台載你沿途欣賞風景！',
