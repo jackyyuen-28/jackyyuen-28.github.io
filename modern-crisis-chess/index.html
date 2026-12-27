@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>危機棋局：二戰後現代戰史指揮室 (1946–2025) | CRISIS BOARD</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- SCREEN 1: GLOBAL CRISIS WORLD MAP (DEFAULT LANDING) -->
+<div id="screen-world" class="screen active">
+  <header class="world-header">
+    <div class="brand-block">
+      <span class="brand-badge">CRISIS BOARD</span>
+      <div>
+        <div class="brand-title">危機棋局：全球現代戰史指揮室 (1946–2025)</div>
+        <div class="brand-sub"><span id="worldProgress">戰史進度：0 / 42</span> • <span id="worldPinCount">地圖標記 36 / 36 場戰役</span></div>
+      </div>
+    </div>
+    <div class="world-header-actions">
+      <div class="music-bar" title="公有領域古典交響樂配樂">
+        <button class="btn btn-sm" id="btnMusicPrevWorld" title="上一首">⏮</button>
+        <button class="btn btn-sm" id="btnMusicToggleWorld" title="播放 / 暫停">⏸</button>
+        <button class="btn btn-sm" id="btnMusicNextWorld" title="下一首">⏭</button>
+        <span class="music-track-pill" id="musicTrackWorld">♪ 貝多芬 · 第七號交響曲〈第二樂章〉</span>
+      </div>
+      <input type="search" id="worldSearch" class="world-search" placeholder="搜尋戰役 / 年份 / 機制">
+      <button class="btn btn-sm" id="btnWorldQuickPlay">▶ 繼續戰局</button>
+      <button class="btn btn-sm" id="btnWorldAudit">🧪 自檢</button>
+    </div>
+  </header>
+
+  <nav class="world-filter-bar">
+    <div class="tool-group">
+      <button class="btn btn-sm btn-toggle active" data-world-era="all">全部 36 場</button>
+      <button class="btn btn-sm btn-toggle" data-world-era="1" style="--era-c:#38bdf8;">一・冷戰 46–62</button>
+      <button class="btn btn-sm btn-toggle" data-world-era="2" style="--era-c:#fbbf24;">二・代理熱戰 64–75</button>
+      <button class="btn btn-sm btn-toggle" data-world-era="3" style="--era-c:#f97316;">三・特戰 76–89</button>
+      <button class="btn btn-sm btn-toggle" data-world-era="4" style="--era-c:#34d399;">四・精準戰爭 90–03</button>
+      <button class="btn btn-sm btn-toggle" data-world-era="5" style="--era-c:#a78bfa;">五・混合無人機 04–20</button>
+      <button class="btn btn-sm btn-toggle" data-world-era="6" style="--era-c:#f87171;">六・多域聯戰 22–25</button>
+      <button class="btn btn-sm btn-toggle" data-world-era="0" style="--era-c:#22d3ee;">6 場教學殘局</button>
+    </div>
+    <div class="tool-group">
+      <button class="btn btn-sm btn-toggle active" data-world-region="global">🌐 全球</button>
+      <button class="btn btn-sm btn-toggle" data-world-region="europe">歐洲</button>
+      <button class="btn btn-sm btn-toggle" data-world-region="mideast">中東・東非</button>
+      <button class="btn btn-sm btn-toggle" data-world-region="asia">印太・東亞</button>
+      <button class="btn btn-sm btn-toggle" data-world-region="americas">美洲</button>
+    </div>
+  </nav>
+
+  <main class="world-map-stage" id="worldMapStage">
+    <canvas id="worldMapCanvas"></canvas>
+    <div class="world-intel-card" id="worldIntelCard"></div>
+  </main>
+
+  <section class="world-strip-wrap">
+    <div class="world-strip" id="worldCampaignStrip"></div>
+  </section>
+</div>
+
+<!-- SCREEN 2: TACTICAL BATTLE WAR ROOM -->
+<div id="app" class="screen">
+  <!-- TOP COMMAND BAR -->
+  <header class="cmd-header">
+    <div class="brand-block">
+      <button class="btn btn-sm" id="btnBackWorld" title="返回全球危機地圖">← 全球地圖</button>
+      <span class="brand-badge">CRISIS BOARD</span>
+      <div>
+        <div class="brand-title">危機棋局：現代戰史指揮室</div>
+        <div class="brand-sub" id="rankReadout">1946–2025 • 軍銜：少尉參謀 (0/42)</div>
+      </div>
+    </div>
+
+    <div class="hud-gauges">
+      <div class="defcon-board" title="DEFCON 核威懾升級戒備 (5=平時, 1=核戰失控)">
+        <span class="defcon-label">DEFCON</span>
+        <span class="defcon-lamp" id="defcon5">5</span>
+        <span class="defcon-lamp" id="defcon4">4</span>
+        <span class="defcon-lamp" id="defcon3">3</span>
+        <span class="defcon-lamp" id="defcon2">2</span>
+        <span class="defcon-lamp" id="defcon1">1</span>
+      </div>
+
+      <div class="will-box" title="政治意志與國際輿論 (跌至 0% 被迫停火敗北)">
+        <span class="will-label">政治意志</span>
+        <div class="will-bar-bg"><div class="will-bar-fill" id="willFill" style="width:80%"></div></div>
+        <span class="will-val" id="willVal">80%</span>
+      </div>
+
+      <div class="ap-box" title="每回合 2 AP 聯合作戰行動點數（同單位每回合限動 1 次）">
+        <span class="will-label">2 AP</span>
+        <span class="ap-led on" id="apLed1"></span>
+        <span class="ap-led on" id="apLed2"></span>
+      </div>
+
+      <div class="turn-badge" id="turnBadge">T1 • 我方回合</div>
+    </div>
+
+    <div class="header-actions">
+      <div class="music-bar music-bar-compact" title="公有領域古典交響樂配樂">
+        <button class="btn btn-sm" id="btnMusicPrevBattle" title="上一首">⏮</button>
+        <button class="btn btn-sm" id="btnMusicToggleBattle" title="播放 / 暫停">⏸</button>
+        <button class="btn btn-sm" id="btnMusicNextBattle" title="下一首">⏭</button>
+        <span class="music-track-pill" id="musicTrackBattle">♪ 貝多芬 · 第七號交響曲</span>
+      </div>
+      <button class="btn btn-primary btn-sm" id="btnCampaigns">戰役 / 教學 (42)</button>
+      <button class="btn btn-sm" id="btnBriefing">歷史簡報</button>
+      <button class="btn btn-sm" id="btnSave">存檔</button>
+      <button class="btn btn-sm" id="btnLoad">讀檔</button>
+      <button class="btn btn-sm" id="btnMute">🔊</button>
+    </div>
+  </header>
+
+  <!-- MAIN 3-COLUMN WAR ROOM -->
+  <main class="main-workspace">
+    <!-- LEFT PANEL: MISSION & INSPECTOR -->
+    <aside class="side-panel left-panel">
+      <div class="panel-header">
+        <span>作戰任務簡報</span>
+        <span class="mission-tag" id="missionTypeTag">SURGICAL</span>
+      </div>
+      <div class="panel-body">
+        <div class="info-card">
+          <div class="info-title">
+            <span id="missionName">-</span>
+          </div>
+          <div class="info-text" id="missionDesc">-</div>
+          <div class="stat-grid">
+            <div class="stat-pill"><span>年份</span><span id="missionYear">-</span></div>
+            <div class="stat-pill"><span>回合上限</span><span id="missionLimit">-</span></div>
+            <div class="stat-pill"><span>我方戰力</span><span id="blueCount">-</span></div>
+            <div class="stat-pill"><span>敵方戰力</span><span id="redCount">-</span></div>
+          </div>
+        </div>
+
+        <div class="info-card" id="unitInspector">
+          <div class="unit-inspector-head">
+            <img class="unit-portrait" id="unitPortrait" src="assets/units/c2.jpg" alt="" style="display:none;">
+            <div style="flex:1;min-width:0;">
+              <div class="info-title">
+                <span id="unitName">點選單位檢視規格</span>
+                <span class="mission-tag" id="unitDomain">INFO</span>
+              </div>
+              <div class="info-text" id="unitDesc">點擊棋盤上任一單位查看移動、超視距射程、裝甲與特殊戰術技能。</div>
+            </div>
+          </div>
+          <div class="stat-grid" id="unitStats"></div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-title"><span>戰術圖例快查</span></div>
+          <div class="info-text" style="font-size:11px; line-height:1.5;">
+            🔴 <b>SAM 紅圈</b>：空中單位進入遭攔截<br>
+            🟣 <b>EW 紫圈</b>：癱瘓無人機與雷達<br>
+            🎯 <b>雷射標定</b>：特戰相鄰鎖定→全圖精準打擊<br>
+            🛡️ <b>複合裝甲</b>：2 HP（ATGM/反艦/無人機/夾擊破甲）<br>
+            🕳️ <b>地道 T</b>：游擊/特戰 1 AP 瞬移<br>
+            🏙️ <b>民區 C</b>：重火力攻擊扣政治意志 -25%
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER STAGE: BOARD CANVAS & CONTROLS -->
+    <section class="board-stage">
+      <div class="board-toolbar">
+        <div class="tool-group">
+          <button class="btn btn-sm btn-toggle active" data-filter="satellite">🛰️ 實景衛星</button>
+          <button class="btn btn-sm btn-toggle" data-filter="norad">📡 NORAD 綠磷</button>
+          <button class="btn btn-sm btn-toggle" data-filter="flir">🌡️ FLIR 夜視</button>
+        </div>
+        <div class="tool-group">
+          <button class="btn btn-sm btn-toggle active" id="btnActionPref" title="切換重疊目標點擊優先模式：防區外超視距打擊 / 近戰突擊">🎯 優先防區外</button>
+          <button class="btn btn-sm btn-toggle active" id="btnToggleSam">SAM 防空網</button>
+          <button class="btn btn-sm btn-toggle active" id="btnToggleEw">EW 干擾區</button>
+          <button class="btn btn-sm btn-toggle active" id="btnToggleIntent">敵方意圖</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="boardCanvas" width="640" height="640"></canvas>
+      </div>
+
+      <div class="board-footer-bar">
+        <div class="tool-group">
+          <button class="btn btn-primary btn-sm" id="btnEndTurn">⏭ 結束回合</button>
+          <button class="btn btn-sm" id="btnUndo">↩ 悔棋 (0)</button>
+          <button class="btn btn-sm" id="btnAdvisor">🧠 參謀 2 AP 建議</button>
+          <button class="btn btn-amber btn-sm" id="btnTrump">☢️ 戰略王牌 (-1 DEFCON)</button>
+        </div>
+        <div class="tool-group">
+          <button class="btn btn-sm" id="btnRestart">🔄 重開本關</button>
+          <button class="btn btn-sm" id="btnAudit">🧪 自檢</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: TACTICAL LOG & STATUS -->
+    <aside class="side-panel right-panel">
+      <div class="panel-header">
+        <span>即時戰情通報</span>
+        <span id="statusIndicator" style="color:var(--accent-green);font-family:var(--font-mono);font-size:10px;">ONLINE</span>
+      </div>
+      <div class="panel-body">
+        <div class="info-card" id="advisorBox" style="display:none; border-color:var(--accent-cyan);">
+          <div class="info-title"><span>🧠 聯合作戰參謀建議</span></div>
+          <div class="info-text" id="advisorText">-</div>
+        </div>
+        <div class="log-list" id="battleLog"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- BREAKING NEWS TICKER -->
+  <footer class="news-ticker">
+    <div class="ticker-tag">INTEL FEED</div>
+    <div class="ticker-text" id="tickerText">CRISIS BOARD 現代戰史指揮室已連線 — 選擇戰役或直接下達 2 AP 聯合作戰指令。</div>
+  </footer>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- MODAL: CAMPAIGN & PUZZLE SELECTOR -->
+<div class="modal-backdrop" id="modalCampaigns">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title">戰役檔案庫：36 場現代戰役 ＋ 6 場戰術教學殘局</div>
+      <button class="btn btn-sm" data-close-modal="modalCampaigns">✕ 關閉</button>
+    </div>
+    <div class="modal-body">
+      <div class="chapter-tabs" id="chapterTabs"></div>
+      <div class="campaign-grid" id="campaignGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PRE-BATTLE BILINGUAL BRIEFING -->
+<div class="modal-backdrop" id="modalBriefing">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="briefTitle">-</div>
+        <div style="font-size:11px;color:var(--accent-amber);font-family:var(--font-mono);" id="briefSub">-</div>
+      </div>
+      <div class="tool-group">
+        <button class="btn btn-sm btn-toggle active" data-lang="both">雙語</button>
+        <button class="btn btn-sm btn-toggle" data-lang="zh">中文</button>
+        <button class="btn btn-sm btn-toggle" data-lang="en">English</button>
+        <button class="btn btn-sm" data-close-modal="modalBriefing">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="briefBody"></div>
+    <div class="modal-footer">
+      <span style="font-size:11px;color:var(--text-muted);" id="briefGimmick">-</span>
+      <button class="btn btn-primary" data-close-modal="modalBriefing">進入指揮室作戰</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: BREAKING NEWS POST-BATTLE REPORT -->
+<div class="modal-backdrop" id="modalResult">
+  <div class="modal-card">
+    <div class="modal-header breaking">
+      <div>
+        <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:0.12em;color:#fecaca;">● LIVE BREAKING NEWS — GLOBAL CRISIS DESK</div>
+        <div class="modal-title" id="resultHeadline">-</div>
+      </div>
+      <button class="btn btn-sm" data-close-modal="modalResult">✕</button>
+    </div>
+    <div class="modal-body" id="resultBody"></div>
+    <div class="modal-footer">
+      <button class="btn" id="btnResultReplay">🔄 重玩本關</button>
+      <button class="btn btn-primary" id="btnResultNext">▶ 下一場戰役</button>
+    </div>
+  </div>
+</div>
+
+<script src="modern-edu-bilingual.js"></script>
+<script src="campaigns-data.js"></script>
+<script src="modern-audio-vfx.js"></script>
+<script src="modern-piece-renderer.js"></script>
+<script src="modern-map-renderer.js"></script>
+<script src="modern-worldmap.js"></script>
+<script src="modern-engine.js"></script>
+</body>
+</html>
