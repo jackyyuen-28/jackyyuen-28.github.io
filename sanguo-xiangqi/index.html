@@ -885,7 +885,7 @@ button, select, input { font-family: inherit; }
       rankIndex: r.isGeneralStart ? 0 : 2, sandbox,
       year: 184, seasonIdx: 0,
       gold: r.gold, grain: r.grain, troops: r.troops, merit: r.merit, reputation: 120,
-      cleared: [], stageRanks: {}, relics: ['yitian'], equippedRelic: 'yitian', officers: startOfficers,
+      cleared: [], stageRanks: {}, stageStars: {}, relics: ['yitian'], equippedRelic: 'yitian', officers: startOfficers,
       deployed: startOfficers.slice(0, 4),
       affinity, sworn: [],
       cityOwners: initCityOwners(r),
@@ -901,7 +901,7 @@ button, select, input { font-family: inherit; }
   function ensureStateMigration(s) {
     if (!s.affinity) { s.affinity = {}; (s.officers || []).forEach(id => { s.affinity[id] = 58; }); }
     if (!s.sworn) s.sworn = [];
-    if (!s.stageRanks) s.stageRanks = {};
+    if (!s.stageRanks) s.stageRanks = {}; if (!s.stageStars) s.stageStars = {};
     if (!s.relics) s.relics = ['yitian'];
     if (typeof s.equippedRelic === 'undefined') s.equippedRelic = s.relics[0] || null;
     if (!s.cityOwners) {
@@ -1400,6 +1400,7 @@ button, select, input { font-family: inherit; }
        <div class="card" style="margin-top:7px;">
          <div class="card-sub"><strong style="color:var(--gold-bright);">我方：</strong>${st.playerSide} ${pBadges} ｜ <strong style="color:#ff9d91;">敵方：</strong>${st.aiSide} ${aBadges}</div>
          <div class="card-sub" style="margin-top:3px;"><strong style="color:#83e6aa;">勝利條件：</strong>${objTxt}</div>
+         <div class="card-sub" style="margin-top:3px;"><strong style="color:#ffd770;">★ 三星名場面：</strong>${getStageStar3Spec(st).desc} ｜ <strong style="color:#9bcbf7;">敵軍AI：</strong>${getEnemyAIPersonality(st).name}（${getEnemyAIPersonality(st).desc}）</div>
        </div>
        <div style="margin-top:8px;">
          <div style="font-size:11.5px;font-weight:800;color:var(--gold-bright);">🧠 軍師獻計（三選一錦囊帶入戰場）：</div>
@@ -1445,12 +1446,12 @@ button, select, input { font-family: inherit; }
     const list = STAGES.filter(st => eraFilter === 'all' || (eraFilter === 'iconic' ? !!st.specialMode : st.era === eraFilter));
     list.forEach(st => {
       const cleared = state.cleared.includes(st.id), unlocked = isStageUnlocked(st), isSel = !selectedCityId && selectedStageId === st.id;
-      const rank = (state.stageRanks || {})[st.id];
+      const rank = (state.stageRanks || {})[st.id]; const stars = (state.stageStars || {})[st.id] || 0; const starTxt = stars ? (' ' + '★'.repeat(stars) + '☆'.repeat(3 - stars)) : '';
       const div = document.createElement('div');
       div.className = 'card' + (isSel ? ' highlight' : '');
       div.style.cssText = `cursor:pointer;opacity:${unlocked ? 1 : 0.45};`;
       div.innerHTML = `<div class="card-head"><span class="card-title">#${String(st.num).padStart(3,'0')} ${st.name}</span>
-        <span class="badge ${cleared ? 'green' : (st.specialMode ? 'red' : 'gold')}">${cleared ? ('克捷' + (rank ? '·' + rank : '')) : (st.specialMode ? '精修名戰' : st.year + '年')}</span></div>
+        <span class="badge ${cleared ? 'green' : (st.specialMode ? 'red' : 'gold')}">${cleared ? ('克捷' + (rank ? '·' + rank : '') + starTxt) : (st.specialMode ? '特色戰役' : st.year + '年')}</span></div>
         <div class="card-sub">${st.location}｜${st.playerSide} VS ${st.aiSide}</div>`;
       div.addEventListener('click', () => {
         SFX.clack(); selectedCityId = null; selectedStageId = st.id;
@@ -1747,6 +1748,46 @@ button, select, input { font-family: inherit; }
     const cell = (geom && geom.cell) ? geom.cell : 48;
     return [ox2 + (c + 0.5) * cell, oy2 + (r + 0.5) * cell];
   }
+  /* #3 名場面三星挑戰條件 */
+  function getStageStar3Spec(st) {
+    if (st.id === 'tk009') return { desc: '觸發單挑或施放名將戰法擊破敵陣', check: b => (b.duelsWon || 0) >= 1 || (b.skillsUsed || 0) >= 1 };
+    if (st.id === 'tk036') return { desc: '引燃敵營烈焰 ≥ 2 格，或 15 回合內克捷', check: b => (b.firesIgnited || 0) >= 2 || b.round <= 15 };
+    if (st.id === 'tk059') return { desc: '我軍折損 ≤ 2 子護送幼主突圍', check: b => b.playerLost <= 2 };
+    if (st.id === 'tk063') return { desc: '赤壁烈焰連燒 ≥ 3 格並取得大捷', check: b => (b.firesIgnited || 0) >= 3 };
+    if (st.id === 'tk085') return { desc: '由我方名將親斬敵軍或贏得陣前單挑', check: b => (b.duelsWon || 0) >= 1 || (b.heroKills || 0) >= 1 };
+    if (st.id === 'tk091') return { desc: '火勢蔓延 ≥ 3 格或擊破敵軍 ≥ 5 子', check: b => (b.firesIgnited || 0) >= 3 || (b.enemiesSlain || 0) >= 5 };
+    if (st.id === 'tk113') return { desc: '折損 ≤ 2 子堅守五丈原不失', check: b => b.playerLost <= 2 };
+    if (st.specialMode === 'fire_spread') return { desc: '火攻顯威：本戰引燃烈焰 ≥ 2 格', check: b => (b.firesIgnited || 0) >= 2 };
+    if (st.specialMode === 'slay_boss') return { desc: '陣前揚威：以名將斬敵或贏得單挑', check: b => (b.duelsWon || 0) >= 1 || (b.heroKills || 0) >= 1 };
+    if (st.specialMode === 'escort') return { desc: '全身而退：我軍折損 ≤ 2 子完成突圍', check: b => b.playerLost <= 2 };
+    if (st.specialMode === 'survive') return { desc: '固若金湯：折損 ≤ 3 子且擊破敵軍 ≥ 2 子', check: b => b.playerLost <= 3 && (b.enemiesSlain || 0) >= 2 };
+    return { desc: '兵貴神速：14 回合內克捷，或達成單挑／破盾 ≥ 1 次', check: b => b.round <= 14 || (b.duelsWon || 0) >= 1 || (b.shieldBreaks || 0) >= 1 };
+  }
+  function evaluateStageStars(st, b) {
+    const s3 = getStageStar3Spec(st);
+    const star1 = true;
+    const star2 = (b.playerLost <= 3 && b.round <= 18);
+    const star3 = !!s3.check(b);
+    const count = (star1 ? 1 : 0) + (star2 ? 1 : 0) + (star3 ? 1 : 0);
+    return { count, star1, star2, star3, star3Desc: s3.desc };
+  }
+  /* #4 四大勢力專屬 AI 性格 */
+  const AI_PERSONALITIES = {
+    wei: { id: 'wei', name: '曹魏·鐵壁圍剿', desc: '據守城關護帥、優先集火我方主力俥傌', fortBonus: 46, navalBonus: 6, pawnPush: 16, aggro: 5, heavyTarget: 22, fireBias: false, chargePeriod: 4 },
+    wu:  { id: 'wu',  name: '東吳·江表火攻', desc: '搶佔水域浮橋、善用樓船與連環火計', fortBonus: 26, navalBonus: 34, pawnPush: 14, aggro: 6, heavyTarget: 10, fireBias: true,  chargePeriod: 4 },
+    shu: { id: 'shu', name: '蜀漢·奇兵迂迴', desc: '善用步兵登嶺穿林、側翼包抄夾擊', fortBonus: 28, navalBonus: 8,  pawnPush: 26, aggro: 8, heavyTarget: 12, fireBias: false, chargePeriod: 4 },
+    qun: { id: 'qun', name: '群雄·猛將突襲', desc: '高侵略性直逼主帥、蓄力必殺節奏更快', fortBonus: 18, navalBonus: 10, pawnPush: 20, aggro: 16, heavyTarget: 14, fireBias: false, chargePeriod: 3 }
+  };
+  function getEnemyAIPersonality(st) {
+    const leadId = (st.aHeroes && st.aHeroes[0]) || null;
+    const f = leadId && HEROES[leadId] ? HEROES[leadId].faction : null;
+    if (f && AI_PERSONALITIES[f]) return AI_PERSONALITIES[f];
+    const txt = (st.aiSide || '') + (st.name || '');
+    if (/曹|魏|司馬|晉/.test(txt)) return AI_PERSONALITIES.wei;
+    if (/吳|孫|周瑜|陸遜|江東/.test(txt)) return AI_PERSONALITIES.wu;
+    if (/蜀|劉備|季漢|漢軍/.test(txt)) return AI_PERSONALITIES.shu;
+    return AI_PERSONALITIES.qun;
+  }
   const SYNERGIES = [
     { id: 'peach_oath', name: '桃園三結義', reqAll: ['liubei', 'guanyu', 'zhangfei'], desc: '全員戰法消耗 -5、單挑武力 +10', costDiscount: 5, duelBonus: 10 },
     { id: 'dragon_phoenix', name: '臥龍鳳雛', reqAll: ['zhugeliang', 'pangtong'], desc: '每回合額外戰意 +5、火計更易蔓延', turnMorale: 5, fireBoost: true },
@@ -1836,7 +1877,7 @@ button, select, input { font-family: inherit; }
       stageId, st, targetCityId, isCounterRaid, rows, cols, terrain: st.terrain, board: grid, battleHeroIds,
       turn: 'r', round: 1, maxRounds: 40,
       selected: null, hoverCell: null, legalMoves: [], lastMove: null, hintMove: null,
-      morale: Math.min(100, startMorale), history: [], moveLog: [], playerLost: 0, skillsUsed: 0,
+      morale: Math.min(100, startMorale), history: [], moveLog: [], playerLost: 0, skillsUsed: 0, firesIgnited: 0, duelsWon: 0, heroKills: 0, shieldBreaks: 0, enemiesSlain: 0, aiProfile: getEnemyAIPersonality(st),
       ignoreHorseLeg: false, slashBuff: 0, duelEventBuff: swornInBattle.length ? 6 : 0,
       armedSkill: null, aiThinking: false, over: false,
       fires: {}, triggeredEvents: new Set(),
@@ -1855,7 +1896,7 @@ button, select, input { font-family: inherit; }
     // 套用主公專屬勢力被動開局效果
     const pRole = getPlayerRole();
     if (state.roleId === 'liubei') {
-      battle.morale = Math.min(100, battle.morale + 12);
+      battle.shieldBreaks = (battle.shieldBreaks || 0) + 1; battle.morale = Math.min(100, battle.morale + 12);
       const rkL = findKingPos(battle.board, 'r');
       if (rkL && battle.board[rkL[0]][rkL[1]]) battle.board[rkL[0]][rkL[1]].shield = Math.max(battle.board[rkL[0]][rkL[1]].shield || 0, 1);
     } else if (state.roleId === 'caocao') {
@@ -1897,7 +1938,7 @@ button, select, input { font-family: inherit; }
     document.getElementById('btl-title').textContent = `#${String(st.num).padStart(3,'0')} ${st.name}`;
     document.getElementById('btl-enemy-name').textContent = st.aiSide;
     const eNames = st.aHeroes.map(id => HEROES[id]?.name).filter(Boolean).join('、') || '敵軍主將';
-    document.getElementById('btl-enemy-trait').textContent = `敵將：${eNames}｜${st.location}`;
+    document.getElementById('btl-enemy-trait').textContent = `敵將：${eNames}｜${battle.aiProfile.name}｜${st.location}`;
     document.getElementById('btl-moves').innerHTML = '';
 
     const pTraits = [...new Set(battleHeroIds.map(id => HEROES[id]?.passiveName).filter(Boolean))];
@@ -1906,6 +1947,7 @@ button, select, input { font-family: inherit; }
     if (sabotageApplied) logMove('★ 【外交反間生效】敵軍 2 名先鋒開局陷入困陣！');
     if (swornInBattle.length) logMove(`🔥 【桃園結義】義兄弟同陣，開局戰意+15、單挑武力+6！`);
     logMove(`🚩 【勢力被動 · ${pRole.fpName}】${pRole.fpDesc}`);
+    logMove('🎭 【敵軍 AI 性格 · ' + battle.aiProfile.name + '】' + battle.aiProfile.desc);
     // 套用名將組合羈絆（Synergies）
     battle.synergies = getActiveSynergies(battleHeroIds);
     battle.synergies.forEach(sy => {
@@ -2079,14 +2121,23 @@ button, select, input { font-family: inherit; }
 
   function evalBoard(b) {
     let sc = 0;
+    const prof = (battle && battle.aiProfile) || AI_PERSONALITIES.qun;
+    const rK = findKingPos(b, 'r');
     for (let r = 0; r < battle.rows; r++)
       for (let c = 0; c < battle.cols; c++) {
         const p = b[r][c]; if (!p) continue;
         let v = PIECE_VAL[p.type];
         const t = tAt(r, c);
-        if (t.fort) v += 30;
+        if (t.fort) v += (p.side === 'b' ? prof.fortBonus : 28);
+        if (p.side === 'b' && (t.water || t.naval || t.bridge)) v += prof.navalBonus;
+        if (p.side === 'b' && prof.id === 'shu' && (t.infOnly || t.noHeavy)) v += 16;
+        if (p.side === 'r' && ['R','H'].includes(p.type)) v += prof.heavyTarget;
+        if (p.side === 'b' && rK && p.type !== 'K') {
+          const dK = Math.abs(r - rK[0]) + Math.abs(c - rK[1]);
+          v += Math.max(0, 14 - dK) * (prof.aggro * 0.45);
+        }
         if (p.side === 'r' && t.flag) v += 8000;
-        if (p.type === 'P') v += (p.side === 'b' ? r : (battle.rows - 1 - r)) * 16;
+        if (p.type === 'P') v += (p.side === 'b' ? r * prof.pawnPush : (battle.rows - 1 - r) * 16);
         if (p.stun > 0) v -= 85;
         sc += (p.side === 'b' ? v : -v);
       }
@@ -2140,7 +2191,7 @@ button, select, input { font-family: inherit; }
   /* 動態火攻蔓延 + 歷史特殊事件觸發 */
   function igniteTile(r, c, turns = 3) {
     if (!inB(r, c)) return;
-    battle.fires[r + ',' + c] = Math.max(battle.fires[r + ',' + c] || 0, turns);
+    if (!battle.fires[r + ',' + c]) battle.firesIgnited = (battle.firesIgnited || 0) + 1; battle.fires[r + ',' + c] = Math.max(battle.fires[r + ',' + c] || 0, turns);
     const occ = battle.board[r][c];
     if (occ && occ.side === 'b' && occ.type !== 'K') {
       if (occ.type === 'P' || occ.type === 'N') {
@@ -2509,7 +2560,7 @@ button, select, input { font-family: inherit; }
         spawnBurst(tr, tc, isPlayer ? '#f8da8d' : '#ff6b5e', duelWon ? '單挑陣斬！' : (rem ? '轟沉！' : '斬！'), 'slash');
         if (!isPlayer) battle.playerLost++;
         else {
-          let mGain = duelWon ? 35 : 20;
+          battle.enemiesSlain = (battle.enemiesSlain || 0) + 1; if (duelWon) battle.duelsWon = (battle.duelsWon || 0) + 1; if (mover.officerId) battle.heroKills = (battle.heroKills || 0) + 1; let mGain = duelWon ? 35 : 20;
           const ps = getActivePassives();
           if (ps.has('swift_raider')) mGain += 10;
           if (ps.has('naval_lord') && mover.type === 'N') mGain += 8;
@@ -2847,7 +2898,7 @@ button, select, input { font-family: inherit; }
         logMove(`🔥 【敵將必殺】${ch.name}發動【${ch.skillName}】！`);
         toast(`⚠ ${ch.name}施放【${ch.skillName}】！範圍內未避開我軍受創困陣！`);
       }
-    } else if (battle.round >= (battle.stratagemId === 'raid' ? 5 : 3) && battle.round % 4 === 3) {
+    } else if (battle.round >= (battle.stratagemId === 'raid' ? 5 : 3) && battle.round % ((battle.aiProfile && battle.aiProfile.chargePeriod) || 4) === ((battle.aiProfile && battle.aiProfile.chargePeriod === 3) ? 0 : 3)) {
       // 2. 每 4 回合敵軍精銳/主將蓄力預警（給玩家 1 回合破招或閃避！）
       let bossPos = null;
       for (let r = 0; r < battle.rows; r++) for (let c = 0; c < battle.cols; c++) {
@@ -2867,7 +2918,7 @@ button, select, input { font-family: inherit; }
         for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
           if (Math.abs(dr) + Math.abs(dc) <= 1 && inB(tgt[0] + dr, tgt[1] + dc)) cells.push([tgt[0] + dr, tgt[1] + dc]);
         }
-        const isFire = (battle.weather === 'wind' || bossPos.p.type === 'C');
+        const isFire = (battle.weather === 'wind' || bossPos.p.type === 'C' || (battle.aiProfile && battle.aiProfile.fireBias));
         const bName = bossPos.p.bossName || ('敵軍' + PIECE_CHAR.b[bossPos.p.type] + '將');
         const skName = isFire ? '連環火計' : (bossPos.p.bossName ? '無雙亂舞' : '鐵騎突陣');
         battle.enemyCharge = { r: bossPos.r, c: bossPos.c, tr: tgt[0], tc: tgt[1], cells, name: bName, skillName: skName, isFire };
@@ -2897,6 +2948,11 @@ button, select, input { font-family: inherit; }
       const rankUp = !prevRank || rankOrd[bRank] > rankOrd[prevRank];
       if (!state.stageRanks) state.stageRanks = {};
       if (rankUp) state.stageRanks[st.id] = bRank;
+      const starEval = evaluateStageStars(st, battle);
+      if (!state.stageStars) state.stageStars = {};
+      const prevStars = state.stageStars[st.id] || 0;
+      const firstThreeStar = (starEval.count === 3 && prevStars < 3);
+      if (starEval.count > prevStars) state.stageStars[st.id] = starEval.count;
       let rewardGold = battle.isCounterRaid ? 320 : 240;
       let rewardMerit = 130;
       let fpRewardNote = '';
@@ -2904,6 +2960,7 @@ button, select, input { font-family: inherit; }
       else if (state.roleId === 'sunquan' && (st.biome === 'naval' || st.biome === 'river_bridge')) { rewardGold = Math.round(rewardGold * 1.30); rewardMerit = Math.round(rewardMerit * 1.30); fpRewardNote = '（🌊制衡江東水戰金勳+30%）'; }
       else if (state.roleId === 'zhaoyun') { rewardMerit = Math.round(rewardMerit * 1.40); state.grain += 100; fpRewardNote = '（🐉一身是膽功勳+40%、糧+100）'; }
       else if (state.roleId === 'lvbu') { rewardGold = Math.round(rewardGold * 1.35); fpRewardNote = '（🔥天下無雙掠金+35%）'; }
+      if (firstThreeStar) { rewardGold += 120; rewardMerit += 80; }
       state.gold += rewardGold; state.merit += rewardMerit; state.reputation += 75;
 
       // 城池歸屬更新
@@ -2931,8 +2988,15 @@ button, select, input { font-family: inherit; }
       const histVic = HISTORY_NOTES[st.id] || st.history;
       addLog(`【第${st.num}回大捷】${st.name}獲勝！金+${rewardGold} 功勳+${rewardMerit}${fpRewardNote}。`, 'log-gold');
       const nextSt = STAGES[st.num];
-      openModal(`🏆 大捷！#${String(st.num).padStart(3,'0')} ${st.name}（戰術評級 ${bRank}）`,
-        `<p>${reason}</p><div class="hist-box"><strong style="color:var(--gold-bright);">📜 正史《三國志》：</strong>${histVic}</div>${cityMsg}${oMsg}${relicMsg}`,
+      const starIcons = '★'.repeat(starEval.count) + '☆'.repeat(3 - starEval.count);
+      const starCardHtml = '<div class="card highlight" style="margin:7px 0;">'
+        + '<div class="card-head"><span class="card-title">⭐ 名場面三星評鑑</span><span class="badge gold">' + starIcons + '（' + starEval.count + '/3）</span></div>'
+        + '<div class="card-sub">' + (starEval.star1 ? '✅' : '⬜') + ' 1★：贏得戰役勝利</div>'
+        + '<div class="card-sub">' + (starEval.star2 ? '✅' : '⬜') + ' 2★：精兵少損（折損 ≤ 3 子且 ≤ 18 回合）</div>'
+        + '<div class="card-sub">' + (starEval.star3 ? '✅' : '⬜') + ' 3★：' + starEval.star3Desc + (firstThreeStar ? ' <strong style="color:#ffd770;">（首達三星！加贈金+120、功勳+80）</strong>' : '') + '</div>'
+        + '</div>';
+      openModal(`🏆 大捷！#${String(st.num).padStart(3,'0')} ${st.name}（${starIcons} · ${bRank}）`,
+        `<p>${reason}</p>${starCardHtml}<div class="hist-box"><strong style="color:var(--gold-bright);">📜 正史《三國志》：</strong>${histVic}</div>${cityMsg}${oMsg}${relicMsg}`,
         [
           { label: '返九州輿圖', cls: 'ghost', onClick: () => { battle = null; if (nextSt) selectedStageId = nextSt.id; selectedCityId = null; showScreen('screen-map'); renderMapScreen(); } },
           ...(nextSt ? [{ label: `續戰下一關：#${nextSt.num} ${nextSt.name}`, cls: 'jade', onClick: () => { selectedStageId = nextSt.id; startStageBattle(nextSt.id); } }] : [])
