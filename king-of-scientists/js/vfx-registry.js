@@ -89,26 +89,40 @@
       }
     }
 
+    drawSprite(ctx, type, x, y, size, rot = 0, alpha = 1, dir = 1) {
+      const cached = this.spriteCache[type] || this.spriteCache.hitspark;
+      if (!cached || !cached.loaded) return false;
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.translate(x, y);
+      ctx.scale(dir, 1);
+      ctx.rotate(rot);
+      ctx.drawImage(cached.img, -size / 2, -size / 2, size, size);
+      ctx.restore();
+      return true;
+    }
+
     drawBackdropSpectacles(ctx) {
       for (const sp of this.spectacles) {
         const p = Math.min(1, sp.t / sp.duration);
         const fade = p < 0.14 ? p / 0.14 : Math.max(0, 1 - (p - 0.14) / 0.86);
         ctx.save();
-        ctx.fillStyle = `rgba(15, 23, 42, ${0.52 * fade})`;
+        ctx.fillStyle = `rgba(15, 23, 42, ${0.56 * fade})`;
         ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
         const cached = this.spriteCache[sp.type];
         if (cached && cached.loaded) {
-          ctx.save();
-          ctx.globalCompositeOperation = "screen";
-          ctx.globalAlpha = fade * 0.92;
-          const sz = 460 + p * 260;
-          ctx.translate(sp.x, sp.y - 20);
-          ctx.rotate(p * 0.4 * sp.dir);
-          ctx.drawImage(cached.img, -sz / 2, -sz / 2, sz, sz);
-          ctx.restore();
+          // Multi-layer additive raster spectacle (no vector shapes)
+          const mainSz = 540 + p * 300;
+          this.drawSprite(ctx, sp.type, sp.x, sp.y - 10, mainSz, p * 0.55 * sp.dir, fade * 0.96, sp.dir);
+          this.drawSprite(ctx, sp.type, CANVAS_W / 2, CANVAS_H / 2 - 20, 760 + p * 240, -p * 0.35 * sp.dir, fade * 0.58, 1);
+          const orbitR = 230 + p * 140;
+          this.drawSprite(ctx, sp.type, sp.x + Math.cos(p * 5) * orbitR, sp.y - 30 + Math.sin(p * 5) * 90, 280 + p * 90, p * 1.6, fade * 0.72, sp.dir);
+          this.drawSprite(ctx, sp.type, sp.x - Math.cos(p * 5) * orbitR, sp.y - 30 - Math.sin(p * 5) * 90, 280 + p * 90, -p * 1.6, fade * 0.72, -sp.dir);
+        } else {
+          this.drawFullScreenSpectacle(ctx, sp, p, fade);
         }
-        this.drawFullScreenSpectacle(ctx, sp, p, fade);
         ctx.restore();
       }
     }
@@ -124,12 +138,20 @@
 
         const cached = this.spriteCache[fx.type];
         if (cached && cached.loaded) {
-          // Additive screen blending removes solid #000000 background cleanly
+          // Layered additive screen blending removes #000000 cleanly and adds arcade punch
           ctx.globalCompositeOperation = "screen";
-          const sz = fx.isSuper ? 300 : 185;
-          const zoom = 0.72 + p * 0.55;
-          ctx.rotate((p - 0.5) * 0.35);
+          const sz = fx.isSuper ? 340 : 210;
+          const zoom = 0.72 + p * 0.58;
+          ctx.save();
+          ctx.rotate((p - 0.5) * 0.42);
           ctx.drawImage(cached.img, (-sz * zoom) / 2, (-sz * zoom) / 2, sz * zoom, sz * zoom);
+          ctx.restore();
+
+          // Bright inner echo layer for richer impact glow
+          ctx.globalAlpha = Math.max(0, alpha * (fx.isSuper ? 0.75 : 0.48));
+          const innerSz = sz * zoom * 0.68;
+          ctx.rotate(-(p - 0.5) * 0.85);
+          ctx.drawImage(cached.img, -innerSz / 2, -innerSz / 2, innerSz, innerSz);
           ctx.restore();
           continue;
         }
