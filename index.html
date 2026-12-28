@@ -501,15 +501,215 @@
 
     /* ================= HERO ================= */
     .hero {
-      padding: clamp(44px, 6.5vw, 72px) 0 clamp(28px, 4vw, 44px);
+      padding: clamp(32px, 4.5vw, 52px) 0 0;
     }
 
     .hero-brand {
       display: flex;
-      align-items: center;
-      gap: clamp(14px, 2.2vw, 22px);
-      padding-bottom: clamp(28px, 4vw, 40px);
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px 32px;
+      padding-bottom: clamp(22px, 3vw, 30px);
       border-bottom: 1px solid var(--rule);
+    }
+
+    .hero-brand-left {
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 2vw, 20px);
+    }
+
+    /* 3-Chapter Museum Tabs */
+    .chapter-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .chapter-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 7px;
+      padding: 8px 0 10px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      transition: color 0.3s var(--ease-editorial);
+      white-space: nowrap;
+    }
+
+    .chapter-tab-num {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 14px;
+      opacity: 0.65;
+    }
+
+    .chapter-tab::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--ink);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.35s var(--ease-editorial);
+    }
+
+    .chapter-tab:hover {
+      color: var(--ink);
+    }
+
+    .chapter-tab[aria-selected="true"] {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .chapter-tab[aria-selected="true"]::after {
+      transform: scaleX(1);
+    }
+
+    .chapter-panel {
+      display: none;
+      animation: chapterFade 0.36s var(--ease-editorial);
+    }
+
+    .chapter-panel.is-active {
+      display: block;
+    }
+
+    @keyframes chapterFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Gallery / Index View Toggle */
+    .view-toggle {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--rule-strong);
+      background: var(--surface);
+      padding: 2px;
+    }
+
+    .view-btn {
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      transition: background-color 0.22s ease, color 0.22s ease;
+      white-space: nowrap;
+    }
+
+    .view-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: #FAF9F6;
+    }
+
+    /* Ultra-Clean 1-Screen Catalogue Index List */
+    .works-grid.is-index {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      border-top: 1px solid var(--rule-strong);
+    }
+
+    .index-row {
+      --card-accent: var(--gold);
+      display: grid;
+      grid-template-columns: 34px 68px minmax(180px, 1.1fr) 1.5fr auto;
+      align-items: center;
+      gap: 18px;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--rule);
+      transition: background-color 0.25s ease, padding-left 0.25s var(--ease-editorial);
+    }
+
+    .index-row[data-category="science"] { --card-accent: var(--cat-science); }
+    .index-row[data-category="culture"] { --card-accent: var(--cat-culture); }
+    .index-row[data-category="strategy"] { --card-accent: var(--cat-strategy); }
+
+    .index-row:hover {
+      background: var(--surface-hover);
+      padding-left: 18px;
+    }
+
+    .index-row-num {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      color: var(--ink-muted);
+      opacity: 0.7;
+    }
+
+    .index-row-thumb {
+      width: 68px;
+      height: 42px;
+      object-fit: cover;
+      background: #EAE7E0;
+      border-left: 3px solid var(--card-accent);
+      display: block;
+    }
+
+    .index-row-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .index-row-sub {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .index-row-desc {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .index-row-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      white-space: nowrap;
+    }
+
+    .index-row-cat {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--card-accent);
+    }
+
+    .index-row:hover .cta-arrow {
+      transform: translateX(4px);
+    }
+
+    @media (max-width: 900px) {
+      .index-row {
+        grid-template-columns: 28px 56px 1fr auto;
+      }
+      .index-row-desc,
+      .index-row-cat {
+        display: none;
+      }
     }
 
     .hero-logo {
@@ -620,7 +820,7 @@
 
     /* ================= SECTIONS ================= */
     .section {
-      padding: clamp(44px, 6vw, 72px) 0;
+      padding: clamp(28px, 4vw, 44px) 0 clamp(44px, 6vw, 68px);
       scroll-margin-top: 84px;
     }
 
@@ -629,10 +829,10 @@
       flex-wrap: wrap;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 24px;
-      padding-bottom: 24px;
+      gap: 18px 24px;
+      padding-bottom: 18px;
       border-bottom: 1px solid var(--rule);
-      margin-bottom: 36px;
+      margin-bottom: 26px;
     }
 
     .section-eyebrow {
@@ -920,7 +1120,7 @@
 
     .work-media {
       position: relative;
-      aspect-ratio: 16 / 10;
+      aspect-ratio: 16 / 9;
       background-color: #EAE7E0;
       overflow: hidden;
       border-bottom: 1px solid var(--rule);
@@ -982,8 +1182,8 @@
       flex-direction: column;
       justify-content: space-between;
       flex: 1;
-      padding: clamp(22px, 2.8vw, 32px);
-      gap: 20px;
+      padding: 18px 20px 20px;
+      gap: 14px;
     }
 
     .works-grid.is-all .work-card.is-featured .work-body {
@@ -1405,17 +1605,34 @@
     <section class="hero">
       <div class="container">
         <div class="hero-brand">
-          <img class="hero-logo" src="logo.png?v=2" alt="Jacky's Lab" onerror="this.style.display='none'" />
-          <div class="hero-text">
-            <h1 class="hero-title">Jacky's Lab</h1>
-            <p class="hero-subtitle" data-i18n="heroSubtitle">科學與詩</p>
+          <div class="hero-brand-left">
+            <img class="hero-logo" src="logo.png?v=2" alt="Jacky's Lab" onerror="this.style.display='none'" />
+            <div class="hero-text">
+              <h1 class="hero-title">Jacky's Lab</h1>
+              <p class="hero-subtitle" data-i18n="heroSubtitle">科學與詩</p>
+            </div>
+          </div>
+
+          <div class="chapter-tabs" role="tablist" aria-label="Archive chapters">
+            <button type="button" class="chapter-tab" role="tab" data-chapter="works" aria-selected="true">
+              <span class="chapter-tab-num">I</span>
+              <span data-i18n="navWorks">互動作品</span>
+            </button>
+            <button type="button" class="chapter-tab" role="tab" data-chapter="education" aria-selected="false">
+              <span class="chapter-tab-num">II</span>
+              <span data-i18n="navEducation">科學教育</span>
+            </button>
+            <button type="button" class="chapter-tab" role="tab" data-chapter="books" aria-selected="false">
+              <span class="chapter-tab-num">III</span>
+              <span data-i18n="navBooks">繪本</span>
+            </button>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Section I: Interactive Works -->
-    <section class="section" id="works" aria-labelledby="works-heading">
+    <section class="section chapter-panel is-active" id="works" data-chapter-panel="works" aria-labelledby="works-heading">
       <div class="container">
         <div class="section-head">
           <div>
@@ -1431,15 +1648,19 @@
               <button type="button" class="filter-btn" data-filter="strategy" aria-pressed="false" data-i18n="filterStrategy">歷史與戰棋</button>
             </div>
             <input type="search" id="works-search" class="works-search" placeholder="搜尋作品…" aria-label="Search works" autocomplete="off" />
+            <div class="view-toggle" role="group" aria-label="View mode">
+              <button type="button" class="view-btn" data-view="gallery" aria-pressed="true" data-i18n="viewGallery">藝廊</button>
+              <button type="button" class="view-btn" data-view="index" aria-pressed="false" data-i18n="viewIndex">目錄</button>
+            </div>
           </div>
         </div>
 
-        <div class="works-grid is-all" id="works-grid" data-visible-count="16"></div>
+        <div class="works-grid" id="works-grid" data-visible-count="16"></div>
       </div>
     </section>
 
     <!-- Section II: Education -->
-    <section class="section edu-section" id="education" aria-labelledby="edu-heading">
+    <section class="section edu-section chapter-panel" id="education" data-chapter-panel="education" aria-labelledby="edu-heading">
       <div class="container">
         <div class="section-head">
           <div>
@@ -1457,7 +1678,7 @@
     </section>
 
     <!-- Section III: Picture Books -->
-    <section class="section edu-section" id="picture-books" aria-labelledby="books-heading">
+    <section class="section edu-section chapter-panel" id="picture-books" data-chapter-panel="books" aria-labelledby="books-heading">
       <div class="container">
         <div class="section-head">
           <div>
@@ -1523,6 +1744,8 @@
         booksBridgeCta: "啟動互動模擬器",
         searchPlaceholder: "搜尋作品…",
         searchEmpty: "找不到符合的作品。",
+        viewGallery: "藝廊",
+        viewIndex: "目錄",
         footerCopy: "© 2026 Jacky Yuen",
         footerWorks: "作品總覽",
         footerEdu: "乾實驗",
@@ -1553,6 +1776,8 @@
         booksBridgeCta: "Open Simulator",
         searchPlaceholder: "Search works…",
         searchEmpty: "No matching works found.",
+        viewGallery: "Gallery",
+        viewIndex: "Index",
         footerCopy: "© 2026 Jacky Yuen",
         footerWorks: "Works",
         footerEdu: "Dry Lab",
@@ -2332,6 +2557,8 @@
     }
 
     let currentSearch = "";
+    let currentView = "gallery";
+    let currentChapter = "works";
 
     function renderWorks() {
       const grid = document.getElementById("works-grid");
@@ -2347,7 +2574,8 @@
         return hay.includes(q);
       });
 
-      grid.classList.toggle("is-all", currentFilter === "all" && !q);
+      grid.classList.toggle("is-index", currentView === "index");
+      grid.classList.remove("is-all");
       grid.setAttribute("data-visible-count", String(visibleItems.length));
 
       if (visibleItems.length === 0) {
@@ -2355,14 +2583,37 @@
         return;
       }
 
+      if (currentView === "index") {
+        grid.innerHTML = visibleItems.map(item => {
+          const copy = item[lang];
+          const alt = lang === "zh" ? item.altZh : item.altEn;
+          const refAttr = item.referrerPolicy ? ` referrerpolicy="${item.referrerPolicy}"` : "";
+          return `
+            <a class="index-row" href="${item.url}" data-category="${item.filter}">
+              <span class="index-row-num">${item.num}</span>
+              <img class="index-row-thumb" src="${item.image}" alt="${escapeHtml(alt)}" loading="lazy"${refAttr} />
+              <div>
+                <div class="index-row-title">${escapeHtml(copy.title)}</div>
+                <div class="index-row-sub">${escapeHtml(copy.subtitle)}</div>
+              </div>
+              <div class="index-row-desc">${escapeHtml(copy.desc)}</div>
+              <div class="index-row-right">
+                <span class="index-row-cat">${escapeHtml(copy.category)}</span>
+                <span class="work-cta"><span class="cta-arrow" aria-hidden="true">→</span></span>
+              </div>
+            </a>
+          `;
+        }).join("");
+        return;
+      }
+
       grid.innerHTML = visibleItems.map(item => {
         const copy = item[lang];
         const alt = lang === "zh" ? item.altZh : item.altEn;
-        const featuredClass = currentFilter === "all" && !q && item.featured ? " is-featured" : "";
         const refAttr = item.referrerPolicy ? ` referrerpolicy="${item.referrerPolicy}"` : "";
 
         return `
-          <a class="work-card${featuredClass}" href="${item.url}" data-category="${item.filter}">
+          <a class="work-card" href="${item.url}" data-category="${item.filter}">
             <div class="work-media ${item.mediaClass}">
               <img src="${item.image}" alt="${escapeHtml(alt)}" loading="${item.num === "01" ? "eager" : "lazy"}"${refAttr} />
               <div class="work-vignette" aria-hidden="true"></div>
@@ -2510,6 +2761,53 @@
         currentSearch = e.target.value || "";
         renderWorks();
       });
+    }
+
+    function applyView(mode) {
+      currentView = mode === "index" ? "index" : "gallery";
+      document.querySelectorAll(".view-btn").forEach(btn => {
+        btn.setAttribute("aria-pressed", btn.dataset.view === currentView ? "true" : "false");
+      });
+      renderWorks();
+    }
+
+    document.querySelectorAll(".view-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyView(btn.dataset.view));
+    });
+
+    function applyChapter(chapter, scrollTop) {
+      const valid = ["works", "education", "books"].includes(chapter) ? chapter : "works";
+      currentChapter = valid;
+      document.querySelectorAll(".chapter-tab").forEach(tab => {
+        tab.setAttribute("aria-selected", tab.dataset.chapter === valid ? "true" : "false");
+      });
+      document.querySelectorAll(".chapter-panel").forEach(panel => {
+        panel.classList.toggle("is-active", panel.dataset.chapterPanel === valid);
+      });
+      if (scrollTop) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    document.querySelectorAll(".chapter-tab").forEach(tab => {
+      tab.addEventListener("click", () => applyChapter(tab.dataset.chapter, false));
+    });
+
+    document.querySelectorAll('a[href="#works"], a[href="#education"], a[href="#picture-books"]').forEach(link => {
+      link.addEventListener("click", e => {
+        const href = link.getAttribute("href");
+        const map = { "#works": "works", "#education": "education", "#picture-books": "books" };
+        if (map[href]) {
+          e.preventDefault();
+          applyChapter(map[href], true);
+          history.replaceState(null, "", href);
+        }
+      });
+    });
+
+    const hashMap = { "#works": "works", "#education": "education", "#picture-books": "books" };
+    if (hashMap[window.location.hash]) {
+      applyChapter(hashMap[window.location.hash], false);
     }
 
     applyLang(resolveInitialLang());
