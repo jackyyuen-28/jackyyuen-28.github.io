@@ -85,13 +85,25 @@
     const db = getDB();
     const entry = db[cityId];
     if (!entry) return;
+    let boomInfo = null;
     if (!fromArchive) {
+      const wasNew = !seen.has(cityId);
       seen.add(cityId);
       saveSeen();
+      if (wasNew && window.V49_GAMEPLAY && window.V49_GAMEPLAY.onChronicleDiscovered) {
+        boomInfo = window.V49_GAMEPLAY.onChronicleDiscovered(cityId);
+      }
     }
 
     const en = isEn();
     const el = ensureBackdrop();
+    const boomHtml = boomInfo ? `
+      <div class="v49-boom-banner">
+        <span>${en
+          ? `🎉 First-Arrival Bonus: +$${boomInfo.grantM}M Grant + ${boomInfo.days}-Day Tourism Boom (1.35× Fare Yield!)`
+          : `🎉 首通奇觀獎勵：+$${boomInfo.grantM}M 觀光補助 ＋ ${boomInfo.days} 天觀光熱潮（票收 1.35×！）`}</span>
+      </div>
+    ` : '';
     el.innerHTML = `
       <div class="v48-card" style="--v48-accent: ${entry.accent || '#0284c7'};">
         <div class="v48-hero">
@@ -112,6 +124,7 @@
             <div class="v48-future-label">${en ? '✦ FUTURE STATION & RAIL DREAM' : '✦ 未來發展與未竟車站之夢'}</div>
             <p>${en ? entry.futureEn : entry.futureZh}</p>
           </div>
+          ${boomHtml}
         </div>
         <div class="v48-foot">
           <span class="v48-credit" id="v48-credit">${en ? 'Archival Monograph · Future Rail Empire' : '鐵道紀行特輯 · 未來鐵路帝國'}</span>

@@ -1,0 +1,345 @@
+/* ==========================================================================
+   V49.0 P1 Gameplay Upgrade:
+   1. Line Health Diagnostics, Filter Bar & 1-Click Action Pills
+   2. On-Map Bottleneck Alert Pill (z-index 45, below modals)
+   3. World Corridor Contracts & Chronicle First-Arrival Tourism Boom UI
+   ========================================================================== */
+
+/* ---------- 1. Active Lines Health Summary & Filter Bar ---------- */
+#v49-line-health-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(71, 85, 105, 0.6);
+  font-size: 10.5px;
+  color: #e2e8f0;
+}
+.v49-hb-counts {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  font-weight: 700;
+}
+.v49-hb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+#v49-filter-issues-btn {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  background: rgba(30, 41, 59, 0.9);
+  color: #e2e8f0;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#v49-filter-issues-btn.active {
+  background: #ef4444;
+  border-color: #f87171;
+  color: #ffffff;
+}
+
+/* Per-line diagnostic strip inside each active line card */
+.v49-diag-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-top: 2px;
+}
+.v49-diag-healthy {
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #065f46;
+}
+.v49-diag-overcrowded {
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #991b1b;
+}
+.v49-diag-congested {
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #92400e;
+}
+.v49-diag-upgrade {
+  background: rgba(14, 165, 233, 0.14);
+  border: 1px solid rgba(14, 165, 233, 0.4);
+  color: #075985;
+}
+.v49-diag-low_roi {
+  background: rgba(168, 85, 247, 0.14);
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  color: #6b21a8;
+}
+html:not([data-v8-theme="daylight"]) .v49-diag-healthy { color: #6ee7b7; }
+html:not([data-v8-theme="daylight"]) .v49-diag-overcrowded { color: #fca5a5; }
+html:not([data-v8-theme="daylight"]) .v49-diag-congested { color: #fcd34d; }
+html:not([data-v8-theme="daylight"]) .v49-diag-upgrade { color: #7dd3fc; }
+html:not([data-v8-theme="daylight"]) .v49-diag-low_roi { color: #d8b4fe; }
+
+.v49-diag-act {
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: none;
+  background: #0284c7;
+  color: #ffffff !important;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.v49-diag-act:hover { filter: brightness(1.12); }
+.v49-diag-act.warn { background: #d97706; }
+.v49-diag-act.danger { background: #dc2626; }
+
+/* ---------- 2. Floating Bottom-Left Action Cluster (Corridors + Bottleneck) ---------- */
+#v49-corridors-open-btn {
+  position: fixed;
+  left: 104px;
+  bottom: 62px;
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 11px;
+  height: 30px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  border: 1px solid #0284c7;
+  color: #0c4a6e;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+#v49-corridors-open-btn:hover { background: #bae6fd; }
+
+#v49-bottleneck-pill {
+  position: fixed;
+  left: 16px;
+  bottom: 98px;
+  z-index: 45;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 0 11px;
+  height: 28px;
+  border-radius: 999px;
+  background: #fef2f2;
+  border: 1px solid #ef4444;
+  color: #991b1b;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.28);
+  animation: v49Pulse 2s infinite;
+}
+#v49-bottleneck-pill.show { display: inline-flex; }
+@keyframes v49Pulse {
+  0%, 100% { box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25); }
+  50% { box-shadow: 0 4px 18px rgba(220, 38, 38, 0.55); }
+}
+
+body.v47-portal-open #v49-corridors-open-btn,
+body.v21-portal-open #v49-corridors-open-btn,
+body.v47-portal-open #v49-bottleneck-pill,
+body.v21-portal-open #v49-bottleneck-pill {
+  display: none !important;
+}
+
+/* ---------- 3. Chronicle First-Arrival Boom Banner ---------- */
+.v49-boom-banner {
+  margin-top: 12px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border: 1px solid #d97706;
+  color: #78350f;
+  font-family: 'Inter', 'Noto Sans TC', -apple-system, 'Microsoft JhengHei', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ---------- 4. World Corridor Contracts Modal ---------- */
+#v49-corridors-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483510;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(15, 23, 42, 0.74);
+}
+#v49-corridors-backdrop.open { display: flex; }
+
+.v49-modal {
+  width: min(740px, 100%);
+  max-height: min(88vh, 820px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #f8fafc;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+  font-family: 'Inter', 'Noto Sans TC', -apple-system, 'Microsoft JhengHei', sans-serif;
+}
+.v49-modal-head {
+  padding: 16px 20px;
+  background: linear-gradient(135deg, #0f172a, #1e3a8a);
+  color: #f8fafc;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.v49-modal-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  color: #ffffff;
+}
+.v49-modal-sub {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+.v49-modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(15, 23, 42, 0.6);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.v49-modal-close:hover { background: #ef4444; border-color: #ef4444; }
+
+.v49-modal-body {
+  padding: 16px 20px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 11px;
+}
+.v49-corridor-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.v49-corridor-card.done {
+  border-color: #10b981;
+  background: #ecfdf5;
+}
+.v49-cc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.v49-cc-name {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.v49-cc-status {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #334155;
+  white-space: nowrap;
+}
+.v49-corridor-card.done .v49-cc-status {
+  background: #10b981;
+  color: #ffffff;
+}
+.v49-cc-route {
+  font-size: 11.5px;
+  color: #475569;
+  font-weight: 600;
+}
+.v49-cc-perk {
+  font-size: 11px;
+  color: #0369a1;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-weight: 700;
+}
+.v49-corridor-card.done .v49-cc-perk {
+  color: #065f46;
+  background: #d1fae5;
+  border-color: #6ee7b7;
+}
+.v49-cc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+.v49-cc-reward {
+  font-size: 11px;
+  font-weight: 800;
+  color: #b45309;
+}
+.v49-cc-focus {
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.v49-cc-focus:hover { background: #e0f2fe; border-color: #0284c7; color: #0369a1; }
+
+.v49-modal-foot {
+  padding: 11px 20px;
+  border-top: 1px solid #e2e8f0;
+  background: #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11.5px;
+  color: #475569;
+}
