@@ -614,7 +614,9 @@
     }
 
     /* Ultra-Clean 1-Screen Catalogue Index List */
-    .works-grid.is-index {
+    .works-grid.is-index,
+    .edu-grid.is-index,
+    .books-grid.is-index {
       display: flex;
       flex-direction: column;
       gap: 0;
@@ -634,6 +636,20 @@
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--ink-muted);
+    }
+
+    .index-header.is-edu,
+    .index-row.is-edu {
+      grid-template-columns: 62px minmax(210px, 1.35fr) minmax(118px, 0.72fr) minmax(132px, 0.78fr) minmax(180px, 1.35fr) 22px;
+    }
+
+    .index-header.is-book,
+    .index-row.is-book {
+      grid-template-columns: 50px 64px minmax(195px, 1.25fr) minmax(136px, 0.82fr) minmax(112px, 0.68fr) minmax(170px, 1.2fr) 22px;
+    }
+
+    .index-row.is-edu {
+      border-left: 3px solid var(--card-accent);
     }
 
     html[lang="zh-Hant"] .index-header {
@@ -658,6 +674,8 @@
     .index-row[data-category="science"] { --card-accent: var(--cat-science); }
     .index-row[data-category="culture"] { --card-accent: var(--cat-culture); }
     .index-row[data-category="strategy"] { --card-accent: var(--cat-strategy); }
+    .index-row[data-category="edu"] { --card-accent: var(--cat-edu); }
+    .index-row[data-category="book"] { --card-accent: var(--cat-book); }
 
     .index-row:hover {
       background: var(--surface-hover);
@@ -768,6 +786,14 @@
       .index-row {
         grid-template-columns: 30px 60px minmax(180px, 1.4fr) minmax(112px, 0.85fr) minmax(112px, 0.85fr) 20px;
       }
+      .index-header.is-edu,
+      .index-row.is-edu {
+        grid-template-columns: 58px minmax(190px, 1.4fr) minmax(112px, 0.85fr) minmax(120px, 0.85fr) 20px;
+      }
+      .index-header.is-book,
+      .index-row.is-book {
+        grid-template-columns: 48px 60px minmax(180px, 1.4fr) minmax(120px, 0.85fr) minmax(108px, 0.78fr) 20px;
+      }
       .index-col-desc,
       .index-row-desc {
         display: none;
@@ -782,6 +808,12 @@
         grid-template-columns: 26px 52px 1fr 18px;
         gap: 12px;
         padding: 12px 8px;
+      }
+      .index-row.is-edu {
+        grid-template-columns: 54px 1fr 18px;
+      }
+      .index-row.is-book {
+        grid-template-columns: 42px 52px 1fr 18px;
       }
       .index-row-thumb {
         width: 52px;
@@ -1768,6 +1800,12 @@
               專為香港高小（P5–P6）與高中（S4–S6）師生課堂教學及自學設計的乾實驗課程。
             </p>
           </div>
+          <div class="filter-controls">
+            <div class="view-toggle" role="group" aria-label="View mode">
+              <button type="button" class="view-btn" data-view="index" aria-pressed="true" data-i18n="viewIndex">目錄</button>
+              <button type="button" class="view-btn" data-view="gallery" aria-pressed="false" data-i18n="viewGallery">藝廊</button>
+            </div>
+          </div>
         </div>
 
         <div class="edu-grid" id="edu-grid"></div>
@@ -1783,10 +1821,17 @@
             <div class="section-eyebrow" data-i18n="sec3Eyebrow">第三部 · 科普繪本</div>
             <h2 class="section-title" id="books-heading" data-i18n="sec3Title">雙語科普繪本</h2>
           </div>
-          <div class="filter-bar" role="group" aria-label="Picture Book Series">
-            <button class="filter-btn book-filter-btn" type="button" data-book-filter="all" aria-pressed="true" data-i18n="bookFilterAll">全部繪本 (24)</button>
-            <button class="filter-btn book-filter-btn" type="button" data-book-filter="stories" aria-pressed="false" data-i18n="bookFilterStories">科普故事系列 (9)</button>
-            <button class="filter-btn book-filter-btn" type="button" data-book-filter="drylab" aria-pressed="false" data-i18n="bookFilterDryLab">iGEM 乾實驗室全套 (15)</button>
+          <div class="filter-controls">
+            <div class="filter-bar" role="group" aria-label="Picture Book Series">
+              <button class="filter-btn book-filter-btn" type="button" data-book-filter="all" aria-pressed="true" data-i18n="bookFilterAll">全部繪本 (24)</button>
+              <button class="filter-btn book-filter-btn" type="button" data-book-filter="stories" aria-pressed="false" data-i18n="bookFilterStories">科普故事系列 (9)</button>
+              <button class="filter-btn book-filter-btn" type="button" data-book-filter="drylab" aria-pressed="false" data-i18n="bookFilterDryLab">iGEM 乾實驗室全套 (15)</button>
+            </div>
+            <input type="search" id="books-search" class="works-search" placeholder="搜尋繪本…" aria-label="Search picture books" autocomplete="off" />
+            <div class="view-toggle" role="group" aria-label="View mode">
+              <button type="button" class="view-btn" data-view="index" aria-pressed="true" data-i18n="viewIndex">目錄</button>
+              <button type="button" class="view-btn" data-view="gallery" aria-pressed="false" data-i18n="viewGallery">藝廊</button>
+            </div>
           </div>
         </div>
 
@@ -1850,12 +1895,18 @@
         booksBridgeCta: "啟動互動模擬器",
         searchPlaceholder: "搜尋作品…",
         searchEmpty: "找不到符合的作品。",
+        bookSearchPlaceholder: "搜尋繪本…",
+        bookSearchEmpty: "找不到符合的繪本。",
         viewGallery: "藝廊",
         viewIndex: "目錄",
         colNo: "編號",
         colWork: "作品",
         colTheme: "主題分類",
         colGenre: "遊戲類型",
+        colResource: "課程與平台",
+        colEduType: "資源類型",
+        colBook: "繪本",
+        colBookLevel: "系列／程度",
         colOverview: "簡介",
         footerCopy: "© 2026 Jacky Yuen",
         footerWorks: "作品總覽",
@@ -1890,12 +1941,18 @@
         booksBridgeCta: "Open Simulator",
         searchPlaceholder: "Search works…",
         searchEmpty: "No matching works found.",
+        bookSearchPlaceholder: "Search books…",
+        bookSearchEmpty: "No matching picture books found.",
         viewGallery: "Gallery",
         viewIndex: "Index",
         colNo: "No.",
         colWork: "Work",
         colTheme: "Theme",
         colGenre: "Genre",
+        colResource: "Resource",
+        colEduType: "Type",
+        colBook: "Title",
+        colBookLevel: "Series / Level",
         colOverview: "Overview",
         footerCopy: "© 2026 Jacky Yuen",
         footerWorks: "Works",
@@ -2428,6 +2485,8 @@
           url: "https://jackyyuen-28.github.io/igem-dry-lab/",
           zh: {
             category: "課程與教材中樞",
+            theme: "合成生物學",
+            type: "課程與教材中樞",
             title: "iGEM 合成生物學乾實驗學習平台",
             subtitle: "iGEM DRY LAB LEARNING HUB",
             desc: "收錄 217 份香港高小、高中與大一生醫中英雙語教材、單元課本、Colab 遷移實作筆記本，並附港／英／美／日跨學制銜接指南。",
@@ -2437,6 +2496,8 @@
           },
           en: {
             category: "Curriculum Hub",
+            theme: "Synthetic Biology",
+            type: "Curriculum Hub",
             title: "iGEM Dry Lab Learning Hub",
             subtitle: "iGEM 合成生物學乾實驗學習平台",
             desc: "217 bilingual files for Hong Kong P5–P6, S4–S6, and Year 1 Bio/Med: textbooks, 10-slide decks, Colab coding challenges, and HK/UK/US/JP bridge guides.",
@@ -2450,6 +2511,8 @@
           url: "https://jackyyuen-28.github.io/igem-dry-lab/simulator.html",
           zh: {
             category: "互動瀏覽器模擬器 v2.2",
+            theme: "生物數學建模",
+            type: "互動模擬器",
             title: "iGEM 乾實驗室互動模擬器 v2.2",
             subtitle: "iGEM DRY LAB INTERACTIVE SIMULATOR v2.2",
             desc: "與課程 100% 同步的八大生物數學實驗室，內建 5 題迷思前測、高小推薦分流、96 孔板自訂 CSV（LOD＋WLS 擬合）與「等比例 vs. 濕實驗可行域」雙視角龍捲風。",
@@ -2459,6 +2522,8 @@
           },
           en: {
             category: "Interactive Simulator v2.2",
+            theme: "Biomath Modeling",
+            type: "Interactive Simulator",
             title: "iGEM Dry Lab Interactive Simulator v2.2",
             subtitle: "iGEM 乾實驗互動模擬器 v2.2",
             desc: "8 curriculum-synced biomathematical lab missions with a 5-Q Misconception Pre-Test, P5–P6 smart badges, custom 96-well CSV fitting (LOD+WLS), and Feasible-Range Tornado.",
@@ -3131,6 +3196,7 @@
     }
 
     let currentSearch = "";
+    let currentBookSearch = "";
     let currentView = "index";
     let currentChapter = "works";
 
@@ -3234,8 +3300,49 @@
 
     function renderEducation() {
       const lang = currentLang;
+      const dict = I18N[lang];
       const eduGrid = document.getElementById("edu-grid");
       const citationSlot = document.getElementById("edu-citation-slot");
+
+      eduGrid.classList.toggle("is-index", currentView === "index");
+
+      if (currentView === "index") {
+        const headerHtml = `
+          <div class="index-header is-edu" role="row" aria-hidden="true">
+            <span>${escapeHtml(dict.colNo)}</span>
+            <span>${escapeHtml(dict.colResource)}</span>
+            <span>${escapeHtml(dict.colTheme)}</span>
+            <span>${escapeHtml(dict.colEduType)}</span>
+            <span class="index-col-desc">${escapeHtml(dict.colOverview)}</span>
+            <span></span>
+          </div>
+        `;
+        const rowsHtml = EDUCATION.cards.map(card => {
+          const copy = card[lang];
+          const themeLabel = copy.theme || copy.category;
+          const typeLabel = copy.type || copy.category;
+          return `
+            <a class="index-row is-edu" href="${card.url}" data-category="edu">
+              <span class="index-row-num">${card.num}</span>
+              <div class="index-row-title-wrap">
+                <div class="index-row-title">${escapeHtml(copy.title)}</div>
+                <div class="index-row-sub">${escapeHtml(copy.subtitle)}</div>
+                <div class="index-row-mobile-meta">
+                  <span class="index-row-mobile-theme">${escapeHtml(themeLabel)}</span>
+                  <span class="index-row-mobile-genre">${escapeHtml(typeLabel)}</span>
+                </div>
+              </div>
+              <span class="index-row-theme">${escapeHtml(themeLabel)}</span>
+              <span class="index-row-genre">${escapeHtml(typeLabel)}</span>
+              <div class="index-row-desc">${escapeHtml(copy.desc)}</div>
+              <span class="index-row-arrow work-cta"><span class="cta-arrow" aria-hidden="true">→</span></span>
+            </a>
+          `;
+        }).join("");
+        eduGrid.innerHTML = headerHtml + rowsHtml;
+        if (citationSlot) citationSlot.innerHTML = "";
+        return;
+      }
 
       eduGrid.innerHTML = EDUCATION.cards.map(card => {
         const copy = card[lang];
@@ -3243,7 +3350,7 @@
           <a class="edu-card" href="${card.url}">
             <div>
               <div class="work-meta-top">
-                <span>${escapeHtml(copy.category)}</span>
+                <span>${escapeHtml(copy.theme && copy.type ? `${copy.theme} · ${copy.type}` : copy.category)}</span>
                 <span class="work-index">${card.num}</span>
               </div>
               <h3 class="edu-title">${escapeHtml(copy.title)}</h3>
@@ -3290,6 +3397,11 @@
         searchInput.placeholder = dict.searchPlaceholder;
       }
 
+      const bookSearchInput = document.getElementById("books-search");
+      if (bookSearchInput && dict.bookSearchPlaceholder) {
+        bookSearchInput.placeholder = dict.bookSearchPlaceholder;
+      }
+
       renderWorks();
       renderEducation();
       renderPictureBooks();
@@ -3297,18 +3409,76 @@
 
     function renderPictureBooks() {
       const lang = currentLang;
+      const dict = I18N[lang];
       const booksGrid = document.getElementById("books-grid");
       if (!booksGrid) return;
 
+      const q = currentBookSearch.trim().toLowerCase();
       const visibleBooks = PICTURE_BOOKS.filter(book => {
-        if (currentBookFilter === "all") return true;
-        const series = book.series || "stories";
-        return series === currentBookFilter;
+        if (currentBookFilter !== "all") {
+          const series = book.series || "stories";
+          if (series !== currentBookFilter) return false;
+        }
+        if (!q) return true;
+        const hay = [
+          book.num,
+          book.zh.title, book.zh.subtitle, book.zh.category, book.zh.desc, ...(book.zh.specs || []),
+          book.en.title, book.en.subtitle, book.en.category, book.en.desc, ...(book.en.specs || [])
+        ].join(" ").toLowerCase();
+        return hay.includes(q);
       });
+
+      booksGrid.classList.toggle("is-index", currentView === "index");
+
+      if (visibleBooks.length === 0) {
+        booksGrid.innerHTML = `<div class="works-empty">${escapeHtml(dict.bookSearchEmpty)}</div>`;
+        return;
+      }
+
+      if (currentView === "index") {
+        const headerHtml = `
+          <div class="index-header is-book" role="row" aria-hidden="true">
+            <span>${escapeHtml(dict.colNo)}</span>
+            <span></span>
+            <span>${escapeHtml(dict.colBook)}</span>
+            <span>${escapeHtml(dict.colTheme)}</span>
+            <span>${escapeHtml(dict.colBookLevel)}</span>
+            <span class="index-col-desc">${escapeHtml(dict.colOverview)}</span>
+            <span></span>
+          </div>
+        `;
+        const rowsHtml = visibleBooks.map(book => {
+          const copy = book[lang];
+          const alt = lang === "zh" ? book.altZh : book.altEn;
+          const themeLabel = (copy.specs && copy.specs[1]) || copy.category;
+          const levelLabel = (copy.specs && copy.specs[0]) || copy.category;
+          return `
+            <a class="index-row is-book" href="${book.url}" target="_blank" rel="noopener noreferrer" data-category="book">
+              <span class="index-row-num">${book.num}</span>
+              <img class="index-row-thumb" src="${book.image}" alt="${escapeHtml(alt)}" loading="lazy" />
+              <div class="index-row-title-wrap">
+                <div class="index-row-title">${escapeHtml(copy.title)}</div>
+                <div class="index-row-sub">${escapeHtml(copy.subtitle)}</div>
+                <div class="index-row-mobile-meta">
+                  <span class="index-row-mobile-theme">${escapeHtml(themeLabel)}</span>
+                  <span class="index-row-mobile-genre">${escapeHtml(levelLabel)}</span>
+                </div>
+              </div>
+              <span class="index-row-theme">${escapeHtml(themeLabel)}</span>
+              <span class="index-row-genre">${escapeHtml(levelLabel)}</span>
+              <div class="index-row-desc">${escapeHtml(copy.desc)}</div>
+              <span class="index-row-arrow work-cta"><span class="cta-arrow" aria-hidden="true">→</span></span>
+            </a>
+          `;
+        }).join("");
+        booksGrid.innerHTML = headerHtml + rowsHtml;
+        return;
+      }
 
       booksGrid.innerHTML = visibleBooks.map(book => {
         const copy = book[lang];
         const alt = lang === "zh" ? book.altZh : book.altEn;
+        const metaTop = copy.specs && copy.specs.length >= 2 ? `${copy.specs[1]} · ${copy.specs[0]}` : copy.category;
         return `
           <a class="work-card" data-category="book" href="${book.url}" target="_blank" rel="noopener noreferrer">
             <div class="work-media">
@@ -3318,7 +3488,7 @@
             <div class="work-body">
               <div>
                 <div class="work-meta-top">
-                  <span>${escapeHtml(copy.category)}</span>
+                  <span>${escapeHtml(metaTop)}</span>
                   <span class="work-index">${book.num}</span>
                 </div>
                 <div class="work-titles">
@@ -3373,12 +3543,22 @@
       });
     }
 
+    const booksSearchInput = document.getElementById("books-search");
+    if (booksSearchInput) {
+      booksSearchInput.addEventListener("input", e => {
+        currentBookSearch = e.target.value || "";
+        renderPictureBooks();
+      });
+    }
+
     function applyView(mode) {
       currentView = mode === "index" ? "index" : "gallery";
       document.querySelectorAll(".view-btn").forEach(btn => {
         btn.setAttribute("aria-pressed", btn.dataset.view === currentView ? "true" : "false");
       });
       renderWorks();
+      renderEducation();
+      renderPictureBooks();
     }
 
     document.querySelectorAll(".view-btn").forEach(btn => {
