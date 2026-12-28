@@ -621,12 +621,35 @@
       border-top: 1px solid var(--rule-strong);
     }
 
+    .index-header {
+      display: grid;
+      grid-template-columns: 32px 64px minmax(195px, 1.25fr) minmax(118px, 0.72fr) minmax(118px, 0.72fr) minmax(180px, 1.25fr) 22px;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--rule-strong);
+      background: rgba(18, 18, 16, 0.02);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    html[lang="zh-Hant"] .index-header {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: none;
+      font-weight: 500;
+    }
+
     .index-row {
       --card-accent: var(--gold);
       display: grid;
-      grid-template-columns: 34px 68px minmax(180px, 1.1fr) 1.5fr auto;
+      grid-template-columns: 32px 64px minmax(195px, 1.25fr) minmax(118px, 0.72fr) minmax(118px, 0.72fr) minmax(180px, 1.25fr) 22px;
       align-items: center;
-      gap: 18px;
+      gap: 16px;
       padding: 13px 14px;
       border-bottom: 1px solid var(--rule);
       transition: background-color 0.25s ease, padding-left 0.25s var(--ease-editorial);
@@ -649,28 +672,71 @@
     }
 
     .index-row-thumb {
-      width: 68px;
-      height: 42px;
+      width: 64px;
+      height: 40px;
       object-fit: cover;
       background: #EAE7E0;
       border-left: 3px solid var(--card-accent);
       display: block;
     }
 
+    .index-row-title-wrap {
+      min-width: 0;
+    }
+
     .index-row-title {
       font-family: var(--font-serif);
-      font-size: 18px;
+      font-size: 17.5px;
       font-weight: 600;
       color: var(--ink);
-      line-height: 1.2;
+      line-height: 1.22;
     }
 
     .index-row-sub {
       font-family: var(--font-serif);
       font-style: italic;
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--ink-muted);
       margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .index-row-theme {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--card-accent);
+      letter-spacing: 0.02em;
+      line-height: 1.35;
+    }
+
+    .index-row-theme::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--card-accent);
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .index-row-genre {
+      display: inline-flex;
+      align-items: center;
+      justify-self: start;
+      padding: 3px 9px;
+      border: 1px solid var(--rule-strong);
+      background: rgba(250, 249, 246, 0.85);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      letter-spacing: 0.02em;
+      line-height: 1.3;
+      white-space: nowrap;
     }
 
     .index-row-desc {
@@ -683,32 +749,64 @@
       overflow: hidden;
     }
 
-    .index-row-right {
+    .index-row-arrow {
       display: inline-flex;
-      align-items: center;
-      gap: 14px;
-      white-space: nowrap;
-    }
-
-    .index-row-cat {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--card-accent);
+      justify-content: flex-end;
+      color: var(--ink-muted);
     }
 
     .index-row:hover .cta-arrow {
       transform: translateX(4px);
     }
 
-    @media (max-width: 900px) {
+    .index-row-mobile-meta {
+      display: none;
+    }
+
+    @media (max-width: 1080px) {
+      .index-header,
       .index-row {
-        grid-template-columns: 28px 56px 1fr auto;
+        grid-template-columns: 30px 60px minmax(180px, 1.4fr) minmax(112px, 0.85fr) minmax(112px, 0.85fr) 20px;
       }
-      .index-row-desc,
-      .index-row-cat {
+      .index-col-desc,
+      .index-row-desc {
         display: none;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .index-header {
+        display: none;
+      }
+      .index-row {
+        grid-template-columns: 26px 52px 1fr 18px;
+        gap: 12px;
+        padding: 12px 8px;
+      }
+      .index-row-thumb {
+        width: 52px;
+        height: 36px;
+      }
+      .index-row-theme,
+      .index-row-genre {
+        display: none;
+      }
+      .index-row-mobile-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
+        margin-top: 5px;
+        font-size: 11px;
+      }
+      .index-row-mobile-theme {
+        color: var(--card-accent);
+        font-weight: 500;
+      }
+      .index-row-mobile-genre {
+        padding: 1px 7px;
+        border: 1px solid var(--rule-strong);
+        color: var(--ink-secondary);
       }
     }
 
@@ -1649,8 +1747,8 @@
             </div>
             <input type="search" id="works-search" class="works-search" placeholder="搜尋作品…" aria-label="Search works" autocomplete="off" />
             <div class="view-toggle" role="group" aria-label="View mode">
-              <button type="button" class="view-btn" data-view="gallery" aria-pressed="true" data-i18n="viewGallery">藝廊</button>
-              <button type="button" class="view-btn" data-view="index" aria-pressed="false" data-i18n="viewIndex">目錄</button>
+              <button type="button" class="view-btn" data-view="index" aria-pressed="true" data-i18n="viewIndex">目錄</button>
+              <button type="button" class="view-btn" data-view="gallery" aria-pressed="false" data-i18n="viewGallery">藝廊</button>
             </div>
           </div>
         </div>
@@ -1746,6 +1844,11 @@
         searchEmpty: "找不到符合的作品。",
         viewGallery: "藝廊",
         viewIndex: "目錄",
+        colNo: "編號",
+        colWork: "作品",
+        colTheme: "主題分類",
+        colGenre: "遊戲類型",
+        colOverview: "簡介",
         footerCopy: "© 2026 Jacky Yuen",
         footerWorks: "作品總覽",
         footerEdu: "乾實驗",
@@ -1778,6 +1881,11 @@
         searchEmpty: "No matching works found.",
         viewGallery: "Gallery",
         viewIndex: "Index",
+        colNo: "No.",
+        colWork: "Work",
+        colTheme: "Theme",
+        colGenre: "Genre",
+        colOverview: "Overview",
         footerCopy: "© 2026 Jacky Yuen",
         footerWorks: "Works",
         footerEdu: "Dry Lab",
@@ -1798,6 +1906,8 @@
         altEn: "Noir Bio-Detective observatory crime scene",
         zh: {
           category: "生化鑑識推理",
+          theme: "生化鑑識",
+          genre: "懸疑推理",
           title: "名偵探生化鑑識檔案",
           subtitle: "NOIR BIO-DETECTIVE",
           desc: "融合日系推理敘事與實驗室分析流程。透過紫外線與魯米諾蒐證，親手操作 ELISA、PCR 電泳、TLC 層析與質譜等生化鑑識實驗，層層剖析謎團。",
@@ -1807,6 +1917,8 @@
         },
         en: {
           category: "Forensic Mystery",
+          theme: "Forensic Biochem",
+          genre: "Detective Mystery",
           title: "Noir Bio-Detective",
           subtitle: "名偵探生化鑑識檔案",
           desc: "Investigative storytelling paired with authentic laboratory analysis—combining UV/luminol crime-scene forensics with ELISA, PCR, TLC, and mass spectrometry.",
@@ -1826,6 +1938,8 @@
         altEn: "The King of Poets live 2D stage combat",
         zh: {
           category: "古今詩歌格鬥",
+          theme: "世界詩歌",
+          genre: "2D 街機格鬥",
           title: "古今詩皇爭霸戰",
           subtitle: "THE KING OF POETS",
           desc: "致敬經典街機美學的世界詩歌 2D 格鬥作品。匯聚古今中外詩壇巨匠，於手繪文學舞台與原聲配樂之間，將詩行意象化為招式交鋒。",
@@ -1835,6 +1949,8 @@
         },
         en: {
           category: "2D Poetry Fighter",
+          theme: "World Poetry",
+          genre: "2D Arcade Fighter",
           title: "The King of Poets",
           subtitle: "古今詩皇爭霸戰",
           desc: "A 2D arcade fighter honoring world poetry—commanding iconic poets across illustrated literary stages and original cultural soundtracks.",
@@ -1854,6 +1970,8 @@
         altEn: "The King of Molecular Biologists",
         zh: {
           category: "生命科學格鬥",
+          theme: "分子與合成生物",
+          genre: "2D 街機格鬥",
           title: "生命密碼爭霸戰",
           subtitle: "THE KING OF MOLECULAR BIOLOGISTS",
           desc: "以遺傳學、分子生物學與合成生物學為核心的街機格鬥與科學檔案。集結生技先驅於實驗室舞台交鋒，並收錄 Bio-Codex 科學殿堂與原理測驗。",
@@ -1863,6 +1981,8 @@
         },
         en: {
           category: "Biotech 2D Fighter",
+          theme: "Molecular & SynBio",
+          genre: "2D Arcade Fighter",
           title: "The King of Molecular Biologists",
           subtitle: "生命密碼爭霸戰",
           desc: "An arcade fighter and science archive rooted in genetics and synthetic biology, featuring pioneering biologists, laboratory arenas, and an integrated Bio-Codex.",
@@ -1883,6 +2003,8 @@
         altEn: "Thessaloniki waterfront photography",
         zh: {
           category: "電影詩學 RPG",
+          theme: "電影與當代詩學",
+          genre: "開放世界 RPG",
           title: "永恆與一日",
           subtitle: "ETERNITY AND A DAY",
           desc: "向希臘電影大師安哲羅普洛斯致敬的詩學開放世界 RPG。以希臘實景攝影與薩蒂鋼琴配樂為底蘊，穿梭於 1998 冬雨與 1966 夏日之間。",
@@ -1892,6 +2014,8 @@
         },
         en: {
           category: "Cinema Lexicon RPG",
+          theme: "Cinema & Poetics",
+          genre: "Open-World RPG",
           title: "Eternity and a Day",
           subtitle: "永恆與一日",
           desc: "A contemplative open-world RPG honoring Theo Angelopoulos—shifting between 1998 winter and 1966 summer with Greek photography, Erik Satie’s score, and poetic cards.",
@@ -1911,6 +2035,8 @@
         altEn: "The Plasmid Race",
         zh: {
           category: "合成生物學卡牌策略",
+          theme: "合成生物學",
+          genre: "卡牌策略對戰",
           title: "質粒競速：合成生物學卡牌大賽",
           subtitle: "THE PLASMID RACE · JACKY YUEN & CUHK-HONGKONG-SBS iGEM",
           desc: "合成生物學策略卡牌競技。化身分子生物學家構築基因表達鏈，結合即時質粒環視覺化、T4 連接酶反制與 CRISPR 剪切。",
@@ -1920,6 +2046,8 @@
         },
         en: {
           category: "SynBio Card Strategy",
+          theme: "Synthetic Biology",
+          genre: "Card Strategy",
           title: "The Plasmid Race",
           subtitle: "質粒競速 · JACKY YUEN & CUHK-HONGKONG-SBS iGEM",
           desc: "A synthetic biology card battler where players assemble gene expression chains using live plasmid visualization, T4 ligase counters, and CRISPR cuts.",
@@ -1939,6 +2067,8 @@
         altEn: "Covenant Chronicles oil painting banner",
         zh: {
           category: "聖經戰棋 RPG",
+          theme: "聖經歷史",
+          genre: "回合制戰棋 RPG",
           title: "聖約經緯",
           subtitle: "COVENANT CHRONICLES",
           desc: "融合古典戰棋與油畫美學的聖經戰役作品，在運籌帷幄間細讀經典脈絡。",
@@ -1948,6 +2078,8 @@
         },
         en: {
           category: "Biblical Strategy RPG",
+          theme: "Biblical History",
+          genre: "Tactical RPG",
           title: "Covenant Chronicles",
           subtitle: "聖約經緯",
           desc: "A biblical strategy RPG uniting classical grand-strategy tactics with oil-painted battlefields and historical study.",
@@ -1967,6 +2099,8 @@
         altEn: "WWII War Room Ches",
         zh: {
           category: "二戰戰略象棋",
+          theme: "二戰軍事史",
+          genre: "沙盤戰略象棋",
           title: "烽煙棋局：二戰作戰室",
           subtitle: "WWII WAR ROOM CHESS",
           desc: "結合國際象棋邏輯與海陸空聯合作戰的二戰沙盤戰棋，涵蓋五大戰區歷史戰役及香港保衛戰專屬沙盤。",
@@ -1976,6 +2110,8 @@
         },
         en: {
           category: "Tactical War Chess",
+          theme: "WWII History",
+          genre: "Strategy Chess",
           title: "WWII War Room Chess",
           subtitle: "烽煙棋局：二戰作戰室",
           desc: "Tactical WWII strategy chess merging chess principles with combined-arms operations across major theaters, including the Battle of Hong Kong.",
@@ -1995,6 +2131,8 @@
         altEn: "ATGC Double Helix Synthesis Race twin glowing DNA reaction tubes",
         zh: {
           category: "分子卡牌策略",
+          theme: "分子生物學",
+          genre: "隊列卡牌策略",
           title: "ATGC：雙螺旋合成競賽",
           subtitle: "ATGC: DOUBLE HELIX SYNTHESIS RACE",
           desc: "以 DNA 鹼基互補配對為核心的 FIFO 隊列卡牌競賽，結合雙試管延伸與分子生物學圖鑑。",
@@ -2004,6 +2142,8 @@
         },
         en: {
           category: "Molecular Card Strategy",
+          theme: "Molecular Biology",
+          genre: "Queue Card Strategy",
           title: "ATGC: Double Helix Synthesis Race",
           subtitle: "ATGC：雙螺旋合成競賽",
           desc: "A FIFO queue card race built on DNA base pairing, featuring twin reaction tubes and an integrated Molecular Codex.",
@@ -2023,6 +2163,8 @@
         altEn: "PCR Primer Crisis UV agarose gel electrophoresis and primer probe binding",
         zh: {
           category: "分子生物學解謎模擬",
+          theme: "基因擴增技術",
+          genre: "實驗解謎模擬",
           title: "PCR 引物危機：基因擴增作戰室",
           subtitle: "PCR PRIMER CRISIS: AMPLIFICATION LAB",
           desc: "互動式 PCR 引物設計解謎模擬，提供即時熱力學診斷、退火溫度調校與 UV 凝膠電泳判讀。",
@@ -2032,6 +2174,8 @@
         },
         en: {
           category: "Molecular Biology Puzzle Sim",
+          theme: "PCR Engineering",
+          genre: "Lab Puzzle Sim",
           title: "PCR Primer Crisis: Amplification Lab",
           subtitle: "PCR 引物危機：基因擴增作戰室",
           desc: "An interactive PCR primer engineering simulator with live thermodynamic diagnostics, annealing control, and UV agarose gel readouts.",
@@ -2051,6 +2195,8 @@
         altEn: "Bio-Type Tactical Lab Japanese manga key visual of 3v3 synthetic biology duel",
         zh: {
           category: "合成生物學戰術 RPG",
+          theme: "合成生物學",
+          genre: "戰術卡牌 RPG",
           title: "Bio-Type：戰術實驗室",
           subtitle: "BIO-TYPE: TACTICAL LAB",
           desc: "日系漫畫風格的合成生物學卡牌戰術競技，融合 MBTI 科研官、模式生物對戰與重組質粒組裝評鑑。",
@@ -2060,6 +2206,8 @@
         },
         en: {
           category: "SynBio Tactical RPG",
+          theme: "Synthetic Biology",
+          genre: "Tactical Card RPG",
           title: "Bio-Type: Tactical Lab",
           subtitle: "BIO-TYPE：戰術實驗室",
           desc: "A manga-styled synthetic biology tactical RPG blending MBTI commanders, model-organism battles, and plasmid assembly grading.",
@@ -2079,6 +2227,8 @@
         altEn: "Future Rail Empire high-speed rail and superconducting maglev suspension bridge key art",
         zh: {
           category: "未來鐵道策略模擬",
+          theme: "鐵道與城市工程",
+          genre: "調度經營模擬",
           title: "未來鐵路帝國",
           subtitle: "FUTURE RAIL EMPIRE",
           desc: "橫跨世界的高速鐵路與超導磁浮調度模擬。規劃路網、調度列車、建造奇觀地標。",
@@ -2088,6 +2238,8 @@
         },
         en: {
           category: "Rail Strategy Sim",
+          theme: "Rail Engineering",
+          genre: "Dispatch Strategy Sim",
           title: "Future Rail Empire",
           subtitle: "未來鐵路帝國",
           desc: "A high-speed rail and maglev dispatch simulator. Build networks, dispatch trains, and construct global landmarks.",
@@ -2107,6 +2259,8 @@
         altEn: "Aetheria Rails: Chronicles of Natural Philosophy Turn-Based Tactical RPG key art",
         zh: {
           category: "自然哲學回合制戰棋 RPG",
+          theme: "自然哲學與科學史",
+          genre: "回合制戰棋 RPG",
           title: "星軌自然哲學記",
           subtitle: "AETHERIA RAILS: CHRONICLES OF NATURAL PHILOSOPHY",
           desc: "乘上皇家魔導列車，沿著羊皮紙大陸鐵道橫跨翠綠原野、銀月菌絲密林、鐵爐蒸汽峽谷、霜境深淵冰溝與北方星穹聖殿。本作將西方自然哲學與科學史直接化為可操作的戰棋卡牌與機關：展開光學稜鏡以斯涅耳折光擊碎柏拉圖洞穴幻象、揮出奧卡姆剃刀斬斷菌絲共生連結、在卡諾熱機最佳效率區間內回應康德絕對律令、以多段流光連擊突破芝諾悖論，最終在古典樂章下直面永恆靜滯君王。每一次車站會議的倫理抉擇都將改寫你的哲學傾向，解鎖截然不同的結局。",
@@ -2116,6 +2270,8 @@
         },
         en: {
           category: "Natural Philosophy Tactical RPG",
+          theme: "Natural Philosophy",
+          genre: "Turn-Based Tactical RPG",
           title: "Aetheria Rails: Chronicles of Natural Philosophy",
           subtitle: "星軌自然哲學記",
           desc: "Board the Royal Magic Train and trace the parchment railway across the Emerald Meadow, Silvermoon Woods, Ironforge Gorge, Frosthold Trench, and the northern Astral Citadel. Turning Western natural philosophy and the history of science directly into playable tactical cards and battlefield mechanics, the game lets you deploy optical prisms to shatter Plato's Cave illusions with Snell's refraction, wield Occam's Razor to sever mycelial symbiosis links, answer Kant's Categorical Imperative within the sweet spot of a Carnot heat engine, and break Zeno's Paradox with multi-hit relativistic flurries—before facing the Sovereign of Stasis set to classical movements. Every ethical dilemma at a station council reshapes your philosophical affinity, unlocking distinctly different endings.",
@@ -2135,6 +2291,8 @@
         altEn: "AdipoLab: Cells at Work! cell-biology battle simulator key visual",
         zh: {
           category: "細胞生物學模擬",
+          theme: "細胞生物學",
+          genre: "細胞培養模擬",
           title: "AdipoLab (GPER Study)",
           subtitle: "ADIPOLAB (GPER STUDY)",
           desc: "中英雙語（繁中/EN）3T3-L1 脂肪分化與 GPER (G1) 細胞培養模擬，附互動細胞生物學筆記、測驗及 PvE/PvP 模式。",
@@ -2144,6 +2302,8 @@
         },
         en: {
           category: "Cell-Biology Sim",
+          theme: "Cell Biology",
+          genre: "Cell-Culture Sim",
           title: "AdipoLab (GPER Study)",
           subtitle: "ADIPOLAB (GPER STUDY)",
           desc: "Bilingual (繁中/EN) 3T3-L1 adipogenesis and GPER (G1) cell-culture simulation with interactive cell biology notes, quizzes, and PvE/PvP modes.",
@@ -2163,6 +2323,8 @@
         altEn: "PLOIDY: The Great Divide manga-style cytology tactical card game key art",
         zh: {
           category: "細胞學戰術卡牌",
+          theme: "細胞分裂學",
+          genre: "戰術卡牌對戰",
           title: "倍性分裂",
           subtitle: "PLOIDY: THE GREAT DIVIDE",
           desc: "日漫風格細胞學戰術卡牌遊戲。管理 ATP、染色單體與紡錘絲，在有絲分裂衝刺與減數分裂馬拉松之間抉擇，迎戰環境災難風暴與病理突襲，並以 MPF 超載、G2 檢查點反擊與即時核型／C-Value 實驗報告掌握細胞分裂機制。（中／英雙語，支援高中／大學難度與 3 人課堂同機）",
@@ -2172,6 +2334,8 @@
         },
         en: {
           category: "Cytology Card Tactics",
+          theme: "Cytology",
+          genre: "Tactical Card Game",
           title: "PLOIDY: The Great Divide",
           subtitle: "倍性分裂",
           desc: "Bilingual manga-style cytology tactical card game. Manage ATP, chromatids, and spindle fibers across Mitosis vs. Meiosis tracks, weather environmental storms, and master cell division via MPF Overdrive, G2 Checkpoint counters, live karyotype tracking, and end-game C-Value curves (High School / University modes + 3P Classroom Hot-Seat).",
@@ -2191,6 +2355,8 @@
         altEn: "Chronicles of the Blazing Board: Three Kingdoms",
         zh: {
           category: "三國戰略象棋",
+          theme: "三國歷史",
+          genre: "戰略經營象棋",
           title: "烽煙棋局︰三國",
           subtitle: "CHRONICLES OF THE BLAZING BOARD: THREE KINGDOMS",
           desc: "將中國象棋的步步為營，融入三國亂世的千軍萬馬。《烽煙棋局︰三國》是一款結合戰略經營與 戰棋的遊戲，收錄由黃巾之亂、虎牢關、官渡、長坂坡、火燒赤壁、定軍山、猇亭連營至五丈原等歷史戰役。玩家可於神州大地圖招賢納士、外交結盟、桃園結義與調配名器，並在戰場上運用軍師錦囊、天時風向、火攻水戰、陣前單挑與名將絕技扭轉乾坤。",
@@ -2200,6 +2366,8 @@
         },
         en: {
           category: "Three Kingdoms Strategy Chess",
+          theme: "Three Kingdoms",
+          genre: "Grand Strategy Chess",
           title: "Chronicles of the Blazing Board: Three Kingdoms",
           subtitle: "烽煙棋局︰三國",
           desc: "Chronicles of the Blazing Board: Three Kingdoms fuses the tactical precision of Chinese Xiangqi with the grand sweep of Three Kingdoms warfare on an expansive battlefield. Spanning historical campaigns—from Hulao Pass, Guandu, Changban, and Red Cliffs to Mount Dingjun, Yiling, and the Wuzhang Plains, the game pairs strategic realm management, alliances, sworn oaths, and collectible relics with dynamic tactical combat, shifting weather, fire and naval warfare, hero duels, and signature skills.",
@@ -2219,6 +2387,8 @@
         altEn: "Crisis Board: Post-WWII Modern Warfare Chess",
         zh: {
           category: "現代戰史戰略棋",
+          theme: "戰後現代戰史",
+          genre: "戰略沙盤象棋",
           title: "危機棋局：現代戰史指揮室",
           subtitle: "CRISIS BOARD (1946–2025)",
           desc: "橫跨柏林空運、仁川登陸、長津湖、古巴飛彈危機、贖罪日戰爭、沙漠風暴、摩蘇爾至黑海無人艇與多域聯戰，收錄 36 場現代史實戰役與 6 場戰術教學殘局。結合每回合 2 AP 聯合作戰、DEFCON 核威懾、政治意志、SAM 防空網、電子戰干擾、複合裝甲與中英雙語歷史簡報，並搭配純 Canvas 全球危機地圖與公有領域古典交響樂。",
@@ -2228,6 +2398,8 @@
         },
         en: {
           category: "Modern Warfare Strategy Chess",
+          theme: "Modern Warfare",
+          genre: "Strategy Chess",
           title: "Crisis Board: Modern Warfare Room",
           subtitle: "危機棋局：現代戰史指揮室 (1946–2025)",
           desc: "Spanning 36 post-WWII historical crises and 6 tactical drills—from the Berlin Airlift, Inchon, Chosin, and Cuban Missile Crisis to Yom Kippur, Desert Storm, Mosul, Black Sea USVs, and 2025 multi-domain ops. Features 2-AP combined-arms turns, DEFCON escalation, political will, SAM domes, EW jamming, reactive armor, a pure-canvas global crisis map, bilingual briefings, and public-domain classical orchestral music.",
@@ -2557,19 +2729,20 @@
     }
 
     let currentSearch = "";
-    let currentView = "gallery";
+    let currentView = "index";
     let currentChapter = "works";
 
     function renderWorks() {
       const grid = document.getElementById("works-grid");
       const lang = currentLang;
+      const dict = I18N[lang];
       const q = currentSearch.trim().toLowerCase();
       const visibleItems = WORKS.filter(w => {
         if (currentFilter !== "all" && w.filter !== currentFilter) return false;
         if (!q) return true;
         const hay = [
-          w.zh.title, w.zh.subtitle, w.zh.category, w.zh.desc, ...(w.zh.specs || []),
-          w.en.title, w.en.subtitle, w.en.category, w.en.desc, ...(w.en.specs || [])
+          w.zh.title, w.zh.subtitle, w.zh.category, w.zh.theme, w.zh.genre, w.zh.desc, ...(w.zh.specs || []),
+          w.en.title, w.en.subtitle, w.en.category, w.en.theme, w.en.genre, w.en.desc, ...(w.en.specs || [])
         ].join(" ").toLowerCase();
         return hay.includes(q);
       });
@@ -2579,31 +2752,48 @@
       grid.setAttribute("data-visible-count", String(visibleItems.length));
 
       if (visibleItems.length === 0) {
-        grid.innerHTML = `<div class="works-empty">${escapeHtml(I18N[lang].searchEmpty)}</div>`;
+        grid.innerHTML = `<div class="works-empty">${escapeHtml(dict.searchEmpty)}</div>`;
         return;
       }
 
       if (currentView === "index") {
-        grid.innerHTML = visibleItems.map(item => {
+        const headerHtml = `
+          <div class="index-header" role="row" aria-hidden="true">
+            <span>${escapeHtml(dict.colNo)}</span>
+            <span></span>
+            <span>${escapeHtml(dict.colWork)}</span>
+            <span>${escapeHtml(dict.colTheme)}</span>
+            <span>${escapeHtml(dict.colGenre)}</span>
+            <span class="index-col-desc">${escapeHtml(dict.colOverview)}</span>
+            <span></span>
+          </div>
+        `;
+        const rowsHtml = visibleItems.map(item => {
           const copy = item[lang];
           const alt = lang === "zh" ? item.altZh : item.altEn;
           const refAttr = item.referrerPolicy ? ` referrerpolicy="${item.referrerPolicy}"` : "";
+          const themeLabel = copy.theme || copy.category;
+          const genreLabel = copy.genre || copy.category;
           return `
             <a class="index-row" href="${item.url}" data-category="${item.filter}">
               <span class="index-row-num">${item.num}</span>
               <img class="index-row-thumb" src="${item.image}" alt="${escapeHtml(alt)}" loading="lazy"${refAttr} />
-              <div>
+              <div class="index-row-title-wrap">
                 <div class="index-row-title">${escapeHtml(copy.title)}</div>
                 <div class="index-row-sub">${escapeHtml(copy.subtitle)}</div>
+                <div class="index-row-mobile-meta">
+                  <span class="index-row-mobile-theme">${escapeHtml(themeLabel)}</span>
+                  <span class="index-row-mobile-genre">${escapeHtml(genreLabel)}</span>
+                </div>
               </div>
+              <span class="index-row-theme">${escapeHtml(themeLabel)}</span>
+              <span class="index-row-genre">${escapeHtml(genreLabel)}</span>
               <div class="index-row-desc">${escapeHtml(copy.desc)}</div>
-              <div class="index-row-right">
-                <span class="index-row-cat">${escapeHtml(copy.category)}</span>
-                <span class="work-cta"><span class="cta-arrow" aria-hidden="true">→</span></span>
-              </div>
+              <span class="index-row-arrow work-cta"><span class="cta-arrow" aria-hidden="true">→</span></span>
             </a>
           `;
         }).join("");
+        grid.innerHTML = headerHtml + rowsHtml;
         return;
       }
 
@@ -2621,7 +2811,7 @@
             <div class="work-body">
               <div>
                 <div class="work-meta-top">
-                  <span>${escapeHtml(copy.category)}</span>
+                  <span>${escapeHtml(copy.theme && copy.genre ? `${copy.theme} · ${copy.genre}` : copy.category)}</span>
                   <span class="work-index">${item.num}</span>
                 </div>
                 <div class="work-titles">
