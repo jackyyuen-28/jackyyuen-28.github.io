@@ -457,6 +457,7 @@
         <button id="btn-quiz-boost" onclick="openQuizModal()" class="btn-top btn-amber hidden">
           ⚡ <span id="quiz-btn-txt"></span>
         </button>
+        <button id="btn-speed" onclick="toggleSpeed()" class="btn-top btn-slate">1x</button>
         <button id="btn-pause" onclick="togglePause()" class="btn-top btn-slate">⏸</button>
       </div>
 
@@ -542,7 +543,7 @@
       </div>
     </div>
 
-    <div class="hotkey-bar">
+    <div class="hotkey-bar" id="hotkey-bar">
       <span data-i18n="hotkeys_hint"></span>
       <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span> FEED ·
       <span class="kbd">F</span> FEED ALL ·
@@ -550,6 +551,7 @@
       <span class="kbd">W</span> INDUCE ALL ·
       <span class="kbd">E</span> STAIN ·
       <span class="kbd">Space</span> PAUSE
+      <span id="p2-hotkey-hint" class="hidden"> ｜ P2: <span class="kbd">I</span><span class="kbd">O</span><span class="kbd">P</span> FEED · <span class="kbd">U</span> PASS · <span class="kbd">J</span> INDUCE · <span class="kbd">K</span> STAIN</span>
     </div>
   </div>
 
@@ -1191,8 +1193,8 @@ let activeQuizState = null;
 
 let gameState = {
   mode: 'pve', difficulty: 'normal', eventsEnabled: true,
-  day: 1, running: false, paused: false, pausedByModal: false,
-  score: 0, quizCooldown: 0, quizTotal: 0, quizCorrect: 0,
+  day: 1, running: false, paused: false, pausedByModal: false, speed: 1,
+  score: 0, feedStreak: 0, quizCooldown: 0, quizTotal: 0, quizCorrect: 0,
   usedQuizIdx: [], activeCrisis: null, lastOutcome: null,
   players: { p1: createPlayerState('p1'), p2: createPlayerState('p2') }
 };
@@ -1523,7 +1525,9 @@ function startGame(mode) {
   gameState.running = true;
   gameState.paused = false;
   gameState.pausedByModal = false;
+  gameState.speed = 1;
   gameState.score = 0;
+  gameState.feedStreak = 0;
   gameState.quizCooldown = 0;
   gameState.quizTotal = 0;
   gameState.quizCorrect = 0;
@@ -1536,6 +1540,8 @@ function startGame(mode) {
   document.getElementById('screen-results').classList.add('hidden');
   document.getElementById('screen-game').classList.remove('hidden');
   document.getElementById('btn-pause').innerText = '⏸';
+  document.getElementById('btn-speed').innerText = '1x';
+  document.getElementById('p2-hotkey-hint').classList.toggle('hidden', mode !== 'pvp');
 
   if (mode === 'pve') {
     document.getElementById('p2-name-label').innerText = t('hud_p2_ai') + ' ';
@@ -1571,6 +1577,15 @@ function isFrozen() {
   return !gameState.running || gameState.paused || gameState.pausedByModal;
 }
 
+function toggleSpeed() {
+  if (!gameState.running) return;
+  gameState.speed = gameState.speed === 1 ? 2 : 1;
+  const btn = document.getElementById('btn-speed');
+  btn.innerText = gameState.speed === 2 ? '2x' : '1x';
+  btn.style.background = gameState.speed === 2 ? '#f59e0b' : '#1e293b';
+  btn.style.color = gameState.speed === 2 ? '#020617' : '#f8fafc';
+}
+
 function togglePause() {
   if (!gameState.running) return;
   gameState.paused = !gameState.paused;
@@ -1585,10 +1600,11 @@ function mainLoop(now) {
   lastFrameTime = now;
 
   if (!isFrozen()) {
-    stepPhysics(dt);
-    dayAccum += dt;
-    secAccum += dt;
-    if (gameState.mode === 'pve') aiAccum += dt;
+    const simDt = dt * gameState.speed;
+    stepPhysics(simDt);
+    dayAccum += simDt;
+    secAccum += simDt;
+    if (gameState.mode === 'pve') aiAccum += simDt;
 
     if (secAccum >= 1.0) { secAccum -= 1.0; onSecondTick(); }
     if (dayAccum >= 4.0) { dayAccum -= 4.0; onDayTick(); }
@@ -1630,13 +1646,13 @@ function stepPhysics(dt) {
       if (!f.active) continue;
       anyActive = true;
 
-      // Exact kinetic equivalence to original (150ms tick -> per-second rate)
-      const phMult = pKey === 'p1' ? diffMult * crisisPhMult : diffMult;
+      // Shared incubator environment: both P1 and P2 experience crises and IGF-1 buffs
+      const phMult = diffMult * crisisPhMult;
       const dropPerSec = ((f.confl / 800) + 0.08) * phMult / 0.15;
       f.ph = Math.max(0, f.ph - dropPerSec * dt);
 
       if (f.phase === 'growth') {
-        const gMult = pKey === 'p1' ? crisisGrowthMult : 1.0;
+        const gMult = crisisGrowthMult;
         f.confl = Math.min(100, f.confl + (0.9 / 0.15) * gMult * dt);
       } else if (f.phase === 'differentiation') {
         const inhibition = (f.g1 / 100) * 0.75;
@@ -1767,10 +1783,17 @@ window.handleAction = function (pKey, fIndex, action, silentBatch = false) {
     f.ph = 100;
     if (pKey === 'p1' && !silentBatch) {
       if (wasOptimal) {
-        gameState.score += 30;
+        gameState.feedStreak++;
+        const mult = Math.min(2, 1 + (gameState.feedStreak - 1) * 0.25);
+        const pts = Math.round(30 * mult);
+        gameState.score += pts;
+        if (f.phase === 'growth') f.confl = Math.min(100, f.confl + 3);
+        else if (f.phase === 'differentiation') f.oil = Math.min(100, f.oil + 3);
         playSfx('optimal');
-        showToast(t('shout_optimal'), '#10b981', '#020617');
+        const streakTxt = gameState.feedStreak > 1 ? ` x${gameState.feedStreak}` : '';
+        showToast(`${currentLang === 'tc' ? '精準換液' : 'OPTIMAL FEED'}${streakTxt}! +${pts}`, '#10b981', '#020617');
       } else if (prevPh < 85) {
+        gameState.feedStreak = 0;
         gameState.score += 10;
         playSfx('feed');
       } else {
@@ -1950,6 +1973,19 @@ document.addEventListener('keydown', e => {
   } else if (k === 'e') {
     const fin = gameState.players.p1.flasks.find(f => f.phase === 'finish' && !f.stained);
     if (fin) handleAction('p1', fin.id, 'STAIN');
+  } else if (gameState.mode === 'pvp') {
+    if (k === 'i') handleAction('p2', 0, 'FEED');
+    else if (k === 'o') handleAction('p2', 1, 'FEED');
+    else if (k === 'p') handleAction('p2', 2, 'FEED');
+    else if (k === 'u') {
+      const src = gameState.players.p2.flasks.find(f => f.active && f.confl >= 60);
+      if (src) handleAction('p2', src.id, 'PASS');
+    } else if (k === 'j') {
+      syncInduceAll('p2');
+    } else if (k === 'k') {
+      const fin = gameState.players.p2.flasks.find(f => f.phase === 'finish' && !f.stained);
+      if (fin) handleAction('p2', fin.id, 'STAIN');
+    }
   }
 });
 
