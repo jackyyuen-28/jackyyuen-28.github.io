@@ -31,6 +31,7 @@
       --cat-strategy: #7A6342;
       --cat-edu: #4C6273;
       --cat-book: #8A5D4B;
+      --cat-tools: #56637A;
       --rule: rgba(18, 18, 16, 0.08);
       --rule-strong: rgba(18, 18, 16, 0.16);
       --rule-gold: rgba(122, 99, 66, 0.42);
@@ -676,6 +677,7 @@
     .index-row[data-category="strategy"] { --card-accent: var(--cat-strategy); }
     .index-row[data-category="edu"] { --card-accent: var(--cat-edu); }
     .index-row[data-category="book"] { --card-accent: var(--cat-book); }
+    .index-row[data-category="tools"] { --card-accent: var(--cat-tools); }
 
     .index-row:hover {
       background: var(--surface-hover);
@@ -986,6 +988,11 @@
 
     #education .section-eyebrow::before { background: var(--cat-edu); opacity: 0.85; }
     #picture-books .section-eyebrow::before { background: var(--cat-book); opacity: 0.85; }
+    #tools .section-eyebrow::before { background: var(--cat-tools); opacity: 0.85; }
+    #tools .edu-card {
+      --card-accent: var(--cat-tools);
+      border-top-color: color-mix(in srgb, var(--cat-tools) 78%, transparent);
+    }
 
     .section-title {
       font-family: var(--font-serif);
@@ -1681,6 +1688,7 @@
         <a class="nav-link" href="#works" data-i18n="navWorks">作品</a>
         <a class="nav-link" href="#education" data-i18n="navEducation">科學教育</a>
         <a class="nav-link" href="#picture-books" data-i18n="navBooks">繪本</a>
+        <a class="nav-link" href="#tools" data-i18n="navTools">線上工具</a>
       </nav>
 
       <div class="header-actions">
@@ -1755,6 +1763,10 @@
             <button type="button" class="chapter-tab" role="tab" data-chapter="books" aria-selected="false">
               <span class="chapter-tab-num">III</span>
               <span data-i18n="navBooks">繪本</span>
+            </button>
+            <button type="button" class="chapter-tab" role="tab" data-chapter="tools" aria-selected="false">
+              <span class="chapter-tab-num">IV</span>
+              <span data-i18n="navTools">線上工具</span>
             </button>
           </div>
         </div>
@@ -1849,6 +1861,29 @@
         </aside>
       </div>
     </section>
+
+    <!-- Section IV: Online Tools -->
+    <section class="section edu-section chapter-panel" id="tools" data-chapter-panel="tools" aria-labelledby="tools-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-eyebrow" data-i18n="sec4Eyebrow">第四部 · 實用工具</div>
+            <h2 class="section-title" id="tools-heading" data-i18n="sec4Title">線上實用工具</h2>
+            <p class="section-desc" data-i18n="sec4Desc">
+              免安裝、純瀏覽器本機運算的實用小工具，保護隱私並支援多格式匯出。
+            </p>
+          </div>
+          <div class="filter-controls">
+            <div class="view-toggle" role="group" aria-label="View mode">
+              <button type="button" class="view-btn" data-view="index" aria-pressed="true" data-i18n="viewIndex">目錄</button>
+              <button type="button" class="view-btn" data-view="gallery" aria-pressed="false" data-i18n="viewGallery">藝廊</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="edu-grid" id="tools-grid"></div>
+      </div>
+    </section>
   </main>
 
   <!-- Minimal Colophon Footer -->
@@ -1859,6 +1894,7 @@
         <a href="#works" data-i18n="footerWorks">作品總覽</a>
         <a href="#education" data-i18n="footerEdu">乾實驗</a>
         <a href="#picture-books" data-i18n="footerBooks">繪本</a>
+        <a href="#tools" data-i18n="footerTools">工具</a>
         <a href="mailto:yopins@gmail.com">Email</a>
         <a href="https://github.com/jackyyuen-28" target="_blank" rel="noopener noreferrer">GitHub</a>
         <span class="footer-note" data-i18n="footerNote">免安裝</span>
@@ -1875,6 +1911,7 @@
         navWorks: "互動作品",
         navEducation: "科學教育",
         navBooks: "繪本",
+        navTools: "線上工具",
         heroSubtitle: "科學與詩",
         sec1Eyebrow: "第一部 · 互動館藏",
         sec1Title: "互動作品",
@@ -1887,6 +1924,9 @@
         sec2Desc: "專為香港高小（P5–P6）與高中（S4–S6）師生課堂教學及居家自學設計的合成生物學課程",
         sec3Eyebrow: "第三部 · 科普繪本",
         sec3Title: "雙語科普繪本",
+        sec4Eyebrow: "第四部 · 實用工具",
+        sec4Title: "線上實用工具",
+        sec4Desc: "免安裝、純瀏覽器本機運算的實用小工具，保護隱私並支援多格式匯出。",
         bookFilterAll: "全部繪本 (24)",
         bookFilterStories: "科普故事系列 (9)",
         bookFilterDryLab: "iGEM 乾實驗室全套 (15)",
@@ -1907,11 +1947,14 @@
         colEduType: "資源類型",
         colBook: "繪本",
         colBookLevel: "系列／程度",
+        colTool: "工具名稱",
+        colToolType: "工具類型",
         colOverview: "簡介",
         footerCopy: "© 2026 Jacky Yuen",
         footerWorks: "作品總覽",
         footerEdu: "乾實驗",
         footerBooks: "繪本",
+        footerTools: "工具",
         footerNote: ""
       },
       en: {
@@ -1921,6 +1964,7 @@
         navWorks: "Works",
         navEducation: "Education",
         navBooks: "Picture Books",
+        navTools: "Tools",
         heroSubtitle: "Science & Verse",
         sec1Eyebrow: "SECTION I · INTERACTIVE ARCHIVE",
         sec1Title: "Selected Interactive Works",
@@ -1933,6 +1977,9 @@
         sec2Desc: "A bilingual computational biology curriculum and browser-native laboratory designed for Hong Kong primary (P5–P6) and secondary (S4–S6) classroom instruction and self-paced study.",
         sec3Eyebrow: "SECTION III · PICTURE BOOKS",
         sec3Title: "Science Picture Books",
+        sec4Eyebrow: "SECTION IV · ONLINE TOOLS",
+        sec4Title: "Browser-Native Tools",
+        sec4Desc: "Zero-install, client-side web utilities that run entirely in your browser for privacy and instant multi-format export.",
         bookFilterAll: "All Books (24)",
         bookFilterStories: "Science Stories (9)",
         bookFilterDryLab: "iGEM Dry-Lab Series (15)",
@@ -1953,11 +2000,14 @@
         colEduType: "Type",
         colBook: "Title",
         colBookLevel: "Series / Level",
+        colTool: "Tool",
+        colToolType: "Type",
         colOverview: "Overview",
         footerCopy: "© 2026 Jacky Yuen",
         footerWorks: "Works",
         footerEdu: "Dry Lab",
         footerBooks: "Picture Books",
+        footerTools: "Tools",
         footerNote: "Zero-Install Browser Archive"
       }
     };
@@ -2530,6 +2580,37 @@
             specs: ["8 Labs + Pre-Test", "Custom CSV · LOD/WLS", "P5–P6 / S4–S6 Modes"],
             langBadge: "ZH / EN",
             cta: "Launch Simulator v2.2"
+          }
+        }
+      ]
+    };
+
+    const TOOLS = {
+      cards: [
+        {
+          num: "TOOL 01",
+          url: "https://jackyyuen-28.github.io/seamless-stitch/",
+          zh: {
+            category: "圖像拼接工具",
+            theme: "截圖處理",
+            type: "線上工具",
+            title: "SeamlessStitch 無縫長截圖拼接工具",
+            subtitle: "SEAMLESS SCREENSHOT STITCHER",
+            desc: "自動偵測相鄰截圖的重疊區域並無縫合成一張完整大圖。支援垂直長圖與水平寬圖、固定標題列與底部導航列自動裁切、1px 接縫微調與羽化融合，100% 本機運算不需上傳，並可匯出 PNG、JPG、WebP、BMP 及單頁／A4 分頁 PDF。",
+            specs: ["自動重疊去重", "固定頂／底欄裁切", "PNG / JPG / WebP / BMP / PDF"],
+            langBadge: "繁體中文 · 本機運算",
+            cta: "開啟工具"
+          },
+          en: {
+            category: "Image Stitcher",
+            theme: "Screenshot Utility",
+            type: "Web Tool",
+            title: "SeamlessStitch — Auto Screenshot Stitcher",
+            subtitle: "無縫長截圖拼接工具",
+            desc: "Automatically detects overlapping regions across multiple screenshots and merges them into one seamless long or wide image. Features auto fixed-header/footer cropping, seam feathering, 1px manual fine-tuning, 100% client-side processing, and export to PNG, JPG, WebP, BMP, and single-page or A4-paged PDF.",
+            specs: ["Auto Overlap Detection", "Fixed Bar Cropping", "PNG / JPG / WebP / BMP / PDF"],
+            langBadge: "100% Client-Side",
+            cta: "Launch Tool"
           }
         }
       ]
@@ -3370,6 +3451,75 @@
       if (citationSlot) citationSlot.innerHTML = "";
     }
 
+    function renderTools() {
+      const lang = currentLang;
+      const dict = I18N[lang];
+      const toolsGrid = document.getElementById("tools-grid");
+      if (!toolsGrid) return;
+
+      toolsGrid.classList.toggle("is-index", currentView === "index");
+
+      if (currentView === "index") {
+        const headerHtml = `
+          <div class="index-header is-edu" role="row" aria-hidden="true">
+            <span>${escapeHtml(dict.colNo)}</span>
+            <span>${escapeHtml(dict.colTool)}</span>
+            <span>${escapeHtml(dict.colTheme)}</span>
+            <span>${escapeHtml(dict.colToolType)}</span>
+            <span class="index-col-desc">${escapeHtml(dict.colOverview)}</span>
+            <span></span>
+          </div>
+        `;
+        const rowsHtml = TOOLS.cards.map(card => {
+          const copy = card[lang];
+          const themeLabel = copy.theme || copy.category;
+          const typeLabel = copy.type || copy.category;
+          return `
+            <a class="index-row is-edu" href="${card.url}" target="_blank" rel="noopener noreferrer" data-category="tools">
+              <span class="index-row-num">${card.num}</span>
+              <div class="index-row-title-wrap">
+                <div class="index-row-title">${escapeHtml(copy.title)}</div>
+                <div class="index-row-sub">${escapeHtml(copy.subtitle)}</div>
+                <div class="index-row-mobile-meta">
+                  <span class="index-row-mobile-theme">${escapeHtml(themeLabel)}</span>
+                  <span class="index-row-mobile-genre">${escapeHtml(typeLabel)}</span>
+                </div>
+              </div>
+              <span class="index-row-theme">${escapeHtml(themeLabel)}</span>
+              <span class="index-row-genre">${escapeHtml(typeLabel)}</span>
+              <div class="index-row-desc">${escapeHtml(copy.desc)}</div>
+              <span class="index-row-arrow work-cta"><span class="cta-arrow" aria-hidden="true">→</span></span>
+            </a>
+          `;
+        }).join("");
+        toolsGrid.innerHTML = headerHtml + rowsHtml;
+        return;
+      }
+
+      toolsGrid.innerHTML = TOOLS.cards.map(card => {
+        const copy = card[lang];
+        return `
+          <a class="edu-card" href="${card.url}" target="_blank" rel="noopener noreferrer">
+            <div>
+              <div class="work-meta-top">
+                <span>${escapeHtml(copy.theme && copy.type ? `${copy.theme} · ${copy.type}` : copy.category)}</span>
+                <span class="work-index">${card.num}</span>
+              </div>
+              <h3 class="edu-title">${escapeHtml(copy.title)}</h3>
+              <div class="work-title-secondary">${escapeHtml(copy.subtitle)}</div>
+              ${renderDescPoints(copy.desc)}
+            </div>
+            <div>
+              <div class="work-footer">
+                <div class="work-specs">${renderSpecs(copy.specs)}</div>
+                <span class="work-cta" style="flex-shrink: 0;">${escapeHtml(copy.cta)} <span class="cta-arrow" aria-hidden="true">→</span></span>
+              </div>
+            </div>
+          </a>
+        `;
+      }).join("");
+    }
+
     function applyLang(lang) {
       currentLang = lang === "en" ? "en" : "zh";
       const dict = I18N[currentLang];
@@ -3405,6 +3555,7 @@
       renderWorks();
       renderEducation();
       renderPictureBooks();
+      renderTools();
     }
 
     function renderPictureBooks() {
@@ -3559,6 +3710,7 @@
       renderWorks();
       renderEducation();
       renderPictureBooks();
+      renderTools();
     }
 
     document.querySelectorAll(".view-btn").forEach(btn => {
@@ -3566,7 +3718,7 @@
     });
 
     function applyChapter(chapter, scrollTop) {
-      const valid = ["works", "education", "books"].includes(chapter) ? chapter : "works";
+      const valid = ["works", "education", "books", "tools"].includes(chapter) ? chapter : "works";
       currentChapter = valid;
       document.querySelectorAll(".chapter-tab").forEach(tab => {
         tab.setAttribute("aria-selected", tab.dataset.chapter === valid ? "true" : "false");
@@ -3583,10 +3735,10 @@
       tab.addEventListener("click", () => applyChapter(tab.dataset.chapter, false));
     });
 
-    document.querySelectorAll('a[href="#works"], a[href="#education"], a[href="#picture-books"]').forEach(link => {
+    document.querySelectorAll('a[href="#works"], a[href="#education"], a[href="#picture-books"], a[href="#tools"]').forEach(link => {
       link.addEventListener("click", e => {
         const href = link.getAttribute("href");
-        const map = { "#works": "works", "#education": "education", "#picture-books": "books" };
+        const map = { "#works": "works", "#education": "education", "#picture-books": "books", "#tools": "tools" };
         if (map[href]) {
           e.preventDefault();
           applyChapter(map[href], true);
@@ -3595,7 +3747,7 @@
       });
     });
 
-    const hashMap = { "#works": "works", "#education": "education", "#picture-books": "books" };
+    const hashMap = { "#works": "works", "#education": "education", "#picture-books": "books", "#tools": "tools" };
     if (hashMap[window.location.hash]) {
       applyChapter(hashMap[window.location.hash], false);
     }
