@@ -84,13 +84,25 @@ const SceneEngine = (() => {
                 : 'bg-amber-500/90 border-amber-200 text-amber-200';
               return `
                 <button data-hotspot="${hs.id}" style="left: ${hs.x}%; top: ${hs.y}%;" class="scene-hotspot group flex flex-col items-center">
-                  <span class="relative w-8 h-8 rounded-full border-2 ${pinColor} flex items-center justify-center shadow-lg font-bold text-xs text-slate-950">
+                  <span class="relative w-9 h-9 sm:w-8 sm:h-8 rounded-full border-2 ${pinColor} flex items-center justify-center shadow-lg font-bold text-xs text-slate-950">
                     ${found ? '✓' : '!'}
                     ${found ? '' : '<span class="hotspot-ping"></span>'}
                   </span>
-                  <span class="mt-1 px-2 py-0.5 rounded bg-slate-950/90 border border-slate-700 text-[11px] font-bold text-white whitespace-nowrap shadow-md group-hover:border-sky-400">
+                  <span class="hotspot-label mt-1 px-2 py-0.5 rounded bg-slate-950/90 border border-slate-700 text-[10px] sm:text-[11px] font-bold text-white whitespace-nowrap shadow-md group-hover:border-sky-400">
                     ${I18n.t(hs.label, hs.labelEn)}
                   </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Mobile Quick-Tap Clue Bar (makes tapping clues effortless on narrow phones) -->
+          <div class="flex md:hidden flex-wrap gap-1.5 px-1">
+            ${currentCase.hotspots.filter(isHotspotVisible).map(hs => {
+              const found = collectedIds.has(hs.id);
+              return `
+                <button data-hotspot="${hs.id}" class="px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all ${found ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200' : 'bg-amber-500/20 border-amber-400/60 text-amber-200'}">
+                  ${found ? '✓' : '🔍'} ${I18n.t(hs.label, hs.labelEn)}
                 </button>
               `;
             }).join('')}

@@ -2,7 +2,11 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>名偵探生化鑑識檔案 // NOIR BIO-DETECTIVE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,44 +17,45 @@
 <body class="anime-bg-grid min-h-screen flex flex-col">
 
   <!-- ================= TOP ANIME NAVIGATION BAR ================= -->
-  <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/90 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shadow-lg">
-    <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/30 font-tech font-black text-white text-lg">
-        N
+  <header class="sticky top-0 z-40 bg-slate-950/92 backdrop-blur-md border-b border-slate-800/90 px-3 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 shadow-lg">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/30 font-tech font-black text-white text-base sm:text-lg shrink-0">
+          N
+        </div>
+        <div class="min-w-0">
+          <div class="text-[9px] sm:text-[10px] font-mono-sci tracking-[0.2em] text-sky-400 uppercase leading-none truncate">FORENSIC ANIME MYSTERY</div>
+          <h1 class="text-sm sm:text-lg font-serif-jp font-black text-white tracking-wide leading-tight truncate">
+            <span class="zh-only">名偵探生化鑑識檔案 </span><span class="text-rose-400 font-tech text-xs sm:text-sm">NOIR</span>
+          </h1>
+        </div>
       </div>
-      <div>
-        <div class="text-[10px] font-mono-sci tracking-[0.25em] text-sky-400 uppercase leading-none">FORENSIC ANIME MYSTERY</div>
-        <h1 class="text-base sm:text-lg font-serif-jp font-black text-white tracking-wide leading-tight">
-          <span class="zh-only">名偵探生化鑑識檔案 </span><span class="text-rose-400 font-tech text-sm">NOIR BIO-DETECTIVE</span>
-        </h1>
-      </div>
+      <button id="btn-hub-return" class="hidden shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 transition-colors">
+        <span class="zh-only">← 總部</span><span class="en-only"> HQ</span>
+      </button>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2">
-      <button id="btn-hub-return" class="hidden px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 transition-colors">
-        <span class="zh-only">← 案件總部</span><span class="en-only"> HQ</span>
-      </button>
-
+    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0 shrink-0">
       <!-- Language Mode Switcher -->
-      <div class="inline-flex bg-slate-900 border border-slate-700 rounded-lg p-0.5 text-[11px] font-bold" role="group" aria-label="Language">
-        <button data-lang="both" class="lang-switch-btn px-2.5 py-1 rounded-md transition-colors">雙語</button>
-        <button data-lang="zh" class="lang-switch-btn px-2.5 py-1 rounded-md transition-colors">繁中</button>
-        <button data-lang="en" class="lang-switch-btn px-2.5 py-1 rounded-md transition-colors">EN</button>
+      <div class="inline-flex shrink-0 bg-slate-900 border border-slate-700 rounded-lg p-0.5 text-[11px] font-bold" role="group" aria-label="Language">
+        <button data-lang="both" class="lang-switch-btn px-2 py-1 rounded-md transition-colors">雙語</button>
+        <button data-lang="zh" class="lang-switch-btn px-2 py-1 rounded-md transition-colors">繁中</button>
+        <button data-lang="en" class="lang-switch-btn px-2 py-1 rounded-md transition-colors">EN</button>
       </div>
 
-      <button id="btn-difficulty-toggle" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-xs font-bold text-emerald-200 transition-colors">
+      <button id="btn-difficulty-toggle" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-xs font-bold text-emerald-200 transition-colors">
         🟢 Normal
       </button>
-      <button id="btn-open-encyclopedia" class="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-xs font-bold text-sky-300 transition-colors">
-        📘 <span class="zh-only">科學手冊</span><span class="en-only">Manual</span>
+      <button id="btn-open-encyclopedia" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-xs font-bold text-sky-300 transition-colors">
+        📘 <span class="zh-only">手冊</span><span class="en-only">Manual</span>
       </button>
-      <button id="btn-voice-toggle" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-xs font-bold text-rose-200 transition-colors">
+      <button id="btn-voice-toggle" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-xs font-bold text-rose-200 transition-colors">
         🎙 Voice: ON
       </button>
-      <button id="btn-bgm-toggle" class="px-3 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-xs font-bold text-indigo-200 transition-colors">
+      <button id="btn-bgm-toggle" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-xs font-bold text-indigo-200 transition-colors">
         🎵 BGM: ON
       </button>
-      <button id="btn-sound-toggle" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-300 transition-colors">
+      <button id="btn-sound-toggle" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-300 transition-colors">
         🔊 SFX: ON
       </button>
     </div>
@@ -181,9 +186,9 @@
   </main>
 
   <!-- ================= VISUAL NOVEL DIALOGUE BAR ================= -->
-  <div id="vn-dialogue-bar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[95%] max-w-4xl animate-fade-up">
-    <div class="anime-card anime-card-glow rounded-2xl p-4 flex items-center gap-4 border-sky-400/60 shadow-[0_20px_50px_rgba(0,0,0,0.85)]">
-      <div id="vn-avatar" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl portrait-frame shrink-0"></div>
+  <div id="vn-dialogue-bar" class="hidden fixed bottom-2 sm:bottom-4 left-1/2 -translate-x-1/2 z-40 w-[96%] max-w-4xl animate-fade-up safe-bottom">
+    <div class="anime-card anime-card-glow rounded-2xl p-3 sm:p-4 flex items-start sm:items-center gap-3 sm:gap-4 border-sky-400/60 shadow-[0_20px_50px_rgba(0,0,0,0.85)] max-h-[42vh] overflow-y-auto">
+      <div id="vn-avatar" class="w-14 h-14 sm:w-24 sm:h-24 rounded-xl sm:rounded-2xl portrait-frame shrink-0"></div>
       <div class="flex-1 min-w-0">
         <div class="flex items-center justify-between gap-2 mb-1">
           <div id="vn-speaker" class="text-sm sm:text-base font-bold text-sky-400"></div>

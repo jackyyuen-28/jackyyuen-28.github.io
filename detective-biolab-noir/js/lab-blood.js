@@ -135,24 +135,24 @@ const LabBlood = (() => {
 
           <div class="anime-card rounded-2xl p-6 flex flex-col items-center justify-center">
             <div class="text-[11px] font-mono-sci tracking-[0.25em] text-slate-500 uppercase mb-5">HEMAGGLUTINATION SLIDE // IgM CROSS-LINKING</div>
-            <div class="w-full max-w-2xl bg-slate-900/90 border-2 border-slate-700 rounded-3xl p-6 grid grid-cols-3 gap-6 shadow-inner">
+            <div class="w-full max-w-2xl bg-slate-900/90 border-2 border-slate-700 rounded-3xl p-3 sm:p-6 grid grid-cols-3 gap-2 sm:gap-6 shadow-inner">
               <div class="flex flex-col items-center">
                 <span class="text-xs font-bold text-blue-300 mb-2">Anti-A</span>
-                <div class="w-28 h-28 sm:w-32 sm:h-32">${renderWellSVG(slide.antiA, sample.hasA, '#3b82f6')}</div>
+                <div class="w-20 h-20 sm:w-32 sm:h-32">${renderWellSVG(slide.antiA, sample.hasA, '#3b82f6')}</div>
                 <span class="mt-2 text-xs font-bold ${slide.stirred ? (sample.hasA ? 'text-rose-400' : 'text-slate-400') : 'text-slate-500'}">
                   ${slide.stirred ? (sample.hasA ? I18n.t('● 凝集 (+)', '● Clump (+)') : I18n.t('○ 無凝集 (−)', '○ Smooth (−)')) : I18n.t('等待檢測', 'Pending')}
                 </span>
               </div>
               <div class="flex flex-col items-center">
                 <span class="text-xs font-bold text-amber-300 mb-2">Anti-B</span>
-                <div class="w-28 h-28 sm:w-32 sm:h-32">${renderWellSVG(slide.antiB, sample.hasB, '#f59e0b')}</div>
+                <div class="w-20 h-20 sm:w-32 sm:h-32">${renderWellSVG(slide.antiB, sample.hasB, '#f59e0b')}</div>
                 <span class="mt-2 text-xs font-bold ${slide.stirred ? (sample.hasB ? 'text-rose-400' : 'text-slate-400') : 'text-slate-500'}">
                   ${slide.stirred ? (sample.hasB ? I18n.t('● 凝集 (+)', '● Clump (+)') : I18n.t('○ 無凝集 (−)', '○ Smooth (−)')) : I18n.t('等待檢測', 'Pending')}
                 </span>
               </div>
               <div class="flex flex-col items-center">
                 <span class="text-xs font-bold text-slate-200 mb-2">Anti-D (Rh)</span>
-                <div class="w-28 h-28 sm:w-32 sm:h-32">${renderWellSVG(slide.antiD, sample.hasD, '#cbd5e1')}</div>
+                <div class="w-20 h-20 sm:w-32 sm:h-32">${renderWellSVG(slide.antiD, sample.hasD, '#cbd5e1')}</div>
                 <span class="mt-2 text-xs font-bold ${slide.stirred ? (sample.hasD ? 'text-rose-400' : 'text-slate-400') : 'text-slate-500'}">
                   ${slide.stirred ? (sample.hasD ? '● Rh⁺ (+)' : '○ Rh⁻ (−)') : I18n.t('等待檢測', 'Pending')}
                 </span>

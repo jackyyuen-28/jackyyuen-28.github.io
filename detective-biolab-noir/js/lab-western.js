@@ -209,7 +209,8 @@ const LabWestern = (() => {
               <span class="text-slate-400">Target: 42 kDa</span>
             </div>
 
-            <div class="relative rounded-xl p-4 h-[350px] grid grid-cols-5 gap-3 border-2 transition-all duration-500 ${isBlotView ? 'bg-slate-950 border-cyan-400/70 shadow-[inset_0_0_40px_rgba(34,211,238,0.2)]' : 'bg-slate-900/90 border-slate-700'}">
+            <div class="mobile-scroll-x">
+            <div class="relative rounded-xl p-4 h-[350px] min-w-[440px] grid grid-cols-5 gap-3 border-2 transition-all duration-500 ${isBlotView ? 'bg-slate-950 border-cyan-400/70 shadow-[inset_0_0_40px_rgba(34,211,238,0.2)]' : 'bg-slate-900/90 border-slate-700'}">
               ${LANES.map(lane => {
                 const isLoaded = loaded.has(lane.id);
                 const bands = isBlotView ? lane.blotBands : isSDSView ? lane.sdsBands : [];
@@ -229,6 +230,7 @@ const LabWestern = (() => {
                   </div>
                 `;
               }).join('')}
+            </div>
             </div>
 
             <div class="mt-2.5 text-[11px] text-slate-400 flex justify-between">

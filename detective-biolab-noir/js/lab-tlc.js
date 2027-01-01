@@ -172,8 +172,8 @@ const LabTLC = (() => {
             </button>
           </div>
 
-          <div class="anime-card rounded-2xl p-6 flex-1 flex flex-col items-center justify-center">
-            <div class="w-full max-w-2xl flex gap-4 items-stretch">
+          <div class="anime-card rounded-2xl p-4 sm:p-6 flex-1 flex flex-col items-center justify-center mobile-scroll-x">
+            <div class="w-full min-w-[440px] max-w-2xl flex gap-3 sm:gap-4 items-stretch">
               <div class="w-12 flex flex-col justify-between py-6 text-[10px] font-mono-sci text-slate-400 text-right pr-2 border-r border-slate-700">
                 <span>10 cm</span><span>7.5 cm</span><span>5.0 cm</span><span>2.5 cm</span><span>0.0 cm</span>
               </div>

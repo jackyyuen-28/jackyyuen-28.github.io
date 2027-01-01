@@ -251,6 +251,48 @@ body.lang-en .zh-only { display: none !important; }
   border-radius: inherit;
 }
 
+/* ==========================================================================
+   Mobile & Touch Ergonomics (Phones / Tablets / iOS Safari / Android Chrome)
+   ========================================================================== */
+button, a, input, [data-well], [data-hotspot], [data-inspect-lane], [data-wb-inspect], [data-nt-pos] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.mobile-scroll-x {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Larger thumb-friendly range slider on touchscreens */
+input[type="range"]::-webkit-slider-thumb {
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+}
+
+/* Safe-area bottom padding for notched phones (iPhone home bar) */
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+@media (max-width: 640px) {
+  .scene-hotspot .hotspot-label {
+    max-width: 112px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 10px;
+  }
+}
+
 /* ELISA Well transitions */
 .well-transition {
   transition: background-color 0.55s ease, border-color 0.3s ease, transform 0.2s ease, box-shadow 0.4s ease;

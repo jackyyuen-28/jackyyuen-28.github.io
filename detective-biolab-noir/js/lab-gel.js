@@ -219,7 +219,8 @@ const LabGel = (() => {
               <span class="text-slate-500">1.5% Agarose // TAE // 100V</span>
             </div>
 
-            <div class="gel-matrix ${uvOn ? 'uv-on' : ''} relative rounded-xl p-4 h-[360px] grid grid-cols-6 gap-3 overflow-hidden transition-all duration-500">
+            <div class="mobile-scroll-x">
+            <div class="gel-matrix ${uvOn ? 'uv-on' : ''} relative rounded-xl p-4 h-[360px] min-w-[460px] grid grid-cols-6 gap-3 overflow-hidden transition-all duration-500">
               ${LANES.map(lane => {
                 const isLoaded = loadedLanes.has(lane.id);
                 const isSelected = selectedLane === lane.id;
@@ -248,6 +249,7 @@ const LabGel = (() => {
                   <p class="text-xs text-rose-300 max-w-md">${I18n.t('DNA 帶負電，請重置凝膠並改為「上(−) → 下(+)」。', 'DNA is negatively charged—reset and set Top(−) → Bot(+).')}</p>
                 </div>
               ` : ''}
+            </div>
             </div>
 
             <div class="flex items-center justify-between text-xs font-mono-sci mt-2 px-2">

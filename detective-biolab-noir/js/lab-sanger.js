@@ -154,7 +154,8 @@ const LabSanger = (() => {
             <button id="sg-verify" class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-xs shadow-lg">✓ ${I18n.t('鎖定突變位點 → 進入推理', 'Confirm Mutation → Deduce')}</button>
           </div>
 
-          <div class="anime-card rounded-2xl p-5 space-y-4">
+          <div class="anime-card rounded-2xl p-4 sm:p-5 space-y-4 mobile-scroll-x">
+            <div class="min-w-[460px] space-y-4">
             <div class="flex flex-wrap gap-3 text-[10px] font-mono-sci">
               <span class="text-emerald-400">● A (ddATP)</span>
               <span class="text-rose-400">● T (ddTTP)</span>
@@ -175,6 +176,7 @@ const LabSanger = (() => {
                 ${I18n.t('請先於左側加入四色 ddNTP 並啟動毛細管定序儀', 'Add 4-color ddNTPs and run the capillary sequencer on the left')}
               </div>
             `}
+            </div>
           </div>
         </div>
       </div>

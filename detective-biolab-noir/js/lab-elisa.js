@@ -261,12 +261,12 @@ const LabELISA = (() => {
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <div class="lg:col-span-8 anime-card rounded-2xl p-6 flex flex-col items-center justify-center">
               <div class="text-[11px] font-mono-sci uppercase tracking-[0.25em] text-slate-500 mb-5">6-WELL FORENSIC MICROPLATE</div>
-              <div class="grid grid-cols-3 gap-5 sm:gap-7 w-full max-w-lg">
+              <div class="grid grid-cols-3 gap-3 sm:gap-7 w-full max-w-lg">
                 ${wells.map((w, idx) => {
                   const sObj = SAMPLES.find(s => s.id === w.sampleId);
                   return `
                     <div data-well="${idx}" class="flex flex-col items-center group cursor-crosshair">
-                      <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-4 well-transition ${getWellVisualClass(w)} group-hover:scale-105 relative flex items-center justify-center overflow-hidden">
+                      <div class="w-16 h-16 sm:w-24 sm:h-24 rounded-full border-4 well-transition ${getWellVisualClass(w)} group-hover:scale-105 relative flex items-center justify-center overflow-hidden">
                         <div class="absolute top-2 left-2.5 w-5 h-7 bg-white/30 rounded-full rotate-45 pointer-events-none"></div>
                         ${sObj ? `<span class="px-2 py-0.5 rounded-full bg-slate-950/85 text-[10px] font-bold text-white text-center leading-tight z-10 border border-slate-700">${I18n.t(sObj.name, sObj.nameEn)}</span>` : `<span class="text-slate-600 text-xs font-mono-sci">W${idx + 1}</span>`}
                       </div>
@@ -376,11 +376,17 @@ const LabELISA = (() => {
         }
       });
       el.addEventListener('click', () => {
+        hoveredWell = idx;
         if (!activeTool) {
-          App.showToast(I18n.t('請先從下方選擇試劑或檢體！', 'Select a reagent or sample first!'), 'info');
+          // Touch-friendly: tapping a well without a tool inspects it in the Molecular Microscope
+          const scopeContainer = container.querySelector('#elisa-scope-box');
+          const labelSpan = container.querySelector('#elisa-scope-label');
+          if (scopeContainer) scopeContainer.innerHTML = renderMicroscopeSVG(wells[idx]);
+          if (labelSpan) labelSpan.textContent = `Well #${idx + 1}`;
+          SoundFX.click();
+          App.showToast(I18n.t(`顯微鏡已聚焦 Well #${idx + 1}！選擇下方試劑或檢體即可注入。`, `Microscope inspecting Well #${idx + 1}! Select a tool below to pipette.`), 'info');
           return;
         }
-        hoveredWell = idx;
         applyToolToWell(wells[idx], activeTool);
         render();
       });

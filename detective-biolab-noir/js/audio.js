@@ -33,6 +33,51 @@ const SoundFX = (() => {
   const targetVol = 0.36;
   const players = {};
   let fadeTimer = null;
+  let iosFallbackTimer = null;
+  let iosStep = 0;
+
+  // Detect whether browser supports OGG Vorbis (Chrome/Edge/Firefox/Android = yes, iOS Safari = no)
+  const supportsOgg = (() => {
+    try {
+      const a = document.createElement('audio');
+      return !!(a.canPlayType && a.canPlayType('audio/ogg; codecs="vorbis"').replace(/no/, ''));
+    } catch (e) { return false; }
+  })();
+
+  function stopIosFallback() {
+    if (iosFallbackTimer) { clearInterval(iosFallbackTimer); iosFallbackTimer = null; }
+  }
+
+  function startIosFallback(themeName) {
+    stopIosFallback();
+    if (!bgmEnabled || !unlocked) return;
+    const c = ensureCtx();
+    if (!c) return;
+    const patterns = {
+      noir: [293.66, 349.23, 440, 329.63, 261.63, 329.63, 392, 349.23],
+      lab: [329.63, 392, 493.88, 587.33, 493.88, 392, 329.63, 293.66],
+      deduction: [293.66, 329.63, 349.23, 392, 440, 349.23, 440, 523.25]
+    };
+    const notes = patterns[themeName] || patterns.noir;
+    const stepMs = themeName === 'deduction' ? 240 : 420;
+    iosFallbackTimer = setInterval(() => {
+      if (!bgmEnabled || !ctx || ctx.state !== 'running') return;
+      const freq = notes[iosStep % notes.length];
+      iosStep++;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.045, now + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + 0.36);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.38);
+    }, stepMs);
+  }
 
   try {
     if (localStorage.getItem('noir_bgm_enabled') === 'false') bgmEnabled = false;
@@ -50,6 +95,11 @@ const SoundFX = (() => {
   }
 
   function crossfadeTo(themeName) {
+    if (!supportsOgg) {
+      if (bgmEnabled && unlocked) startIosFallback(themeName);
+      else stopIosFallback();
+      return;
+    }
     if (fadeTimer) {
       clearInterval(fadeTimer);
       fadeTimer = null;
