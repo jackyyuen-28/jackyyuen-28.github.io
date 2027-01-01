@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>PLOIDY: The Great Divide V2 — 倍性分裂・日漫細胞學戰術卡牌</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fira+Code:wght@400;600;700&family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -18,7 +18,17 @@
                 url('assets/bg_arena_manga.jpg');
             background-size: cover;
             background-position: center;
-            background-attachment: fixed;
+            background-attachment: scroll;
+        }
+        @media (min-width: 1024px) {
+            .manga-wallpaper {
+                background-attachment: fixed;
+            }
+        }
+        @media (max-width: 1023px) {
+            .manga-panel, .manga-panel-active {
+                box-shadow: 2px 2px 0px rgba(2, 6, 23, 0.92);
+            }
         }
         .halftone-overlay {
             background-image: radial-gradient(rgba(56, 189, 248, 0.11) 1px, transparent 1px);
@@ -65,14 +75,14 @@
         ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 4px; }
     </style>
 </head>
-<body class="manga-wallpaper text-slate-100 h-screen w-screen flex flex-col overflow-hidden selection:bg-emerald-500/30 relative">
+<body class="manga-wallpaper text-slate-100 min-h-[100dvh] lg:h-screen w-full overflow-x-hidden overflow-y-auto lg:overflow-hidden flex flex-col selection:bg-emerald-500/30 relative">
 <div class="fixed inset-0 halftone-overlay pointer-events-none z-0"></div>
 
-<div id="game-app" class="flex flex-col h-full w-full overflow-hidden relative z-10">
+<div id="game-app" class="flex flex-col min-h-[100dvh] lg:h-full w-full overflow-x-hidden lg:overflow-hidden relative z-10">
 
     <!-- Top Stylized Manga Header -->
-    <header class="border-b-2 border-cyan-500/40 bg-slate-950/92 backdrop-blur-md z-40 px-3 py-1.5 shrink-0 shadow-lg">
-        <div class="flex items-center justify-between gap-2 h-full max-w-[1680px] mx-auto">
+    <header class="sticky top-0 border-b-2 border-cyan-500/40 bg-slate-950/95 backdrop-blur-md z-40 px-2.5 sm:px-3 py-1.5 shrink-0 shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 max-w-[1680px] mx-auto">
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="bg-gradient-to-tr from-cyan-400 via-teal-400 to-emerald-400 p-0.5 rounded-lg border-2 border-slate-950 shadow-md shadow-cyan-500/30 shrink-0">
                     <img src="assets/host_cell.jpg" alt="PLOIDY" class="w-7 h-7 rounded object-cover">
@@ -84,9 +94,9 @@
                         <span id="hdr-subtitle" class="text-[10px] text-slate-300 font-bold tracking-wide truncate hidden lg:inline">倍性分裂・日漫細胞學戰術卡牌</span>
                     </div>
                 </div>
-                <div class="hidden md:flex items-center gap-1.5 ml-1 pl-2 border-l border-slate-800 text-[10px] font-mono">
+                <div class="flex items-center gap-1 sm:gap-1.5 ml-0 md:ml-1 pl-0 md:pl-2 border-l-0 md:border-l border-slate-800 text-[9px] sm:text-[10px] font-mono">
                     <span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300" id="deck-counter">DECK 100</span>
-                    <span class="px-1.5 py-0.5 rounded bg-violet-950/80 border border-violet-500/50 text-violet-200" id="event-countdown">⚡ STORM IN 3</span>
+                    <span class="px-1.5 py-0.5 rounded bg-violet-950/80 border border-violet-500/50 text-violet-200 whitespace-nowrap" id="event-countdown">⚡ STORM IN 3</span>
                     <span class="px-1.5 py-0.5 rounded bg-amber-950/70 border border-amber-500/50 text-amber-300" id="xp-counter">XP 0</span>
                 </div>
             </div>
@@ -105,12 +115,12 @@
         </div>
     </header>
 
-    <!-- Main Single-Screen Zero-Scroll Workspace -->
-    <main class="flex-1 min-h-0 w-full p-2 flex flex-col lg:flex-row gap-2 overflow-hidden max-w-[1680px] mx-auto">
+    <!-- Main Workspace (zero-scroll on desktop, smooth vertical scroll on mobile) -->
+    <main class="flex-1 min-h-0 w-full p-2 pb-4 lg:pb-2 flex flex-col lg:flex-row gap-2 overflow-visible lg:overflow-hidden max-w-[1680px] mx-auto">
 
         <!-- Left (63%): Arena + Cytoplasm Market + Log -->
-        <section class="flex flex-col gap-2 w-full lg:w-[63%] h-full min-h-0">
-            <div class="flex justify-between items-center border-b border-slate-700/70 pb-1 shrink-0 px-1">
+        <section class="flex flex-col gap-2 w-full lg:w-[63%] lg:h-full min-h-0 shrink-0 lg:shrink">
+            <div class="flex justify-between items-center border-b border-slate-700/70 pb-1 shrink-0 px-1 gap-2 flex-wrap">
                 <div class="flex items-center gap-2">
                     <span class="manga-ribbon bg-cyan-400 text-slate-950 px-2 py-0.5 text-[10px] font-black uppercase"><span id="lbl-arena">真核細胞分裂戰場</span></span>
                     <span id="turn-counter" class="text-[10px] font-mono text-cyan-200 font-bold">CYCLE #1</span>
@@ -119,13 +129,13 @@
             </div>
 
             <!-- 3-Cell Battleground -->
-            <div class="flex-1 min-h-0 grid grid-cols-3 gap-2" id="players-arena"></div>
+            <div class="lg:flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-3 gap-2" id="players-arena"></div>
 
             <!-- Cytoplasm Market -->
             <div class="shrink-0 manga-panel bg-slate-950/70 rounded-xl p-2 flex flex-col relative overflow-hidden">
                 <img src="assets/scene_market.jpg" alt="" class="absolute inset-0 w-full h-full object-cover opacity-40 pointer-events-none">
                 <div class="relative z-10 flex flex-col">
-                    <div class="flex justify-between items-center mb-1.5 px-1 gap-2">
+                    <div class="flex justify-between items-center mb-1.5 px-1 gap-2 flex-wrap">
                         <h3 class="text-[10px] font-black tracking-wider flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-sm bg-fuchsia-400 animate-pulse"></span>
                             <span id="lbl-market" class="text-fuchsia-300 uppercase">細胞質公開市場</span>
@@ -135,12 +145,12 @@
                             <button onclick="flushMarket()" id="btn-flush" class="text-[9px] font-black bg-fuchsia-950/85 hover:bg-fuchsia-900 text-fuchsia-200 px-2 py-0.5 rounded border border-fuchsia-400/70 transition-colors">⚡ 刷新市場 (1 ATP)</button>
                         </div>
                     </div>
-                    <div id="market-cards" class="grid grid-cols-4 gap-2"></div>
+                    <div id="market-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
                 </div>
             </div>
 
             <!-- Cellular Log Ticker -->
-            <div class="shrink-0 h-[76px] manga-panel bg-slate-950/90 rounded-xl p-2 flex flex-col">
+            <div class="shrink-0 min-h-[72px] h-auto lg:h-[76px] manga-panel bg-slate-950/90 rounded-xl p-2 flex flex-col">
                 <div class="flex items-center justify-between mb-0.5 shrink-0">
                     <h3 class="text-[9px] font-black text-slate-400 tracking-wider flex items-center gap-1.5 uppercase">
                         <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping"></span>
@@ -153,7 +163,7 @@
         </section>
 
         <!-- Right (37%): Command Hub, MPF Gauge, Hand Nucleus & Tactical Bar -->
-        <section class="flex flex-col gap-1.5 w-full lg:w-[37%] h-full min-h-0 manga-panel bg-slate-950/60 rounded-xl p-2">
+        <section class="flex flex-col gap-1.5 w-full lg:w-[37%] lg:h-full min-h-[360px] lg:min-h-0 manga-panel bg-slate-950/60 rounded-xl p-2 shrink-0 lg:shrink">
             <!-- Header: Lab Name + MPF Gauge + Action Bubbles -->
             <div class="flex justify-between items-center shrink-0 border-b border-slate-800 pb-1.5 px-1 gap-1.5 flex-wrap">
                 <div class="flex items-center gap-1.5">
@@ -191,25 +201,25 @@
             </div>
 
             <!-- Hand Nucleus -->
-            <div class="flex-1 min-h-0 bg-slate-900/65 border border-slate-800 rounded-lg p-1.5 overflow-hidden flex flex-col">
+            <div class="flex-1 min-h-[200px] lg:min-h-0 bg-slate-900/65 border border-slate-800 rounded-lg p-1.5 overflow-hidden flex flex-col">
                 <div id="player-hand" class="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 content-start pr-0.5"></div>
             </div>
 
-            <!-- Tactical Command Bar (4 compact buttons: Quiz, Targeted Synthesis, Cycle, End Turn) -->
-            <div class="shrink-0 grid grid-cols-4 gap-1.5 mt-auto">
-                <button onclick="openQuizModal()" id="quiz-btn" class="px-1.5 py-1.5 rounded-lg bg-gradient-to-br from-amber-950/90 to-slate-900 border-2 border-amber-400/70 hover:border-amber-300 transition-all flex flex-col items-center justify-center">
-                    <span id="lbl-quiz-btn" class="text-[9.5px] font-black text-amber-300 leading-tight">🔬 細胞問答</span>
-                    <span id="lbl-quiz-sub" class="text-[7.5px] text-amber-200/80 leading-tight">+1 ATP/MPF</span>
+            <!-- Tactical Command Bar (2x2 on mobile for comfortable touch targets, 4-col on sm+) -->
+            <div class="shrink-0 grid grid-cols-2 sm:grid-cols-4 gap-1.5 mt-auto">
+                <button onclick="openQuizModal()" id="quiz-btn" class="min-h-[44px] px-1.5 py-1.5 rounded-lg bg-gradient-to-br from-amber-950/90 to-slate-900 border-2 border-amber-400/70 hover:border-amber-300 transition-all flex flex-col items-center justify-center">
+                    <span id="lbl-quiz-btn" class="text-[10px] sm:text-[9.5px] font-black text-amber-300 leading-tight">🔬 細胞問答</span>
+                    <span id="lbl-quiz-sub" class="text-[8px] sm:text-[7.5px] text-amber-200/80 leading-tight">+1 ATP/MPF</span>
                 </button>
-                <button onclick="targetedSynthesis()" id="synth-btn" class="px-1.5 py-1.5 rounded-lg bg-gradient-to-br from-violet-950/90 to-slate-900 border-2 border-violet-400/70 hover:border-violet-300 transition-all flex flex-col items-center justify-center">
-                    <span id="lbl-synth-btn" class="text-[9.5px] font-black text-violet-200 leading-tight">🧬 定向分化</span>
-                    <span id="lbl-synth-sub" class="text-[7.5px] text-violet-300/85 leading-tight">1 ATP 獲下階</span>
+                <button onclick="targetedSynthesis()" id="synth-btn" class="min-h-[44px] px-1.5 py-1.5 rounded-lg bg-gradient-to-br from-violet-950/90 to-slate-900 border-2 border-violet-400/70 hover:border-violet-300 transition-all flex flex-col items-center justify-center">
+                    <span id="lbl-synth-btn" class="text-[10px] sm:text-[9.5px] font-black text-violet-200 leading-tight">🧬 定向分化</span>
+                    <span id="lbl-synth-sub" class="text-[8px] sm:text-[7.5px] text-violet-300/85 leading-tight">1 ATP 獲下階</span>
                 </button>
-                <button onclick="toggleCycleMode()" id="cycle-btn" class="px-1.5 py-1.5 rounded-lg bg-slate-800/90 border-2 border-slate-600 hover:border-cyan-400 transition-all flex flex-col items-center justify-center">
-                    <span id="lbl-cycle-btn" class="text-[9.5px] font-black text-slate-100 leading-tight">🔄 基因循環</span>
-                    <span id="lbl-cycle-sub" class="text-[7.5px] text-slate-400 leading-tight">棄1抽1 (1點)</span>
+                <button onclick="toggleCycleMode()" id="cycle-btn" class="min-h-[44px] px-1.5 py-1.5 rounded-lg bg-slate-800/90 border-2 border-slate-600 hover:border-cyan-400 transition-all flex flex-col items-center justify-center">
+                    <span id="lbl-cycle-btn" class="text-[10px] sm:text-[9.5px] font-black text-slate-100 leading-tight">🔄 基因循環</span>
+                    <span id="lbl-cycle-sub" class="text-[8px] sm:text-[7.5px] text-slate-400 leading-tight">棄1抽1 (1點)</span>
                 </button>
-                <button onclick="endTurnAction()" id="end-turn-btn" class="px-1.5 py-1.5 rounded-lg bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 border-2 border-slate-950 shadow-md shadow-emerald-500/25 text-slate-950 font-black text-[10.5px] tracking-wide uppercase flex items-center justify-center text-center leading-tight">
+                <button onclick="endTurnAction()" id="end-turn-btn" class="min-h-[44px] px-1.5 py-1.5 rounded-lg bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 border-2 border-slate-950 shadow-md shadow-emerald-500/25 text-slate-950 font-black text-[11px] sm:text-[10.5px] tracking-wide uppercase flex items-center justify-center text-center leading-tight">
                     結束回合
                 </button>
             </div>
@@ -231,8 +241,8 @@
     </div>
 
     <!-- Start / Setup Splash (Language + Difficulty + Solo/Hot-Seat) -->
-    <div id="modal-start" class="fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-3">
-        <div class="manga-panel bg-slate-900 border-cyan-400/70 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl">
+    <div id="modal-start" class="fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-2 sm:p-3 overflow-y-auto">
+        <div class="manga-panel bg-slate-900 border-cyan-400/70 rounded-2xl max-w-2xl w-full max-h-[95dvh] overflow-y-auto shadow-2xl my-auto">
             <div class="relative h-48 sm:h-56 w-full overflow-hidden border-b-2 border-cyan-500/40">
                 <img src="assets/cover_title_manga.jpg" alt="PLOIDY Key Visual" class="w-full h-full object-cover">
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/35 to-transparent"></div>
@@ -1309,7 +1319,7 @@ function updateUI() {
         const showGuard = (!p.isAI && idx === viewingP.idx) && p.hand.some(c => c.id === 'CHECKPOINT');
 
         arena.insertAdjacentHTML('beforeend', `
-            <div class="rounded-xl p-2 flex flex-col gap-1 transition-all relative overflow-hidden ${panelCls} h-full min-h-0">
+            <div class="rounded-xl p-2 flex flex-col gap-1 transition-all relative overflow-hidden ${panelCls} min-h-[175px] sm:min-h-0 h-full">
                 <div class="flex items-center gap-2 shrink-0">
                     <div class="relative shrink-0">
                         <img src="${p.avatar}" alt="" class="w-10 h-10 rounded-lg object-cover border-2 ${isCurrent ? 'border-teal-300' : 'border-slate-700'}">
