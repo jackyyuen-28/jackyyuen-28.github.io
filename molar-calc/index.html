@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 29 · MolarCalc 實驗室配液與稀釋計算機</title>
+  <style>
+    :root {
+      --bg: #0d1015; --panel: #151922; --elev: #1c222e;
+      --border: #272f3f; --border2: #374157;
+      --text: #e8edf5; --dim: #8b95a8;
+      --accent: #3b82f6; --accent-h: #2563eb;
+      --green: #10b981; --green-bg: rgba(16, 185, 129, 0.12);
+      --radius: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 13px; -webkit-font-smoothing: antialiased; }
+    body { display: flex; flex-direction: column; }
+    header { height: 54px; background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 20; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .tool-tag { font: 700 11px var(--mono); padding: 3px 7px; border-radius: 5px; background: rgba(59,130,246,.15); color: #60a5fa; border: 1px solid rgba(59,130,246,.3); }
+    .brand-title { font-size: 15px; font-weight: 700; white-space: nowrap; }
+    .brand-sub { font-size: 12px; color: var(--dim); border-left: 1px solid var(--border); padding-left: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .pill-local { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--green); background: var(--green-bg); border: 1px solid rgba(16,185,129,.25); padding: 4px 9px; border-radius: 999px; }
+    .pill-local::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    .btn { background: var(--elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 11px; font: 500 12px var(--font); cursor: pointer; transition: .15s; }
+    .btn:hover { background: #242c3b; border-color: var(--border2); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .btn-primary:hover { background: var(--accent-h); }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 54px; }
+
+    .container { max-width: 1120px; width: 100%; margin: 0 auto; padding: 18px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab { background: var(--panel); border: 1px solid var(--border); color: var(--dim); border-radius: 8px; padding: 8px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: .15s; }
+    .tab:hover { color: var(--text); border-color: var(--border2); }
+    .tab.active { background: rgba(59,130,246,.16); border-color: var(--accent); color: #93c5fd; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--dim); display: flex; justify-content: space-between; align-items: center; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; color: var(--dim); }
+    .row { display: flex; gap: 8px; }
+    input, select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font: 13px var(--mono); outline: none; width: 100%; }
+    input:focus, select:focus { border-color: var(--accent); }
+    select { width: auto; min-width: 82px; font-family: var(--font); }
+    .result-box { background: var(--bg); border: 1px solid var(--border2); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+    .result-big { font: 700 22px var(--mono); color: #34d399; }
+    .result-sub { font-size: 12px; color: var(--dim); line-height: 1.55; }
+
+    table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--dim); font-family: var(--font); font-size: 11.5px; background: var(--elev); }
+    tr:hover td { background: rgba(255,255,255,.02); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { background: var(--bg); border: 1px solid var(--border); color: var(--dim); border-radius: 6px; padding: 4px 9px; font-size: 11.5px; cursor: pointer; }
+    .chip:hover { border-color: var(--accent); color: var(--text); }
+    .hidden { display: none !important; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #f8fafc; border: 1px solid var(--border2); padding: 8px 14px; border-radius: 999px; font-size: 12px; opacity: 0; pointer-events: none; transition: .2s; z-index: 99; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } .brand-sub, .pill-local { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="tool-tag">TOOL 29</span>
+      <span class="brand-title">MolarCalc</span>
+      <span class="brand-sub" data-i18n="sub">實驗室配液與稀釋計算機</span>
+    </div>
+    <div class="header-right">
+      <span class="pill-local" data-i18n="local">100% 本機運算</span>
+      <button class="btn btn-lang" id="btnLang">EN</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="mass" data-i18n="tMass">莫耳濃度稱重 (Mass)</button>
+      <button class="tab" data-tab="c1v1" data-i18n="tC1V1">稀釋計算 (C₁V₁ = C₂V₂)</button>
+      <button class="tab" data-tab="serial" data-i18n="tSerial">連續稀釋步驟表</button>
+      <button class="tab" data-tab="pcr" data-i18n="tPcr">PCR Master Mix</button>
+      <button class="tab" data-tab="buffer" data-i18n="tBuffer">常用緩衝液配方</button>
+    </div>
+
+    <!-- Tab 1: Mass from Molarity -->
+    <section class="panel-tab grid-2" id="tab-mass">
+      <div class="card">
+        <h2 data-i18n="massIn">配液參數</h2>
+        <div class="field">
+          <label data-i18n="quickReagent">常用試劑分子量 (g/mol)</label>
+          <div class="chips" id="mwPresets">
+            <button class="chip" data-mw="58.44">NaCl (58.44)</button>
+            <button class="chip" data-mw="121.14">Tris Base (121.14)</button>
+            <button class="chip" data-mw="372.24">EDTA·Na₂ (372.24)</button>
+            <button class="chip" data-mw="180.16">Glucose (180.16)</button>
+            <button class="chip" data-mw="288.38">SDS (288.38)</button>
+            <button class="chip" data-mw="154.25">DTT (154.25)</button>
+            <button class="chip" data-mw="238.30">IPTG (238.30)</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="mMw" data-i18n="mwLbl">分子量 MW (g/mol)</label>
+          <input type="number" id="mMw" value="58.44" step="0.01" min="0" />
+        </div>
+        <div class="field">
+          <label for="mConc" data-i18n="concLbl">目標濃度</label>
+          <div class="row">
+            <input type="number" id="mConc" value="150" step="any" min="0" />
+            <select id="mConcUnit">
+              <option value="1">M</option>
+              <option value="1e-3" selected>mM</option>
+              <option value="1e-6">µM</option>
+              <option value="1e-9">nM</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="mVol" data-i18n="volLbl">配製體積</label>
+          <div class="row">
+            <input type="number" id="mVol" value="500" step="any" min="0" />
+            <select id="mVolUnit">
+              <option value="1">L</option>
+              <option value="1e-3" selected>mL</option>
+              <option value="1e-6">µL</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="massOut">所需稱重結果</h2>
+        <div class="result-box">
+          <div class="result-big" id="massRes">—</div>
+          <div class="result-sub" id="massSub"></div>
+        </div>
+        <div class="result-box">
+          <div style="font-size:11.5px;color:var(--dim);margin-bottom:4px;" data-i18n="formulaLbl">計算公式</div>
+          <div style="font-family:var(--mono);font-size:12px;">Mass (g) = Molarity (mol/L) × Volume (L) × MW (g/mol)</div>
+        </div>
+        <button class="btn btn-primary" id="btnCopyMass" data-i18n="copyRes">複製配液筆記</button>
+      </div>
+    </section>
+
+    <!-- Tab 2: C1V1 = C2V2 -->
+    <section class="panel-tab grid-2 hidden" id="tab-c1v1">
+      <div class="card">
+        <h2 data-i18n="c1v1In">母液稀釋參數 (C₁V₁ = C₂V₂)</h2>
+        <div class="field">
+          <label data-i18n="c1Lbl">母液濃度 (C₁)</label>
+          <div class="row">
+            <input type="number" id="dC1" value="10" step="any" min="0" />
+            <select id="dC1U"><option value="1">M / X</option><option value="1e-3">mM</option><option value="1e-6">µM</option></select>
+          </div>
+        </div>
+        <div class="field">
+          <label data-i18n="c2Lbl">目標濃度 (C₂)</label>
+          <div class="row">
+            <input type="number" id="dC2" value="1" step="any" min="0" />
+            <select id="dC2U"><option value="1">M / X</option><option value="1e-3">mM</option><option value="1e-6">µM</option></select>
+          </div>
+        </div>
+        <div class="field">
+          <label data-i18n="v2Lbl">最終總體積 (V₂)</label>
+          <div class="row">
+            <input type="number" id="dV2" value="100" step="any" min="0" />
+            <select id="dV2U"><option value="1">L</option><option value="1e-3" selected>mL</option><option value="1e-6">µL</option></select>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="c1v1Out">稀釋步驟</h2>
+        <div class="result-box">
+          <div class="result-big" id="c1v1Res">—</div>
+          <div class="result-sub" id="c1v1Sub"></div>
+        </div>
+        <button class="btn btn-primary" id="btnCopyDil" data-i18n="copyRes">複製配液筆記</button>
+      </div>
+    </section>
+
+    <!-- Tab 3: Serial Dilution -->
+    <section class="panel-tab hidden" id="tab-serial">
+      <div class="card">
+        <h2>
+          <span data-i18n="serialTitle">連續稀釋步驟表 (Serial Dilution)</span>
+          <button class="btn" id="btnCsvSerial">匯出 CSV</button>
+        </h2>
+        <div class="grid-2" style="grid-template-columns:repeat(4,1fr);">
+          <div class="field"><label data-i18n="sStart">起始濃度</label><input type="number" id="sStart" value="1000" step="any" /></div>
+          <div class="field"><label data-i18n="sUnit">單位</label><input type="text" id="sUnit" value="µM" /></div>
+          <div class="field"><label data-i18n="sFactor">稀釋倍數 (如 2, 10)</label><input type="number" id="sFactor" value="2" min="1.1" step="any" /></div>
+          <div class="field"><label data-i18n="sSteps">管數 (Steps)</label><input type="number" id="sSteps" value="8" min="2" max="24" /></div>
+          <div class="field"><label data-i18n="sVol">每管最終體積 (µL)</label><input type="number" id="sVol" value="200" min="10" step="any" /></div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Tube</th><th data-i18n="thConc">濃度</th><th data-i18n="thTransfer">從上一管吸取 (µL)</th><th data-i18n="thDiluent">加入稀釋液 (µL)</th><th data-i18n="thFold">累計稀釋倍數</th></tr>
+            </thead>
+            <tbody id="serialBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: PCR Master Mix -->
+    <section class="panel-tab hidden" id="tab-pcr">
+      <div class="card">
+        <h2>
+          <span data-i18n="pcrTitle">PCR Master Mix 配製表</span>
+          <button class="btn" id="btnCsvPcr">匯出 CSV</button>
+        </h2>
+        <div class="row" style="flex-wrap:wrap;gap:12px;">
+          <div class="field" style="flex:1;min-width:140px;"><label data-i18n="pcrRxn">反應管數 (n)</label><input type="number" id="pcrN" value="8" min="1" max="384" /></div>
+          <div class="field" style="flex:1;min-width:140px;"><label data-i18n="pcrOver">額外損耗比例 (%)</label><input type="number" id="pcrOver" value="10" min="0" max="50" /></div>
+          <div class="field" style="flex:1;min-width:140px;"><label data-i18n="pcrVol">單管總體積 (µL)</label><input type="number" id="pcrVol" value="25" min="5" max="100" /></div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th data-i18n="thComp">試劑成分</th><th data-i18n="thSingle">單管 (µL)</th><th data-i18n="thMaster">Master Mix 總量 (µL)</th></tr>
+            </thead>
+            <tbody id="pcrBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 5: Common Buffers -->
+    <section class="panel-tab hidden" id="tab-buffer">
+      <div class="card">
+        <h2>
+          <span data-i18n="bufTitle">常用實驗室緩衝液配方</span>
+          <div class="row" style="align-items:center;">
+            <span style="font-size:12px;color:var(--dim);" data-i18n="bufVolLbl">配製體積 (mL)：</span>
+            <input type="number" id="bufVol" value="1000" min="10" style="width:100px;" />
+          </div>
+        </h2>
+        <div class="chips" id="bufChips">
+          <button class="chip active" data-buf="pbs">1× PBS (pH 7.4)</button>
+          <button class="chip" data-buf="tae">50× TAE</button>
+          <button class="chip" data-buf="tbe">10× TBE</button>
+          <button class="chip" data-buf="lb">LB Broth</button>
+          <button class="chip" data-buf="te">1× TE Buffer</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th data-i18n="thComp">成分</th><th data-i18n="thAmt">秤量 / 體積</th><th data-i18n="thNote">備註</th></tr></thead>
+            <tbody id="bufBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const I18N = {
+        zh: {
+          sub: "實驗室配液與稀釋計算機", local: "100% 本機運算",
+          tMass: "莫耳濃度稱重 (Mass)", tC1V1: "稀釋計算 (C₁V₁ = C₂V₂)", tSerial: "連續稀釋步驟表", tPcr: "PCR Master Mix", tBuffer: "常用緩衝液配方",
+          massIn: "配液參數", quickReagent: "常用試劑分子量 (g/mol)", mwLbl: "分子量 MW (g/mol)", concLbl: "目標濃度", volLbl: "配製體積", massOut: "所需稱重結果", formulaLbl: "計算公式", copyRes: "複製配液筆記",
+          c1v1In: "母液稀釋參數 (C₁V₁ = C₂V₂)", c1Lbl: "母液濃度 (C₁)", c2Lbl: "目標濃度 (C₂)", v2Lbl: "最終總體積 (V₂)", c1v1Out: "稀釋步驟",
+          serialTitle: "連續稀釋步驟表 (Serial Dilution)", sStart: "起始濃度", sUnit: "單位", sFactor: "稀釋倍數 (如 2, 10)", sSteps: "管數 (Steps)", sVol: "每管最終體積 (µL)",
+          thConc: "濃度", thTransfer: "從上一管吸取 (µL)", thDiluent: "加入稀釋液 (µL)", thFold: "累計稀釋倍數",
+          pcrTitle: "PCR Master Mix 配製表", pcrRxn: "反應管數 (n)", pcrOver: "額外損耗比例 (%)", pcrVol: "單管總體積 (µL)", thComp: "試劑成分", thSingle: "單管 (µL)", thMaster: "Master Mix 總量 (µL)",
+          bufTitle: "常用實驗室緩衝液配方", bufVolLbl: "配製體積 (mL)：", thAmt: "秤量 / 體積", thNote: "備註",
+          toastCopied: "已複製到剪貼簿", toastCsv: "已匯出 CSV"
+        },
+        en: {
+          sub: "WET-LAB MOLARITY & DILUTION CALC", local: "100% Local Processing",
+          tMass: "Mass from Molarity", tC1V1: "Dilution (C₁V₁ = C₂V₂)", tSerial: "Serial Dilution", tPcr: "PCR Master Mix", tBuffer: "Common Buffers",
+          massIn: "Solution Parameters", quickReagent: "Common Reagents MW (g/mol)", mwLbl: "Molecular Weight (g/mol)", concLbl: "Target Concentration", volLbl: "Final Volume", massOut: "Required Mass", formulaLbl: "Formula", copyRes: "Copy Bench Note",
+          c1v1In: "Stock Dilution (C₁V₁ = C₂V₂)", c1Lbl: "Stock Conc. (C₁)", c2Lbl: "Target Conc. (C₂)", v2Lbl: "Final Volume (V₂)", c1v1Out: "Pipetting Steps",
+          serialTitle: "Serial Dilution Table", sStart: "Starting Conc.", sUnit: "Unit", sFactor: "Dilution Factor", sSteps: "Tubes (Steps)", sVol: "Final Vol / Tube (µL)",
+          thConc: "Concentration", thTransfer: "Transfer from Prev (µL)", thDiluent: "Add Diluent (µL)", thFold: "Total Fold",
+          pcrTitle: "PCR Master Mix Table", pcrRxn: "Reactions (n)", pcrOver: "Overage (%)", pcrVol: "Volume / Rxn (µL)", thComp: "Component", thSingle: "1× Rxn (µL)", thMaster: "Master Mix Total (µL)",
+          bufTitle: "Common Lab Buffer Recipes", bufVolLbl: "Volume (mL):", thAmt: "Amount", thNote: "Notes",
+          toastCopied: "Copied to clipboard", toastCsv: "CSV exported"
+        }
+      };
+
+      const BUFFERS = {
+        pbs: [
+          { name: "NaCl", perL: 8.0, unit: "g", note: "137 mM" },
+          { name: "KCl", perL: 0.2, unit: "g", note: "2.7 mM" },
+          { name: "Na₂HPO₄", perL: 1.44, unit: "g", note: "10 mM" },
+          { name: "KH₂PO₄", perL: 0.24, unit: "g", note: "1.8 mM · Adjust pH to 7.4" }
+        ],
+        tae: [
+          { name: "Tris Base", perL: 242, unit: "g", note: "2 M Tris" },
+          { name: "Glacial Acetic Acid", perL: 57.1, unit: "mL", note: "Add in fume hood" },
+          { name: "0.5 M EDTA (pH 8.0)", perL: 100, unit: "mL", note: "50 mM EDTA final" }
+        ],
+        tbe: [
+          { name: "Tris Base", perL: 108, unit: "g", note: "890 mM" },
+          { name: "Boric Acid", perL: 55, unit: "g", note: "890 mM" },
+          { name: "0.5 M EDTA (pH 8.0)", perL: 40, unit: "mL", note: "20 mM EDTA" }
+        ],
+        lb: [
+          { name: "Tryptone", perL: 10, unit: "g", note: "1% w/v" },
+          { name: "Yeast Extract", perL: 5, unit: "g", note: "0.5% w/v" },
+          { name: "NaCl", perL: 10, unit: "g", note: "1% w/v · Autoclave 121°C 20 min" }
+        ],
+        te: [
+          { name: "1 M Tris-HCl (pH 8.0)", perL: 10, unit: "mL", note: "10 mM final" },
+          { name: "0.5 M EDTA (pH 8.0)", perL: 2, unit: "mL", note: "1 mM final" }
+        ]
+      };
+
+      const $ = id => document.getElementById(id);
+      let lang = "zh", activeBuf = "pbs", toastTimer;
+      function showToast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2000); }
+      function fmtMass(g) {
+        if (g >= 1) return `${g.toFixed(4)} g`;
+        if (g >= 1e-3) return `${(g * 1e3).toFixed(3)} mg`;
+        return `${(g * 1e6).toFixed(2)} µg`;
+      }
+      function fmtVolL(l) {
+        if (l >= 1) return `${l.toFixed(4)} L`;
+        if (l >= 1e-3) return `${(l * 1e3).toFixed(3)} mL`;
+        return `${(l * 1e6).toFixed(2)} µL`;
+      }
+
+      function calcMass() {
+        const mw = parseFloat($("mMw").value) || 0;
+        const c = (parseFloat($("mConc").value) || 0) * parseFloat($("mConcUnit").value);
+        const v = (parseFloat($("mVol").value) || 0) * parseFloat($("mVolUnit").value);
+        const g = c * v * mw;
+        $("massRes").textContent = fmtMass(g);
+        $("massSub").textContent = lang === "zh"
+          ? `秤取 ${fmtMass(g)} 溶質，加入溶劑定容至 ${fmtVolL(v)}（${(c * v * 1e3).toFixed(4)} mmol）。`
+          : `Weigh ${fmtMass(g)} solute and bring to ${fmtVolL(v)} total volume (${(c * v * 1e3).toFixed(4)} mmol).`;
+      }
+
+      function calcC1V1() {
+        const c1 = (parseFloat($("dC1").value) || 0) * parseFloat($("dC1U").value);
+        const c2 = (parseFloat($("dC2").value) || 0) * parseFloat($("dC2U").value);
+        const v2 = (parseFloat($("dV2").value) || 0) * parseFloat($("dV2U").value);
+        if (c1 <= 0 || c2 > c1) {
+          $("c1v1Res").textContent = lang === "zh" ? "請確認 C₁ ≥ C₂" : "Ensure C₁ ≥ C₂";
+          $("c1v1Sub").textContent = "";
+          return;
+        }
+        const v1 = (c2 * v2) / c1;
+        const dil = v2 - v1;
+        $("c1v1Res").textContent = `V₁ = ${fmtVolL(v1)}`;
+        $("c1v1Sub").textContent = lang === "zh"
+          ? `吸取母液 ${fmtVolL(v1)} ＋ 稀釋液 ${fmtVolL(dil)} ＝ 總體積 ${fmtVolL(v2)}（稀釋 ${(c1/c2).toFixed(2)}×）。`
+          : `Mix ${fmtVolL(v1)} stock + ${fmtVolL(dil)} diluent = ${fmtVolL(v2)} total (${(c1/c2).toFixed(2)}× dilution).`;
+      }
+
+      function calcSerial() {
+        const start = parseFloat($("sStart").value) || 100;
+        const unit = $("sUnit").value || "";
+        const factor = Math.max(1.01, parseFloat($("sFactor").value) || 2);
+        const steps = Math.min(24, Math.max(2, parseInt($("sSteps").value, 10) || 8));
+        const vol = parseFloat($("sVol").value) || 200;
+        const transfer = vol / (factor - 1);
+        const body = $("serialBody");
+        body.innerHTML = "";
+        for (let i = 0; i < steps; i++) {
+          const fold = Math.pow(factor, i);
+          const conc = start / fold;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>#${i + 1}</td><td>${conc >= 0.01 ? conc.toFixed(3) : conc.toExponential(2)} ${unit}</td>`
+            + `<td>${i === 0 ? "Stock (" + (vol + transfer).toFixed(1) + ")" : transfer.toFixed(1)}</td>`
+            + `<td>${i === 0 ? "0.0" : vol.toFixed(1)}</td><td>1 : ${fold.toFixed(fold < 10 ? 1 : 0)}</td>`;
+          body.appendChild(tr);
+        }
+      }
+
+      function calcPcr() {
+        const n = Math.max(1, parseInt($("pcrN").value, 10) || 8);
+        const over = Math.max(0, parseFloat($("pcrOver").value) || 10);
+        const vol = Math.max(5, parseFloat($("pcrVol").value) || 25);
+        const mult = n * (1 + over / 100);
+        const scale = vol / 25;
+        const rows = [
+          ["2× Master Mix", 12.5 * scale],
+          ["Forward Primer (10 µM)", 1.25 * scale],
+          ["Reverse Primer (10 µM)", 1.25 * scale],
+          ["Nuclease-Free Water", 9.0 * scale],
+          ["Template DNA (add separately)", 1.0 * scale]
+        ];
+        const body = $("pcrBody");
+        body.innerHTML = "";
+        rows.forEach(([name, single], idx) => {
+          const isTemplate = idx === rows.length - 1;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${name}</td><td>${single.toFixed(2)}</td><td>${isTemplate ? "—" : (single * mult).toFixed(2)}</td>`;
+          body.appendChild(tr);
+        });
+      }
+
+      function renderBuffer() {
+        const vol = Math.max(1, parseFloat($("bufVol").value) || 1000);
+        const ratio = vol / 1000;
+        const body = $("bufBody");
+        body.innerHTML = "";
+        (BUFFERS[activeBuf] || []).forEach(r => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${r.name}</td><td>${(r.perL * ratio).toFixed(2)} ${r.unit}</td><td>${r.note}</td>`;
+          body.appendChild(tr);
+        });
+      }
+
+      function exportTableCsv(tableBodyId, filename) {
+        const rows = Array.from($(tableBodyId).closest("table").querySelectorAll("tr"))
+          .map(tr => Array.from(tr.children).map(td => `"${td.textContent.replace(/"/g, '""')}"`).join(","))
+          .join("\n");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob(["\uFEFF" + rows], { type: "text/csv;charset=utf-8" }));
+        a.download = filename; a.click();
+        showToast(I18N[lang].toastCsv);
+      }
+
+      function applyLang() {
+        const d = I18N[lang];
+        $("btnLang").textContent = lang === "zh" ? "EN" : "繁中";
+        document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
+        calcMass(); calcC1V1();
+      }
+
+      $("tabs").addEventListener("click", e => {
+        const btn = e.target.closest(".tab"); if (!btn) return;
+        $("tabs").querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".panel-tab").forEach(p => p.classList.add("hidden"));
+        $("tab-" + btn.dataset.tab).classList.remove("hidden");
+      });
+
+      $("mwPresets").addEventListener("click", e => {
+        const c = e.target.closest(".chip"); if (!c) return;
+        $("mMw").value = c.dataset.mw; calcMass();
+      });
+      ["mMw","mConc","mConcUnit","mVol","mVolUnit"].forEach(id => $(id).addEventListener("input", calcMass));
+      ["dC1","dC1U","dC2","dC2U","dV2","dV2U"].forEach(id => $(id).addEventListener("input", calcC1V1));
+      ["sStart","sUnit","sFactor","sSteps","sVol"].forEach(id => $(id).addEventListener("input", calcSerial));
+      ["pcrN","pcrOver","pcrVol"].forEach(id => $(id).addEventListener("input", calcPcr));
+      $("bufVol").addEventListener("input", renderBuffer);
+      $("bufChips").addEventListener("click", e => {
+        const c = e.target.closest(".chip"); if (!c) return;
+        activeBuf = c.dataset.buf; renderBuffer();
+      });
+      $("btnCopyMass").addEventListener("click", () => { navigator.clipboard?.writeText(`${$("massRes").textContent} — ${$("massSub").textContent}`); showToast(I18N[lang].toastCopied); });
+      $("btnCopyDil").addEventListener("click", () => { navigator.clipboard?.writeText(`${$("c1v1Res").textContent} — ${$("c1v1Sub").textContent}`); showToast(I18N[lang].toastCopied); });
+      $("btnCsvSerial").addEventListener("click", () => exportTableCsv("serialBody", "serial_dilution.csv"));
+      $("btnCsvPcr").addEventListener("click", () => exportTableCsv("pcrBody", "pcr_master_mix.csv"));
+      $("btnLang").addEventListener("click", () => { lang = lang === "zh" ? "en" : "zh"; applyLang(); });
+
+      applyLang(); calcSerial(); calcPcr(); renderBuffer();
+    })();
+  </script>
+</body>
+</html>
