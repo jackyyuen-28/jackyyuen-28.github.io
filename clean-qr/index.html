@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 05 · CleanQR 極簡離線二維碼生成器</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d1015;
+      --panel: #151922;
+      --panel-elev: #1c222e;
+      --border: #272f3f;
+      --border-strong: #374157;
+      --text: #e8edf5;
+      --text-dim: #8b95a8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.12);
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --radius: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      height: 52px;
+      flex-shrink: 0;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .tool-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-dim);
+      border-left: 1px solid var(--border);
+      padding-left: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .pill-local {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--green);
+      background: var(--green-bg);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .pill-local::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .btn-ghost {
+      background: var(--panel-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: #242c3b;
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-lang {
+      font-family: var(--mono);
+      font-weight: 600;
+      min-width: 58px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Workspace */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      overflow: hidden;
+    }
+
+    aside.left-panel {
+      width: 330px;
+      flex-shrink: 0;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    aside.right-panel {
+      width: 276px;
+      flex-shrink: 0;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .val-badge {
+      font-family: var(--mono);
+      color: var(--text);
+      font-size: 11px;
+    }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-group.cols-3 { grid-template-columns: repeat(3, 1fr); }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      padding: 7px 4px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-family: inherit;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .seg-btn:hover { color: var(--text); }
+
+    .seg-btn.active {
+      background: var(--panel-elev);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-strong);
+    }
+
+    /* Form Controls */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      color: var(--text-dim);
+    }
+
+    .text-input, .textarea-input, .select-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 12.5px;
+      outline: none;
+      user-select: text;
+    }
+
+    .text-input:focus, .textarea-input:focus, .select-input:focus {
+      border-color: var(--accent);
+    }
+
+    .textarea-input {
+      min-height: 96px;
+      resize: none;
+      line-height: 1.5;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+    }
+
+    .color-row input[type="color"] {
+      width: 22px;
+      height: 22px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .color-hex {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: 2px solid #fff;
+    }
+
+    .logo-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-preview {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .hint-text {
+      font-size: 11px;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    /* Center Stage */
+    main.stage {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      gap: 16px;
+      background-color: #0a0c10;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 18px 18px;
+      overflow: hidden;
+    }
+
+    .qr-frame {
+      padding: 18px;
+      border-radius: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #previewCanvas {
+      width: min(320px, 44vh);
+      height: min(320px, 44vh);
+      border-radius: 8px;
+      display: block;
+    }
+
+    .payload-bar {
+      max-width: 440px;
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    .info-box {
+      margin-top: auto;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-dim);
+    }
+
+    .meta-row .val {
+      font-family: var(--mono);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid var(--border-strong);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+
+    @media (max-width: 960px) {
+      html, body { height: auto; overflow: auto; }
+      .workspace { flex-direction: column; overflow: visible; }
+      aside.left-panel, aside.right-panel { width: 100%; border: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="tool-tag">TOOL 05</span>
+      <span class="brand-title">CleanQR</span>
+      <span class="brand-sub" data-i18n="subtitle">極簡離線二維碼生成器</span>
+    </div>
+    <div class="header-right">
+      <span class="pill-local" data-i18n="localBadge">無追蹤 · 永不過期</span>
+      <button class="btn-ghost btn-lang" id="btnLang">EN</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- Left Sidebar: Content Templates -->
+    <aside class="left-panel">
+      <div class="section">
+        <div class="section-label" data-i18n="templateLabel">內容模板</div>
+        <div class="seg-group" id="tplGroup">
+          <button class="seg-btn active" data-tpl="url" data-i18n="tplUrl">網址</button>
+          <button class="seg-btn" data-tpl="text" data-i18n="tplText">文字</button>
+          <button class="seg-btn" data-tpl="wifi">Wi-Fi</button>
+          <button class="seg-btn" data-tpl="vcard" data-i18n="tplVcard">名片</button>
+        </div>
+      </div>
+
+      <!-- URL Panel -->
+      <div class="section tpl-panel" id="panel-url">
+        <div class="field">
+          <label for="inUrl" data-i18n="urlLabel">目標網址 (URL)</label>
+          <input type="url" id="inUrl" class="text-input" value="https://jackyyuen-28.github.io/" placeholder="https://example.com" />
+        </div>
+        <p class="hint-text" data-i18n="urlHint">直接編碼原始網址，不經過任何第三方短網址或追蹤轉址。</p>
+      </div>
+
+      <!-- Text Panel -->
+      <div class="section tpl-panel hidden" id="panel-text">
+        <div class="field">
+          <label for="inText" data-i18n="textLabel">純文字內容（支援中文）</label>
+          <textarea id="inText" class="textarea-input" placeholder="輸入任意文字..."></textarea>
+        </div>
+      </div>
+
+      <!-- Wi-Fi Panel -->
+      <div class="section tpl-panel hidden" id="panel-wifi">
+        <div class="field">
+          <label for="wifiSsid" data-i18n="wifiSsid">網路名稱 (SSID)</label>
+          <input type="text" id="wifiSsid" class="text-input" placeholder="MyWiFi_5G" />
+        </div>
+        <div class="field">
+          <label for="wifiPass" data-i18n="wifiPass">密碼</label>
+          <input type="text" id="wifiPass" class="text-input" placeholder="••••••••" />
+        </div>
+        <div class="field">
+          <label for="wifiEnc" data-i18n="wifiEnc">加密方式</label>
+          <select id="wifiEnc" class="select-input">
+            <option value="WPA">WPA / WPA2 / WPA3</option>
+            <option value="WEP">WEP</option>
+            <option value="nopass">無密碼 (Open)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- vCard Panel -->
+      <div class="section tpl-panel hidden" id="panel-vcard">
+        <div class="field">
+          <label for="vcName" data-i18n="vcName">姓名</label>
+          <input type="text" id="vcName" class="text-input" placeholder="Jacky Yuen" />
+        </div>
+        <div class="field">
+          <label for="vcOrg" data-i18n="vcOrg">機構 / 職稱</label>
+          <input type="text" id="vcOrg" class="text-input" placeholder="Studio / University" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="vcPhone" data-i18n="vcPhone">電話</label>
+            <input type="tel" id="vcPhone" class="text-input" placeholder="+852 ..." />
+          </div>
+          <div class="field">
+            <label for="vcEmail" data-i18n="vcEmail">電郵</label>
+            <input type="email" id="vcEmail" class="text-input" placeholder="name@mail.com" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="vcUrl" data-i18n="vcUrl">個人網站</label>
+          <input type="url" id="vcUrl" class="text-input" placeholder="https://..." />
+        </div>
+      </div>
+
+      <div class="info-box">
+        <div class="meta-row">
+          <span data-i18n="matrixLabel">矩陣密度</span>
+          <span class="val" id="metaMatrix">—</span>
+        </div>
+        <div class="meta-row">
+          <span data-i18n="bytesLabel">編碼長度</span>
+          <span class="val" id="metaBytes">—</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Stage: Live Preview -->
+    <main class="stage">
+      <div class="qr-frame">
+        <canvas id="previewCanvas" width="1024" height="1024"></canvas>
+      </div>
+      <div class="payload-bar" id="payloadBar">https://jackyyuen-28.github.io/</div>
+    </main>
+
+    <!-- Right Sidebar: Style & Export -->
+    <aside class="right-panel">
+      <div class="section">
+        <div class="section-label" data-i18n="colorLabel">色彩設定</div>
+        <div class="grid-2">
+          <div class="field">
+            <label data-i18n="fgColor">前景色</label>
+            <div class="color-row">
+              <input type="color" id="fgColor" value="#0f172a" />
+              <span class="color-hex" id="fgHex">#0F172A</span>
+            </div>
+          </div>
+          <div class="field">
+            <label data-i18n="bgColor">背景色</label>
+            <div class="color-row">
+              <input type="color" id="bgColor" value="#ffffff" />
+              <span class="color-hex" id="bgHex">#FFFFFF</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label" data-i18n="ecLabel">容錯等級</div>
+        <div class="seg-group" id="ecGroup">
+          <button class="seg-btn" data-ec="L">L (7%)</button>
+          <button class="seg-btn active" data-ec="M">M (15%)</button>
+          <button class="seg-btn" data-ec="Q">Q (25%)</button>
+          <button class="seg-btn" data-ec="H">H (30%)</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">
+          <span data-i18n="marginLabel">留白邊距</span>
+          <span class="val-badge" id="marginVal">4</span>
+        </div>
+        <input type="range" id="marginSlider" min="1" max="8" value="4" />
+      </div>
+
+      <div class="section">
+        <div class="section-label" data-i18n="logoLabel">中心嵌入 Logo（可選）</div>
+        <input type="file" id="logoInput" accept="image/*" class="hidden" />
+        <div class="logo-box">
+          <img id="logoPreview" class="logo-preview hidden" alt="" />
+          <button class="btn-ghost" id="btnUploadLogo" style="flex:1;" data-i18n="uploadLogo">選擇圖片</button>
+          <button class="btn-ghost hidden" id="btnRemoveLogo" title="Remove">✕</button>
+        </div>
+        <div class="section hidden" id="logoSizeWrap">
+          <div class="section-label">
+            <span data-i18n="logoSize">Logo 比例</span>
+            <span class="val-badge" id="logoSizeVal">20%</span>
+          </div>
+          <input type="range" id="logoSizeSlider" min="12" max="28" value="20" />
+        </div>
+      </div>
+
+      <div class="section" style="margin-top:auto;">
+        <div class="section-label" data-i18n="exportLabel">匯出檔案</div>
+        <button class="btn-primary" id="btnDlPng" data-i18n="dlPng">下載高解析 PNG (1024px)</button>
+        <button class="btn-ghost" id="btnDlSvg" style="width:100%;padding:8px;" data-i18n="dlSvg">下載無損向量 SVG</button>
+        <button class="btn-ghost" id="btnCopyPng" style="width:100%;padding:8px;" data-i18n="copyPng">複製圖片到剪貼簿</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const I18N = {
+        zh: {
+          subtitle: "極簡離線二維碼生成器",
+          localBadge: "無追蹤 · 永不過期",
+          templateLabel: "內容模板",
+          tplUrl: "網址",
+          tplText: "文字",
+          tplVcard: "名片",
+          urlLabel: "目標網址 (URL)",
+          urlHint: "直接編碼原始網址，不經過任何第三方短網址或追蹤轉址。",
+          textLabel: "純文字內容（支援中文）",
+          wifiSsid: "網路名稱 (SSID)",
+          wifiPass: "密碼",
+          wifiEnc: "加密方式",
+          vcName: "姓名",
+          vcOrg: "機構 / 職稱",
+          vcPhone: "電話",
+          vcEmail: "電郵",
+          vcUrl: "個人網站",
+          matrixLabel: "矩陣密度",
+          bytesLabel: "編碼長度",
+          colorLabel: "色彩設定",
+          fgColor: "前景色",
+          bgColor: "背景色",
+          ecLabel: "容錯等級",
+          marginLabel: "留白邊距",
+          logoLabel: "中心嵌入 Logo（可選）",
+          uploadLogo: "選擇圖片",
+          logoSize: "Logo 比例",
+          exportLabel: "匯出檔案",
+          dlPng: "下載高解析 PNG (1024px)",
+          dlSvg: "下載無損向量 SVG",
+          copyPng: "複製圖片到剪貼簿",
+          toastPng: "已匯出高解析 PNG",
+          toastSvg: "已匯出向量 SVG",
+          toastCopied: "已複製二維碼至剪貼簿",
+          toastCopyFail: "瀏覽器不支援直接複製圖片，請使用下載",
+          toastLogoH: "已嵌入 Logo，並自動切換至 H (30%) 高容錯等級"
+        },
+        en: {
+          subtitle: "OFFLINE QR STUDIO",
+          localBadge: "No Tracking · Never Expires",
+          templateLabel: "Content Template",
+          tplUrl: "URL",
+          tplText: "Text",
+          tplVcard: "vCard",
+          urlLabel: "Target URL",
+          urlHint: "Encodes your raw URL directly — no third-party redirectors or analytics.",
+          textLabel: "Plain Text (UTF-8 supported)",
+          wifiSsid: "Network Name (SSID)",
+          wifiPass: "Password",
+          wifiEnc: "Security",
+          vcName: "Full Name",
+          vcOrg: "Organization / Title",
+          vcPhone: "Phone",
+          vcEmail: "Email",
+          vcUrl: "Website",
+          matrixLabel: "Matrix Size",
+          bytesLabel: "Payload Size",
+          colorLabel: "Colors",
+          fgColor: "Foreground",
+          bgColor: "Background",
+          ecLabel: "Error Correction",
+          marginLabel: "Quiet Zone",
+          logoLabel: "Center Logo (Optional)",
+          uploadLogo: "Upload Image",
+          logoSize: "Logo Scale",
+          exportLabel: "Export",
+          dlPng: "Download High-Res PNG (1024px)",
+          dlSvg: "Download Vector SVG",
+          copyPng: "Copy Image to Clipboard",
+          toastPng: "High-res PNG downloaded",
+          toastSvg: "Vector SVG downloaded",
+          toastCopied: "QR code copied to clipboard",
+          toastCopyFail: "Clipboard copy unsupported; please download",
+          toastLogoH: "Logo added — switched to H (30%) error correction"
+        }
+      };
+
+      const state = {
+        lang: "zh",
+        tpl: "url",
+        ec: "M",
+        fg: "#0f172a",
+        bg: "#ffffff",
+        margin: 4,
+        logoImg: null,
+        logoDataUrl: null,
+        logoScale: 0.2,
+        qrInstance: null,
+        payload: ""
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const canvas = $("previewCanvas");
+      const ctx = canvas.getContext("2d");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+      }
+
+      function applyLanguage() {
+        const dict = I18N[state.lang];
+        document.documentElement.lang = state.lang === "zh" ? "zh-Hant" : "en";
+        $("btnLang").textContent = state.lang === "zh" ? "EN" : "繁中";
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.dataset.i18n;
+          if (dict[key]) el.textContent = dict[key];
+        });
+      }
+
+      function buildPayload() {
+        if (state.tpl === "url") {
+          return $("inUrl").value.trim() || "https://example.com";
+        }
+        if (state.tpl === "text") {
+          return $("inText").value || "CleanQR";
+        }
+        if (state.tpl === "wifi") {
+          const esc = (s) => s.replace(/([\\;,:"])/g, "\\$1");
+          const ssid = esc($("wifiSsid").value.trim());
+          const pass = esc($("wifiPass").value);
+          const enc = $("wifiEnc").value;
+          return `WIFI:T:${enc};S:${ssid};P:${enc === "nopass" ? "" : pass};;`;
+        }
+        if (state.tpl === "vcard") {
+          const lines = ["BEGIN:VCARD", "VERSION:3.0"];
+          const fn = $("vcName").value.trim();
+          const org = $("vcOrg").value.trim();
+          const tel = $("vcPhone").value.trim();
+          const email = $("vcEmail").value.trim();
+          const url = $("vcUrl").value.trim();
+          if (fn) lines.push(`FN:${fn}`);
+          if (org) lines.push(`ORG:${org}`);
+          if (tel) lines.push(`TEL:${tel}`);
+          if (email) lines.push(`EMAIL:${email}`);
+          if (url) lines.push(`URL:${url}`);
+          lines.push("END:VCARD");
+          return lines.join("\n");
+        }
+        return "CleanQR";
+      }
+
+      function drawRoundedRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.lineTo(x + w - r, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + r);
+        c.lineTo(x + w, y + h - r);
+        c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        c.lineTo(x + r, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - r);
+        c.lineTo(x, y + r);
+        c.quadraticCurveTo(x, y, x + r, y);
+        c.closePath();
+      }
+
+      function renderQR() {
+        if (typeof qrcode === "undefined") return;
+        const raw = buildPayload();
+        state.payload = raw;
+        $("payloadBar").textContent = raw.replace(/\n/g, " · ");
+
+        // Convert UTF-8 string cleanly for qrcode-generator
+        const utf8 = unescape(encodeURIComponent(raw));
+        const qr = qrcode(0, state.ec);
+        qr.addData(utf8, "Byte");
+        qr.make();
+        state.qrInstance = qr;
+
+        const count = qr.getModuleCount();
+        $("metaMatrix").textContent = `${count} × ${count}`;
+        $("metaBytes").textContent = `${utf8.length} bytes`;
+
+        const size = canvas.width; // 1024
+        const totalModules = count + state.margin * 2;
+        const cell = size / totalModules;
+
+        ctx.fillStyle = state.bg;
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.fillStyle = state.fg;
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) {
+              const x = (c + state.margin) * cell;
+              const y = (r + state.margin) * cell;
+              ctx.fillRect(Math.floor(x), Math.floor(y), Math.ceil(cell), Math.ceil(cell));
+            }
+          }
+        }
+
+        if (state.logoImg) {
+          const logoBox = size * state.logoScale;
+          const pad = logoBox * 0.14;
+          const bgSize = logoBox + pad * 2;
+          const bx = (size - bgSize) / 2;
+          const by = (size - bgSize) / 2;
+
+          ctx.save();
+          drawRoundedRect(ctx, bx, by, bgSize, bgSize, bgSize * 0.16);
+          ctx.fillStyle = state.bg;
+          ctx.fill();
+          ctx.restore();
+
+          const ratio = Math.min(logoBox / state.logoImg.naturalWidth, logoBox / state.logoImg.naturalHeight);
+          const lw = state.logoImg.naturalWidth * ratio;
+          const lh = state.logoImg.naturalHeight * ratio;
+          ctx.drawImage(state.logoImg, (size - lw) / 2, (size - lh) / 2, lw, lh);
+        }
+      }
+
+      function buildSvgString() {
+        const qr = state.qrInstance;
+        if (!qr) return "";
+        const count = qr.getModuleCount();
+        const m = state.margin;
+        const total = count + m * 2;
+
+        let pathD = "";
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) {
+              pathD += `M${c + m},${r + m}h1v1h-1z`;
+            }
+          }
+        }
+
+        let logoSvg = "";
+        if (state.logoDataUrl && state.logoImg) {
+          const logoBox = total * state.logoScale;
+          const pad = logoBox * 0.14;
+          const bgSize = logoBox + pad * 2;
+          const bx = (total - bgSize) / 2;
+          const by = (total - bgSize) / 2;
+          const radius = bgSize * 0.16;
+
+          const ratio = Math.min(logoBox / state.logoImg.naturalWidth, logoBox / state.logoImg.naturalHeight);
+          const lw = state.logoImg.naturalWidth * ratio;
+          const lh = state.logoImg.naturalHeight * ratio;
+          const lx = (total - lw) / 2;
+          const ly = (total - lh) / 2;
+
+          logoSvg = `
+  <rect x="${bx.toFixed(3)}" y="${by.toFixed(3)}" width="${bgSize.toFixed(3)}" height="${bgSize.toFixed(3)}" rx="${radius.toFixed(3)}" fill="${state.bg}" />
+  <image href="${state.logoDataUrl}" x="${lx.toFixed(3)}" y="${ly.toFixed(3)}" width="${lw.toFixed(3)}" height="${lh.toFixed(3)}" preserveAspectRatio="xMidYMid meet" />`;
+        }
+
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="1024" height="1024" shape-rendering="crispEdges">
+  <rect width="100%" height="100%" fill="${state.bg}" />
+  <path d="${pathD}" fill="${state.fg}" />${logoSvg}
+</svg>`;
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // ===== Event Listeners =====
+      $("btnLang").addEventListener("click", () => {
+        state.lang = state.lang === "zh" ? "en" : "zh";
+        applyLanguage();
+      });
+
+      $("tplGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        $("tplGroup").querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.tpl = btn.dataset.tpl;
+        document.querySelectorAll(".tpl-panel").forEach((p) => p.classList.add("hidden"));
+        $(`panel-${state.tpl}`).classList.remove("hidden");
+        renderQR();
+      });
+
+      ["inUrl", "inText", "wifiSsid", "wifiPass", "wifiEnc", "vcName", "vcOrg", "vcPhone", "vcEmail", "vcUrl"]
+        .forEach((id) => {
+          $(id).addEventListener("input", renderQR);
+          $(id).addEventListener("change", renderQR);
+        });
+
+      $("fgColor").addEventListener("input", (e) => {
+        state.fg = e.target.value;
+        $("fgHex").textContent = state.fg.toUpperCase();
+        renderQR();
+      });
+
+      $("bgColor").addEventListener("input", (e) => {
+        state.bg = e.target.value;
+        $("bgHex").textContent = state.bg.toUpperCase();
+        renderQR();
+      });
+
+      $("ecGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        $("ecGroup").querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.ec = btn.dataset.ec;
+        renderQR();
+      });
+
+      $("marginSlider").addEventListener("input", (e) => {
+        state.margin = Number(e.target.value);
+        $("marginVal").textContent = state.margin;
+        renderQR();
+      });
+
+      $("btnUploadLogo").addEventListener("click", () => $("logoInput").click());
+      $("logoInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          const img = new Image();
+          img.onload = () => {
+            state.logoImg = img;
+            state.logoDataUrl = dataUrl;
+            $("logoPreview").src = dataUrl;
+            $("logoPreview").classList.remove("hidden");
+            $("btnRemoveLogo").classList.remove("hidden");
+            $("logoSizeWrap").classList.remove("hidden");
+
+            // Auto-switch to High error correction for reliable scanning with logo
+            state.ec = "H";
+            $("ecGroup").querySelectorAll(".seg-btn").forEach((b) => {
+              b.classList.toggle("active", b.dataset.ec === "H");
+            });
+            renderQR();
+            showToast(I18N[state.lang].toastLogoH);
+          };
+          img.src = dataUrl;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = "";
+      });
+
+      $("btnRemoveLogo").addEventListener("click", () => {
+        state.logoImg = null;
+        state.logoDataUrl = null;
+        $("logoPreview").classList.add("hidden");
+        $("btnRemoveLogo").classList.add("hidden");
+        $("logoSizeWrap").classList.add("hidden");
+        renderQR();
+      });
+
+      $("logoSizeSlider").addEventListener("input", (e) => {
+        const pct = Number(e.target.value);
+        state.logoScale = pct / 100;
+        $("logoSizeVal").textContent = `${pct}%`;
+        renderQR();
+      });
+
+      $("btnDlPng").addEventListener("click", () => {
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          downloadBlob(blob, `cleanqr_${state.tpl}.png`);
+          showToast(I18N[state.lang].toastPng);
+        }, "image/png");
+      });
+
+      $("btnDlSvg").addEventListener("click", () => {
+        const svg = buildSvgString();
+        downloadBlob(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }), `cleanqr_${state.tpl}.svg`);
+        showToast(I18N[state.lang].toastSvg);
+      });
+
+      $("btnCopyPng").addEventListener("click", () => {
+        canvas.toBlob(async (blob) => {
+          try {
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+            showToast(I18N[state.lang].toastCopied);
+          } catch (_) {
+            showToast(I18N[state.lang].toastCopyFail);
+          }
+        }, "image/png");
+      });
+
+      applyLanguage();
+      renderQR();
+    })();
+  </script>
+</body>
+</html>
