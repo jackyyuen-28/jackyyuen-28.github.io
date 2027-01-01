@@ -36,11 +36,38 @@ html, body {
   display: none;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 .screen.active {
   display: flex;
   flex-direction: column;
+}
+.btn, .world-card, .trump-card-panel {
+  touch-action: manipulation;
+}
+#worldMapCanvas, #boardCanvas {
+  touch-action: none;
+}
+.mobile-panel-tabs {
+  display: none;
+}
+.intel-launch-btn {
+  margin-top: 7px;
+  padding: 5px 11px;
+  border-radius: 5px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid var(--accent-cyan);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.intel-launch-btn:hover {
+  background: rgba(30, 41, 59, 0.98);
 }
 
 /* ERA VISUAL THEMES */
@@ -220,13 +247,13 @@ body.era-modern {
   left: 12px;
   bottom: 12px;
   width: min(350px, calc(100% - 24px));
-  background: rgba(7, 15, 25, 0.90);
+  background: rgba(7, 15, 25, 0.92);
   backdrop-filter: blur(8px);
   border: 1px solid var(--accent-blue);
   border-radius: 8px;
   padding: 9px 11px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
-  pointer-events: none;
+  pointer-events: auto;
 }
 .intel-top {
   display: flex;
@@ -1181,20 +1208,211 @@ body.era-coldwar .hud-corner { border-color: rgba(251, 191, 36, 0.72); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* RESPONSIVE */
+/* RESPONSIVE: TABLET & MOBILE */
 @media (max-width: 1040px) {
-  .main-workspace {
-    grid-template-columns: 1fr 240px;
+  html, body {
+    height: auto;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
-  .left-panel { display: none; }
+  .screen {
+    width: 100%;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  #app {
+    width: 100%;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  .main-workspace {
+    grid-template-columns: 1fr;
+    padding: 6px 8px 14px;
+    gap: 8px;
+    overflow: visible;
+    flex: none;
+  }
+  .board-stage { order: 1; }
+  .mobile-panel-tabs {
+    order: 2;
+    display: flex;
+    gap: 6px;
+    width: 100%;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-dim);
+    border-radius: 7px;
+    padding: 5px;
+  }
+  .mobile-panel-tabs .btn {
+    flex: 1;
+    justify-content: center;
+    min-height: 36px;
+    font-size: 12px;
+  }
+  .left-panel, .right-panel {
+    order: 3;
+    display: none;
+    max-height: none;
+    overflow: visible;
+  }
+  .main-workspace.mobile-tab-left .left-panel { display: flex; }
+  .main-workspace.mobile-tab-right .right-panel { display: flex; }
+  .side-panel .panel-body {
+    overflow-y: visible;
+    max-height: none;
+  }
+  .canvas-wrap {
+    flex: none;
+    width: 100%;
+  }
+  .world-map-stage {
+    min-height: 320px;
+  }
 }
 
 @media (max-width: 740px) {
-  .main-workspace {
-    grid-template-columns: 1fr;
-    padding: 4px;
+  .world-header {
+    padding: 7px 10px;
+    gap: 6px;
   }
-  .right-panel { display: none; }
-  .edu-grid { grid-template-columns: 1fr; }
+  .world-header-actions {
+    width: 100%;
+    gap: 5px;
+  }
+  .world-search {
+    flex: 1;
+    min-width: 140px;
+    width: auto;
+    padding: 6px 9px;
+    font-size: 13px;
+  }
+  .world-filter-bar {
+    padding: 5px 8px;
+    gap: 5px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .world-filter-bar .tool-group {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .world-filter-bar .tool-group::-webkit-scrollbar { display: none; }
+  .world-filter-bar .btn { min-height: 32px; }
+  .world-map-stage {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    min-height: 0;
+    height: auto;
+  }
+  #worldMapCanvas {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 42dvh;
+    min-height: 240px;
+    max-height: 380px;
+  }
+  .world-intel-card {
+    position: static;
+    width: 100%;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    box-shadow: none;
+    background: #0a1420;
+    padding: 9px 12px;
+  }
+  .intel-launch-btn {
+    width: 100%;
+    min-height: 38px;
+    font-size: 12px;
+  }
+  .world-strip-wrap {
+    max-height: none;
+    padding: 8px 10px 12px;
+  }
+  .world-card {
+    width: 162px;
+    padding: 8px 9px;
+  }
+
+  .cmd-header {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  .brand-title { font-size: 13px; }
   .brand-sub { display: none; }
+  .music-track-pill { display: none; }
+  .hud-gauges {
+    width: 100%;
+    gap: 6px;
+    justify-content: space-between;
+  }
+  .defcon-lamp { width: 18px; height: 18px; font-size: 10px; }
+  .will-bar-bg { width: 52px; }
+  .header-actions {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+    padding-bottom: 1px;
+  }
+  .header-actions::-webkit-scrollbar { display: none; }
+  .board-toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 4px 6px;
+  }
+  .board-toolbar::-webkit-scrollbar { display: none; }
+  .board-toolbar .tool-group {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+  .board-footer-bar {
+    padding: 6px;
+    gap: 5px;
+  }
+  .board-footer-bar .tool-group {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .board-footer-bar .btn {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 12px;
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .modal-backdrop { padding: 8px; }
+  .modal-card { width: 96vw; max-height: 92dvh; }
+  .modal-header {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 10px 12px;
+  }
+  .modal-footer {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px 12px;
+  }
+  .modal-footer .btn { min-height: 40px; justify-content: center; }
+  .era-banner { height: 110px; }
+  .edu-grid { grid-template-columns: 1fr; }
+  .toast-container {
+    width: min(94vw, 380px);
+    top: 10px;
+  }
+  .toast { font-size: 11.5px; text-align: center; }
 }

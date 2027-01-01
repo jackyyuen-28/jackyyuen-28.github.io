@@ -1166,9 +1166,19 @@
 
     bindEvents() {
       if (this.canvas) {
-        this.canvas.addEventListener('pointerdown', (e) => this.onBoardClick(e));
+        this.canvas.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'touch') e.preventDefault();
+          this.onBoardClick(e);
+        });
       }
       window.addEventListener('resize', () => this.resizeCanvas());
+      window.addEventListener('orientationchange', () => setTimeout(() => this.resizeCanvas(), 150));
+
+      document.querySelectorAll('[data-mobile-tab]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          this.setMobileTab(e.currentTarget.getAttribute('data-mobile-tab') || 'left');
+        });
+      });
 
       const byId = (id) => document.getElementById(id);
       byId('btnEndTurn')?.addEventListener('click', () => this.handleEndTurn());
@@ -1247,10 +1257,28 @@
       });
     }
 
+    setMobileTab(tab) {
+      const ws = document.getElementById('mainWorkspace');
+      if (ws) {
+        ws.classList.toggle('mobile-tab-left', tab !== 'right');
+        ws.classList.toggle('mobile-tab-right', tab === 'right');
+      }
+      document.querySelectorAll('[data-mobile-tab]').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-mobile-tab') === tab);
+      });
+    }
+
     resizeCanvas() {
       const wrap = document.getElementById('canvasWrap');
       if (!wrap || !this.canvas) return;
-      const side = Math.max(280, Math.floor(Math.min(wrap.clientWidth - 8, wrap.clientHeight - 8, 660)));
+      let side;
+      if (window.innerWidth <= 1040) {
+        const maxW = Math.max(272, (wrap.clientWidth || window.innerWidth) - 12);
+        const maxH = Math.floor(window.innerHeight * 0.56);
+        side = Math.max(272, Math.min(maxW, maxH, 560));
+      } else {
+        side = Math.max(280, Math.floor(Math.min(wrap.clientWidth - 8, wrap.clientHeight - 8, 660)));
+      }
       const aligned = Math.floor(side / 8) * 8;
       if (this.canvas.width !== aligned || this.canvas.height !== aligned) {
         this.canvas.width = aligned;
@@ -1442,6 +1470,7 @@
         box.style.display = 'block';
         txt.textContent = `建議使用 ${pName} (${best.fromR},${best.fromC}) → (${best.toR},${best.toC}) 執行【${actionLabel}】。`;
       }
+      if (window.innerWidth <= 1040) this.setMobileTab('right');
       this.audio.play('ping');
     }
 

@@ -2,7 +2,9 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#070b10">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <title>危機棋局：二戰後現代戰史指揮室 (1946–2025) | CRISIS BOARD</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -114,7 +116,7 @@
   </header>
 
   <!-- MAIN 3-COLUMN WAR ROOM -->
-  <main class="main-workspace">
+  <main class="main-workspace mobile-tab-left" id="mainWorkspace">
     <!-- LEFT PANEL: MISSION & INSPECTOR -->
     <aside class="side-panel left-panel">
       <div class="panel-header">
@@ -207,6 +209,12 @@
         </div>
       </div>
     </section>
+
+    <!-- MOBILE / TABLET PANEL SWITCHER (hidden on desktop > 1040px) -->
+    <div class="mobile-panel-tabs" id="mobilePanelTabs" role="tablist">
+      <button type="button" class="btn btn-sm btn-toggle active" data-mobile-tab="left">📋 任務與單位</button>
+      <button type="button" class="btn btn-sm btn-toggle" data-mobile-tab="right">🃏 王牌與戰報</button>
+    </div>
 
     <!-- RIGHT PANEL: TACTICAL LOG & STATUS -->
     <aside class="side-panel right-panel">

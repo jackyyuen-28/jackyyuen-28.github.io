@@ -89,6 +89,8 @@
       this.activeRegion = 'global';
       this.searchQuery = '';
       this.hoveredId = null;
+      this.selectedPinId = null;
+      this.lastPointerType = 'mouse';
       this.screenPins = [];
       this.rafId = null;
 
@@ -138,7 +140,11 @@
       });
 
       if (this.canvas) {
+        this.canvas.addEventListener('pointerdown', (e) => {
+          this.lastPointerType = e.pointerType || 'mouse';
+        });
         this.canvas.addEventListener('pointermove', (e) => {
+          if (e.pointerType === 'touch') return;
           const hit = this.hitTest(e);
           const nextId = hit ? hit.id : null;
           this.canvas.style.cursor = hit ? 'pointer' : 'default';
@@ -149,17 +155,27 @@
           }
         });
         this.canvas.addEventListener('pointerleave', () => {
+          if (this.lastPointerType === 'touch') return;
           this.hoveredId = null;
           this.canvas.style.cursor = 'default';
           this.renderFrame(performance.now());
         });
         this.canvas.addEventListener('click', (e) => {
           const hit = this.hitTest(e);
-          if (hit) this.launchCampaign(hit.id);
+          if (!hit) return;
+          if (this.lastPointerType === 'touch' && this.selectedPinId !== hit.id) {
+            this.selectedPinId = hit.id;
+            this.hoveredId = hit.id;
+            this.updateIntelCard(hit);
+            this.renderFrame(performance.now());
+            return;
+          }
+          this.launchCampaign(hit.id);
         });
       }
 
       window.addEventListener('resize', () => this.renderFrame(performance.now()));
+      window.addEventListener('orientationchange', () => setTimeout(() => this.renderFrame(performance.now()), 150));
     }
 
     hitTest(e) {
@@ -167,13 +183,15 @@
       const rect = this.canvas.getBoundingClientRect();
       const mx = e.clientX - rect.left;
       const my = e.clientY - rect.top;
+      const isTouch = e.pointerType === 'touch' || this.lastPointerType === 'touch';
       let best = null;
       let bestD = Infinity;
       for (const sp of this.screenPins) {
         const dx = mx - sp.sx;
         const dy = my - sp.sy;
         const d = Math.hypot(dx, dy);
-        if (d <= sp.hitR && d < bestD) {
+        const rad = isTouch ? Math.max(26, sp.hitR + 12) : sp.hitR;
+        if (d <= rad && d < bestD) {
           bestD = d;
           best = sp.camp;
         }
@@ -219,8 +237,8 @@
 
     renderFrame(ts) {
       if (!this.canvas || !this.ctx || !this.stage) return;
-      const cw = Math.max(320, Math.floor(this.stage.clientWidth));
-      const ch = Math.max(200, Math.floor(this.stage.clientHeight));
+      const cw = Math.max(280, Math.floor(this.canvas.clientWidth || this.stage.clientWidth));
+      const ch = Math.max(200, Math.floor(this.canvas.clientHeight || this.stage.clientHeight));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       if (this.canvas.width !== Math.floor(cw * dpr) || this.canvas.height !== Math.floor(ch * dpr)) {
         this.canvas.width = Math.floor(cw * dpr);
@@ -413,8 +431,13 @@
         </div>
         <div class="intel-title">${camp.nameZh} <span class="intel-en">${e.titleEn || ''}</span></div>
         <div class="intel-gimmick">${camp.gimmick}</div>
-        <div class="intel-cta">點擊標記或下方卡片即可進入指揮室簡報 →</div>
+        <button type="button" class="intel-launch-btn" style="border-color:${color};color:${color};">進入簡報作戰 →</button>
       `;
+      const btn = this.intelCard.querySelector('.intel-launch-btn');
+      btn?.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        this.launchCampaign(camp.id);
+      });
     }
 
     renderStrip() {
