@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 19 · UnitFlow 科學與日常單位換算器</title>
+  <style>
+    :root { --bg: #0d1015; --panel: #151922; --panel-elev: #1c222e; --border: #272f3f; --border-strong: #374157; --text: #e8edf5; --text-dim: #8b95a8; --accent: #3b82f6; --accent-hover: #2563eb; --green: #10b981; --green-bg: rgba(16, 185, 129, 0.12); --radius: 8px; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100vh; width: 100vw; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 13px; user-select: none; }
+    body { display: flex; flex-direction: column; }
+    header { height: 52px; flex-shrink: 0; background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tool-tag { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 5px; background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--text-dim); border-left: 1px solid var(--border); padding-left: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .pill-local { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--green); background: var(--green-bg); border: 1px solid rgba(16, 185, 129, 0.25); padding: 4px 9px; border-radius: 999px; }
+    .pill-local::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    .btn-ghost { background: var(--panel-elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 12px; font-family: inherit; cursor: pointer; }
+    .btn-ghost:hover { background: #242c3b; border-color: var(--border-strong); }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 56px; }
+    .btn-primary { width: 100%; background: var(--accent); color: #fff; border: none; border-radius: var(--radius); padding: 9px 12px; font-size: 12.5px; font-weight: 600; font-family: inherit; cursor: pointer; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .workspace { flex: 1; min-height: 0; display: flex; overflow: hidden; }
+    aside.left { width: 290px; flex-shrink: 0; background: var(--panel); border-right: 1px solid var(--border); padding: 16px; display: flex; flex-direction: column; gap: 15px; overflow-y: auto; }
+    .section { display: flex; flex-direction: column; gap: 8px; }
+    .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); }
+    .cat-list { display: flex; flex-direction: column; gap: 6px; }
+    .cat-btn { background: var(--bg); border: 1.5px solid var(--border); border-radius: 8px; padding: 9px 12px; color: var(--text-dim); font-size: 12.5px; font-family: inherit; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .cat-btn.active { border-color: var(--accent); background: rgba(59,130,246,0.12); color: #fff; font-weight: 600; }
+    .cat-tag { font-family: var(--mono); font-size: 10.5px; opacity: 0.7; }
+    .input-card { background: var(--bg); border: 1.5px solid var(--accent); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .num-in { width: 100%; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 9px 12px; color: #fff; font-family: var(--mono); font-size: 22px; font-weight: 700; outline: none; text-align: right; user-select: text; }
+    .select-in { width: 100%; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; color: #93c5fd; font-family: var(--mono); font-size: 12.5px; font-weight: 600; outline: none; cursor: pointer; }
+    main.board { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; padding: 18px 22px; background: #0a0c10; background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 18px 18px; }
+    .board-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .board-title { font-size: 16px; font-weight: 700; } .board-hint { font-size: 12px; color: var(--text-dim); }
+    .unit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+    .unit-card { background: var(--panel); border: 1.5px solid var(--border); border-radius: 10px; padding: 14px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; transition: border-color 0.15s, transform 0.12s; }
+    .unit-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+    .unit-card.is-src { border-color: var(--accent); background: rgba(59,130,246,0.08); }
+    .u-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .u-sym { font-family: var(--mono); font-size: 14px; font-weight: 800; color: #60a5fa; } .u-name { font-size: 11.5px; color: var(--text-dim); }
+    .u-val { font-family: var(--mono); font-size: 22px; font-weight: 700; color: #fff; word-break: break-all; }
+    .u-foot { font-family: var(--mono); font-size: 10.5px; color: var(--text-dim); display: flex; justify-content: space-between; border-top: 1px solid rgba(39,47,63,0.7); padding-top: 6px; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #f8fafc; border: 1px solid var(--border-strong); padding: 8px 14px; border-radius: 999px; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 100; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 860px) { html, body { height: auto; overflow: auto; } .workspace { flex-direction: column; overflow: visible; } aside.left { width: 100%; border-right: none; border-bottom: 1px solid var(--border); } .brand-sub, .pill-local { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="tool-tag">TOOL 19</span><span class="brand-title">UnitFlow</span><span class="brand-sub" data-i18n="subtitle">科學與日常單位換算器</span></div>
+    <div class="header-right"><span class="pill-local" data-i18n="localBadge">高精準度本機運算</span><button class="btn-ghost btn-lang" id="btnLang">EN</button></div>
+  </header>
+  <div class="workspace">
+    <aside class="left">
+      <div class="section"><div class="section-label" data-i18n="inLabel">輸入數值與來源單位</div><div class="input-card"><input type="number" id="inVal" class="num-in" value="1" step="any" /><select id="selUnit" class="select-in"></select></div></div>
+      <div class="section"><div class="section-label" data-i18n="catLabel">換算類別</div><div class="cat-list" id="catList"></div></div>
+      <div class="section" style="margin-top:auto;"><button class="btn-primary" id="btnCsv" data-i18n="dlCsv">匯出目前換算表 (.csv)</button></div>
+    </aside>
+    <main class="board"><div class="board-head"><span class="board-title" id="boardTitle">長度</span><span class="board-hint" data-i18n="boardHint">點擊任一卡片即可複製數值</span></div><div class="unit-grid" id="unitGrid"></div></main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+    (() => {
+      const CATEGORIES = [
+        { id: "length", zh: "長度", en: "Length", tag: "m / in / µm", units: [{ id: "km", sym: "km", zh: "公里", en: "Kilometer", f: 1000 }, { id: "m", sym: "m", zh: "公尺", en: "Meter", f: 1 }, { id: "cm", sym: "cm", zh: "公分", en: "Centimeter", f: 0.01 }, { id: "mm", sym: "mm", zh: "毫米", en: "Millimeter", f: 0.001 }, { id: "um", sym: "µm", zh: "微米", en: "Micrometer", f: 1e-6 }, { id: "nm", sym: "nm", zh: "奈米", en: "Nanometer", f: 1e-9 }, { id: "mi", sym: "mi", zh: "英里", en: "Mile", f: 1609.344 }, { id: "ft", sym: "ft", zh: "英尺", en: "Foot", f: 0.3048 }, { id: "in", sym: "in", zh: "英吋", en: "Inch", f: 0.0254 }] },
+        { id: "mass", zh: "質量 / 重量", en: "Mass / Weight", tag: "kg / lb / mg", units: [{ id: "kg", sym: "kg", zh: "公斤", en: "Kilogram", f: 1000 }, { id: "g", sym: "g", zh: "公克", en: "Gram", f: 1 }, { id: "mg", sym: "mg", zh: "毫克", en: "Milligram", f: 1e-3 }, { id: "ug", sym: "µg", zh: "微克", en: "Microgram", f: 1e-6 }, { id: "lb", sym: "lb", zh: "磅", en: "Pound", f: 453.59237 }, { id: "oz", sym: "oz", zh: "盎司", en: "Ounce", f: 28.349523125 }, { id: "catty", sym: "斤 (HK)", zh: "香港司馬斤", en: "HK Catty", f: 604.78982 }] },
+        { id: "temp", zh: "溫度", en: "Temperature", tag: "°C / °F / K", special: true, units: [{ id: "c", sym: "°C", zh: "攝氏", en: "Celsius" }, { id: "f", sym: "°F", zh: "華氏", en: "Fahrenheit" }, { id: "k", sym: "K", zh: "克氏 (絕對溫度)", en: "Kelvin" }] },
+        { id: "data", zh: "資料容量", en: "Digital Storage", tag: "MB / GiB", units: [{ id: "b", sym: "B", zh: "位元組", en: "Byte", f: 1 }, { id: "kb", sym: "KB", zh: "千位元組 (10³)", en: "Kilobyte", f: 1e3 }, { id: "mb", sym: "MB", zh: "百萬位元組 (10⁶)", en: "Megabyte", f: 1e6 }, { id: "gb", sym: "GB", zh: "十億位元組 (10⁹)", en: "Gigabyte", f: 1e9 }, { id: "tb", sym: "TB", zh: "兆位元組 (10¹²)", en: "Terabyte", f: 1e12 }, { id: "kib", sym: "KiB", zh: "二進位 KiB (2¹⁰)", en: "Kibibyte", f: 1024 }, { id: "mib", sym: "MiB", zh: "二進位 MiB (2²⁰)", en: "Mebibyte", f: 1048576 }, { id: "gib", sym: "GiB", zh: "二進位 GiB (2³⁰)", en: "Gibibyte", f: 1073741824 }] },
+        { id: "lab", zh: "實驗室體積與濃度", en: "Lab Volume & Molarity", tag: "µL / mL / µM", units: [{ id: "l", sym: "L", zh: "公升", en: "Liter", f: 1 }, { id: "ml", sym: "mL", zh: "毫升", en: "Milliliter", f: 1e-3 }, { id: "ul", sym: "µL", zh: "微升", en: "Microliter", f: 1e-6 }, { id: "nl", sym: "nL", zh: "奈升", en: "Nanoliter", f: 1e-9 }, { id: "molar", sym: "M (mol/L)", zh: "莫耳濃度 M (相對比例)", en: "Molar (1:1 scale)", f: 1 }, { id: "mmolar", sym: "mM", zh: "毫莫耳濃度 (10⁻³)", en: "Millimolar", f: 1e-3 }, { id: "umolar", sym: "µM", zh: "微莫耳濃度 (10⁻⁶)", en: "Micromolar", f: 1e-6 }, { id: "nmolar", sym: "nM", zh: "奈莫耳濃度 (10⁻⁹)", en: "Nanomolar", f: 1e-9 }] },
+        { id: "css", zh: "網頁與印刷排版", en: "CSS & Typography", tag: "px / rem / pt", units: [{ id: "px", sym: "px", zh: "像素 (96 DPI)", en: "Pixel", f: 1 }, { id: "rem", sym: "rem", zh: "根字體比例 (16px)", en: "Root em (16px)", f: 16 }, { id: "pt", sym: "pt", zh: "印刷點數", en: "Point", f: 96 / 72 }, { id: "pc", sym: "pc", zh: "Pica (12pt)", en: "Pica", f: 16 }, { id: "mm_c", sym: "mm", zh: "實體毫米 (96 DPI)", en: "Millimeter", f: 96 / 25.4 }, { id: "in_c", sym: "in", zh: "實體英吋 (96 DPI)", en: "Inch", f: 96 }] }
+      ];
+      const I18N = {
+        zh: { subtitle: "科學與日常單位換算器", localBadge: "高精準度本機運算", inLabel: "輸入數值與來源單位", catLabel: "換算類別", dlCsv: "匯出目前換算表 (.csv)", boardHint: "點擊任一卡片即可複製數值", copyTxt: "點擊複製", srcTxt: "來源單位", toastCopy: "已複製：", toastCsv: "已匯出 CSV 換算表" },
+        en: { subtitle: "SCIENTIFIC & DAILY UNIT CONVERTER", localBadge: "High-Precision Local", inLabel: "Value & Source Unit", catLabel: "Category", dlCsv: "Export Table (.csv)", boardHint: "Click any card to copy its value", copyTxt: "Click to copy", srcTxt: "Source", toastCopy: "Copied: ", toastCsv: "CSV table exported" }
+      };
+      const state = { lang: "zh", catId: "length", srcUnitId: "m", val: 1 }, $ = id => document.getElementById(id); let toastTimer;
+      function showToast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 1800); }
+      function getCat() { return CATEGORIES.find(c => c.id === state.catId) || CATEGORIES[0]; }
+      function convertValue(val, fromId, toId, cat) {
+        if (isNaN(val)) return 0;
+        if (cat.special && cat.id === "temp") { let c = val; if (fromId === "f") c = (val - 32) * 5 / 9; else if (fromId === "k") c = val - 273.15; if (toId === "c") return c; if (toId === "f") return c * 9 / 5 + 32; return c + 273.15; }
+        const uFrom = cat.units.find(u => u.id === fromId), uTo = cat.units.find(u => u.id === toId); return (!uFrom || !uTo) ? 0 : (val * uFrom.f) / uTo.f;
+      }
+      function fmtNum(n) { if (n === 0) return "0"; const abs = Math.abs(n); if (abs >= 1e9 || abs < 1e-5) return n.toExponential(4).replace(/\.?0+e/, "e"); return Number(n.toPrecision(8)).toString(); }
+      function renderCats() {
+        const list = $("catList"); list.innerHTML = "";
+        CATEGORIES.forEach(c => {
+          const btn = document.createElement("button"); btn.className = "cat-btn" + (c.id === state.catId ? " active" : "");
+          btn.innerHTML = `<span>${state.lang === "zh" ? c.zh : c.en}</span><span class="cat-tag">${c.tag}</span>`;
+          btn.addEventListener("click", () => { state.catId = c.id; state.srcUnitId = c.units[0].id; renderSelect(); renderCats(); renderBoard(); });
+          list.appendChild(btn);
+        });
+      }
+      function renderSelect() {
+        const cat = getCat(), sel = $("selUnit"); sel.innerHTML = "";
+        cat.units.forEach(u => { const opt = document.createElement("option"); opt.value = u.id; opt.textContent = `${u.sym} — ${state.lang === "zh" ? u.zh : u.en}`; if (u.id === state.srcUnitId) opt.selected = true; sel.appendChild(opt); });
+      }
+      function renderBoard() {
+        const cat = getCat(), dict = I18N[state.lang]; $("boardTitle").textContent = state.lang === "zh" ? cat.zh : cat.en;
+        const grid = $("unitGrid"); grid.innerHTML = "";
+        cat.units.forEach(u => {
+          const formatted = fmtNum(convertValue(state.val, state.srcUnitId, u.id, cat)), isSrc = u.id === state.srcUnitId;
+          const card = document.createElement("div"); card.className = "unit-card" + (isSrc ? " is-src" : "");
+          card.innerHTML = `<div class="u-top"><span class="u-sym">${u.sym}</span><span class="u-name">${state.lang === "zh" ? u.zh : u.en}</span></div><div class="u-val">${formatted}</div><div class="u-foot"><span>${isSrc ? dict.srcTxt : dict.copyTxt}</span><span>${u.sym}</span></div>`;
+          card.addEventListener("click", () => { const s = `${formatted} ${u.sym}`; navigator.clipboard?.writeText(s); showToast(dict.toastCopy + s); });
+          grid.appendChild(card);
+        });
+      }
+      $("inVal").addEventListener("input", e => { state.val = Number(e.target.value); renderBoard(); });
+      $("selUnit").addEventListener("change", e => { state.srcUnitId = e.target.value; renderBoard(); });
+      $("btnCsv").addEventListener("click", () => {
+        const cat = getCat(), rows = [["Symbol", "Name", "Value"], ...cat.units.map(u => [u.sym, state.lang === "zh" ? u.zh : u.en, fmtNum(convertValue(state.val, state.srcUnitId, u.id, cat))])];
+        const url = URL.createObjectURL(new Blob([rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(",")).join("\n")], { type: "text/csv;charset=utf-8" })), a = document.createElement("a");
+        a.href = url; a.download = `unitflow_${cat.id}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); showToast(I18N[state.lang].toastCsv);
+      });
+      function applyLang() { const d = I18N[state.lang]; $("btnLang").textContent = state.lang === "zh" ? "EN" : "繁中"; document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; }); renderCats(); renderSelect(); renderBoard(); }
+      $("btnLang").addEventListener("click", () => { state.lang = state.lang === "zh" ? "en" : "zh"; applyLang(); });
+      applyLang();
+    })();
+  </script>
+</body>
+</html>
