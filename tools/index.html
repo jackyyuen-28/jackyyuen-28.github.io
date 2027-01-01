@@ -3,176 +3,276 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>LocalTool Hub · 本機隱私工具箱</title>
-<meta name="description" content="44 款純瀏覽器本機運算工具：生醫實驗室、詩歌排版、圖片、文件、隱私、音樂與生活效率。檔案不上傳。" />
+<title>LocalTool Hub · 50 款本機隱私工具箱</title>
+<meta name="description" content="50 款純瀏覽器本機運算工具：生醫與 iGEM、詩歌與文學、影像設計、文件圖表、隱私資安、樂器、影音與日常效率。檔案不上傳。" />
 <style>
   :root{
-    --bg:#0b0e13; --panel:#141923; --elev:#1b2230; --line:#262f40; --line2:#36415a;
-    --text:#e8edf5; --dim:#8b95a8; --accent:#3b82f6; --green:#10b981; --amber:#f59e0b;
+    --bg:#0b0e13; --panel:#131822; --elev:#1a2130; --line:#252f42; --line2:#364460;
+    --text:#eef2f8; --dim:#8e9ab0; --accent:#3b82f6; --green:#10b981; --amber:#f59e0b;
     --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
     --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{min-height:100vh;background:var(--bg);color:var(--text);font:14px/1.55 var(--font);-webkit-font-smoothing:antialiased;
-    background-image:radial-gradient(ellipse 70% 40% at 50% 0,rgba(59,130,246,.12),transparent 70%)}
+  html,body{max-width:100%;overflow-x:hidden;scroll-behavior:smooth}
+  body{min-height:100dvh;background:var(--bg);color:var(--text);font:14px/1.55 var(--font);-webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(ellipse 75% 38% at 50% 0,rgba(59,130,246,.14),transparent 70%);padding-bottom:env(safe-area-inset-bottom)}
   a{color:inherit;text-decoration:none}
-  button{font:inherit;color:inherit;cursor:pointer}
+  button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 18px}
 
-  header.top{position:sticky;top:0;z-index:20;background:rgba(11,14,19,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-  .bar{display:flex;align-items:center;gap:14px;height:60px}
+  /* Header */
+  header.top{position:sticky;top:0;z-index:30;background:rgba(11,14,19,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 0;flex-wrap:wrap}
   .brand{display:flex;align-items:center;gap:10px;white-space:nowrap}
   .mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#3b82f6,#10b981);display:grid;place-items:center;font:800 12px var(--mono);color:#fff}
   .brand b{font-size:15px}
   .back{font-size:12px;color:var(--dim);border-left:1px solid var(--line);padding-left:12px}
   .back:hover{color:var(--text)}
-  .search{flex:1;max-width:420px;margin-left:auto;position:relative}
+  .search{flex:1;max-width:400px;margin-left:auto;position:relative;min-width:180px}
   .search input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 34px 8px 12px;color:var(--text);font:inherit;font-size:13px;outline:none}
   .search input:focus{border-color:var(--accent)}
   .search kbd{position:absolute;right:9px;top:50%;transform:translateY(-50%);font:10px var(--mono);color:var(--dim);border:1px solid var(--line2);border-radius:4px;padding:0 5px;background:var(--elev)}
-  .lang{font:600 12px var(--mono);background:var(--elev);border:1px solid var(--line);border-radius:7px;padding:7px 11px;min-width:54px}
+  .lang{font:600 12px var(--mono);background:var(--elev);border:1px solid var(--line);border-radius:7px;padding:7px 11px;min-width:52px}
   .lang:hover{border-color:var(--line2)}
 
-  .hero{padding:34px 0 8px}
-  .hero h1{font-size:28px;letter-spacing:-.02em}
-  .hero p{color:var(--dim);margin-top:6px;max-width:720px}
-  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-  .badge{font-size:12px;color:var(--green);background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.25);border-radius:999px;padding:3px 11px}
+  /* Hero */
+  .hero{padding:26px 0 12px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  .hero h1{font-size:26px;letter-spacing:-.02em}
+  .hero p{color:var(--dim);margin-top:4px;max-width:660px;font-size:13.5px}
+  .badges{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .badge{font-size:11.5px;color:var(--green);background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.25);border-radius:999px;padding:3px 10px}
+  .view-toggle{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px;gap:3px}
+  .view-toggle button{background:transparent;border:none;color:var(--dim);padding:5px 11px;border-radius:6px;font-size:12px;font-weight:600}
+  .view-toggle button[aria-pressed="true"]{background:var(--elev);color:var(--text)}
 
-  .chips{display:flex;gap:8px;overflow-x:auto;padding:18px 0 6px;scrollbar-width:thin}
-  .chip{flex:none;display:flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:12.5px;color:var(--dim);transition:.15s}
-  .chip:hover{color:var(--text);border-color:var(--line2)}
-  .chip[aria-pressed="true"]{background:rgba(59,130,246,.15);border-color:rgba(59,130,246,.5);color:#bfdbfe}
-  .chip i{width:8px;height:8px;border-radius:50%}
-  .chip em{font:normal 11px var(--mono);opacity:.75}
+  /* Visual Scenario Category Grid */
+  .cat-heading{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:14px 0 9px;display:flex;justify-content:space-between;align-items:center}
+  .cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .cat-card{display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:11px 12px;text-align:left;transition:border-color .15s,background .15s,transform .15s;min-width:0}
+  .cat-card:hover{border-color:var(--line2);transform:translateY(-1px)}
+  .cat-card[aria-pressed="true"]{border-color:var(--c,var(--accent));background:color-mix(in srgb,var(--c,var(--accent)) 13%,var(--panel))}
+  .cat-ic{width:38px;height:38px;border-radius:9px;flex-shrink:0;display:grid;place-items:center;background:color-mix(in srgb,var(--c,var(--accent)) 16%,var(--bg));color:var(--c,var(--accent));border:1px solid color-mix(in srgb,var(--c,var(--accent)) 32%,transparent)}
+  .cat-ic svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .cat-info{min-width:0;flex:1}
+  .cat-name{font-size:13.5px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .cat-cnt{font:700 11px var(--mono);color:var(--dim);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+  .cat-sub{font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 
-  .sec{margin-top:22px}
-  .sec h2{font-size:13px;color:var(--dim);font-weight:600;letter-spacing:.04em;margin-bottom:10px;display:flex;justify-content:space-between}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
-  .card{position:relative;display:flex;flex-direction:column;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px;transition:border-color .15s,transform .15s,box-shadow .15s}
-  .card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.4)}
-  .top-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-  .num{font:700 10.5px var(--mono);letter-spacing:.05em;color:#60a5fa;background:rgba(59,130,246,.13);border:1px solid rgba(59,130,246,.28);border-radius:5px;padding:2px 7px}
-  .cat{font-size:11px;margin-left:6px}
-  .pin{background:none;border:0;font-size:17px;line-height:1;color:#4b5567;padding:2px 5px;border-radius:5px}
+  /* Shelf & Tool Cards */
+  .shelf{margin-top:24px}
+  .shelf-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .shelf-title{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700}
+  .shelf-dot{width:10px;height:10px;border-radius:50%}
+  .shelf-sub{font-size:12px;color:var(--dim);font-weight:400}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:13px}
+
+  .card{position:relative;display:flex;flex-direction:column;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 15px;transition:border-color .15s,transform .15s,box-shadow .15s;min-width:0;overflow:hidden}
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:2.5px;background:var(--c,var(--accent));opacity:.55;transition:opacity .15s}
+  .card:hover{border-color:var(--c,var(--accent));transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.42)}
+  .card:hover::before{opacity:1}
+
+  .card-head{display:flex;align-items:flex-start;gap:11px}
+  .tool-ic{width:40px;height:40px;border-radius:10px;flex-shrink:0;display:grid;place-items:center;background:color-mix(in srgb,var(--c,var(--accent)) 14%,var(--bg));color:var(--c,var(--accent));border:1px solid color-mix(in srgb,var(--c,var(--accent)) 30%,transparent)}
+  .tool-ic svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+  .head-txt{min-width:0;flex:1}
+  .meta-line{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+  .num{font:700 10px var(--mono);letter-spacing:.05em;color:var(--c,#60a5fa);background:color-mix(in srgb,var(--c,var(--accent)) 14%,var(--bg));border-radius:4px;padding:1px 6px}
+  .cat-tag{font-size:10.5px;color:var(--dim)}
+  .name{font-size:15px;font-weight:700;color:#f8fafc;line-height:1.3}
+  .pin{background:none;border:0;font-size:17px;line-height:1;color:#4b5567;padding:2px 4px;border-radius:5px;flex-shrink:0}
   .pin:hover{color:#fbbf24}
   .pin[aria-pressed="true"]{color:var(--amber)}
-  .name{font-size:16px;font-weight:700;color:#f8fafc;line-height:1.3}
-  .sub{font:11px var(--mono);color:var(--dim);letter-spacing:.02em}
-  .desc{font-size:12.5px;color:#a9b4c8;flex:1}
-  .foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:9px}
+
+  /* Visual Input -> Output Flow Pill */
+  .flow{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:11.5px;color:#cbd5e1;font-weight:500}
+  .flow .arr{color:var(--c,var(--accent));font-weight:800;font-family:var(--mono)}
+
+  .desc{font-size:12.5px;color:#9aa7bd;line-height:1.5;flex:1}
+  .foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:8px}
   .tags{display:flex;gap:4px;flex-wrap:wrap}
   .tags span{font:10.5px var(--mono);color:#94a3b8;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 6px}
-  .go{color:#60a5fa;font-weight:700;transition:transform .15s}
+  .go{color:var(--c,#60a5fa);font-weight:700;font-size:13px;transition:transform .15s}
   .card:hover .go{transform:translateX(3px)}
-  .empty{grid-column:1/-1;text-align:center;color:var(--dim);padding:60px 0}
-  footer{margin:48px 0 32px;color:var(--dim);font-size:12px;text-align:center}
-  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-  @media (max-width:640px){.back,.badge.hide{display:none}.hero h1{font-size:23px}.bar{flex-wrap:wrap;height:auto;padding:10px 0}.search{order:3;max-width:none;width:100%;flex-basis:100%;margin:0}}
+
+  .empty{text-align:center;color:var(--dim);padding:60px 0}
+  footer{margin:44px 0 28px;color:var(--dim);font-size:12px;text-align:center}
+
+  @media (max-width: 1024px){.cat-grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width: 640px){
+    .wrap{padding:0 12px}
+    .back,.badge.hide,.search kbd{display:none}
+    .hero h1{font-size:21px}
+    .search{order:3;max-width:none;width:100%;flex-basis:100%;margin:0}
+    .search input{font-size:16px}
+    .cat-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+    .cat-card{padding:9px 10px;gap:8px}
+    .cat-ic{width:32px;height:32px}
+    .cat-sub{display:none}
+    .grid{grid-template-columns:1fr}
+  }
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap bar">
   <a class="brand" href="../"><span class="mark">LT</span><b data-t="title">本機工具箱</b></a>
-  <a class="back" href="../" data-t="back">← Jacky's Lab</a>
-  <div class="search"><input id="q" type="search" autocomplete="off" data-ph="ph" /><kbd>/</kbd></div>
+  <a class="back" href="../" data-t="back">← 返回主站</a>
+  <div class="search"><input id="q" type="search" autocomplete="off" /><kbd>/</kbd></div>
   <button class="lang" id="lang" aria-label="Switch language">EN</button>
 </div></header>
 
 <main class="wrap">
   <section class="hero">
-    <h1 data-t="h1">44 款本機隱私工具</h1>
-    <p data-t="lead">全部在瀏覽器內執行，檔案與輸入內容不會上傳。免安裝，開了就用。</p>
-    <div class="badges"><span class="badge" data-t="b1">100% 本機運算</span><span class="badge" data-t="b2">零上傳</span><span class="badge hide" data-t="b3">繁中／English</span></div>
+    <div>
+      <h1 data-t="h1">50 款本機隱私工具</h1>
+      <p data-t="lead">依場景一目了然快速挑選。全部在瀏覽器內執行，檔案與輸入內容零上傳、免安裝、手機電腦通用。</p>
+      <div class="badges"><span class="badge" data-t="b1">100% 本機運算</span><span class="badge" data-t="b2">輸入 → 輸出 一看即明</span><span class="badge hide" data-t="b3">繁中／English</span></div>
+    </div>
+    <div class="view-toggle" id="viewToggle">
+      <button data-v="shelf" aria-pressed="true" data-t="vShelf">分類書架</button>
+      <button data-v="grid" aria-pressed="false" data-t="vGrid">全部格狀</button>
+    </div>
   </section>
-  <nav class="chips" id="chips" aria-label="Categories"></nav>
-  <div id="pinnedSec" class="sec" hidden><h2><span data-t="pinned">常用收藏</span></h2><div class="grid" id="pinnedGrid"></div></div>
-  <div class="sec"><h2><span id="listTitle"></span><span id="count"></span></h2><div class="grid" id="grid"></div></div>
+
+  <div class="cat-heading">
+    <span data-t="pickCat">你想做什麼？（點選場景篩選）</span>
+    <button id="btnAllCat" style="background:none;border:0;color:#60a5fa;font-size:12px;font-weight:600;" data-t="showAll">顯示全部 (50)</button>
+  </div>
+  <nav class="cat-grid" id="catGrid" aria-label="Categories"></nav>
+
+  <div id="pinnedSec" class="shelf" hidden>
+    <div class="shelf-head"><div class="shelf-title"><span style="color:var(--amber);">★</span><span data-t="pinned">常用收藏</span></div></div>
+    <div class="grid" id="pinnedGrid"></div>
+  </div>
+
+  <div id="contentArea"></div>
 </main>
-<footer><span data-t="foot">每款工具皆為獨立單頁，可離線使用（匯率等即時資料除外）。</span></footer>
+<footer><span data-t="foot">每款工具皆為獨立單頁，可離線使用（DOI 與即時匯率查詢需網路）。</span></footer>
 
 <script>
 (() => {
-  const T = {
-    zh:{title:"本機工具箱",back:"← Jacky's Lab",ph:"搜尋名稱、編號或功能…",h1:"44 款本機隱私工具",lead:"全部在瀏覽器內執行，檔案與輸入內容不會上傳。免安裝，開了就用。",b1:"100% 本機運算",b2:"零上傳",b3:"繁中／English",pinned:"常用收藏",all:"全部",unit:"款",none:"找不到符合的工具",foot:"每款工具皆為獨立單頁；匯率與 DOI 查詢需要網路。"},
-    en:{title:"LocalTool Hub",back:"← Jacky's Lab",ph:"Search name, number or keyword…",h1:"44 Local, Private Tools",lead:"Everything runs in your browser. Your files and input are never uploaded. No install needed.",b1:"100% local",b2:"Zero upload",b3:"中文 / English",pinned:"Pinned",all:"All",unit:"tools",none:"No matching tools",foot:"Each tool is a standalone page; live FX and DOI lookup need a connection."}
+  const ICONS = {
+    bio: '<path d="M9 3h6M10 3v5.2L5.2 18.4A2 2 0 0 0 7 21h10a2 2 0 0 0 1.8-2.6L14 8.2V3"/><path d="M8.5 14h7"/>',
+    dna: '<path d="M6 3c0 5 12 5 12 9s-12 4-12 9"/><path d="M18 3c0 5-12 5-12 9s12 4 12 9"/><path d="M8 6h8M8 18h8"/>',
+    grid: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
+    chart: '<path d="M3 3v18h18"/><path d="M7 15l4-5 4 3 5-7"/>',
+    bar: '<path d="M3 3v18h18"/><rect x="7" y="11" width="3" height="7"/><rect x="12" y="7" width="3" height="11"/><rect x="17" y="13" width="3" height="5"/>',
+    timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',
+    poetry: '<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+    book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+    image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
+    doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+    privacy: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+    music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    media: '<polygon points="5 3 19 12 5 21 5 3"/>',
+    daily: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+    tree: '<rect x="3" y="9" width="5" height="6" rx="1"/><rect x="16" y="4" width="5" height="5" rx="1"/><rect x="16" y="15" width="5" height="5" rx="1"/><path d="M8 12h4V6.5h4M12 12v5.5h4"/>',
+    split: '<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'
   };
+  const svg = k => `<svg viewBox="0 0 24 24">${ICONS[k] || ICONS.daily}</svg>`;
+
+  const T = {
+    zh:{title:"本機工具箱",back:"← 返回主站",ph:"搜尋工具名、用途或格式（如 PNG、PCR、詩、PDF）…",h1:"50 款本機隱私工具",lead:"依場景一目了然快速挑選。全部在瀏覽器內執行，檔案與輸入內容零上傳、免安裝、手機電腦通用。",b1:"100% 本機運算",b2:"輸入 → 輸出 一看即明",b3:"繁中／English",vShelf:"分類書架",vGrid:"全部格狀",pickCat:"你想做什麼？（點選場景篩選）",showAll:"顯示全部 (50)",pinned:"常用收藏",all:"全部工具",unit:"款",none:"找不到符合的工具，試試換個關鍵字",foot:"每款工具皆為獨立單頁，可離線使用（DOI 與即時匯率查詢需網路）。"},
+    en:{title:"LocalTool Hub",back:"← Main Site",ph:"Search name, task or format (e.g. PNG, PCR, Poem, PDF)…",h1:"50 Local, Private Tools",lead:"Visual, scenario-first directory. Everything runs in your browser—zero upload, no install, mobile & desktop ready.",b1:"100% Local",b2:"Input → Output at a Glance",b3:"中文 / English",vShelf:"Category Shelves",vGrid:"All Grid",pickCat:"What do you want to do?",showAll:"Show All (50)",pinned:"Pinned",all:"All Tools",unit:"tools",none:"No matching tools found",foot:"Each tool is a standalone page; DOI lookup & live FX need a connection."}
+  };
+
   const CATS=[
-    {id:"bio",c:"#14b8a6",zh:"生醫與 iGEM",en:"Biomed & iGEM"},
-    {id:"poetry",c:"#c084fc",zh:"詩歌與文學",en:"Poetry & Lit"},
-    {id:"image",c:"#3b82f6",zh:"影像與設計",en:"Image & Design"},
-    {id:"doc",c:"#8b5cf6",zh:"文件與文字",en:"Documents & Text"},
-    {id:"privacy",c:"#10b981",zh:"隱私與資安",en:"Privacy & Security"},
-    {id:"music",c:"#f59e0b",zh:"樂器實驗室",en:"Instruments"},
-    {id:"media",c:"#ec4899",zh:"影音",en:"Audio & Video"},
-    {id:"daily",c:"#06b6d4",zh:"生活與效率",en:"Daily & Focus"}
+    {id:"bio",c:"#14b8a6",ic:"bio",zh:"生醫與 iGEM",en:"Biomed & iGEM",sz:"配液・序列・96孔板・電泳・統計",se:"Molarity, DNA, 96-well, Gel, Stats"},
+    {id:"poetry",c:"#c084fc",ic:"poetry",zh:"詩歌與文學",en:"Poetry & Lit",sz:"直書詩卡・節奏・平仄・修訂・提詞",se:"Vertical Cards, Meter, Diff, Prompter"},
+    {id:"image",c:"#3b82f6",ic:"image",zh:"影像與設計",en:"Image & Design",sz:"長截圖・美框・壓縮・裁切・取色",se:"Stitch, Mockups, Compress, Crop, Colors"},
+    {id:"doc",c:"#8b5cf6",ic:"doc",zh:"文件與圖表",en:"Docs & Charts",sz:"PDF・表格・數據出圖・心智圖・簽名",se:"PDF, Tables, Charts, Mind Map, Sign"},
+    {id:"privacy",c:"#10b981",ic:"privacy",zh:"隱私與開發",en:"Privacy & Dev",sz:"打碼・浮水印・QR・密碼・JSON",se:"Mask, Watermark, QR, Hash, JSON"},
+    {id:"daily",c:"#06b6d4",ic:"daily",zh:"生活與效率",en:"Daily & Focus",sz:"分帳・習慣熱力圖・時區・番茄鐘",se:"Bill Split, Habits, Timezone, Focus"},
+    {id:"music",c:"#f59e0b",ic:"music",zh:"樂器實驗室",en:"Instruments",sz:"鍵盤・口琴・特雷門・小提琴・拍子機",se:"Synth, Harmonica, Theremin, Violin"},
+    {id:"media",c:"#ec4899",ic:"media",zh:"影音工具",en:"Audio & Video",sz:"音訊剪輯・螢幕錄影與截幀",se:"Audio Trimmer & Screen Recorder"}
   ];
-  // [id, slug, cat, name, zh, en, descZh, descEn, tags]
+
+  // [id, slug, cat, ic, name, zh, en, flowZh, flowEn, dz, de, tags]
   const D=[
-   ["01","seamless-stitch","image","SeamlessStitch","無縫長截圖拼接","Seamless Screenshot Stitcher","自動偵測重疊區域，把多張截圖合成一張無縫大圖，可裁掉固定頁首頁尾。","Auto-detect overlaps and merge screenshots into one seamless image; crop fixed bars.",["PNG","JPG","WebP","PDF"]],
-   ["02","privacy-mask","privacy","PrivacyMask","隱私打碼與去個資","Privacy Masker & EXIF Wiper","載入即清除 EXIF／GPS，提供馬賽克、模糊、純色遮罩。","Strip EXIF/GPS on load; mosaic, blur or solid masks.",["PNG","JPEG","WebP"]],
-   ["03","pixel-squeeze","image","PixelSqueeze","批量圖片壓縮轉檔","Batch Image Optimizer","多張圖片本機壓縮、等比縮放並轉檔，可打包 ZIP。","Compress, resize and convert many images locally; ZIP export.",["WebP","JPEG","PNG","ZIP"]],
-   ["04","local-pdf","doc","LocalPDF","PDF 合併與拆分","Local PDF Studio","拖曳排序、旋轉、合併、拆分頁面，也可匯出高解析圖片。","Reorder, rotate, merge and split pages; export as images.",["PDF","PNG","ZIP"]],
-   ["05","clean-qr","privacy","CleanQR","離線二維碼生成","Offline QR Studio","網址、文字、Wi-Fi、名片四種模板，可嵌入中心 Logo。","URL, text, Wi-Fi and vCard templates with optional center logo.",["PNG","SVG"]],
-   ["06","safe-stamp","privacy","SafeStamp","證件防盜浮水印","Local Watermark Studio","滿版斜向或單點浮水印，寄出證件影本前使用。","Tiled or single-stamp watermarks for ID copies and images.",["PNG","JPEG","WebP"]],
-   ["07","diff-clean","doc","DiffClean","文本比對與排版清理","Text Diff & Formatter","逐字差異比對，並能修復 PDF 斷行、統一中英空格。","Character-level diff plus PDF line-break repair and spacing cleanup.",["HTML","TXT","MD"]],
-   ["08","sign-pure","doc","SignPure","手寫簽名與透明簽章","Signature Studio","手寫簽名板或拍照去背，匯出透明 PNG／向量 SVG。","Draw a signature or extract one from a photo; export transparent PNG/SVG.",["PNG","SVG"]],
-   ["09","crop-frame","image","CropFrame","證件照與比例裁切","Aspect & ID Photo Cropper","1:1、4:5、16:9、護照與證件比例裁切，可旋轉翻轉。","Crop to common, passport and ID ratios; rotate and flip.",["PNG","JPEG","WebP"]],
-   ["10","color-pick","image","ColorPick","圖片取色與配色盤","Color Picker & Palette","自動提取主色盤，吸管取色，HEX／RGB／HSL 一鍵複製。","Extract a palette and sample pixels; copy HEX/RGB/HSL.",["PNG","CSS","JSON"]],
-   ["11","svg2png","image","SVG2PNG","向量轉點陣圖示","Vector to Raster Studio","載入或貼上 SVG，自訂尺寸與底色匯出 PNG／WebP。","Load or paste SVG and export PNG/WebP at any size and background.",["PNG","WebP"]],
-   ["12","table-forge","doc","TableForge","表格資料互轉","Table Converter","CSV、TSV、JSON 與 Markdown 表格互相轉換。","Convert between CSV, TSV, JSON and Markdown tables.",["CSV","JSON","MD"]],
-   ["13","md2card","image","MD2Card","Markdown 轉分享卡","Markdown to Card","把 Markdown 排成質感圖片卡，多款主題與字體。","Turn Markdown into styled image cards with multiple themes.",["PNG"]],
-   ["14","audio-trim","media","AudioTrim","音訊剪輯與轉檔","Audio Trimmer","波形選區剪輯、淡入淡出，匯出無損 WAV。","Waveform trimming with fades; export lossless WAV.",["WAV"]],
-   ["15","screen-snap","media","ScreenSnap","螢幕錄影與截幀","Screen Recorder","錄製分頁或視窗，錄影中可擷取 PNG 影格。","Record a tab or window and capture PNG frames while recording.",["WebM","PNG"]],
-   ["16","pass-vault","privacy","PassVault","離線密碼生成器","Password Vault","以加密等級亂數產生密碼或易記短語，並估算強度。","Generate passwords or passphrases with cryptographic randomness.",["CSPRNG"]],
-   ["17","hash-check","privacy","HashCheck","檔案雜湊校驗","Checksum Verifier","本機計算檔案或文字的雜湊值，貼上官方校驗碼比對。","Hash files or text locally and compare with an official checksum.",["SHA","Web Crypto"]],
-   ["18","time-sync","daily","TimeSync","跨時區會議換算","Timezone Planner","多城市工作時段對照，可複製邀請文字或下載 .ics。","Compare work hours across cities; copy invites or download .ics.",[".ics"]],
-   ["19","unit-flow","daily","UnitFlow","單位換算器","Unit Converter","輸入一個數值，同時看到該類別所有單位的結果。","Enter one value and see every unit in the category at once.",["CSV"]],
-   ["20","pomodoro-lab","daily","PomodoroLab","番茄鐘與白噪音","Pomodoro & Noise","番茄鐘搭配即時合成的白／粉紅／棕噪音。","Pomodoro timer with synthesized white, pink and brown noise.",["Web Audio"]],
-   ["21","synth-keys","music","SynthKeys","電子鍵盤合成器","Polyphonic Synth","多種音色的複音鍵盤，附聲波可視化。","Polyphonic keyboard with several voices and a waveform view.",["Web Audio"]],
-   ["22","harp-lab","music","HarpLab","模擬口琴","Harmonica Simulator","半音階、藍調與複音口琴，簧片動態可視化。","Chromatic, blues and tremolo harmonicas with reed visuals.",["Web Audio"]],
-   ["23","ether-wave","music","EtherWave","模擬特雷門琴","Virtual Theremin","XY 控制音高與音量，附電磁場視覺效果。","XY pitch/volume control with an electromagnetic field visual.",["Web Audio"]],
-   ["24","bow-string","music","BowString","模擬小提琴","Virtual Violin","四弦拉奏與撥奏，呈現琴弦駐波。","Four-string bowed and plucked violin with standing-wave view.",["Web Audio"]],
-   ["25","rate-board","daily","RateBoard","多幣別匯率計算","FX Board","點選任一幣別作為基準，同步換算其他幣別。","Pick any currency as base and convert all others at once.",["Live","Offline cache"]],
-   ["26","dose-guard","daily","DoseGuard","OTC 藥物劑量參考","OTC Dose Tracker","常見非處方藥的劑量上限參考與 24 小時服藥紀錄（僅存本機，非醫療建議）。","Reference limits and a 24-hour local dose log for common OTC drugs (not medical advice).",["Local"]],
-   ["27","mega-clock","daily","MegaClock","巨大計時器","Giant Timer","超大字倒數與碼錶，支援全螢幕與快捷鍵。","Giant countdown and stopwatch with fullscreen and hotkeys.",["Fullscreen"]],
-   ["28","pulse-lab","music","PulseLab","練琴拍子機","Practice Metronome","高精度拍子機，多種樂器音色、拍號與細分音符。","Precise metronome with instrument clicks, time signatures and subdivisions.",["Web Audio"]],
-   ["29","molar-calc","bio","MolarCalc","配液與稀釋計算機","Molarity & Dilution Calc","莫耳濃度稱重、C₁V₁=C₂V₂、連續稀釋、PCR Master Mix 與常用 Buffer 配方。","Mass from molarity, C1V1=C2V2, serial dilutions, PCR Master Mix & buffers.",["CSV","Lab"]],
-   ["30","seq-craft","bio","SeqCraft","生物序列快速工坊","Bio-Sequence Workbench","DNA 反向互補、GC%、引子 Tm、六框翻譯與 iGEM RFC10 限制酶切位點掃描。","Reverse complement, GC%, primer Tm, 6-frame translation & RFC10 enzyme scan.",["FASTA","RFC10"]],
-   ["31","plate-map","bio","PlateMap","96 孔板排板與熱圖","96-Well Plate & Heatmap","拖曳標記樣本與對照、貼上 8×12 讀數即時熱圖與 Mean±SD 統計，匯出 PNG/CSV。","Design 96-well layouts, paste readings for heatmaps & Mean±SD; PNG/CSV.",["PNG","CSV"]],
-   ["32","bib-clean","bio","BibClean","論文與 Wiki 引用格式化","Citation & Wiki Formatter","DOI 自動查詢或手動輸入，一鍵轉 APA／Vancouver／Nature／BibTeX／iGEM Wiki HTML。","DOI lookup or manual entry into APA, Vancouver, Nature, BibTeX & Wiki HTML.",["DOI","BibTeX"]],
-   ["33","verse-set","poetry","VerseSet","現代詩排版與直書詩卡","Poetry Vertical Card Studio","保留原詩斷行，支援直書（右至左）與橫排、四款紙感主題與高解析 PNG 匯出。","Preserve line breaks in vertical (R→L) or horizontal layouts across 4 paper themes.",["PNG","直書"]],
-   ["34","rhyme-tone","poetry","RhymeTone","詩歌節奏與意象分析","Poetry Cadence & Recital","逐行字數節奏圖、行尾韻字、高頻意象詞統計與朗誦時長估算。","Line cadence bars, end characters, recurring motifs & recital time estimate.",["TXT","Recital"]],
-   ["35","bi-line","poetry","BiLine","中英雙語對照編輯器","Bilingual Parallel Studio","左右逐行鎖定對齊編輯詩稿與譯文，匯出雙欄 HTML、Markdown 表格與並排 PNG。","Line-locked bilingual editing with parallel HTML, Markdown & PNG export.",["PNG","HTML","MD"]],
-   ["36","ligation-lab","bio","LigationLab","DNA 連接與 Gibson 計算器","Ligation & Gibson Calc","輸入載體與多段插入片段長度、濃度與摩爾比，自動算吸取體積與補水量，附 DNA 濃度換算。","Calculate vector/insert molar ratios, pipetting volumes & DNA unit conversions.",["Gibson","Lab"]],
-   ["37","gel-ruler","bio","GelRuler","電泳膠條帶估算與標註","Gel Band Estimator","點選 Ladder 刻度對數回歸估算未知條帶 bp / kDa，並加泳道標籤匯出 PNG。","Calibrate ladder bands via log-regression to estimate bp/kDa and export labeled PNG.",["PNG","Gel"]],
-   ["38","growth-curve","bio","GrowthCurve","OD₆₀₀ 生長曲線與倍增時間","Growth Curve Analyzer","貼上時間與 OD₆₀₀ 表格繪製線性／半對數曲線，框選對數生長期自動算 Td、μ 與 R²。","Plot linear/semi-log OD600 curves and compute doubling time Td, μ & R².",["PNG","OD600"]],
-   ["39","stat-quick","bio","StatQuick","快速 t 檢定與誤差線出圖","Quick t-Test & Plotter","貼上多組重複數據即算 Mean±SD/SEM 與 Welch's t 檢定 p 值，匯出柱狀＋散點圖。","Instant Mean±SD/SEM, Welch's t-test p-values & publication-style bar-dot PNG.",["PNG","Stats"]],
-   ["40","lab-timer","bio","LabTimer","濕實驗室多通道計時器","Wet-Lab Multi-Timer","同時跑多個命名倒數計時器（內建分生步驟預設＋離線提示音）與本機 SOP 檢核清單。","Run named molecular biology countdowns with offline chimes and SOP checklists.",["Web Audio","SOP"]],
-   ["41","ping-ze","poetry","PingZe","格律詩平仄與押韻檢核","Classical Meter Checker","輸入五言／七言近體詩即標示平仄、比對標準格律模板並高亮出律與韻腳。","Check 5/7-char classical Chinese tonal meter (Ping-Ze), templates & rhymes offline.",["格律","平仄"]],
-   ["42","poem-diff","poetry","PoemDiff","詩稿多版本逐字修訂器","Poetry Draft Diff","專為詩稿設計的逐字與斷行比對器，支援本機儲存歷次草稿快照並匯出定稿。","Character- and line-break-level poetry diff with local draft snapshots.",["TXT","Local"]],
-   ["43","sub-track","poetry","SubTrack","文學標點規範與投稿看板","Punctuation & Submissions","一鍵規範繁體中文文學標點、估算 A5 詩集頁數，附帶本機投稿紀錄看板與 CSV 匯出。","Normalize literary punctuation, estimate chapbook pages & track submissions.",["CSV","Local"]],
-   ["44","tele-verse","poetry","TeleVerse","詩歌朗誦極簡提詞機","Poetry Teleprompter","全螢幕流暢滾動提詞機，支援語速與字級調整、空白鍵暫停與鏡像模式。","Fullscreen poetry teleprompter with speed/size controls, Space pause & mirror mode.",["Fullscreen"]]
-  ].map(a=>({id:a[0],slug:a[1],cat:a[2],name:a[3],zh:a[4],en:a[5],dz:a[6],de:a[7],tags:a[8]}));
+    ["29","molar-calc","bio","bio","MolarCalc","配液與稀釋計算機","Molarity & Dilution Calc","濃度/管數 → 稱重與移液表","Conc/Tubes → Mass & Pipette","摩爾濃度稱重、C₁V₁=C₂V₂、連續稀釋、PCR Master Mix 與常用 Buffer 配方。","Mass from molarity, C1V1=C2V2, serial dilutions, PCR Master Mix & buffers.",["CSV","Lab"]],
+    ["30","seq-craft","bio","dna","SeqCraft","生物序列快速工坊","Bio-Sequence Workbench","DNA/FASTA → Tm・RFC10・轉譯","DNA/FASTA → Tm, RFC10, 6-Frame","反向互補、GC%、引子 Tm、六框翻譯與 iGEM RFC10 限制酶切位點掃描。","Reverse complement, GC%, primer Tm, 6-frame translation & RFC10 enzyme scan.",["FASTA","RFC10"]],
+    ["31","plate-map","bio","grid","PlateMap","96 孔板排板與熱圖","96-Well Plate & Heatmap","8×12 讀數 → 熱圖 & Mean±SD","8×12 Matrix → Heatmap & Stats","單指滑動標記孔位、貼上讀數即時熱圖與分組統計，匯出 PNG/CSV。","Touch-paint 96-well layouts, paste readings for heatmaps & Mean±SD.",["PNG","CSV"]],
+    ["32","bib-clean","bio","book","BibClean","論文與 Wiki 引用整理","Citation & Wiki Formatter","DOI 編號 → APA / Wiki HTML","DOI → APA / BibTeX / Wiki","Crossref 自動抓取書目，一鍵輸出 APA 7、Nature、BibTeX 與 iGEM Wiki HTML。","Auto-fetch DOI metadata into APA 7, Nature, BibTeX & iGEM Wiki HTML.",["DOI","BibTeX"]],
+    ["36","ligation-lab","bio","dna","LigationLab","DNA 連接與 Gibson 計算","Ligation & Gibson Calc","片段長度/濃度 → 吸取 µL 配方","bp & ng/µL → Pipetting µL","限制酶連接與多片段 Gibson 組裝摩爾比計算，附 ng/µL ↔ nM ↔ copies 換算。","Multi-fragment Gibson/ligation molar ratios, volumes & DNA unit converter.",["Gibson","Lab"]],
+    ["37","gel-ruler","bio","bar","GelRuler","電泳膠條帶估算與標註","Gel Band Estimator","電泳膠照 → bp/kDa 標註圖","Gel Photo → Labeled bp/kDa","點選 Ladder 刻度對數回歸估算未知條帶大小，加泳道標題匯出 PNG。","Log-linear ladder calibration to estimate unknown bp/kDa & export PNG.",["PNG","Gel"]],
+    ["38","growth-curve","bio","chart","GrowthCurve","OD₆₀₀ 生長曲線與倍增時間","Growth Curve Analyzer","時間/OD 表 → 倍增時間 Td & 圖","Time/OD → Doubling Time & Plot","線性／半對數座標繪圖，框選對數生長期自動算 μ、Td（分鐘）與 R²。","Linear/semi-log OD600 plots with exponential window fit for μ, Td & R².",["PNG","OD600"]],
+    ["39","stat-quick","bio","bar","StatQuick","快速 t 檢定與誤差線出圖","Quick t-Test & Plotter","分組數值 → p 值星號 & 柱狀散點圖","Replicates → p-Value & Bar-Dot","即時算 Mean±SD/SEM 與 Welch's t 檢定 p 值，產出白底發表級 PNG。","Instant Mean±SD/SEM, Welch's t-test p-values & publication bar-dot PNG.",["PNG","Stats"]],
+    ["40","lab-timer","bio","timer","LabTimer","濕實驗室多通道計時器","Wet-Lab Multi-Timer","分生步驟 → 多組倒數 & SOP 清單","Lab Steps → Timers & SOP","同時跑多個具名倒數計時器（附離線提示音）與可儲存實驗步驟檢核表。","Run concurrent named wet-lab countdowns with chimes & SOP checklists.",["Audio","SOP"]],
+
+    ["33","verse-set","poetry","poetry","VerseSet","現代詩排版與直書詩卡","Poetry Vertical Card Studio","詩稿文字 → 直書/橫排詩卡 PNG","Poem Text → Vertical Card PNG","保留斷行與空行，直書（右至左配印章）與橫排四款紙感主題高解析匯出。","Preserve line breaks in vertical (R→L) or horizontal layouts across 4 themes.",["PNG","直書"]],
+    ["34","rhyme-tone","poetry","bar","RhymeTone","詩歌節奏與意象分析","Poetry Cadence & Recital","詩稿 → 節奏條・韻字・朗誦時長","Draft → Cadence, Rhymes & Time","逐行字數節奏圖、行尾韻字、高頻意象統計與依語速估算的朗誦時長。","Line cadence bars, end characters, recurring motifs & recital duration.",["TXT","Recital"]],
+    ["35","bi-line","poetry","book","BiLine","中英雙語對照編輯器","Bilingual Parallel Studio","原文 + 譯文 → 逐行對照 PNG/HTML","Source + Target → Parallel PNG","左右逐行鎖定對齊編輯，匯出紙感雙欄 HTML、Markdown 表格與並排 PNG。","Line-locked bilingual editing with styled HTML, Markdown & PNG export.",["PNG","HTML"]],
+    ["41","ping-ze","poetry","book","PingZe","格律詩平仄與押韻檢核","Classical Meter Checker","五/七言詩 → 平仄標示 & 出律高亮","Classical Verse → Ping-Ze Map","100% 離線比對五言／七言近體詩格律模板，標出平仄、多音字與韻腳。","Offline 5/7-char classical Chinese tonal meter, template & rhyme checker.",["格律","平仄"]],
+    ["42","poem-diff","poetry","poetry","PoemDiff","詩稿多版本逐字修訂器","Poetry Draft Diff","初稿 vs 新稿 → 逐字/斷行紅綠對照","Draft A vs B → Char-Level Diff","專為詩歌煉字設計的逐字級比對，支援本機儲存歷次草稿快照並匯出定稿。","Character- & line-break-level LCS diff with local draft version snapshots.",["TXT","Local"]],
+    ["43","sub-track","poetry","doc","SubTrack","文學標點規範與投稿看板","Punctuation & Submissions","草稿 → 規範標點 & 投稿進度 CSV","Draft → Clean Punct & Tracker","一鍵轉繁體出版標點、估 A5 頁數，附本機投稿紀錄看板與 CSV 備份。","One-click literary punctuation, A5 page estimate & local submission board.",["CSV","Local"]],
+    ["44","tele-verse","poetry","media","TeleVerse","詩歌朗誦極簡提詞機","Poetry Teleprompter","詩稿 → 全螢幕自動滾動提詞","Poem → Fullscreen Teleprompter","流暢滾動、語速／字級微調、空白鍵暫停、手機抽屜編輯與鏡像翻轉。","Smooth scrolling, speed/size sliders, Space pause & horizontal mirror.",["Fullscreen"]],
+
+    ["01","seamless-stitch","image","image","SeamlessStitch","無縫長截圖拼接","Seamless Screenshot Stitcher","多張截圖 → 無縫單張長圖/PDF","Screenshots → Seamless Image","自動偵測重疊區合併長截圖，支援裁切固定頁首頁尾與多種格式匯出。","Auto-detect overlaps and merge screenshots into one seamless image.",["PNG","PDF"]],
+    ["45","shot-frame","image","image","ShotFrame","截圖美框與展示圖工坊","Screenshot Mockup Studio","普通截圖 → 漸層美框展示 PNG","Screenshot → Gradient Mockup","一鍵套上漸層背景、macOS 外框、圓角與陰影，支援 Ctrl+V 直接貼圖。","Add gradient backdrops, macOS frames, corners & shadows to screenshots.",["PNG","Mockup"]],
+    ["03","pixel-squeeze","image","image","PixelSqueeze","批量圖片壓縮轉檔","Batch Image Optimizer","多張原圖 → 壓縮 WebP/JPG ZIP","Images → Compressed ZIP","本機批量壓縮、等比縮放與轉檔，上傳網站或 Wiki 前快速瘦身。","Compress, resize & convert multiple images locally with ZIP export.",["WebP","ZIP"]],
+    ["09","crop-frame","image","image","CropFrame","證件照與比例裁切","Aspect & ID Photo Cropper","照片 → 1:1 / 護照比例裁切圖","Photo → ID / Aspect Crop","1:1、4:5、16:9 與護照證件標準比例裁切，支援旋轉翻轉與三分格線。","Crop to social, passport & ID ratios with rotation and rule-of-thirds.",["PNG","JPG"]],
+    ["10","color-pick","image","image","ColorPick","圖片取色與配色盤","Color Picker & Palette","圖片 → 主色盤 & HEX/RGB 色碼","Image → Palette & HEX/RGB","自動提取主色盤與像素吸管取色，一鍵複製 HEX／RGB／HSL。","Extract dominant color palettes & sample pixels to copy HEX/RGB/HSL.",["CSS","JSON"]],
+    ["11","svg2png","image","image","SVG2PNG","向量轉點陣圖示","Vector to Raster Studio","SVG 向量 → 自訂尺寸 PNG/WebP","SVG Code → High-Res PNG","載入或貼上 SVG 原始碼，自訂輸出尺寸與底色轉成高解析 PNG。","Load or paste SVG and export crisp PNG/WebP at any resolution.",["PNG","WebP"]],
+    ["13","md2card","image","image","MD2Card","Markdown 轉分享卡","Markdown to Card","Markdown → 質感圖文分享卡","Markdown → Styled PNG Card","把 Markdown 筆記排成多主題質感圖片卡，方便社群分享。","Turn Markdown notes into styled social image cards across themes.",["PNG"]],
+
+    ["04","local-pdf","doc","doc","LocalPDF","PDF 合併與拆分","Local PDF Studio","多個 PDF → 重排/合併/拆分檔","PDFs → Merged / Split PDF","拖曳排序、旋轉、合併、拆分 PDF 頁面，亦可匯出高解析圖片。","Reorder, rotate, merge & split PDF pages locally; export as PNGs.",["PDF","ZIP"]],
+    ["46","chart-snap","doc","chart","ChartSnap","快速數據視覺化出圖","Instant Chart Maker","標籤數值 → 長條/折線/甜甜圈圖","CSV Data → Bar/Line/Donut PNG","貼上標籤與數值即刻切換四種圖表與深淺主題，匯出簡報級 PNG。","Paste label-value pairs to generate bar, line, rank & donut PNG charts.",["PNG","Chart"]],
+    ["47","mind-flow","doc","tree","MindFlow","縮排文字即時心智圖","Indented Text Mind Map","縮排大綱 → 樹狀心智圖 SVG/PNG","Outline → Tree Mind Map SVG","用純文字縮排快速繪製彩色樹狀心智圖，比拖曳節點快十倍。","Turn indented outlines into clean vector mind maps in real time.",["SVG","PNG"]],
+    ["07","diff-clean","doc","doc","DiffClean","文本比對與排版清理","Text Diff & Formatter","PDF 碎裂文字 → 乾淨段落 & Diff","Messy Text → Clean Copy & Diff","逐字差異比對，並可一鍵修復 PDF 複製斷行與統一中英空格。","Character diff plus PDF line-break repair and spacing normalization.",["TXT","MD"]],
+    ["08","sign-pure","doc","poetry","SignPure","手寫簽名與透明簽章","Signature Studio","手寫/簽名照 → 透明 PNG/SVG","Draw/Photo → Transparent Sign","滑鼠手寫或白紙簽名照一鍵去背，匯出透明背景 PNG 與向量 SVG。","Draw or extract a signature from paper into transparent PNG/SVG.",["PNG","SVG"]],
+    ["12","table-forge","doc","grid","TableForge","表格資料互轉","Table Converter","CSV / TSV ↔ JSON / Markdown","CSV / TSV ↔ JSON / MD Table","試算表、CSV、JSON 與 Markdown 表格雙向即時轉換。","Convert seamlessly between CSV, TSV, JSON and Markdown tables.",["CSV","MD"]],
+
+    ["02","privacy-mask","privacy","privacy","PrivacyMask","隱私打碼與去個資","Privacy Masker & EXIF Wiper","截圖/照片 → 去 EXIF & 打碼圖","Image → EXIF-Free Masked PNG","載入即清除 EXIF/GPS，提供馬賽克、模糊與純色遮罩塗抹。","Strip EXIF/GPS automatically; apply mosaic, blur or solid masks.",["PNG","EXIF"]],
+    ["05","clean-qr","privacy","grid","CleanQR","離線二維碼生成","Offline QR Studio","網址/Wi-Fi → 帶 Logo QR SVG","URL/Wi-Fi → Custom QR SVG","網址、文字、Wi-Fi、名片四種模板，可嵌中心 Logo 並匯出 SVG。","URL, text, Wi-Fi & vCard QR codes with optional center logo.",["PNG","SVG"]],
+    ["06","safe-stamp","privacy","privacy","SafeStamp","證件防盜浮水印","Local Watermark Studio","證件影本 → 滿版防盜浮水印圖","ID Scan → Watermarked Image","滿版斜向或單點浮水印，寄出證件影本前保護用途。","Add tiled or single-stamp watermarks before sharing ID copies.",["PNG","JPG"]],
+    ["16","pass-vault","privacy","privacy","PassVault","離線密碼生成器","Password Vault","長度規則 → 高強度加密密碼","Rules → CSPRNG Password","以瀏覽器加密等級亂數產生密碼或易記短語並估算強度。","Generate cryptographic passwords or passphrases with entropy meter.",["CSPRNG"]],
+    ["17","hash-check","privacy","privacy","HashCheck","檔案雜湊校驗","Checksum Verifier","檔案 → SHA-256 一致性驗證","File → SHA-256 Verification","本機計算檔案或文字雜湊值，貼上官方校驗碼即時比對。","Compute local SHA hashes and verify against official checksums.",["SHA-256"]],
+    ["48","json-lens","privacy","code","JSONLens","JSON 格式化與樹狀檢視","Offline JSON Explorer","原始 JSON → 格式化 & 折疊樹","Raw JSON → Beautify & Tree","離線 JSON 美化、壓縮、語法報錯與可折疊樹狀瀏覽，不怕 API 外洩。","Beautify, minify, validate & inspect JSON trees completely offline.",["JSON","Dev"]],
+
+    ["49","split-bill","daily","split","SplitBill","聚餐與旅遊分帳結算","Group Bill Splitter","代墊明細 → 最少次數轉帳方案","Expenses → Minimal Transfers","輸入成員與代墊款項，自動算出最少轉帳次數清單並一鍵複製。","Compute minimal-transfer settlement plans for group dinners & trips.",["Copy"]],
+    ["50","habit-grid","daily","grid","HabitGrid","本機習慣打卡熱力圖","Habit Heatmap Tracker","每日打卡 → 16 週熱力圖 & 連續天數","Check-Ins → 16-Week Heatmap","GitHub 風格習慣追蹤與連續天數統計，資料全存本機並支援備份。","GitHub-style 16-week habit heatmap with streak counter & JSON backup.",["Local"]],
+    ["18","time-sync","daily","daily","TimeSync","跨時區會議換算","Timezone Planner","多城市 → 會議時段 & .ics 檔","Cities → Overlap & .ics","多城市工作時段對照，一鍵複製邀請文字或下載 .ics 行事曆。","Compare work hours across cities; copy invites or download .ics.",[".ics"]],
+    ["19","unit-flow","daily","daily","UnitFlow","單位換算器","Unit Converter","單一數值 → 同類全單位即時表","1 Value → All Units Matrix","輸入一個數值，同時看到長度、重量、溫度、壓力等所有單位結果。","Enter one value to view every unit in the category simultaneously.",["CSV"]],
+    ["20","pomodoro-lab","daily","timer","PomodoroLab","番茄鐘與白噪音","Pomodoro & Noise","專注時間 → 番茄鐘 + 白/棕噪音","Focus → Timer + Ambient Noise","番茄鐘搭配離線即時合成的白／粉紅／棕噪音隔絕干擾。","Pomodoro timer paired with synthesized white, pink & brown noise.",["Audio"]],
+    ["25","rate-board","daily","split","RateBoard","多幣別匯率計算","FX Board","任一幣別 → 多國幣別同步換算","1 Currency → Multi-FX Board","點選任一幣別作基準，同步換算多國幣別（含離線快取）。","Convert any base currency against multiple currencies with offline cache.",["FX"]],
+    ["26","dose-guard","daily","bio","DoseGuard","OTC 藥物劑量參考","OTC Dose Tracker","服藥紀錄 → 24h 劑量上限檢核","Dose Log → 24h Safety Ref","常見非處方藥成人劑量上限參考與 24 小時本機紀錄（非醫療建議）。","Reference limits & 24h local log for common OTC drugs (not medical advice).",["Local"]],
+    ["27","mega-clock","daily","timer","MegaClock","巨大計時器","Giant Timer","時間設定 → 全螢幕超大字倒數","Minutes → Fullscreen Clock","超大字體倒數與碼錶，支援全螢幕與空白鍵控制。","Giant fullscreen countdown & stopwatch with keyboard shortcuts.",["Fullscreen"]],
+
+    ["21","synth-keys","music","music","SynthKeys","電子鍵盤合成器","Polyphonic Synth","鍵盤/點擊 → 多音色合成聲波","Keys → Polyphonic Web Audio","多種波形音色的複音電子鍵盤，附即時聲波可視化。","Polyphonic keyboard with multiple voices and live waveform display.",["Audio"]],
+    ["22","harp-lab","music","music","HarpLab","模擬口琴","Harmonica Simulator","孔位吹吸 → 口琴簧片動態發聲","Holes → Reed Simulation","半音階、藍調與複音口琴模擬器，附簧片動態可視化。","Chromatic, blues & tremolo harmonicas with reed visualization.",["Audio"]],
+    ["23","ether-wave","music","music","EtherWave","模擬特雷門琴","Virtual Theremin","XY 滑動 → 連續音高與音量控制","XY Pad → Pitch & Volume","XY 平面虛擬特雷門琴，附電磁場視覺效果。","XY pitch/volume virtual theremin with electromagnetic visuals.",["Audio"]],
+    ["24","bow-string","music","music","BowString","模擬小提琴","Virtual Violin","四弦拉/撥 → 琴弦駐波發聲","4 Strings → Bowed/Plucked","四弦拉奏與撥奏模擬，即時呈現琴弦駐波震動。","Four-string bowed & plucked violin with standing-wave visuals.",["Audio"]],
+    ["28","pulse-lab","music","timer","PulseLab","練琴拍子機","Practice Metronome","BPM/拍號 → 高精度節拍音","BPM → Precision Metronome","高精度拍子機，支援多種樂器音色、拍號與細分音符。","Precise Web Audio metronome with time signatures & subdivisions.",["Audio"]],
+
+    ["14","audio-trim","media","media","AudioTrim","音訊剪輯與轉檔","Audio Trimmer","音檔 → 波形裁切無損 WAV","Audio → Trimmed WAV","波形視覺化選區剪輯、淡入淡出，匯出無損 WAV。","Visual waveform trimming with fade-in/out and lossless WAV export.",["WAV"]],
+    ["15","screen-snap","media","media","ScreenSnap","螢幕錄影與截幀","Screen Recorder","分頁/視窗 → WebM 錄影 & PNG","Screen → WebM & Snapshots","錄製分頁或視窗，錄影途中可隨時擷取高解析 PNG 影格。","Record tabs/windows and capture PNG frames while recording.",["WebM","PNG"]]
+  ].map(a=>({id:a[0],slug:a[1],cat:a[2],ic:a[3],name:a[4],zh:a[5],en:a[6],fz:a[7],fe:a[8],dz:a[9],de:a[10],tags:a[11]}));
 
   const $=id=>document.getElementById(id);
   const PIN="localtool_hub_pins_v2", LANG="localtool_hub_lang";
-  const st={lang:"zh",cat:"all",q:"",pins:new Set()};
+  const st={lang:"zh",cat:"all",q:"",view:"shelf",pins:new Set()};
   try{st.lang=localStorage.getItem(LANG)||((navigator.language||"").toLowerCase().startsWith("zh")?"zh":"en");
       (JSON.parse(localStorage.getItem(PIN)||"[]")).forEach(i=>st.pins.add(i));}catch(_){}
   const h=location.hash.slice(1); if(CATS.some(c=>c.id===h)) st.cat=h;
-  const cat=id=>CATS.find(c=>c.id===id);
+  const catOf=id=>CATS.find(c=>c.id===id);
   const lbl=o=>st.lang==="zh"?o.zh:o.en;
 
-  function card(t){
-    const c=cat(t.cat), pinned=st.pins.has(t.id);
+  function makeCard(t){
+    const c=catOf(t.cat), pinned=st.pins.has(t.id);
+    const flow=(st.lang==="zh"?t.fz:t.fe).split("→");
     const a=document.createElement("a");
     a.className="card"; a.href="../"+t.slug+"/";
-    a.innerHTML=`<div class="top-row"><div><span class="num">TOOL ${t.id}</span><span class="cat" style="color:${c.c}">${lbl(c)}</span></div>
-      <button class="pin" aria-pressed="${pinned}" aria-label="Pin">${pinned?"★":"☆"}</button></div>
-      <div><div class="name">${t.name} · ${lbl(t)}</div><div class="sub">${st.lang==="zh"?t.en:t.zh}</div></div>
+    a.style.setProperty("--c",c.c);
+    a.innerHTML=`<div class="card-head">
+        <div class="tool-ic">${svg(t.ic)}</div>
+        <div class="head-txt">
+          <div class="meta-line"><span class="num">TOOL ${t.id}</span><span class="cat-tag">${lbl(c)}</span></div>
+          <div class="name">${t.name} · ${lbl(t)}</div>
+        </div>
+        <button class="pin" aria-pressed="${pinned}" aria-label="Pin">${pinned?"★":"☆"}</button>
+      </div>
+      <div class="flow"><span>${(flow[0]||"").trim()}</span><span class="arr">→</span><span>${(flow[1]||"").trim()}</span></div>
       <div class="desc">${st.lang==="zh"?t.dz:t.de}</div>
       <div class="foot"><div class="tags">${t.tags.map(x=>`<span>${x}</span>`).join("")}</div><span class="go">→</span></div>`;
     a.querySelector(".pin").addEventListener("click",e=>{
@@ -183,35 +283,79 @@
     });
     return a;
   }
+
   function match(t){
     const q=st.q.trim().toLowerCase();
     if(st.cat!=="all"&&t.cat!==st.cat) return false;
     if(!q) return true;
-    return `${t.id} tool${t.id} ${t.name} ${t.zh} ${t.en} ${t.dz} ${t.de} ${t.tags.join(" ")}`.toLowerCase().includes(q);
+    return `${t.id} tool${t.id} ${t.name} ${t.zh} ${t.en} ${t.fz} ${t.fe} ${t.dz} ${t.de} ${t.tags.join(" ")}`.toLowerCase().includes(q);
   }
+
   function render(){
     const d=T[st.lang];
     document.documentElement.lang=st.lang==="zh"?"zh-Hant":"en";
     $("lang").textContent=st.lang==="zh"?"EN":"繁中";
     document.querySelectorAll("[data-t]").forEach(e=>e.textContent=d[e.dataset.t]);
     $("q").placeholder=d.ph;
-    document.title=(st.lang==="zh"?"本機工具箱":"LocalTool Hub")+" · Jacky's Lab";
-    const chips=$("chips"); chips.innerHTML="";
-    const mk=(id,text,color,n)=>{const b=document.createElement("button");b.className="chip";b.setAttribute("aria-pressed",st.cat===id);
-      b.innerHTML=`<i style="background:${color}"></i>${text}<em>${n}</em>`;
-      b.onclick=()=>{st.cat=id;history.replaceState(null,"",id==="all"?location.pathname:"#"+id);render();};chips.appendChild(b);};
-    mk("all",d.all,"#60a5fa",D.length);
-    CATS.forEach(c=>mk(c.id,lbl(c),c.c,D.filter(t=>t.cat===c.id).length));
+    document.title=(st.lang==="zh"?"50 款本機工具箱":"50 Local Tools")+" · LocalTool Hub";
+
+    // Visual Scenario Category Cards
+    const cg=$("catGrid"); cg.innerHTML="";
+    CATS.forEach(c=>{
+      const cnt=D.filter(t=>t.cat===c.id).length;
+      const b=document.createElement("button"); b.className="cat-card";
+      b.style.setProperty("--c",c.c);
+      b.setAttribute("aria-pressed",st.cat===c.id);
+      b.innerHTML=`<div class="cat-ic">${svg(c.ic)}</div>
+        <div class="cat-info">
+          <div class="cat-name"><span>${lbl(c)}</span><span class="cat-cnt">${cnt}</span></div>
+          <div class="cat-sub">${st.lang==="zh"?c.sz:c.se}</div>
+        </div>`;
+      b.onclick=()=>{st.cat=st.cat===c.id?"all":c.id;history.replaceState(null,"",st.cat==="all"?location.pathname:"#"+st.cat);render();};
+      cg.appendChild(b);
+    });
+    $("btnAllCat").style.opacity=st.cat==="all"?"0.45":"1";
+
+    // Pinned
     const pins=D.filter(t=>st.pins.has(t.id)&&match(t));
     $("pinnedSec").hidden=!pins.length;
-    const pg=$("pinnedGrid"); pg.innerHTML=""; pins.forEach(t=>pg.appendChild(card(t)));
-    const list=D.filter(t=>match(t)&&!(pins.includes(t)));
-    const title=st.cat==="all"?d.all:lbl(cat(st.cat));
-    $("listTitle").textContent=title; $("count").textContent=`${pins.length+list.length} ${d.unit}`;
-    const g=$("grid"); g.innerHTML="";
-    if(!pins.length&&!list.length){g.innerHTML=`<div class="empty">${d.none}</div>`;return;}
-    list.forEach(t=>g.appendChild(card(t)));
+    const pg=$("pinnedGrid"); pg.innerHTML=""; pins.forEach(t=>pg.appendChild(makeCard(t)));
+
+    // Main Content (Shelves vs Flat Grid)
+    const area=$("contentArea"); area.innerHTML="";
+    const list=D.filter(t=>match(t)&&!pins.includes(t));
+    if(!pins.length&&!list.length){area.innerHTML=`<div class="empty">${d.none}</div>`;return;}
+
+    if(st.view==="shelf" && st.cat==="all" && !st.q.trim()){
+      CATS.forEach(c=>{
+        const items=list.filter(t=>t.cat===c.id);
+        if(!items.length) return;
+        const sec=document.createElement("section"); sec.className="shelf";
+        sec.innerHTML=`<div class="shelf-head">
+          <div class="shelf-title"><span class="shelf-dot" style="background:${c.c}"></span><span>${lbl(c)}</span><span class="shelf-sub">${st.lang==="zh"?c.sz:c.se}</span></div>
+          <span style="font:12px var(--mono);color:var(--dim);">${items.length} ${d.unit}</span>
+        </div><div class="grid"></div>`;
+        const g=sec.querySelector(".grid");
+        items.forEach(t=>g.appendChild(makeCard(t)));
+        area.appendChild(sec);
+      });
+    } else {
+      const sec=document.createElement("section"); sec.className="shelf";
+      const title=st.cat==="all"?d.all:lbl(catOf(st.cat));
+      sec.innerHTML=`<div class="shelf-head"><div class="shelf-title"><span>${title}</span></div><span style="font:12px var(--mono);color:var(--dim);">${list.length+pins.length} ${d.unit}</span></div><div class="grid"></div>`;
+      const g=sec.querySelector(".grid");
+      list.forEach(t=>g.appendChild(makeCard(t)));
+      area.appendChild(sec);
+    }
   }
+
+  $("btnAllCat").onclick=()=>{st.cat="all";history.replaceState(null,"",location.pathname);render();};
+  $("viewToggle").onclick=e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    st.view=b.dataset.v;
+    $("viewToggle").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    render();
+  };
   $("lang").onclick=()=>{st.lang=st.lang==="zh"?"en":"zh";try{localStorage.setItem(LANG,st.lang);}catch(_){}render();};
   $("q").addEventListener("input",e=>{st.q=e.target.value;render();});
   addEventListener("keydown",e=>{
