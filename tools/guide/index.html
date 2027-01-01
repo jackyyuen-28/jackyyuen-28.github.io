@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>本機隱私工具箱 · 50 款完整使用指南（邊用邊看）</title>
+<meta name="description" content="50 款純瀏覽器本機隱私工具完整介紹、應用實例與三步驟示範，支援雙欄邊看教學邊操作。" />
+<style>
+  :root{
+    --bg:#0b0e13; --panel:#131822; --elev:#1a2130; --line:#252f42; --line2:#364460;
+    --text:#eef2f8; --dim:#8e9ab0; --accent:#3b82f6; --green:#10b981; --amber:#f59e0b;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{max-width:100%;overflow-x:hidden}
+  body{min-height:100dvh;background:var(--bg);color:var(--text);font:13.5px/1.6 var(--font);display:flex;flex-direction:column}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+
+  header.top{position:sticky;top:0;z-index:30;background:rgba(11,14,19,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:8px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:9px;white-space:nowrap}
+  .mark{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#3b82f6,#10b981);display:grid;place-items:center;font:800 11px var(--mono);color:#fff}
+  .brand b{font-size:14.5px}
+  .nav-link{font-size:12px;color:var(--dim);border-left:1px solid var(--line);padding-left:10px}
+  .nav-link:hover{color:var(--text)}
+  .search{flex:1;max-width:360px;min-width:160px;margin-left:auto}
+  .search input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 11px;color:var(--text);font:13px var(--font);outline:none}
+  .search input:focus{border-color:var(--accent)}
+  .btn{background:var(--elev);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px 11px;font:600 12px var(--font);display:inline-flex;align-items:center;gap:5px}
+  .btn:hover{border-color:var(--line2);background:#222b3d}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn-primary:hover{background:#2563eb}
+
+  /* Split Workspace */
+  .shell{flex:1;display:flex;min-height:0}
+  .guide-pane{flex:1;min-width:0;padding:18px 20px 44px;max-width:1200px;margin:0 auto;width:100%}
+  .shell.split .guide-pane{max-width:500px;flex:0 0 460px;height:calc(100dvh - 54px);overflow-y:auto;border-right:1px solid var(--line);margin:0;padding:14px}
+
+  /* Live Preview Pane */
+  .live-pane{display:none;flex:1;min-width:0;flex-direction:column;height:calc(100dvh - 54px);background:#07090d}
+  .shell.split .live-pane{display:flex}
+  .live-bar{padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .live-title{font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:8px}
+  .live-steps{padding:9px 14px;background:rgba(59,130,246,.08);border-bottom:1px solid rgba(59,130,246,.22);display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#dbeafe}
+  .live-steps span{display:inline-flex;align-items:center;gap:5px}
+  .live-steps b{font-family:var(--mono);color:#60a5fa}
+  .live-frame{flex:1;width:100%;border:0;background:#0d1015}
+
+  .hero{padding:6px 0 14px}
+  .hero h1{font-size:23px;letter-spacing:-.02em}
+  .hero p{color:var(--dim);margin-top:4px;font-size:13px}
+  .chips{display:flex;gap:7px;overflow-x:auto;padding:8px 0 14px;-webkit-overflow-scrolling:touch}
+  .chip{flex:none;display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--dim)}
+  .chip i{width:8px;height:8px;border-radius:50%}
+  .chip[aria-pressed="true"]{background:rgba(59,130,246,.16);border-color:rgba(59,130,246,.55);color:#bfdbfe;font-weight:600}
+
+  .cat-sec{margin-top:20px}
+  .cat-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:7px;margin-bottom:11px;border-bottom:1px solid var(--line)}
+  .cat-head h2{font-size:15px;display:flex;align-items:center;gap:8px}
+  .dot{width:10px;height:10px;border-radius:50%}
+
+  .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+  .shell.split .list{grid-template-columns:1fr}
+
+  .gcard{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c,var(--accent));border-radius:11px;padding:13px 14px;display:flex;flex-direction:column;gap:9px;transition:border-color .15s}
+  .gcard.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  .gtop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .gnum{font:700 10.5px var(--mono);color:var(--c,#60a5fa);background:color-mix(in srgb,var(--c,var(--accent)) 14%,var(--bg));padding:2px 6px;border-radius:4px}
+  .gname{font-size:15px;font-weight:700;color:#f8fafc;margin-top:3px}
+  .gflow{font:600 11.5px var(--font);color:#cbd5e1;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+  .gflow b{color:var(--c,var(--accent));font-family:var(--mono)}
+  .gcase{font-size:12.5px;color:#a5b2c7}
+  .gcase strong{color:#e2e8f0}
+  .steps{display:flex;flex-direction:column;gap:4px;background:rgba(11,14,19,.55);border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:12px;color:#cbd5e1}
+  .steps div{display:flex;gap:6px;align-items:flex-start}
+  .steps .sn{font:700 11px var(--mono);color:var(--c,#60a5fa);flex-shrink:0}
+  .gacts{display:flex;gap:7px;margin-top:auto;padding-top:4px;flex-wrap:wrap}
+  .gacts .btn{flex:1;justify-content:center}
+
+  @media (max-width: 980px){
+    .shell.split{flex-direction:column}
+    .shell.split .guide-pane{display:none}
+    .shell.split .live-pane{height:calc(100dvh - 54px)}
+    .list{grid-template-columns:1fr}
+    .nav-link{display:none}
+    .search{max-width:none;width:100%;order:3;margin:0}
+    .search input{font-size:16px}
+    .btn{min-height:36px}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../"><span class="mark">LT</span><b data-t="title">50 款完整使用指南</b></a>
+  <a class="nav-link" href="../" data-t="backHub">← 返回工具箱</a>
+  <a class="nav-link" href="../../#tools" data-t="backSite">主站入口</a>
+  <div class="search"><input id="q" type="search" autocomplete="off" /></div>
+  <button class="btn" id="btnLang">EN</button>
+</header>
+
+<div class="shell" id="shell">
+  <main class="guide-pane" id="guidePane">
+    <div class="hero">
+      <h1 data-t="h1">邊用邊看 · 50 款工具實戰指南</h1>
+      <p data-t="lead">每款工具皆附「一句話輸入→輸出」、「真實應用實例」與「三步快速示範」。點擊「⚡ 邊看邊試」即可直接在右側開啟工具跟著步驟操作！</p>
+    </div>
+    <nav class="chips" id="chips"></nav>
+    <div id="guideList"></div>
+  </main>
+
+  <section class="live-pane" id="livePane">
+    <div class="live-bar">
+      <div class="live-title" id="liveTitle">Tool</div>
+      <div style="display:flex;gap:6px;">
+        <a class="btn btn-primary" id="liveNewTab" target="_blank" rel="noopener" data-t="openTab">↗ 新分頁開啟</a>
+        <button class="btn" id="btnCloseLive" data-t="closeLive">✕ 返回指南</button>
+      </div>
+    </div>
+    <div class="live-steps" id="liveSteps"></div>
+    <iframe class="live-frame" id="liveFrame" title="Live Tool Preview"></iframe>
+  </section>
+</div>
+
+<script>
+(() => {
+  const T = {
+    zh:{title:"50 款完整使用指南",backHub:"← 返回工具箱",backSite:"主站入口",ph:"搜尋工具名、用途或情境（如 截圖、PCR、詩、PDF、分帳）…",h1:"邊用邊看 · 50 款工具實戰指南",lead:"每款工具皆附「輸入 → 輸出」、「應用實例」與「三步示範」。點擊「⚡ 邊看邊試」即可在畫面旁直接操作！",all:"全部 (50)",tryBtn:"⚡ 邊看邊試",openTab:"↗ 新分頁開啟",closeLive:"✕ 返回指南",caseLbl:"應用實例：",empty:"找不到符合的工具，請換個關鍵字。"},
+    en:{title:"50-Tool Interactive Guide",backHub:"← Tool Hub",backSite:"Main Site",ph:"Search tool, task or format (e.g. PNG, PCR, Poem, PDF)…",h1:"Interactive 50-Tool Playbook",lead:"Every tool includes Input → Output, a real-world use case, and a 3-step walkthrough. Click 'Try Side-by-Side' to use it right next to the steps!",all:"All (50)",tryBtn:"⚡ Try Side-by-Side",openTab:"↗ Open Tab",closeLive:"✕ Back to Guide",caseLbl:"Use Case: ",empty:"No matching tools found."}
+  };
+  const CATS=[
+    {id:"bio",c:"#14b8a6",zh:"生醫與 iGEM",en:"Biomed & iGEM"},
+    {id:"poetry",c:"#c084fc",zh:"詩歌與文學",en:"Poetry & Lit"},
+    {id:"image",c:"#3b82f6",zh:"影像與設計",en:"Image & Design"},
+    {id:"doc",c:"#8b5cf6",zh:"文件與圖表",en:"Docs & Charts"},
+    {id:"privacy",c:"#10b981",zh:"隱私與開發",en:"Privacy & Dev"},
+    {id:"daily",c:"#06b6d4",zh:"生活與效率",en:"Daily & Focus"},
+    {id:"music",c:"#f59e0b",zh:"樂器實驗室",en:"Instruments"},
+    {id:"media",c:"#ec4899",zh:"影音工具",en:"Audio & Video"}
+  ];
+
+  // [id, slug, cat, name, zh, en, flowZh, flowEn, caseZh, caseEn, [s1z,s2z,s3z], [s1e,s2e,s3e]]
+  const TOOLS=[
+    ["29","molar-calc","bio","MolarCalc","配液與稀釋計算機","Molarity & Dilution Calc","濃度/管數 → 稱重與移液表","Conc/Tubes → Mass & Pipette","配製 Tris-HCl、稀釋 IPTG 母液或一次開 12 管 PCR Master Mix。","Prepare buffers, dilute stocks, or scale PCR Master Mix with overage.",["切換上方模式（稱重 / C₁V₁ / PCR）","輸入目標濃度、體積與分子量","直接照表稱重移液或匯出 CSV"],["Pick mode (Mass / C1V1 / PCR)","Enter target conc, volume & MW","Follow recipe or export CSV"]],
+    ["30","seq-craft","bio","SeqCraft","生物序列快速工坊","Bio-Sequence Workbench","DNA/FASTA → Tm・RFC10・翻譯","DNA/FASTA → Tm, RFC10, 6-Frame","設計 BioBrick 前檢查非法 RFC10 切位或快速查反向互補引子 Tm。","Check illegal RFC10 sites in BioBricks or get reverse-complement primer Tm.",["貼入 DNA/FASTA（或按載入範例）","檢視 GC%、Tm 與黃標 RFC10 切位","複製反向互補序列或檢視六框翻譯"],["Paste DNA/FASTA (or load demo)","Inspect GC%, Tm & RFC10 sites","Copy RevComp or view 6-frame"]],
+    ["31","plate-map","bio","PlateMap","96 孔板排板與熱圖","96-Well Plate & Heatmap","8×12 讀數 → 熱圖 & Mean±SD","8×12 Matrix → Heatmap & Stats","跑完 ELISA / MTT / 螢光讀數後快速看熱圖與各組均數標準差。","Visualize ELISA/fluorescence plate readings with group Mean ± SD.",["選左欄分組畫筆並滑動標記孔位","貼入 8×12 試算表讀數並按套用","切換熱圖檢視並匯出 PNG / CSV"],["Pick group brush & drag on wells","Paste 8×12 readings & click Apply","Toggle heatmap & export PNG/CSV"]],
+    ["32","bib-clean","bio","BibClean","論文與 Wiki 引用整理","Citation & Wiki Formatter","DOI → APA / BibTeX / Wiki HTML","DOI → APA / BibTeX / Wiki","撰寫論文或 iGEM Wiki 參考文獻時快速統一引用格式。","Format citations for papers or iGEM Wiki reference lists in seconds.",["貼入 DOI 按查詢（或手動新增）","點「依作者排序」整理清單","選 APA 7 / Nature / Wiki HTML 複製"],["Paste DOI & lookup (or add manually)","Sort saved references A–Z","Pick APA/Nature/Wiki HTML & copy"]],
+    ["36","ligation-lab","bio","LigationLab","DNA 連接與 Gibson 計算","Ligation & Gibson Calc","片段 bp & 濃度 → 吸取 µL 配方","bp & ng/µL → Pipetting µL","測完 NanoDrop 濃度後 10 秒算出多片段 Gibson 組裝各管吸取量。","Calculate exact µL volumes for ligation or multi-fragment Gibson assembly.",["輸入載體長度、用量與實測濃度","選摩爾比（如 3:1）並增減插入片段","照右側配製表移液與補水"],["Enter vector bp, mass & conc","Pick molar ratio & add inserts","Follow pipetting table & water top-up"]],
+    ["37","gel-ruler","bio","GelRuler","電泳膠條帶估算與標註","Gel Band Estimator","電泳膠照 → bp/kDa 標註圖","Gel Photo → Labeled bp/kDa","不開 ImageJ 即估算 PCR 膠條帶大小並加上泳道標題放進簡報。","Estimate band bp/kDa via log regression and label lanes for slides.",["開啟膠圖（或點載入示範膠圖）","在「標定 Ladder」由上往下點 ≥3 條刻度","切「量測未知條帶」點擊亮帶並匯出 PNG"],["Open gel photo (or load demo)","Click ≥3 ladder bands top-to-bottom","Switch to Measure, click band & export"]],
+    ["38","growth-curve","bio","GrowthCurve","OD₆₀₀ 生長曲線與倍增時間","Growth Curve Analyzer","時間/OD 表 → 倍增時間 Td & 圖","Time/OD → Doubling Time & Plot","比較野生型與基因工程改造菌株的生長速率與代謝負擔。","Compare doubling times (Td) and growth rates (μ) across engineered strains.",["從 Excel 貼入時間與各組 OD₆₀₀","切換半對數座標觀察直線成長段","調整起迄時間視窗算 Td 並下載 PNG"],["Paste Time & OD600 table","Toggle Semi-Log to find linear phase","Set fit window for Td & export PNG"]],
+    ["39","stat-quick","bio","StatQuick","快速 t 檢定與誤差線出圖","Quick t-Test & Plotter","分組重複數值 → p 值 & 柱狀散點圖","Replicates → p-Value & Bar-Dot","收完 qPCR 或劑量反應重複數據，10 秒確認顯著星號並出圖。","Check Welch t-test p-values & plot publication-style bar+dot charts.",["每行輸入一組（組名: 數值1, 數值2）","切換 Mean ± SD 或 Mean ± SEM","查看右側 p 值星號並下載白底 PNG"],["Enter one group per line","Choose Mean ± SD or SEM","Read p-value stars & save PNG"]],
+    ["40","lab-timer","bio","LabTimer","濕實驗室多通道計時器","Wet-Lab Multi-Timer","分生步驟 → 多組倒數 & SOP 清單","Lab Steps → Timers & SOP","同時跑熱激、酵素切、跑膠與搖菌，不再混亂或漏做步驟。","Track concurrent heat-shock, digest & gel runs alongside SOP checklists.",["點上方分生預設或新增自訂計時","同時啟動多個通道（時間到會響鈴）","在右側勾選完成的 SOP 實驗步驟"],["Click presets or add custom timers","Run channels concurrently with chime","Check off SOP protocol steps"]],
+
+    ["33","verse-set","poetry","VerseSet","現代詩排版與直書詩卡","Poetry Vertical Card Studio","詩稿 → 直書/橫排詩卡 PNG","Poem → Vertical/Horizontal PNG","分享詩作到社群或海報時保留精準斷行與古典直書美感。","Publish poetry cards with exact line breaks in vertical R→L or horizontal style.",["輸入詩題、作者與詩行（保留空行）","選「直書」或「橫排」與 4 款紙感","微調字級行距後下載或複製 PNG"],["Enter title, author & verses","Choose vertical/horizontal & paper theme","Adjust size/spacing & export PNG"]],
+    ["34","rhyme-tone","poetry","RhymeTone","詩歌節奏與意象分析","Poetry Cadence & Recital","詩稿 → 節奏條・韻字・朗誦時長","Draft → Cadence, Rhymes & Time","修稿檢視句長呼吸與重複意象，或為限時朗誦會精準控時。","Inspect line-length cadence, recurring motifs & estimate recital duration.",["貼入詩稿並拖動朗誦語速滑桿","檢視右側逐行長條與行尾韻字","查看高頻意象詞並匯出 .txt 報告"],["Paste poem & set recital pace","Inspect line cadence & end chars","Review motifs & export .txt report"]],
+    ["35","bi-line","poetry","BiLine","中英雙語對照編輯器","Bilingual Parallel Studio","原文 + 譯文 → 逐行對照 PNG/HTML","Source + Target → Parallel PNG","整理雙語詩選、外譯校對或製作讀詩會雙語講義。","Edit translations line-locked side-by-side for bilingual publications.",["左欄貼原文、右欄貼譯文（空行對齊）","在下方確認逐行鎖定對照預覽","一鍵匯出雙欄 PNG、HTML 或 Markdown"],["Paste source left & target right","Verify line-locked preview below","Export PNG, HTML or Markdown"]],
+    ["41","ping-ze","poetry","PingZe","格律詩平仄與押韻檢核","Classical Meter Checker","五/七言詩 → 平仄標示 & 出律高亮","Classical Verse → Ping-Ze Map","創作或鑑賞唐宋五言／七言近體詩時離線快速核對格律。","Verify 5- or 7-character classical Chinese tonal meter completely offline.",["點唐詩示範或貼入五／七言詩句","觀察每字平(○)仄(●)與自動匹配模板","檢視紅框出律提示與綠底線韻腳"],["Load Tang demo or paste verse","Check Ping/Ze & matched template","Spot red deviations & green rhymes"]],
+    ["42","poem-diff","poetry","PoemDiff","詩稿多版本逐字修訂器","Poetry Draft Diff","初稿 vs 新稿 → 逐字/斷行對照","Draft A vs B → Char-Level Diff","反覆改稿煉字時清楚看見哪兩個字或哪個斷行被更動。","Compare poetry revisions at the character and line-break level.",["左欄貼舊稿、右欄編輯修訂稿","下方即時以紅綠高亮逐字差異","按「儲存為新版本」留存草稿快照"],["Paste old draft left & edit right","Inspect char/line-break diff below","Save snapshots locally & export final"]],
+    ["43","sub-track","poetry","SubTrack","文學標點規範與投稿看板","Punctuation & Submissions","草稿 → 規範標點 & 投稿進度 CSV","Draft → Clean Punct & Tracker","投稿文學獎／副刊前整理繁體標點並追蹤作品投寄狀態。","Normalize literary punctuation, estimate A5 pages & track submissions.",["貼入文稿按「一鍵規範標點」","查看字數、行數與預估 A5 頁數","在右側新增投稿紀錄並點狀態切換"],["Paste draft & normalize punctuation","Check chars, lines & A5 page count","Log submissions & export CSV backup"]],
+    ["44","tele-verse","poetry","TeleVerse","詩歌朗誦極簡提詞機","Poetry Teleprompter","詩稿 → 全螢幕自動滾動提詞","Poem → Fullscreen Teleprompter","朗誦會看稿或錄製讀詩短片時保持自然眼神與穩定節奏。","Read poetry smoothly at recitals or on camera without manual scrolling.",["在編輯欄貼入詩稿後隱藏編輯欄","調整滾動語速、字級或開啟鏡像","按全螢幕並以空白鍵控制暫停/續播"],["Paste poem & hide editor drawer","Set speed, font size or mirror mode","Go fullscreen & press Space to play"]],
+
+    ["01","seamless-stitch","image","SeamlessStitch","無縫長截圖拼接","Seamless Screenshot Stitcher","多張截圖 → 無縫單張長圖/PDF","Screenshots → Seamless Image","將長對話、網頁文章或實驗報表的多張截圖自動拼成一張大圖。","Merge overlapping screenshots of chats or articles into one seamless image.",["拖入多張連續截圖（系統自動偵測重疊）","視需要裁切固定頁首頁尾或微調接縫","選擇 PNG / JPG / WebP / PDF 匯出"],["Drop consecutive screenshots","Crop fixed headers or fine-tune seams","Export as PNG, JPG, WebP or PDF"]],
+    ["45","shot-frame","image","ShotFrame","截圖美框與展示圖工坊","Screenshot Mockup Studio","普通截圖 → 漸層美框展示 PNG","Screenshot → Gradient Mockup","發社群、寫部落格或做簡報前，把單調截圖瞬間變質感展示圖。","Turn plain screenshots into polished gradient mockups for slides & posts.",["按 Ctrl+V 貼上截圖或拖入圖片","點選漸層背景、macOS 外框與圓角","按下載 PNG 或直接複製貼到簡報"],["Paste with Ctrl+V or drop image","Pick gradient, window frame & radius","Download PNG or copy to clipboard"]],
+    ["03","pixel-squeeze","image","PixelSqueeze","批量圖片壓縮轉檔","Batch Image Optimizer","多張原圖 → 壓縮 WebP/JPG ZIP","Images → Compressed ZIP","上傳網頁、Wiki 或寄信前把幾十張大圖一次無痛瘦身。","Bulk-compress and resize photos locally before uploading to web/Wiki.",["一次拖入多張圖片","設定輸出格式（如 WebP）與最大寬度","按壓縮並打包 ZIP 一次下載"],["Drop multiple images at once","Pick format (WebP/JPG) & max width","Compress & download all as ZIP"]],
+    ["09","crop-frame","image","CropFrame","證件照與比例裁切","Aspect & ID Photo Cropper","照片 → 1:1 / 護照比例裁切圖","Photo → ID / Aspect Crop","快速裁出 1:1 頭像、4:5 IG 貼文或 35×45 護照證件照比例。","Crop photos to exact social, passport (35×45) or ID (40×50) ratios.",["開啟或貼上照片","點選目標比例（支援旋轉與翻轉）","拖曳構圖框後匯出所需格式"],["Open or paste a photo","Choose aspect preset & rotate if needed","Drag crop frame & export image"]],
+    ["10","color-pick","image","ColorPick","圖片取色與配色盤","Color Picker & Palette","圖片 → 主色盤 & HEX/RGB 色碼","Image → Palette & HEX/RGB","看到喜歡的攝影或海報配色，一秒抓出 HEX 色碼用在簡報設計。","Extract dominant color palettes and sample exact pixels from any image.",["拖入參考圖片","直接點擊右側自動提取的主色盤","或在圖上用吸管取色自動複製 HEX"],["Drop a reference image","Click extracted palette swatches","Or sample any pixel to copy HEX/RGB"]],
+    ["11","svg2png","image","SVG2PNG","向量轉點陣圖示","Vector to Raster Studio","SVG 向量 → 自訂尺寸 PNG/WebP","SVG Code → High-Res PNG","把 SVG Logo 或圖標轉成高解析 PNG 給不支援 SVG 的軟體使用。","Convert SVG files or code into crisp high-res PNG/WebP with custom backgrounds.",["載入 SVG 檔或直接貼入 SVG 原始碼","設定輸出寬高倍數與透明/純色底","一鍵匯出高解析 PNG / WebP"],["Load SVG file or paste SVG code","Set output resolution & background","Export crisp PNG or WebP"]],
+    ["13","md2card","image","MD2Card","Markdown 轉分享卡","Markdown to Card","Markdown → 質感圖文分享卡","Markdown → Styled PNG Card","把讀書筆記、演講重點或短評排成好看的圖片卡發到社群。","Turn Markdown notes or quotes into shareable visual cards.",["輸入或貼上 Markdown 內容","挑選卡片主題、字體與版面寬度","即時預覽後匯出高解析 PNG"],["Write or paste Markdown text","Pick theme, font & card width","Preview live & download PNG"]],
+
+    ["04","local-pdf","doc","LocalPDF","PDF 合併與拆分","Local PDF Studio","多個 PDF → 重排/合併/拆分檔","PDFs → Merged / Split PDF","整理含個資的合約、履歷或論文附錄，免上傳任何雲端網站。","Merge, split, rotate and reorder sensitive PDFs completely offline.",["拖入一個或多個 PDF 檔案","拖曳縮圖重排、旋轉或勾選要拆的頁","一鍵合併下載或轉存成高解析圖片"],["Drop one or more PDF files","Drag thumbnails to reorder or rotate","Merge, split or export pages as PNG"]],
+    ["46","chart-snap","doc","ChartSnap","快速數據視覺化出圖","Instant Chart Maker","標籤數值 → 長條/折線/甜甜圈圖","CSV Data → Bar/Line/Donut PNG","做簡報或報告臨時要一張乾淨圖表，不想開笨重的試算表軟體。","Generate clean slide-ready charts from simple label-value text in seconds.",["輸入標題與每行「標籤, 數值」","切換長條、折線、甜甜圈或排行條","選深色簡報或淺色論文主題下載 PNG"],["Enter title & Label, Value rows","Switch Bar, Line, Donut or Rank","Pick Dark/Light theme & save PNG"]],
+    ["47","mind-flow","doc","MindFlow","縮排文字即時心智圖","Indented Text Mind Map","縮排大綱 → 樹狀心智圖 SVG/PNG","Outline → Tree Mind Map SVG","寫文章架構、專案路線圖或讀書大綱時用純文字秒出心智圖。","Draft project roadmaps or essay outlines as text and render instant mind maps.",["在左欄輸入大綱（每 2 空白縮排一層）","右側即時生成彩色貝茲曲線心智圖","匯出向量 SVG 或 2× 高解析 PNG"],["Type outline (2 spaces per level)","Watch color-coded tree render live","Export vector SVG or 2× PNG"]],
+    ["07","diff-clean","doc","DiffClean","文本比對與排版清理","Text Diff & Formatter","PDF 碎裂文字 → 乾淨段落 & Diff","Messy Text → Clean Copy & Diff","從 PDF 論文複製文字後一鍵修好亂換行，或比對兩份合約文字。","Repair broken PDF line wraps or run character-level text comparisons.",["選「文本比對」或「排版清理」模式","貼入文字並勾選修復斷行/統一空格","檢視結果後一鍵複製乾淨文本"],["Pick Diff or Formatter mode","Paste text & enable line-break repair","Review changes & copy clean text"]],
+    ["08","sign-pure","doc","SignPure","手寫簽名與透明簽章","Signature Studio","手寫/簽名照 → 透明 PNG/SVG","Draw/Photo → Transparent Sign","簽署電子合約或申請表時，把真實手寫簽名變成透明圖貼上。","Create transparent digital signatures by drawing or extracting from paper.",["在畫板手寫或上傳白紙簽名照片","調整筆色、粗細或去背對比度","匯出透明背景 PNG 或向量 SVG"],["Draw on pad or upload paper photo","Tune ink color or background threshold","Export transparent PNG or SVG"]],
+    ["12","table-forge","doc","TableForge","表格資料互轉","Table Converter","CSV / TSV ↔ JSON / Markdown","CSV / TSV ↔ JSON / MD Table","把 Excel 數據一鍵轉成 GitHub README 或文件用的 Markdown 表格。","Convert spreadsheets seamlessly between CSV, TSV, JSON and Markdown.",["在左側貼上 CSV / Excel / JSON 表格","右側選擇目標格式（如 Markdown）","預覽無誤後一鍵複製或下載"],["Paste CSV, Excel TSV or JSON","Choose target format (e.g. Markdown)","Copy formatted output or download"]],
+
+    ["02","privacy-mask","privacy","PrivacyMask","隱私打碼與去個資","Privacy Masker & EXIF Wiper","截圖/照片 → 去 EXIF & 打碼圖","Image → EXIF-Free Masked PNG","分享含電話、地址、車牌或病歷的圖片前徹底清除個資與 GPS。","Strip EXIF/GPS metadata and redact sensitive regions before sharing.",["載入圖片（系統自動剝除 EXIF/GPS）","選馬賽克、模糊或純色框選塗抹","按住「對比原圖」確認後下載"],["Load image (EXIF/GPS stripped auto)","Drag mosaic, blur or solid masks","Hold Compare to verify & download"]],
+    ["05","clean-qr","privacy","CleanQR","離線二維碼生成","Offline QR Studio","網址/Wi-Fi → 帶 Logo QR SVG","URL/Wi-Fi → Custom QR SVG","為簡報尾頁、個人網站、海報或實驗室 Wi-Fi 製作高質感 QR Code。","Generate permanent offline QR codes for URLs, Wi-Fi & vCards with logos.",["選擇網址、文字、Wi-Fi 或名片模板","輸入內容並自訂前景底色或中心 Logo","下載向量 SVG 或高解析 PNG"],["Pick URL, Text, Wi-Fi or vCard","Enter data & customize colors/logo","Export crisp SVG or PNG"]],
+    ["06","safe-stamp","privacy","SafeStamp","證件防盜浮水印","Local Watermark Studio","證件影本 → 滿版防盜浮水印圖","ID Scan → Watermarked Image","寄出身份證、護照或銀行存摺影本前加上專屬用途滿版浮水印。","Add protective tiled watermarks to ID scans completely offline.",["載入證件照片（100% 不上傳）","點選常用用途詞或自訂浮水印文字","調整傾斜角度與透明度後下載"],["Load ID copy locally","Pick preset text or type purpose","Adjust angle & opacity, then save"]],
+    ["16","pass-vault","privacy","PassVault","離線密碼生成器","Password Vault","長度規則 → 高強度加密密碼","Rules → CSPRNG Password","建立重要帳號時用瀏覽器原生加密亂數生成難以破解的密碼。","Generate high-entropy cryptographic passwords or passphrases offline.",["選擇密碼模式或易記英文短語模式","調整長度與是否包含符號數字","查看強度熵值後點擊一鍵複製"],["Choose Password or Passphrase mode","Set length & character rules","Check entropy & click to copy"]],
+    ["17","hash-check","privacy","HashCheck","檔案雜湊校驗","Checksum Verifier","檔案 → SHA-256 一致性驗證","File → SHA-256 Verification","下載安裝檔或大型數據集後核對官方 SHA-256，確保未遭竄改。","Verify downloaded files against official SHA-256 checksums locally.",["拖入檔案或輸入要計算的文字","貼入官方提供的雜湊校驗碼","系統即時比對並顯示一致或錯誤"],["Drop file or enter text","Paste official checksum string","Confirm instant match/mismatch"]],
+    ["48","json-lens","privacy","JSONLens","JSON 格式化與樹狀檢視","Offline JSON Explorer","原始 JSON → 格式化 & 折疊樹","Raw JSON → Beautify & Tree","檢視含金鑰或個資的 API 回應與設定檔，免貼到外部線上工具。","Beautify, validate and explore sensitive JSON payloads 100% offline.",["左欄貼入原始 JSON（即時語法驗證）","按「格式化」或「壓縮」整理排版","在右欄展開／折疊彩色樹狀節點"],["Paste raw JSON for live validation","Click Beautify or Minify","Expand/collapse nodes in tree view"]],
+
+    ["49","split-bill","daily","SplitBill","聚餐與旅遊分帳結算","Group Bill Splitter","代墊明細 → 最少次數轉帳方案","Expenses → Minimal Transfers","一群人吃飯或旅行各自代墊，10 秒算出最省事的轉帳清單。","Settle multi-payer group dinners or trips with minimal bank transfers.",["輸入參與成員姓名（以逗號分隔）","逐筆加入項目、代墊人與金額","複製右側最少轉帳方案貼進群組"],["Enter member names","Log each expense & who paid","Copy minimal settlement plan"]],
+    ["50","habit-grid","daily","HabitGrid","本機習慣打卡熱力圖","Habit Heatmap Tracker","每日打卡 → 16 週熱力圖 & 連續天數","Check-Ins → 16-Week Heatmap","培養每日寫詩、閱讀或實驗紀錄習慣，用綠格熱力圖維持動力。","Build daily streaks with a GitHub-style 16-week local contribution grid.",["輸入新習慣名稱並按「+ 新增習慣」","每天點「今日打卡」或補點歷史日期","隨時匯出 JSON 備份本機紀錄"],["Add a new habit","Click Check Today or toggle any day","Export JSON backup anytime"]],
+    ["18","time-sync","daily","TimeSync","跨時區會議換算","Timezone Planner","多城市 → 會議時段 & .ics 檔","Cities → Overlap & .ics","與歐美亞不同時區的合作夥伴約會，一眼避開對方的深夜時段。","Find overlapping work hours across global cities and export .ics invites.",["加入與會者所在城市","滑動時間軸找出大家皆在工作時段","複製多時區文字或下載 .ics 行事曆"],["Add participant cities","Slide timeline to overlap work hours","Copy invite text or download .ics"]],
+    ["19","unit-flow","daily","UnitFlow","單位換算器","Unit Converter","單一數值 → 同類全單位即時表","1 Value → All Units Matrix","同時需要比較多組長度、重量、溫度或壓力單位時不用逐個切換。","Enter one value to inspect every unit in the category simultaneously.",["選擇單位類別（長度、質量、溫度等）","在任一欄位輸入數值","同時查看所有單位換算並點擊複製"],["Pick a unit category","Type a value in any unit","View & copy all conversions at once"]],
+    ["20","pomodoro-lab","daily","PomodoroLab","番茄鐘與白噪音","Pomodoro & Noise","專注時間 → 番茄鐘 + 白/棕噪音","Focus → Timer + Ambient Noise","寫論文、讀文獻或改稿時用柔和棕噪音隔絕圖書館與咖啡廳雜音。","Pair Pomodoro focus blocks with offline synthesized ambient noise.",["設定專注與休息分鐘數","開啟白／粉紅／棕噪音並調音量","按開始進入沉浸專注計時"],["Set focus & break minutes","Toggle white/pink/brown noise","Start focused session"]],
+    ["25","rate-board","daily","RateBoard","多幣別匯率計算","FX Board","任一幣別 → 多國幣別同步換算","1 Currency → Multi-FX Board","旅遊消費、海外網購或查詢國際會議報名費時多幣別同步對照。","Convert any base currency across multiple currencies with offline cache.",["點擊任一國家幣別設為基準","輸入金額","其餘多國幣別立即同步換算顯示"],["Click any currency as base","Enter an amount","Read live conversions across all rows"]],
+    ["26","dose-guard","daily","DoseGuard","OTC 藥物劑量參考","OTC Dose Tracker","服藥紀錄 → 24h 劑量上限檢核","Dose Log → 24h Safety Ref","感冒發燒服用常見成藥時，協助記錄 24 小時累計量（非醫療建議）。","Track 24h local OTC intake against adult reference limits (not medical advice).",["選擇常見非處方成分查看參考上限","服藥時點選記錄時間與劑量","檢視 24 小時累計進度條（僅存本機）"],["Select an OTC ingredient","Log dose time & mg locally","Check 24h cumulative reference bar"]],
+    ["27","mega-clock","daily","MegaClock","巨大計時器","Giant Timer","時間設定 → 全螢幕超大字倒數","Minutes → Fullscreen Clock","演講簡報、課堂報告或詩歌朗誦會放在遠處一眼看清剩餘時間。","Display a huge fullscreen countdown or stopwatch readable across a room.",["切換倒數計時或正計時碼錶","輸入分鐘數並按全螢幕顯示","用空白鍵隨時暫停、繼續或重設"],["Choose Countdown or Stopwatch","Set time & enter fullscreen","Use Spacebar to start/pause"]],
+
+    ["21","synth-keys","music","SynthKeys","電子鍵盤合成器","Polyphonic Synth","鍵盤/點擊 → 多音色合成聲波","Keys → Polyphonic Web Audio","臨時想試一段旋律、對音準或聽和弦色彩時開網頁就能彈。","Play chords, test melodies or check pitch with live waveform visuals.",["選擇正弦波、方波或鋸齒波音色","用電腦鍵盤或滑鼠／手指彈奏","觀察上方即時聲波與調整八度"],["Choose synth waveform voice","Play via keyboard, mouse or touch","Watch live oscilloscope & shift octaves"]],
+    ["22","harp-lab","music","HarpLab","模擬口琴","Harmonica Simulator","孔位吹吸 → 口琴簧片動態發聲","Holes → Reed Simulation","練習辨識藍調、半音階與複音口琴的吹吸音位排列。","Explore blow/draw layouts across chromatic, blues & tremolo harmonicas.",["切換藍調、半音階或複音口琴","點擊或按鍵試聽各孔位吹／吸音","觀察簧片動態可視化變化"],["Select harmonica type & key","Tap or press keys for blow/draw","Watch reed vibration visuals"]],
+    ["23","ether-wave","music","EtherWave","模擬特雷門琴","Virtual Theremin","XY 滑動 → 連續音高與音量控制","XY Pad → Pitch & Volume","體驗無接觸式連續滑音樂器，或拿來做有趣的音準聽力練習。","Experience continuous pitch/volume glides on an interactive XY field.",["在電磁場舞台按住並左右滑控音高","上下滑動即時控制音量大小","微調音域範圍與顫音深度"],["Press & drag horizontally for pitch","Drag vertically for volume","Adjust octave range & vibrato"]],
+    ["24","bow-string","music","BowString","模擬小提琴","Virtual Violin","四弦拉/撥 → 琴弦駐波發聲","4 Strings → Bowed/Plucked","拉琴前快速聽 G-D-A-E 四條空弦音高，或比對指板各把位音準。","Check G-D-A-E open-string tuning or explore fingerboard pitches.",["切換拉奏（Arco）或撥奏（Pizz）","在四條琴弦上點擊或滑動發聲","觀察即時琴弦駐波震動效果"],["Switch Bowed or Plucked mode","Tap or slide along the 4 strings","Observe standing-wave vibrations"]],
+    ["28","pulse-lab","music","PulseLab","練琴拍子機","Practice Metronome","BPM/拍號 → 高精度節拍音","BPM → Precision Metronome","練樂器或訓練詩歌朗誦穩定節拍，支援重音拍號與細分音符。","Keep rock-solid tempo for instrument practice with subdivisions & Tap.",["調整 BPM（或連續點 Tap 測速）","選擇拍號（4/4、3/4 等）與音色","按開始即可穩定打拍"],["Set BPM or click Tap Tempo","Pick time signature & click sound","Start high-precision metronome"]],
+
+    ["14","audio-trim","media","AudioTrim","音訊剪輯與轉檔","Audio Trimmer","音檔 → 波形裁切無損 WAV","Audio → Trimmed WAV","剪掉朗誦錄音、訪談或會議音檔頭尾多餘雜音並加柔和淡入淡出。","Trim silence from voice recordings or interviews and export lossless WAV.",["拖入 MP3 / WAV / M4A 音檔","在波形圖上拖曳選取保留區間","加上淡入淡出後一鍵匯出無損 WAV"],["Drop an audio file","Drag region handles on waveform","Add fade-in/out & export WAV"]],
+    ["15","screen-snap","media","ScreenSnap","螢幕錄影與截幀","Screen Recorder","分頁/視窗 → WebM 錄影 & PNG","Screen → WebM & Snapshots","錄製軟體教學、iGEM 網站 Demo，途中還能順手截取清晰單幀圖。","Record browser tabs or windows and snap crisp PNG frames mid-recording.",["按開始錄影並選擇要錄的分頁或視窗","錄影途中隨時點「截幀」存 PNG","停止後立即下載本機 WebM 影片"],["Start recording & pick tab/window","Snap PNG frames anytime mid-recording","Stop & download WebM video locally"]]
+  ].map(a=>({id:a[0],slug:a[1],cat:a[2],name:a[3],zh:a[4],en:a[5],fz:a[6],fe:a[7],cz:a[8],ce:a[9],sz:a[10],se:a[11]}));
+
+  const $=id=>document.getElementById(id);
+  let lang="zh", cat="all", q="", activeId=null;
+  const catOf=id=>CATS.find(c=>c.id===id);
+
+  function openLive(t){
+    activeId=t.id;
+    $("shell").classList.add("split");
+    $("liveTitle").innerHTML=`<span class="gnum" style="--c:${catOf(t.cat).c}">TOOL ${t.id}</span><span>${t.name} · ${lang==="zh"?t.zh:t.en}</span>`;
+    $("liveNewTab").href=`../../${t.slug}/`;
+    const steps=lang==="zh"?t.sz:t.se;
+    $("liveSteps").innerHTML=steps.map((s,i)=>`<span><b>${i+1}.</b> ${s}</span>`).join("");
+    $("liveFrame").src=`../../${t.slug}/`;
+    render();
+  }
+
+  function closeLive(){
+    activeId=null;
+    $("shell").classList.remove("split");
+    $("liveFrame").src="about:blank";
+    render();
+  }
+
+  function render(){
+    const d=T[lang];
+    document.documentElement.lang=lang==="zh"?"zh-Hant":"en";
+    $("btnLang").textContent=lang==="zh"?"EN":"繁中";
+    document.querySelectorAll("[data-t]").forEach(e=>e.textContent=d[e.dataset.t]);
+    $("q").placeholder=d.ph;
+
+    const ch=$("chips"); ch.innerHTML="";
+    const mk=(id,txt,col)=>{
+      const b=document.createElement("button"); b.className="chip"; b.setAttribute("aria-pressed",cat===id);
+      b.innerHTML=`<i style="background:${col}"></i>${txt}`;
+      b.onclick=()=>{cat=id;render();}; ch.appendChild(b);
+    };
+    mk("all",d.all,"#60a5fa");
+    CATS.forEach(c=>mk(c.id,lang==="zh"?c.zh:c.en,c.c));
+
+    const kw=q.trim().toLowerCase();
+    const matched=TOOLS.filter(t=>{
+      if(cat!=="all"&&t.cat!==cat) return false;
+      if(!kw) return true;
+      return `${t.id} tool${t.id} ${t.name} ${t.zh} ${t.en} ${t.fz} ${t.fe} ${t.cz} ${t.ce} ${t.sz.join(" ")} ${t.se.join(" ")}`.toLowerCase().includes(kw);
+    });
+
+    const box=$("guideList"); box.innerHTML="";
+    if(!matched.length){box.innerHTML=`<div style="text-align:center;color:var(--dim);padding:48px 0;">${d.empty}</div>`;return;}
+
+    CATS.forEach(c=>{
+      const items=matched.filter(t=>t.cat===c.id);
+      if(!items.length) return;
+      const sec=document.createElement("section"); sec.className="cat-sec";
+      sec.innerHTML=`<div class="cat-head"><h2><span class="dot" style="background:${c.c}"></span>${lang==="zh"?c.zh:c.en}</h2><span style="font:12px var(--mono);color:var(--dim);">${items.length}</span></div><div class="list"></div>`;
+      const list=sec.querySelector(".list");
+      items.forEach(t=>{
+        const flow=(lang==="zh"?t.fz:t.fe).split("→");
+        const steps=lang==="zh"?t.sz:t.se;
+        const card=document.createElement("article");
+        card.className="gcard"+(activeId===t.id?" active":"");
+        card.id=`tool-${t.id}`;
+        card.style.setProperty("--c",c.c);
+        card.innerHTML=`<div class="gtop"><div><span class="gnum">TOOL ${t.id}</span><div class="gname">${t.name} · ${lang==="zh"?t.zh:t.en}</div></div></div>
+          <div class="gflow">${(flow[0]||"").trim()} <b>→</b> ${(flow[1]||"").trim()}</div>
+          <div class="gcase"><strong>${d.caseLbl}</strong>${lang==="zh"?t.cz:t.ce}</div>
+          <div class="steps">${steps.map((s,i)=>`<div><span class="sn">0${i+1}</span><span>${s}</span></div>`).join("")}</div>
+          <div class="gacts">
+            <button class="btn btn-primary" data-try="${t.id}">${d.tryBtn}</button>
+            <a class="btn" href="../../${t.slug}/" target="_blank" rel="noopener">${d.openTab}</a>
+          </div>`;
+        card.querySelector("[data-try]").onclick=()=>openLive(t);
+        list.appendChild(card);
+      });
+      box.appendChild(sec);
+    });
+  }
+
+  $("btnCloseLive").onclick=closeLive;
+  $("btnLang").onclick=()=>{lang=lang==="zh"?"en":"zh";render();if(activeId){const t=TOOLS.find(x=>x.id===activeId);if(t)openLive(t);}};
+  $("q").addEventListener("input",e=>{q=e.target.value;render();});
+
+  render();
+  // Support direct deep link like #tool-31 to immediately open side-by-side!
+  const hm=location.hash.match(/^#tool-(\d{2})$/);
+  if(hm){const t=TOOLS.find(x=>x.id===hm[1]); if(t) openLive(t);}
+})();
+</script>
+</body>
+</html>
