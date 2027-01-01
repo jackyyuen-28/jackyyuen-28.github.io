@@ -2,7 +2,10 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0d16">
 <title>星軌自然哲學記：鐵道王國融合版 — Aetheria Rails Fusion</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Serif+TC:wght@500;700;900&family=Inter:wght@400;600;700&display=swap');
@@ -24,14 +27,16 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body {
-  width: 100%; height: 100%; overflow: hidden;
+  width: 100%; height: 100%; height: 100dvh; overflow: hidden;
   background: var(--ink); color: var(--cream);
   font-family: 'Noto Serif TC', 'Inter', Georgia, serif;
-  user-select: none;
+  user-select: none; -webkit-user-select: none;
+  overscroll-behavior: none;
 }
 
 #app { position: relative; width: 100%; height: 100%; overflow: hidden; }
-#worldCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; cursor: grab; }
+#worldCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; cursor: grab; touch-action: none; }
+button, .pill, .t-card, .c-cell { touch-action: manipulation; }
 #worldCanvas.build-cursor { cursor: crosshair; }
 
 /* Clean 5-Mode Top HUD */
@@ -285,9 +290,54 @@ input[type=range].throttle::-webkit-slider-thumb {
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 @media (max-width: 820px) {
-  .walk-layout, .chess-layout { grid-template-columns: 1fr; }
+  #topHud {
+    top: max(6px, env(safe-area-inset-top));
+    left: 6px; right: 6px;
+    flex-wrap: nowrap; overflow-x: auto; gap: 6px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
+  #topHud::-webkit-scrollbar { display: none; }
+  .hud-cluster { flex-wrap: nowrap; flex-shrink: 0; gap: 5px; }
+  .pill { font-size: 11px; padding: 6px 10px; white-space: nowrap; flex-shrink: 0; }
+  #buildBar {
+    top: calc(max(6px, env(safe-area-inset-top)) + 44px);
+    left: 6px; right: 6px; flex-wrap: nowrap; overflow-x: auto;
+    justify-content: flex-start; scrollbar-width: none;
+  }
+  #buildBar::-webkit-scrollbar { display: none; }
+  #buildBar > * { flex-shrink: 0; white-space: nowrap; }
   #miniRadarBox { display: none; }
-  #arrivalCard { width: calc(100% - 24px); max-width: none; }
+  #arrivalCard {
+    left: 8px; right: 8px; top: auto; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 114px);
+    width: auto; max-width: none;
+  }
+  .arrival-hero { height: 70px; }
+  .arrival-body { padding: 6px 10px 8px; font-size: 11px; }
+  #bottomDock {
+    left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom));
+    padding: 8px 10px; gap: 6px;
+  }
+  .train-strip { display: none; }
+  .throttle-box { min-width: 0; width: 100%; max-width: none; }
+  input[type=range].throttle::-webkit-slider-thumb { width: 24px; height: 24px; }
+  .btn-gold, .btn-dark, .btn-rose { min-height: 36px; padding: 7px 10px; font-size: 12px; }
+  .modal-bg { padding: 6px; align-items: flex-end; }
+  .modal-panel { width: 100%; max-height: 92dvh; border-radius: 16px 16px 10px 10px; }
+  .modal-head { padding: 10px 12px; flex-wrap: wrap; gap: 8px; }
+  .modal-content { padding: 10px 12px; }
+  .walk-layout, .chess-layout { grid-template-columns: 1fr; gap: 10px; }
+  #walkCanvas { width: 100%; height: auto; touch-action: none; }
+  .dpad button { min-height: 44px; font-size: 14px; flex: 1; }
+  .card-row {
+    display: flex; overflow-x: auto; gap: 8px; padding-bottom: 6px;
+    scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
+  }
+  .t-card { min-width: 128px; flex-shrink: 0; scroll-snap-align: start; }
+  .spr-crop { width: 104px; height: 104px; }
+  #chessGrid { width: 100%; max-width: 100%; }
+  #toast { top: calc(max(6px, env(safe-area-inset-top)) + 48px); font-size: 11px; padding: 6px 12px; }
+  #titleSplash { padding: 20px 16px calc(max(24px, env(safe-area-inset-bottom)) + 16px); }
 }
 </style>
 </head>
