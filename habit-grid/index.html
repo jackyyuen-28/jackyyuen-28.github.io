@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 50 · HabitGrid 本機習慣打卡與熱力圖</title>
+  <style>
+    :root {
+      --bg: #0d1015; --panel: #151922; --elev: #1c222e;
+      --border: #272f3f; --border2: #374157;
+      --text: #e8edf5; --dim: #8b95a8; --accent: #3b82f6; --green: #10b981;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body { min-height: 100dvh; background: var(--bg); color: var(--text); font: 13px/1.5 var(--font); display: flex; flex-direction: column; }
+    header { min-height: 54px; background: var(--panel); border-bottom: 1px solid var(--border); padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tool-tag { font: 700 11px var(--mono); padding: 3px 7px; border-radius: 5px; background: rgba(59,130,246,.15); color: #60a5fa; border: 1px solid rgba(59,130,246,.3); }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--dim); border-left: 1px solid var(--border); padding-left: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn { background: var(--elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 7px 11px; font: 500 12px var(--font); cursor: pointer; touch-action: manipulation; }
+    .btn:hover { background: #242c3b; border-color: var(--border2); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 52px; }
+
+    .container { max-width: 1080px; width: 100%; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+    .add-bar { display: flex; gap: 8px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    input { flex: 1; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font: 13px var(--font); outline: none; }
+    .habit-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .h-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .h-name { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .streak { font: 700 11.5px var(--mono); color: #34d399; background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.28); padding: 2px 8px; border-radius: 999px; }
+    .grid-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+    .heat-grid { display: grid; grid-template-rows: repeat(7, 15px); grid-auto-flow: column; grid-auto-columns: 15px; gap: 4px; width: max-content; }
+    .day { width: 15px; height: 15px; border-radius: 3px; background: #1c222e; border: 1px solid #272f3f; cursor: pointer; touch-action: manipulation; }
+    .day.on { background: #10b981; border-color: #34d399; }
+    .day.today { box-shadow: 0 0 0 1.5px #60a5fa; }
+    @media (max-width: 768px) { .container { padding: 12px; } .brand-sub { display: none; } input { font-size: 16px; } .btn { min-height: 36px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="tool-tag">TOOL 50</span>
+      <span class="brand-title">HabitGrid</span>
+      <span class="brand-sub" data-i18n="sub">本機習慣打卡與 16 週熱力圖追蹤器</span>
+    </div>
+    <div class="header-right">
+      <button class="btn" id="btnBackup" data-i18n="backup">匯出 JSON 備份</button>
+      <button class="btn btn-lang" id="btnLang">EN</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="add-bar">
+      <input id="habitIn" placeholder="新增習慣（如：每日閱讀 30 分鐘、寫詩一行、實驗紀錄）" />
+      <button class="btn btn-primary" id="btnAdd" data-i18n="add">+ 新增習慣</button>
+    </div>
+    <div id="habitList" style="display:flex;flex-direction:column;gap:12px;"></div>
+  </main>
+
+  <script>
+    (() => {
+      const I18N = {
+        zh: { sub: "本機習慣打卡與 16 週熱力圖追蹤器", backup: "匯出 JSON 備份", add: "+ 新增習慣", checkToday: "今日打卡", checked: "今日已完成 ✓" },
+        en: { sub: "LOCAL HABIT TRACKER & 16-WEEK HEATMAP", backup: "Export JSON", add: "+ Add Habit", checkToday: "Check Today", checked: "Done Today ✓" }
+      };
+      const $ = id => document.getElementById(id);
+      const iso = d => d.toISOString().slice(0, 10);
+      const todayKey = iso(new Date());
+      let lang = "zh";
+      let habits = JSON.parse(localStorage.getItem("habitgrid_v1") || "null") || [
+        { id: 1, name: "Daily Reading / 每日閱讀", days: { [todayKey]: true } },
+        { id: 2, name: "Writing & Notes / 創作與筆記", days: {} }
+      ];
+
+      function lastNDays(n) {
+        const arr = [], now = new Date();
+        for (let i = n - 1; i >= 0; i--) {
+          const d = new Date(now); d.setDate(now.getDate() - i); arr.push(iso(d));
+        }
+        return arr;
+      }
+
+      function calcStreak(days) {
+        let s = 0, d = new Date();
+        if (!days[iso(d)]) d.setDate(d.getDate() - 1);
+        while (days[iso(d)]) { s++; d.setDate(d.getDate() - 1); }
+        return s;
+      }
+
+      function render() {
+        localStorage.setItem("habitgrid_v1", JSON.stringify(habits));
+        const dates = lastNDays(112);
+        const box = $("habitList"); box.innerHTML = "";
+        habits.forEach((h, hi) => {
+          const doneToday = !!h.days[todayKey];
+          const streak = calcStreak(h.days);
+          const total = Object.values(h.days).filter(Boolean).length;
+          const card = document.createElement("div"); card.className = "habit-card";
+          card.innerHTML = `<div class="h-top">
+              <div class="h-name"><span>${h.name}</span><span class="streak">🔥 ${streak}d · ${total} total</span></div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn ${doneToday ? "" : "btn-primary"}" data-today="${hi}">${doneToday ? I18N[lang].checked : I18N[lang].checkToday}</button>
+                <button class="btn" data-del="${hi}">✕</button>
+              </div>
+            </div>
+            <div class="grid-wrap"><div class="heat-grid">${dates.map(dt => `<div class="day${h.days[dt] ? " on" : ""}${dt === todayKey ? " today" : ""}" title="${dt}" data-hi="${hi}" data-dt="${dt}"></div>`).join("")}</div></div>`;
+          box.appendChild(card);
+        });
+      }
+
+      $("habitList").onclick = e => {
+        const day = e.target.closest(".day");
+        if (day) { const h = habits[+day.dataset.hi]; h.days[day.dataset.dt] = !h.days[day.dataset.dt]; render(); return; }
+        const tod = e.target.closest("[data-today]");
+        if (tod) { const h = habits[+tod.dataset.today]; h.days[todayKey] = !h.days[todayKey]; render(); return; }
+        const del = e.target.closest("[data-del]");
+        if (del) { habits.splice(+del.dataset.del, 1); render(); }
+      };
+      $("btnAdd").onclick = () => {
+        const v = $("habitIn").value.trim(); if (!v) return;
+        habits.unshift({ id: Date.now(), name: v, days: {} }); $("habitIn").value = ""; render();
+      };
+      $("btnBackup").onclick = () => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(habits, null, 2)], { type: "application/json" }));
+        a.download = "habitgrid_backup.json"; a.click();
+      };
+      function applyLang() { const d = I18N[lang]; $("btnLang").textContent = lang === "zh" ? "EN" : "繁中"; document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; }); render(); }
+      $("btnLang").onclick = () => { lang = lang === "zh" ? "en" : "zh"; applyLang(); };
+      applyLang();
+    })();
+  </script>
+</body>
+</html>
