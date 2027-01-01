@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 39 · StatQuick 實驗數據快速 t 檢定與誤差線出圖器</title>
+  <style>
+    :root {
+      --bg: #0d1015; --panel: #151922; --elev: #1c222e;
+      --border: #272f3f; --border2: #374157;
+      --text: #e8edf5; --dim: #8b95a8; --accent: #3b82f6; --green: #10b981; --amber: #f59e0b;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; background: var(--bg); color: var(--text); font: 13px/1.5 var(--font); display: flex; flex-direction: column; }
+    header { height: 54px; background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tool-tag { font: 700 11px var(--mono); padding: 3px 7px; border-radius: 5px; background: rgba(59,130,246,.15); color: #60a5fa; border: 1px solid rgba(59,130,246,.3); }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--dim); border-left: 1px solid var(--border); padding-left: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .btn { background: var(--elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font: 500 12px var(--font); cursor: pointer; }
+    .btn:hover { background: #242c3b; border-color: var(--border2); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 54px; }
+
+    .container { max-width: 1240px; width: 100%; margin: 0 auto; padding: 18px; display: grid; grid-template-columns: 360px 1fr; gap: 16px; flex: 1; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 15px; display: flex; flex-direction: column; gap: 12px; }
+    .card h2 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); display: flex; justify-content: space-between; align-items: center; }
+    textarea { width: 100%; min-height: 210px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 9px; font: 12px/1.6 var(--mono); outline: none; resize: vertical; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .seg button { background: var(--bg); border: 1px solid var(--border); color: var(--dim); padding: 6px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+    .seg button.active { background: rgba(59,130,246,.16); border-color: var(--accent); color: #93c5fd; font-weight: 600; }
+    #plotCanvas { width: 100%; height: 340px; background: #ffffff; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { font-size: 11px; color: var(--dim); text-transform: uppercase; }
+    td.num { font-family: var(--mono); text-align: right; color: #34d399; font-weight: 600; }
+    .sig { font-family: var(--mono); font-weight: 700; color: #fbbf24; }
+    @media (max-width: 920px) { .container { grid-template-columns: 1fr; } .brand-sub { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="tool-tag">TOOL 39</span>
+      <span class="brand-title">StatQuick</span>
+      <span class="brand-sub" data-i18n="sub">實驗數據快速 t 檢定、p 值與誤差線出圖器</span>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-primary" id="btnPng" data-i18n="dlPng">下載發表級 PNG</button>
+      <button class="btn btn-lang" id="btnLang">EN</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2 data-i18n="inTitle">輸入各組重複數據（每行一組：組名: 數值...）</h2>
+      <textarea id="rawIn">Control: 1.02, 0.96, 1.05, 0.98
+Low_Dose: 1.48, 1.62, 1.55, 1.41
+High_Dose: 2.35, 2.52, 2.41, 2.68</textarea>
+
+      <h2 data-i18n="errLbl">誤差線類型 (Error Bars)</h2>
+      <div class="seg" id="errSeg">
+        <button class="active" data-e="sd">Mean ± SD</button>
+        <button data-e="sem">Mean ± SEM</button>
+      </div>
+
+      <h2 data-i18n="pairTitle">兩兩 Welch's t 檢定（對比第一組）</h2>
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="thCmp">比較組別</th>
+            <th style="text-align:right;">Fold</th>
+            <th style="text-align:right;">p-value</th>
+            <th style="text-align:right;" data-i18n="thSig">顯著性</th>
+          </tr>
+        </thead>
+        <tbody id="testBody"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="plotLbl">柱狀圖 + 單點分佈預覽 (Bar + Individual Dots)</h2>
+      <canvas id="plotCanvas" width="820" height="380"></canvas>
+
+      <h2 data-i18n="sumLbl">敘述性統計摘要</h2>
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="thGrp">組別</th>
+            <th style="text-align:right;">n</th>
+            <th style="text-align:right;">Mean</th>
+            <th style="text-align:right;">SD</th>
+            <th style="text-align:right;">SEM</th>
+            <th style="text-align:right;">CV%</th>
+          </tr>
+        </thead>
+        <tbody id="sumBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const COLORS = ["#64748b", "#3b82f6", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6"];
+      const I18N = {
+        zh: { sub: "實驗數據快速 t 檢定、p 值與誤差線出圖器", dlPng: "下載發表級 PNG", inTitle: "輸入各組重複數據（每行一組：組名: 數值...）", errLbl: "誤差線類型 (Error Bars)", pairTitle: "兩兩 Welch's t 檢定（對比第一組）", thCmp: "比較組別", thSig: "顯著性", plotLbl: "柱狀圖 + 單點分佈預覽 (Bar + Individual Dots)", sumLbl: "敘述性統計摘要", thGrp: "組別" },
+        en: { sub: "QUICK WELCH T-TEST & BAR-DOT PLOTTER", dlPng: "Download Publication PNG", inTitle: "Paste Groups (Name: val1, val2, ...)", errLbl: "Error Bar Type", pairTitle: "Welch's t-test vs Group 1", thCmp: "Comparison", thSig: "Sig.", plotLbl: "Bar + Individual Dots Preview", sumLbl: "Descriptive Summary", thGrp: "Group" }
+      };
+      const $ = id => document.getElementById(id);
+      const cvs = $("plotCanvas"), ctx = cvs.getContext("2d");
+      let lang = "zh", errType = "sd";
+
+      // Log-gamma & regularized incomplete beta for exact Student's t p-value
+      function logGamma(z) {
+        const p = [676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+        if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - logGamma(1 - z);
+        z -= 1; let x = 0.99999999999980993;
+        for (let i = 0; i < p.length; i++) x += p[i] / (z + i + 1);
+        const t = z + p.length - 0.5;
+        return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+      }
+      function betacf(a, b, x) {
+        let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap;
+        if (Math.abs(d) < 1e-30) d = 1e-30; d = 1 / d; let h = d;
+        for (let m = 1; m <= 100; m++) {
+          let m2 = 2 * m, aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+          d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30;
+          c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30;
+          d = 1 / d; h *= d * c;
+          aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+          d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30;
+          c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30;
+          d = 1 / d; const del = d * c; h *= del;
+          if (Math.abs(del - 1) < 3e-7) break;
+        }
+        return h;
+      }
+      function betai(a, b, x) {
+        if (x <= 0) return 0; if (x >= 1) return 1;
+        const bt = Math.exp(logGamma(a + b) - logGamma(a) - logGamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+        return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b;
+      }
+      function welchP(g1, g2) {
+        if (g1.n < 2 || g2.n < 2) return 1;
+        const v1 = g1.sd ** 2 / g1.n, v2 = g2.sd ** 2 / g2.n;
+        const se = Math.sqrt(v1 + v2);
+        if (se === 0) return g1.mean === g2.mean ? 1 : 0;
+        const t = Math.abs(g1.mean - g2.mean) / se;
+        const df = ((v1 + v2) ** 2) / ((v1 ** 2) / (g1.n - 1) + (v2 ** 2) / (g2.n - 1));
+        return betai(df / 2, 0.5, df / (df + t * t));
+      }
+      function stars(p) { return p < 0.0001 ? "****" : p < 0.001 ? "***" : p < 0.01 ? "**" : p < 0.05 ? "*" : "ns"; }
+
+      function parseGroups() {
+        return $("rawIn").value.trim().split(/\r?\n/).filter(Boolean).map((line, i) => {
+          const parts = line.split(/[:：]/);
+          const name = parts.length > 1 ? parts[0].trim() : `Group ${i + 1}`;
+          const nums = (parts.length > 1 ? parts[1] : parts[0]).split(/[\s,;\t]+/).map(Number).filter(x => !isNaN(x));
+          const n = nums.length;
+          const mean = n ? nums.reduce((a, b) => a + b, 0) / n : 0;
+          const sd = n > 1 ? Math.sqrt(nums.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1)) : 0;
+          const sem = n ? sd / Math.sqrt(n) : 0;
+          return { name, nums, n, mean, sd, sem };
+        }).filter(g => g.n > 0);
+      }
+
+      function render() {
+        const groups = parseGroups();
+        $("sumBody").innerHTML = groups.map(g => `<tr>
+          <td>${g.name}</td><td class="num">${g.n}</td><td class="num">${g.mean.toFixed(3)}</td>
+          <td class="num">${g.sd.toFixed(3)}</td><td class="num">${g.sem.toFixed(3)}</td>
+          <td class="num">${g.mean ? ((g.sd / Math.abs(g.mean)) * 100).toFixed(1) + "%" : "—"}</td></tr>`).join("");
+
+        const comps = [];
+        const tb = $("testBody"); tb.innerHTML = "";
+        if (groups.length >= 2) {
+          const ctrl = groups[0];
+          for (let i = 1; i < groups.length; i++) {
+            const p = welchP(ctrl, groups[i]);
+            const fc = ctrl.mean ? groups[i].mean / ctrl.mean : 0;
+            const st = stars(p);
+            comps.push({ idx: i, p, st });
+            tb.innerHTML += `<tr><td>${ctrl.name} vs ${groups[i].name}</td>
+              <td class="num">${fc.toFixed(2)}×</td>
+              <td class="num">${p < 0.0001 ? p.toExponential(2) : p.toFixed(4)}</td>
+              <td style="text-align:right;" class="sig">${st}</td></tr>`;
+          }
+        }
+
+        // Draw publication-clean white background chart
+        const W = cvs.width, H = cvs.height;
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+        if (!groups.length) return;
+        const pad = { l: 72, r: 36, t: 54, b: 56 };
+        const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+        const maxVal = Math.max(...groups.flatMap(g => [...g.nums, g.mean + (errType === "sd" ? g.sd : g.sem)]), 0.1) * 1.25;
+        const mapY = v => pad.t + ph - (v / maxVal) * ph;
+
+        ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1;
+        for (let i = 0; i <= 5; i++) {
+          const y = pad.t + (ph / 5) * i;
+          ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+          ctx.fillStyle = "#475569"; ctx.font = "12px ui-monospace, monospace"; ctx.textAlign = "right";
+          ctx.fillText((maxVal * (1 - i / 5)).toFixed(2), pad.l - 10, y + 4);
+        }
+        ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(W - pad.r, pad.t + ph); ctx.stroke();
+
+        const step = pw / groups.length;
+        const barW = Math.min(76, step * 0.46);
+        groups.forEach((g, i) => {
+          const cx = pad.l + step * (i + 0.5);
+          const col = COLORS[i % COLORS.length];
+          const topY = mapY(g.mean);
+          ctx.fillStyle = col + "33"; ctx.strokeStyle = col; ctx.lineWidth = 2;
+          ctx.fillRect(cx - barW / 2, topY, barW, pad.t + ph - topY);
+          ctx.strokeRect(cx - barW / 2, topY, barW, pad.t + ph - topY);
+
+          // Error bar
+          const err = errType === "sd" ? g.sd : g.sem;
+          const ey1 = mapY(g.mean + err), ey2 = mapY(Math.max(0, g.mean - err));
+          ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(cx, ey1); ctx.lineTo(cx, ey2);
+          ctx.moveTo(cx - 10, ey1); ctx.lineTo(cx + 10, ey1);
+          ctx.moveTo(cx - 10, ey2); ctx.lineTo(cx + 10, ey2); ctx.stroke();
+
+          // Individual dots with deterministic jitter
+          ctx.fillStyle = col;
+          g.nums.forEach((v, j) => {
+            const jx = cx + ((j - (g.nums.length - 1) / 2) * 8);
+            ctx.beginPath(); ctx.arc(jx, mapY(v), 4.5, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.2; ctx.stroke();
+          });
+
+          // Label
+          ctx.fillStyle = "#0f172a"; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(g.name, cx, pad.t + ph + 26);
+
+          // Sig star above treatment bars
+          const cmp = comps.find(c => c.idx === i);
+          if (cmp) {
+            ctx.fillStyle = cmp.st === "ns" ? "#64748b" : "#0f172a";
+            ctx.font = "bold 14px ui-monospace, monospace";
+            ctx.fillText(cmp.st, cx, Math.min(ey1, ...g.nums.map(mapY)) - 12);
+          }
+        });
+      }
+
+      $("errSeg").addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        $("errSeg").querySelectorAll("button").forEach(x => x.classList.remove("active"));
+        b.classList.add("active"); errType = b.dataset.e; render();
+      });
+      $("rawIn").addEventListener("input", render);
+      $("btnPng").addEventListener("click", () => {
+        cvs.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "statquick_plot.png"; a.click(); });
+      });
+      function applyLang() {
+        const d = I18N[lang]; $("btnLang").textContent = lang === "zh" ? "EN" : "繁中";
+        document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
+      }
+      $("btnLang").addEventListener("click", () => { lang = lang === "zh" ? "en" : "zh"; applyLang(); });
+      applyLang(); render();
+    })();
+  </script>
+</body>
+</html>
