@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>LocalTool Hub · 本機隱私工具箱</title>
-<meta name="description" content="35 款純瀏覽器本機運算工具：生醫實驗室、詩歌排版、圖片、文件、隱私、音樂與生活效率。檔案不上傳。" />
+<meta name="description" content="44 款純瀏覽器本機運算工具：生醫實驗室、詩歌排版、圖片、文件、隱私、音樂與生活效率。檔案不上傳。" />
 <style>
   :root{
     --bg:#0b0e13; --panel:#141923; --elev:#1b2230; --line:#262f40; --line2:#36415a;
@@ -83,7 +83,7 @@
 
 <main class="wrap">
   <section class="hero">
-    <h1 data-t="h1">35 款本機隱私工具</h1>
+    <h1 data-t="h1">44 款本機隱私工具</h1>
     <p data-t="lead">全部在瀏覽器內執行，檔案與輸入內容不會上傳。免安裝，開了就用。</p>
     <div class="badges"><span class="badge" data-t="b1">100% 本機運算</span><span class="badge" data-t="b2">零上傳</span><span class="badge hide" data-t="b3">繁中／English</span></div>
   </section>
@@ -96,8 +96,8 @@
 <script>
 (() => {
   const T = {
-    zh:{title:"本機工具箱",back:"← Jacky's Lab",ph:"搜尋名稱、編號或功能…",h1:"35 款本機隱私工具",lead:"全部在瀏覽器內執行，檔案與輸入內容不會上傳。免安裝，開了就用。",b1:"100% 本機運算",b2:"零上傳",b3:"繁中／English",pinned:"常用收藏",all:"全部",unit:"款",none:"找不到符合的工具",foot:"每款工具皆為獨立單頁；匯率與 DOI 查詢需要網路。"},
-    en:{title:"LocalTool Hub",back:"← Jacky's Lab",ph:"Search name, number or keyword…",h1:"35 Local, Private Tools",lead:"Everything runs in your browser. Your files and input are never uploaded. No install needed.",b1:"100% local",b2:"Zero upload",b3:"中文 / English",pinned:"Pinned",all:"All",unit:"tools",none:"No matching tools",foot:"Each tool is a standalone page; live FX and DOI lookup need a connection."}
+    zh:{title:"本機工具箱",back:"← Jacky's Lab",ph:"搜尋名稱、編號或功能…",h1:"44 款本機隱私工具",lead:"全部在瀏覽器內執行，檔案與輸入內容不會上傳。免安裝，開了就用。",b1:"100% 本機運算",b2:"零上傳",b3:"繁中／English",pinned:"常用收藏",all:"全部",unit:"款",none:"找不到符合的工具",foot:"每款工具皆為獨立單頁；匯率與 DOI 查詢需要網路。"},
+    en:{title:"LocalTool Hub",back:"← Jacky's Lab",ph:"Search name, number or keyword…",h1:"44 Local, Private Tools",lead:"Everything runs in your browser. Your files and input are never uploaded. No install needed.",b1:"100% local",b2:"Zero upload",b3:"中文 / English",pinned:"Pinned",all:"All",unit:"tools",none:"No matching tools",foot:"Each tool is a standalone page; live FX and DOI lookup need a connection."}
   };
   const CATS=[
     {id:"bio",c:"#14b8a6",zh:"生醫與 iGEM",en:"Biomed & iGEM"},
@@ -145,7 +145,16 @@
    ["32","bib-clean","bio","BibClean","論文與 Wiki 引用格式化","Citation & Wiki Formatter","DOI 自動查詢或手動輸入，一鍵轉 APA／Vancouver／Nature／BibTeX／iGEM Wiki HTML。","DOI lookup or manual entry into APA, Vancouver, Nature, BibTeX & Wiki HTML.",["DOI","BibTeX"]],
    ["33","verse-set","poetry","VerseSet","現代詩排版與直書詩卡","Poetry Vertical Card Studio","保留原詩斷行，支援直書（右至左）與橫排、四款紙感主題與高解析 PNG 匯出。","Preserve line breaks in vertical (R→L) or horizontal layouts across 4 paper themes.",["PNG","直書"]],
    ["34","rhyme-tone","poetry","RhymeTone","詩歌節奏與意象分析","Poetry Cadence & Recital","逐行字數節奏圖、行尾韻字、高頻意象詞統計與朗誦時長估算。","Line cadence bars, end characters, recurring motifs & recital time estimate.",["TXT","Recital"]],
-   ["35","bi-line","poetry","BiLine","中英雙語對照編輯器","Bilingual Parallel Studio","左右逐行鎖定對齊編輯詩稿與譯文，匯出雙欄 HTML、Markdown 表格與並排 PNG。","Line-locked bilingual editing with parallel HTML, Markdown & PNG export.",["PNG","HTML","MD"]]
+   ["35","bi-line","poetry","BiLine","中英雙語對照編輯器","Bilingual Parallel Studio","左右逐行鎖定對齊編輯詩稿與譯文，匯出雙欄 HTML、Markdown 表格與並排 PNG。","Line-locked bilingual editing with parallel HTML, Markdown & PNG export.",["PNG","HTML","MD"]],
+   ["36","ligation-lab","bio","LigationLab","DNA 連接與 Gibson 計算器","Ligation & Gibson Calc","輸入載體與多段插入片段長度、濃度與摩爾比，自動算吸取體積與補水量，附 DNA 濃度換算。","Calculate vector/insert molar ratios, pipetting volumes & DNA unit conversions.",["Gibson","Lab"]],
+   ["37","gel-ruler","bio","GelRuler","電泳膠條帶估算與標註","Gel Band Estimator","點選 Ladder 刻度對數回歸估算未知條帶 bp / kDa，並加泳道標籤匯出 PNG。","Calibrate ladder bands via log-regression to estimate bp/kDa and export labeled PNG.",["PNG","Gel"]],
+   ["38","growth-curve","bio","GrowthCurve","OD₆₀₀ 生長曲線與倍增時間","Growth Curve Analyzer","貼上時間與 OD₆₀₀ 表格繪製線性／半對數曲線，框選對數生長期自動算 Td、μ 與 R²。","Plot linear/semi-log OD600 curves and compute doubling time Td, μ & R².",["PNG","OD600"]],
+   ["39","stat-quick","bio","StatQuick","快速 t 檢定與誤差線出圖","Quick t-Test & Plotter","貼上多組重複數據即算 Mean±SD/SEM 與 Welch's t 檢定 p 值，匯出柱狀＋散點圖。","Instant Mean±SD/SEM, Welch's t-test p-values & publication-style bar-dot PNG.",["PNG","Stats"]],
+   ["40","lab-timer","bio","LabTimer","濕實驗室多通道計時器","Wet-Lab Multi-Timer","同時跑多個命名倒數計時器（內建分生步驟預設＋離線提示音）與本機 SOP 檢核清單。","Run named molecular biology countdowns with offline chimes and SOP checklists.",["Web Audio","SOP"]],
+   ["41","ping-ze","poetry","PingZe","格律詩平仄與押韻檢核","Classical Meter Checker","輸入五言／七言近體詩即標示平仄、比對標準格律模板並高亮出律與韻腳。","Check 5/7-char classical Chinese tonal meter (Ping-Ze), templates & rhymes offline.",["格律","平仄"]],
+   ["42","poem-diff","poetry","PoemDiff","詩稿多版本逐字修訂器","Poetry Draft Diff","專為詩稿設計的逐字與斷行比對器，支援本機儲存歷次草稿快照並匯出定稿。","Character- and line-break-level poetry diff with local draft snapshots.",["TXT","Local"]],
+   ["43","sub-track","poetry","SubTrack","文學標點規範與投稿看板","Punctuation & Submissions","一鍵規範繁體中文文學標點、估算 A5 詩集頁數，附帶本機投稿紀錄看板與 CSV 匯出。","Normalize literary punctuation, estimate chapbook pages & track submissions.",["CSV","Local"]],
+   ["44","tele-verse","poetry","TeleVerse","詩歌朗誦極簡提詞機","Poetry Teleprompter","全螢幕流暢滾動提詞機，支援語速與字級調整、空白鍵暫停與鏡像模式。","Fullscreen poetry teleprompter with speed/size controls, Space pause & mirror mode.",["Fullscreen"]]
   ].map(a=>({id:a[0],slug:a[1],cat:a[2],name:a[3],zh:a[4],en:a[5],dz:a[6],de:a[7],tags:a[8]}));
 
   const $=id=>document.getElementById(id);
