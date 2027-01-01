@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 25 · RateBoard 即時多幣別匯率計算機</title>
+  <style>
+    :root { --bg: #0d1015; --panel: #151922; --panel-elev: #1c222e; --border: #272f3f; --border-strong: #374157; --text: #e8edf5; --text-dim: #8b95a8; --accent: #3b82f6; --accent-hover: #2563eb; --green: #10b981; --green-bg: rgba(16, 185, 129, 0.12); --amber: #f59e0b; --amber-bg: rgba(245, 158, 11, 0.12); --radius: 8px; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100vh; width: 100vw; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 13px; user-select: none; }
+    body { display: flex; flex-direction: column; }
+    header { height: 52px; flex-shrink: 0; background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tool-tag { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 5px; background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--text-dim); border-left: 1px solid var(--border); padding-left: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .pill-status { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--green); background: var(--green-bg); border: 1px solid rgba(16, 185, 129, 0.25); padding: 4px 9px; border-radius: 999px; font-family: var(--mono); }
+    .pill-status.offline { color: var(--amber); background: var(--amber-bg); border-color: rgba(245,158,11,0.3); }
+    .pill-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .btn-ghost { background: var(--panel-elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 12px; font-family: inherit; cursor: pointer; }
+    .btn-ghost:hover { background: #242c3b; border-color: var(--border-strong); }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 56px; }
+    .workspace { flex: 1; min-height: 0; display: flex; overflow: hidden; }
+    aside.left { width: 300px; flex-shrink: 0; background: var(--panel); border-right: 1px solid var(--border); padding: 16px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
+    .section { display: flex; flex-direction: column; gap: 8px; }
+    .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); }
+    .base-box { background: var(--bg); border: 1.5px solid var(--accent); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .base-top { display: flex; align-items: center; justify-content: space-between; }
+    .base-code { font-family: var(--mono); font-size: 18px; font-weight: 800; color: #60a5fa; }
+    .base-name { font-size: 12px; color: var(--text-dim); }
+    .amount-input { width: 100%; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; color: #fff; font-family: var(--mono); font-size: 24px; font-weight: 700; outline: none; text-align: right; user-select: text; }
+    .amount-input:focus { border-color: var(--accent); }
+    .quick-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .quick-btn { background: var(--panel-elev); border: 1px solid var(--border); color: var(--text-dim); border-radius: 5px; padding: 5px 0; font-family: var(--mono); font-size: 11.5px; cursor: pointer; }
+    .quick-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .chip-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .cur-chip { background: var(--bg); border: 1px solid var(--border); color: var(--text-dim); border-radius: 6px; padding: 6px 4px; font-family: var(--mono); font-size: 11.5px; font-weight: 600; cursor: pointer; text-align: center; }
+    .cur-chip.active { background: rgba(59,130,246,0.16); border-color: var(--accent); color: #93c5fd; }
+    .meta-footer { margin-top: auto; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; font-size: 11px; color: var(--text-dim); line-height: 1.5; font-family: var(--mono); white-space: pre-line; }
+    main.board { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; padding: 18px 20px; background: #0a0c10; background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 18px 18px; }
+    .board-hint { font-size: 12px; color: var(--text-dim); margin-bottom: 14px; }
+    .rate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .rate-card { background: var(--panel); border: 1.5px solid var(--border); border-radius: 10px; padding: 14px; cursor: pointer; display: flex; flex-direction: column; gap: 10px; transition: border-color 0.15s, transform 0.12s; }
+    .rate-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+    .rate-card.is-base { border-color: var(--accent); background: rgba(59,130,246,0.08); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; }
+    .card-code-wrap { display: flex; align-items: center; gap: 8px; }
+    .flag { font-size: 20px; line-height: 1; }
+    .c-code { font-family: var(--mono); font-size: 15px; font-weight: 800; }
+    .c-name { font-size: 11px; color: var(--text-dim); }
+    .card-val { font-family: var(--mono); font-size: 24px; font-weight: 700; color: #fff; text-align: right; word-break: break-all; }
+    .card-foot { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 11px; color: var(--text-dim); border-top: 1px solid rgba(39,47,63,0.7); padding-top: 8px; }
+    .copy-mini { background: var(--panel-elev); border: 1px solid var(--border); color: var(--text-dim); border-radius: 4px; padding: 2px 6px; font-size: 10.5px; cursor: pointer; }
+    .copy-mini:hover { color: #fff; border-color: var(--accent); }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #f8fafc; border: 1px solid var(--border-strong); padding: 8px 14px; border-radius: 999px; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 100; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 860px) { html, body { height: auto; overflow: auto; } .workspace { flex-direction: column; overflow: visible; } aside.left { width: 100%; border-right: none; border-bottom: 1px solid var(--border); } .brand-sub { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="tool-tag">TOOL 25</span><span class="brand-title">RateBoard</span><span class="brand-sub" data-i18n="subtitle">即時多幣別匯率計算機</span></div>
+    <div class="header-right"><span class="pill-status" id="statusPill">LIVE</span><button class="btn-ghost" id="btnRefresh" data-i18n="refresh">更新匯率</button><button class="btn-ghost btn-lang" id="btnLang">EN</button></div>
+  </header>
+  <div class="workspace">
+    <aside class="left">
+      <div class="section">
+        <div class="section-label" data-i18n="baseLabel">基準貨幣與金額</div>
+        <div class="base-box">
+          <div class="base-top"><span class="base-code" id="baseCode">🇭🇰 HKD</span><span class="base-name" id="baseName">港幣</span></div>
+          <input type="number" id="amountInput" class="amount-input" value="1000" min="0" step="any" />
+          <div class="quick-row" id="quickRow"><button class="quick-btn" data-val="100">100</button><button class="quick-btn" data-val="500">500</button><button class="quick-btn" data-val="1000">1K</button><button class="quick-btn" data-val="10000">10K</button></div>
+        </div>
+      </div>
+      <div class="section"><div class="section-label" data-i18n="selectCur">顯示幣別（點擊開關）</div><div class="chip-grid" id="chipGrid"></div></div>
+      <div class="meta-footer" id="metaFooter">Last sync: —</div>
+    </aside>
+    <main class="board"><div class="board-hint" data-i18n="boardHint">點擊任一貨幣卡片，即可將其設為新的基準貨幣</div><div class="rate-grid" id="rateGrid"></div></main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+    (() => {
+      const I18N = {
+        zh: { subtitle: "即時多幣別匯率計算機", refresh: "更新匯率", baseLabel: "基準貨幣與金額", selectCur: "顯示幣別（點擊開關）", boardHint: "點擊任一貨幣卡片，即可將其設為新的基準貨幣", copy: "複製", baseBadge: "基準", toastBase: "已切換基準貨幣為 ", toastCopy: "已複製：", toastSync: "已更新最新即時匯率", toastOffline: "無法連線，已改用本機快取匯率" },
+        en: { subtitle: "MULTI-CURRENCY FX BOARD", refresh: "Refresh", baseLabel: "Base Currency & Amount", selectCur: "Active Currencies", boardHint: "Click any currency card to set it as the new base currency", copy: "Copy", baseBadge: "BASE", toastBase: "Base currency set to ", toastCopy: "Copied: ", toastSync: "Live exchange rates updated", toastOffline: "Offline: using cached rates" }
+      };
+      const CURRENCIES = [
+        { code: "HKD", flag: "🇭🇰", zh: "港幣", en: "Hong Kong Dollar", sym: "HK$" }, { code: "JPY", flag: "🇯🇵", zh: "日圓", en: "Japanese Yen", sym: "¥" },
+        { code: "USD", flag: "🇺🇸", zh: "美元", en: "US Dollar", sym: "$" }, { code: "CNY", flag: "🇨🇳", zh: "人民幣", en: "Chinese Yuan", sym: "¥" },
+        { code: "TWD", flag: "🇹🇼", zh: "新台幣", en: "Taiwan Dollar", sym: "NT$" }, { code: "GBP", flag: "🇬🇧", zh: "英鎊", en: "British Pound", sym: "£" },
+        { code: "EUR", flag: "🇪🇺", zh: "歐元", en: "Euro", sym: "€" }, { code: "SGD", flag: "🇸🇬", zh: "新加坡幣", en: "Singapore Dollar", sym: "S$" },
+        { code: "KRW", flag: "🇰🇷", zh: "韓元", en: "South Korean Won", sym: "₩" }, { code: "AUD", flag: "🇦🇺", zh: "澳幣", en: "Australian Dollar", sym: "A$" },
+        { code: "CAD", flag: "🇨🇦", zh: "加幣", en: "Canadian Dollar", sym: "C$" }, { code: "THB", flag: "🇹🇭", zh: "泰銖", en: "Thai Baht", sym: "฿" }
+      ];
+      const FALLBACK_HKD = { HKD: 1, JPY: 19.8, USD: 0.1285, CNY: 0.932, TWD: 4.18, GBP: 0.101, EUR: 0.119, SGD: 0.172, KRW: 178.5, AUD: 0.198, CAD: 0.181, THB: 4.45 };
+      const CACHE_KEY = "rateboard_cache_v1";
+      const state = { lang: "zh", base: "HKD", amount: 1000, activeCodes: ["HKD","JPY","USD","CNY","TWD","GBP","EUR","SGD","KRW"], ratesFromHKD: { ...FALLBACK_HKD }, updatedAt: "Built-in Fallback", isLive: false };
+      const $ = id => document.getElementById(id); let toastTimer;
+      function showToast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2000); }
+      function loadCache() { try { const raw = localStorage.getItem(CACHE_KEY); if (raw) { const p = JSON.parse(raw); if (p.rates) { state.ratesFromHKD = p.rates; state.updatedAt = p.updatedAt || "Cached"; } } } catch (_) {} }
+      async function fetchLiveRates(manual = false) {
+        try {
+          const res = await fetch("https://open.er-api.com/v6/latest/HKD"); if (!res.ok) throw new Error();
+          const data = await res.json();
+          if (data && data.rates) {
+            state.ratesFromHKD = data.rates; state.updatedAt = new Date().toLocaleString(); state.isLive = true;
+            localStorage.setItem(CACHE_KEY, JSON.stringify({ rates: data.rates, updatedAt: state.updatedAt }));
+            updateStatusUI(); renderBoard(); if (manual) showToast(I18N[state.lang].toastSync);
+          }
+        } catch (_) { state.isLive = false; updateStatusUI(); if (manual) showToast(I18N[state.lang].toastOffline); }
+      }
+      function updateStatusUI() {
+        const pill = $("statusPill"); pill.textContent = state.isLive ? "LIVE API" : "OFFLINE CACHE"; pill.classList.toggle("offline", !state.isLive);
+        $("metaFooter").textContent = `Source: open.er-api.com\nUpdated: ${state.updatedAt}`;
+      }
+      function formatAmount(val, code) { const z = ["JPY","KRW"].includes(code); return val.toLocaleString(undefined, { minimumFractionDigits: z ? 0 : 2, maximumFractionDigits: z ? 0 : 2 }); }
+      function renderChips() {
+        const grid = $("chipGrid"); grid.innerHTML = "";
+        CURRENCIES.forEach(c => {
+          const btn = document.createElement("button"); btn.className = "cur-chip" + (state.activeCodes.includes(c.code) ? " active" : ""); btn.textContent = c.code;
+          btn.addEventListener("click", () => {
+            if (state.activeCodes.includes(c.code)) { if (state.activeCodes.length <= 2) return; state.activeCodes = state.activeCodes.filter(x => x !== c.code); if (state.base === c.code) state.base = state.activeCodes[0]; }
+            else state.activeCodes.push(c.code);
+            renderChips(); renderBoard();
+          });
+          grid.appendChild(btn);
+        });
+      }
+      function renderBoard() {
+        const baseObj = CURRENCIES.find(c => c.code === state.base) || CURRENCIES[0];
+        $("baseCode").textContent = `${baseObj.flag} ${baseObj.code}`; $("baseName").textContent = state.lang === "zh" ? baseObj.zh : baseObj.en;
+        const baseRate = state.ratesFromHKD[state.base] || 1, grid = $("rateGrid"), dict = I18N[state.lang]; grid.innerHTML = "";
+        state.activeCodes.forEach(code => {
+          const c = CURRENCIES.find(x => x.code === code); if (!c) return;
+          const unitRate = (state.ratesFromHKD[code] || 1) / baseRate, converted = state.amount * unitRate, isBase = code === state.base;
+          const card = document.createElement("div"); card.className = "rate-card" + (isBase ? " is-base" : "");
+          card.innerHTML = `<div class="card-top"><div class="card-code-wrap"><span class="flag">${c.flag}</span><div><div class="c-code">${c.code}</div><div class="c-name">${state.lang === "zh" ? c.zh : c.en}</div></div></div>${isBase ? `<span style="font-size:10px;font-family:var(--mono);color:#60a5fa;border:1px solid var(--accent);padding:2px 6px;border-radius:4px;">${dict.baseBadge}</span>` : ""}</div><div class="card-val">${c.sym} ${formatAmount(converted, code)}</div><div class="card-foot"><span>1 ${state.base} = ${unitRate.toFixed(unitRate > 10 ? 2 : 4)} ${code}</span><button class="copy-mini" data-val="${converted.toFixed(2)} ${code}">${dict.copy}</button></div>`;
+          card.addEventListener("click", e => {
+            const copyBtn = e.target.closest(".copy-mini");
+            if (copyBtn) { e.stopPropagation(); navigator.clipboard?.writeText(copyBtn.dataset.val); showToast(dict.toastCopy + copyBtn.dataset.val); return; }
+            if (state.base !== code) { state.base = code; renderBoard(); showToast(dict.toastBase + code); }
+          });
+          grid.appendChild(card);
+        });
+      }
+      $("amountInput").addEventListener("input", e => { state.amount = Math.max(0, Number(e.target.value) || 0); renderBoard(); });
+      $("quickRow").addEventListener("click", e => { const btn = e.target.closest(".quick-btn"); if (!btn) return; state.amount = Number(btn.dataset.val); $("amountInput").value = state.amount; renderBoard(); });
+      $("btnRefresh").addEventListener("click", () => fetchLiveRates(true));
+      function applyLang() { const d = I18N[state.lang]; $("btnLang").textContent = state.lang === "zh" ? "EN" : "繁中"; document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; }); renderBoard(); }
+      $("btnLang").addEventListener("click", () => { state.lang = state.lang === "zh" ? "en" : "zh"; applyLang(); });
+      loadCache(); renderChips(); updateStatusUI(); applyLang(); fetchLiveRates(false);
+    })();
+  </script>
+</body>
+</html>
