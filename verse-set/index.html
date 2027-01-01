@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 33 · VerseSet 現代詩排版與直書詩卡工坊</title>
+  <style>
+    :root {
+      --bg: #0d1015; --panel: #151922; --elev: #1c222e;
+      --border: #272f3f; --border2: #374157;
+      --text: #e8edf5; --dim: #8b95a8; --accent: #3b82f6; --green: #10b981;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      --serif: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; background: var(--bg); color: var(--text); font: 13px/1.5 var(--font); display: flex; flex-direction: column; }
+    header { height: 54px; background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tool-tag { font: 700 11px var(--mono); padding: 3px 7px; border-radius: 5px; background: rgba(59,130,246,.15); color: #60a5fa; border: 1px solid rgba(59,130,246,.3); }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--dim); border-left: 1px solid var(--border); padding-left: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .btn { background: var(--elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 11px; font: 500 12px var(--font); cursor: pointer; }
+    .btn:hover { background: #242c3b; border-color: var(--border2); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 54px; }
+
+    .workspace { display: grid; grid-template-columns: 350px 1fr; gap: 16px; max-width: 1260px; width: 100%; margin: 0 auto; padding: 18px; flex: 1; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 15px; display: flex; flex-direction: column; gap: 12px; }
+    .card h2 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); display: flex; justify-content: space-between; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 11.5px; color: var(--dim); display: flex; justify-content: space-between; }
+    input[type="text"], textarea { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font: 13px/1.6 var(--serif); outline: none; }
+    textarea { min-height: 210px; resize: vertical; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .seg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .seg.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .seg button { background: var(--bg); border: 1px solid var(--border); color: var(--dim); padding: 6px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+    .seg button.active { background: rgba(59,130,246,.16); border-color: var(--accent); color: #93c5fd; font-weight: 600; }
+
+    .stage { background: #090b0f; background-image: radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px); background-size: 18px 18px; border: 1px solid var(--border); border-radius: 10px; padding: 24px; display: flex; align-items: center; justify-content: center; overflow: auto; }
+    #cardCanvas { max-width: 100%; max-height: calc(100vh - 140px); width: auto; height: auto; border-radius: 4px; box-shadow: 0 18px 50px rgba(0,0,0,.6); }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #f8fafc; border: 1px solid var(--border2); padding: 8px 14px; border-radius: 999px; font-size: 12px; opacity: 0; pointer-events: none; transition: .2s; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 900px) { .workspace { grid-template-columns: 1fr; } .brand-sub { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="tool-tag">TOOL 33</span>
+      <span class="brand-title">VerseSet</span>
+      <span class="brand-sub" data-i18n="sub">現代詩排版與直書詩卡工坊</span>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-primary" id="btnPng" data-i18n="dlPng">下載高解析 PNG</button>
+      <button class="btn" id="btnCopy" data-i18n="copy">複製圖片</button>
+      <button class="btn btn-lang" id="btnLang">EN</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="card">
+      <div class="field">
+        <label data-i18n="titleLbl">詩題</label>
+        <input type="text" id="inTitle" value="突觸間隙" />
+      </div>
+      <div class="field">
+        <label data-i18n="authorLbl">作者 / 落款</label>
+        <input type="text" id="inAuthor" value="阮文略" />
+      </div>
+      <div class="field">
+        <label data-i18n="bodyLbl">詩行內容（保留原詩斷行與空行）</label>
+        <textarea id="inBody">在訊號尚未抵達彼岸之前
+我們都是懸浮於間隙裡的囊泡
+等待一次微弱的去極化
+讓沉默跨越千分之一毫米的距離
+
+所有未曾說出口的句子
+都在液態的黑暗中彼此辨認
+直到受體打開
+一座城市才在黎明前甦醒</textarea>
+      </div>
+
+      <div class="field">
+        <label data-i18n="dirLbl">排版方向</label>
+        <div class="seg" id="dirSeg">
+          <button class="active" data-dir="vertical" data-i18n="dirV">直書（右至左）</button>
+          <button data-dir="horizontal" data-i18n="dirH">橫排（左至右）</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label data-i18n="themeLbl">紙感主題</label>
+        <div class="seg cols-4" id="themeSeg">
+          <button class="active" data-th="paper" data-i18n="thPaper">棉紙</button>
+          <button data-th="ink" data-i18n="thInk">曜石</button>
+          <button data-th="celadon" data-i18n="thCel">青瓷</button>
+          <button data-th="warm" data-i18n="thWarm">古箋</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label><span data-i18n="sizeLbl">字級大小</span><span id="valSize">32 px</span></label>
+        <input type="range" id="rngSize" min="22" max="48" value="32" />
+      </div>
+      <div class="field">
+        <label><span data-i18n="gapLbl">行距倍數</span><span id="valGap">1.9×</span></label>
+        <input type="range" id="rngGap" min="14" max="28" value="19" />
+      </div>
+    </aside>
+
+    <main class="stage">
+      <canvas id="cardCanvas" width="1200" height="1500"></canvas>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const THEMES = {
+        paper: { bg: "#F5F2EB", fg: "#1C1B18", muted: "#6F6A60", rule: "#C9C0B1", seal: "#9E3B33" },
+        ink: { bg: "#12141A", fg: "#ECE8DF", muted: "#9499A6", rule: "#2D3342", seal: "#C85A4B" },
+        celadon: { bg: "#EBF0EC", fg: "#1F2E28", muted: "#587066", rule: "#B8C7BE", seal: "#8F4339" },
+        warm: { bg: "#F2E9D8", fg: "#2B2118", muted: "#7A6652", rule: "#CBB89D", seal: "#A63A2E" }
+      };
+      const I18N = {
+        zh: { sub: "現代詩排版與直書詩卡工坊", dlPng: "下載高解析 PNG", copy: "複製圖片", titleLbl: "詩題", authorLbl: "作者 / 落款", bodyLbl: "詩行內容（保留原詩斷行與空行）", dirLbl: "排版方向", dirV: "直書（右至左）", dirH: "橫排（左至右）", themeLbl: "紙感主題", thPaper: "棉紙", thInk: "曜石", thCel: "青瓷", thWarm: "古箋", sizeLbl: "字級大小", gapLbl: "行距倍數", copied: "已複製詩卡到剪貼簿", saved: "已下載高解析詩卡" },
+        en: { sub: "POETRY TYPESETTER & VERTICAL CARD STUDIO", dlPng: "Download High-Res PNG", copy: "Copy Image", titleLbl: "Poem Title", authorLbl: "Author / Signature", bodyLbl: "Verses (Line breaks & stanzas preserved)", dirLbl: "Layout Direction", dirV: "Vertical (R → L)", dirH: "Horizontal (L → R)", themeLbl: "Paper Theme", thPaper: "Cotton", thInk: "Obsidian", thCel: "Celadon", thWarm: "Parchment", sizeLbl: "Font Size", gapLbl: "Line Spacing", copied: "Poem card copied", saved: "High-res PNG saved" }
+      };
+
+      const st = { lang: "zh", dir: "vertical", theme: "paper", size: 32, gap: 1.9 };
+      const $ = id => document.getElementById(id);
+      const cvs = $("cardCanvas"), ctx = cvs.getContext("2d");
+      let toastTimer;
+      function showToast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1800); }
+
+      function render() {
+        const th = THEMES[st.theme];
+        const title = $("inTitle").value.trim();
+        const author = $("inAuthor").value.trim();
+        const lines = $("inBody").value.split(/\r?\n/);
+        const fs = st.size;
+        const step = Math.round(fs * st.gap);
+
+        if (st.dir === "vertical") {
+          const cols = lines.length + (title ? 2 : 0) + (author ? 2 : 0);
+          const maxChars = Math.max(10, ...lines.map(l => Array.from(l).length));
+          cvs.width = Math.max(1080, cols * step + 260);
+          cvs.height = Math.max(1350, maxChars * (fs * 1.18) + 280);
+          ctx.fillStyle = th.bg; ctx.fillRect(0, 0, cvs.width, cvs.height);
+
+          // Subtle archival frame
+          ctx.strokeStyle = th.rule; ctx.lineWidth = 2;
+          ctx.strokeRect(48, 48, cvs.width - 96, cvs.height - 96);
+
+          let x = cvs.width - 140;
+          const topY = 140;
+
+          // Title column on far right
+          if (title) {
+            ctx.fillStyle = th.fg;
+            ctx.font = `700 ${Math.round(fs * 1.28)}px "Noto Serif TC", "Songti TC", serif`;
+            ctx.textAlign = "center"; ctx.textBaseline = "top";
+            Array.from(title).forEach((ch, idx) => {
+              ctx.fillText(ch, x, topY + idx * (fs * 1.48));
+            });
+            x -= Math.round(step * 1.35);
+            // Thin vertical hairline
+            ctx.strokeStyle = th.rule; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(x + step * 0.45, topY); ctx.lineTo(x + step * 0.45, cvs.height - 140); ctx.stroke();
+          }
+
+          // Body columns right to left
+          ctx.fillStyle = th.fg;
+          ctx.font = `400 ${fs}px "Noto Serif TC", "Songti TC", serif`;
+          ctx.textAlign = "center"; ctx.textBaseline = "top";
+          lines.forEach(line => {
+            const chars = Array.from(line);
+            chars.forEach((ch, ci) => {
+              ctx.fillText(ch, x, topY + ci * (fs * 1.18));
+            });
+            x -= line.trim() === "" ? Math.round(step * 0.7) : step;
+          });
+
+          // Author + red seal on left
+          if (author) {
+            x -= Math.round(step * 0.4);
+            const aChars = Array.from(author);
+            const aStart = cvs.height - 160 - aChars.length * (fs * 1.1) - 44;
+            ctx.fillStyle = th.muted;
+            ctx.font = `500 ${Math.round(fs * 0.85)}px "Noto Serif TC", "Songti TC", serif`;
+            aChars.forEach((ch, idx) => ctx.fillText(ch, x, aStart + idx * (fs * 1.05)));
+            // Minimal seal stamp
+            const sy = aStart + aChars.length * (fs * 1.05) + 12;
+            ctx.fillStyle = th.seal;
+            ctx.fillRect(x - 16, sy, 32, 32);
+            ctx.fillStyle = th.bg;
+            ctx.font = `700 16px "Noto Serif TC", serif`;
+            ctx.fillText("詩", x, sy + 7);
+          }
+        } else {
+          // Horizontal editorial layout
+          const lineH = Math.round(fs * st.gap);
+          cvs.width = 1200;
+          cvs.height = Math.max(1350, 340 + lines.length * lineH + 140);
+          ctx.fillStyle = th.bg; ctx.fillRect(0, 0, cvs.width, cvs.height);
+          ctx.strokeStyle = th.rule; ctx.lineWidth = 2;
+          ctx.strokeRect(48, 48, cvs.width - 96, cvs.height - 96);
+
+          let y = 150;
+          const leftX = 130;
+          ctx.textAlign = "left"; ctx.textBaseline = "top";
+          if (title) {
+            ctx.fillStyle = th.fg;
+            ctx.font = `700 ${Math.round(fs * 1.35)}px "Noto Serif TC", Georgia, serif`;
+            ctx.fillText(title, leftX, y);
+            y += Math.round(fs * 2.1);
+            ctx.strokeStyle = th.rule; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(leftX, y - 16); ctx.lineTo(leftX + 120, y - 16); ctx.stroke();
+            y += 16;
+          }
+
+          ctx.fillStyle = th.fg;
+          ctx.font = `400 ${fs}px "Noto Serif TC", Georgia, serif`;
+          lines.forEach(line => {
+            if (line.trim() !== "") ctx.fillText(line, leftX, y);
+            y += line.trim() === "" ? Math.round(lineH * 0.65) : lineH;
+          });
+
+          if (author) {
+            ctx.fillStyle = th.muted;
+            ctx.font = `500 ${Math.round(fs * 0.85)}px "Noto Serif TC", Georgia, serif`;
+            ctx.textAlign = "right";
+            ctx.fillText(`—— ${author}`, cvs.width - 130, Math.max(y + 40, cvs.height - 130));
+          }
+        }
+      }
+
+      $("dirSeg").addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        $("dirSeg").querySelectorAll("button").forEach(x => x.classList.remove("active"));
+        b.classList.add("active"); st.dir = b.dataset.dir; render();
+      });
+      $("themeSeg").addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        $("themeSeg").querySelectorAll("button").forEach(x => x.classList.remove("active"));
+        b.classList.add("active"); st.theme = b.dataset.th; render();
+      });
+      ["inTitle","inAuthor","inBody"].forEach(id => $(id).addEventListener("input", render));
+      $("rngSize").addEventListener("input", e => { st.size = Number(e.target.value); $("valSize").textContent = `${st.size} px`; render(); });
+      $("rngGap").addEventListener("input", e => { st.gap = Number(e.target.value) / 10; $("valGap").textContent = `${st.gap.toFixed(1)}×`; render(); });
+      $("btnPng").addEventListener("click", () => {
+        cvs.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `${($("inTitle").value || "poem").trim()}_verseset.png`; a.click(); showToast(I18N[st.lang].saved); });
+      });
+      $("btnCopy").addEventListener("click", () => {
+        cvs.toBlob(async b => { try { await navigator.clipboard.write([new ClipboardItem({ "image/png": b })]); showToast(I18N[st.lang].copied); } catch {} });
+      });
+      function applyLang() {
+        const d = I18N[st.lang]; $("btnLang").textContent = st.lang === "zh" ? "EN" : "繁中";
+        document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
+      }
+      $("btnLang").addEventListener("click", () => { st.lang = st.lang === "zh" ? "en" : "zh"; applyLang(); });
+      applyLang(); render();
+    })();
+  </script>
+</body>
+</html>
