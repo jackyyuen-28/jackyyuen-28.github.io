@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 35 · BiLine 中英雙語詩歌對照編輯器</title>
+  <style>
+    :root {
+      --bg: #0d1015; --panel: #151922; --elev: #1c222e;
+      --border: #272f3f; --border2: #374157;
+      --text: #e8edf5; --dim: #8b95a8; --accent: #3b82f6; --green: #10b981;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      --serif: "Noto Serif TC", Georgia, serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; background: var(--bg); color: var(--text); font: 13px/1.55 var(--font); display: flex; flex-direction: column; }
+    header { height: 54px; background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tool-tag { font: 700 11px var(--mono); padding: 3px 7px; border-radius: 5px; background: rgba(59,130,246,.15); color: #60a5fa; border: 1px solid rgba(59,130,246,.3); }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--dim); border-left: 1px solid var(--border); padding-left: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn { background: var(--elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font: 500 12px var(--font); cursor: pointer; }
+    .btn:hover { background: #242c3b; border-color: var(--border2); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 54px; }
+
+    .container { max-width: 1220px; width: 100%; margin: 0 auto; padding: 18px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+    .meta-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    input { width: 100%; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 8px 11px; font: 13px var(--serif); outline: none; }
+    input:focus, textarea:focus { border-color: var(--accent); }
+    .editors { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .card h2 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); display: flex; justify-content: space-between; }
+    textarea { width: 100%; min-height: 220px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font: 14px/1.8 var(--serif); resize: vertical; outline: none; }
+
+    .preview-table { width: 100%; border-collapse: collapse; font-family: var(--serif); font-size: 14px; }
+    .preview-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; width: 47%; }
+    .preview-table td.ln { width: 6%; color: var(--dim); font: 11px var(--mono); text-align: right; }
+    .preview-table tr.gap td { height: 14px; border-bottom: none; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #f8fafc; border: 1px solid var(--border2); padding: 8px 14px; border-radius: 999px; font-size: 12px; opacity: 0; pointer-events: none; transition: .2s; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 820px) { .meta-bar, .editors { grid-template-columns: 1fr; } .brand-sub { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="tool-tag">TOOL 35</span>
+      <span class="brand-title">BiLine</span>
+      <span class="brand-sub" data-i18n="sub">中英雙語詩歌／文稿對照編輯器</span>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-primary" id="btnPng" data-i18n="dlPng">匯出雙欄 PNG</button>
+      <button class="btn" id="btnHtml" data-i18n="dlHtml">匯出 HTML</button>
+      <button class="btn" id="btnMd" data-i18n="copyMd">複製 Markdown</button>
+      <button class="btn btn-lang" id="btnLang">EN</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="meta-bar">
+      <input id="titleL" value="突觸間隙 —— 阮文略" />
+      <input id="titleR" value="Synaptic Cleft — Jacky Man-leuk Yuen" />
+    </div>
+
+    <div class="editors">
+      <div class="card">
+        <h2><span data-i18n="leftLbl">原文（中文 / 來源語）</span><span id="cntL">0</span></h2>
+        <textarea id="txtL">在訊號尚未抵達彼岸之前
+我們都是懸浮於間隙裡的囊泡
+等待一次微弱的去極化
+讓沉默跨越千分之一毫米的距離
+
+直到受體打開
+一座城市才在黎明前甦醒</textarea>
+      </div>
+      <div class="card">
+        <h2><span data-i18n="rightLbl">譯文（英文 / 目標語）</span><span id="cntR">0</span></h2>
+        <textarea id="txtR">Before the signal reaches the far shore,
+we are all vesicles suspended in the cleft,
+waiting for a faint depolarization
+to carry silence across a thousandth of a millimeter.
+
+Only when the receptors open
+does a city awaken before dawn.</textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="prevLbl">逐行鎖定對照預覽</h2>
+      <div style="overflow-x:auto;">
+        <table class="preview-table"><tbody id="prevBody"></tbody></table>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const I18N = {
+        zh: { sub: "中英雙語詩歌／文稿對照編輯器", dlPng: "匯出雙欄 PNG", dlHtml: "匯出 HTML", copyMd: "複製 Markdown", leftLbl: "原文（中文 / 來源語）", rightLbl: "譯文（英文 / 目標語）", prevLbl: "逐行鎖定對照預覽", copied: "已複製 Markdown 對照表", saved: "已匯出檔案" },
+        en: { sub: "BILINGUAL PARALLEL TEXT STUDIO", dlPng: "Export Parallel PNG", dlHtml: "Export HTML", copyMd: "Copy Markdown", leftLbl: "Source Text (Original)", rightLbl: "Target Text (Translation)", prevLbl: "Line-Locked Parallel Preview", copied: "Markdown table copied", saved: "File exported" }
+      };
+      const $ = id => document.getElementById(id);
+      let lang = "zh", toastTimer;
+      function showToast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1800); }
+      const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+      function getPairs() {
+        const l = $("txtL").value.split(/\r?\n/), r = $("txtR").value.split(/\r?\n/);
+        const n = Math.max(l.length, r.length);
+        $("cntL").textContent = `${l.filter(x => x.trim()).length} lines`;
+        $("cntR").textContent = `${r.filter(x => x.trim()).length} lines`;
+        return Array.from({ length: n }, (_, i) => [l[i] || "", r[i] || ""]);
+      }
+
+      function render() {
+        const pairs = getPairs();
+        const body = $("prevBody"); body.innerHTML = "";
+        let ln = 0;
+        pairs.forEach(([a, b]) => {
+          const tr = document.createElement("tr");
+          if (!a.trim() && !b.trim()) { tr.className = "gap"; tr.innerHTML = '<td colspan="3"></td>'; }
+          else { ln++; tr.innerHTML = `<td class="ln">${ln}</td><td>${esc(a)}</td><td>${esc(b)}</td>`; }
+          body.appendChild(tr);
+        });
+      }
+
+      $("btnMd").addEventListener("click", () => {
+        const pairs = getPairs();
+        const md = `| ${$("titleL").value} | ${$("titleR").value} |\n| --- | --- |\n` +
+          pairs.map(([a, b]) => `| ${a.replace(/\|/g,"\\|")} | ${b.replace(/\|/g,"\\|")} |`).join("\n");
+        navigator.clipboard?.writeText(md);
+        showToast(I18N[lang].copied);
+      });
+
+      $("btnHtml").addEventListener("click", () => {
+        const pairs = getPairs();
+        const rows = pairs.map(([a, b]) => (!a.trim() && !b.trim())
+          ? `<tr style="height:18px"><td colspan="2"></td></tr>`
+          : `<tr><td style="padding:7px 14px;width:50%;vertical-align:top;border-bottom:1px solid #e5e2dc">${esc(a)}</td><td style="padding:7px 14px;width:50%;vertical-align:top;border-bottom:1px solid #e5e2dc">${esc(b)}</td></tr>`).join("");
+        const doc = `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><title>${esc($("titleL").value)}</title></head><body style="background:#F5F2EB;color:#1C1B18;font-family:'Noto Serif TC',Georgia,serif;max-width:920px;margin:48px auto;padding:0 24px;line-height:1.8"><table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:12px 14px;border-bottom:2px solid #1C1B18">${esc($("titleL").value)}</th><th style="text-align:left;padding:12px 14px;border-bottom:2px solid #1C1B18">${esc($("titleR").value)}</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([doc], { type: "text/html;charset=utf-8" }));
+        a.download = "bilingual_parallel.html"; a.click();
+        showToast(I18N[lang].saved);
+      });
+
+      $("btnPng").addEventListener("click", () => {
+        const pairs = getPairs();
+        const cvs = document.createElement("canvas");
+        const W = 1600, rowH = 54, H = Math.max(700, 240 + pairs.length * rowH + 80);
+        cvs.width = W; cvs.height = H;
+        const ctx = cvs.getContext("2d");
+        ctx.fillStyle = "#F5F2EB"; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = "#C9C0B1"; ctx.lineWidth = 2; ctx.strokeRect(42, 42, W - 84, H - 84);
+        ctx.fillStyle = "#1C1B18"; ctx.font = 'bold 30px "Noto Serif TC", Georgia, serif';
+        ctx.fillText($("titleL").value, 90, 120);
+        ctx.fillText($("titleR").value, W / 2 + 30, 120);
+        ctx.strokeStyle = "#C9C0B1"; ctx.beginPath(); ctx.moveTo(90, 146); ctx.lineTo(W - 90, 146); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(W / 2, 165); ctx.lineTo(W / 2, H - 90); ctx.stroke();
+
+        ctx.font = '23px "Noto Serif TC", Georgia, serif';
+        let y = 210;
+        pairs.forEach(([a, b]) => {
+          if (a.trim()) ctx.fillText(a, 90, y, W / 2 - 120);
+          if (b.trim()) ctx.fillText(b, W / 2 + 30, y, W / 2 - 120);
+          y += (!a.trim() && !b.trim()) ? 32 : rowH;
+        });
+        cvs.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "bilingual_parallel.png"; a.click(); showToast(I18N[lang].saved); });
+      });
+
+      ["titleL","titleR","txtL","txtR"].forEach(id => $(id).addEventListener("input", render));
+      function applyLang() {
+        const d = I18N[lang]; $("btnLang").textContent = lang === "zh" ? "EN" : "繁中";
+        document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
+      }
+      $("btnLang").addEventListener("click", () => { lang = lang === "zh" ? "en" : "zh"; applyLang(); });
+      applyLang(); render();
+    })();
+  </script>
+</body>
+</html>
