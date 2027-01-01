@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 13 · MD2Card Markdown 轉質感分享卡</title>
+  <style>
+    :root { --bg: #0d1015; --panel: #151922; --panel-elev: #1c222e; --border: #272f3f; --border-strong: #374157; --text: #e8edf5; --text-dim: #8b95a8; --accent: #3b82f6; --accent-hover: #2563eb; --green: #10b981; --green-bg: rgba(16, 185, 129, 0.12); --radius: 8px; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100vh; width: 100vw; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 13px; user-select: none; }
+    body { display: flex; flex-direction: column; }
+    header { height: 52px; flex-shrink: 0; background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tool-tag { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 5px; background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--text-dim); border-left: 1px solid var(--border); padding-left: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .pill-local { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--green); background: var(--green-bg); border: 1px solid rgba(16, 185, 129, 0.25); padding: 4px 9px; border-radius: 999px; }
+    .pill-local::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    .btn-ghost { background: var(--panel-elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 12px; font-family: inherit; cursor: pointer; }
+    .btn-ghost:hover { background: #242c3b; border-color: var(--border-strong); }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 56px; }
+    .btn-primary { width: 100%; background: var(--accent); color: #fff; border: none; border-radius: var(--radius); padding: 10px 12px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .workspace { flex: 1; min-height: 0; display: flex; overflow: hidden; }
+    aside.editor { width: 340px; flex-shrink: 0; background: var(--panel); border-right: 1px solid var(--border); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    aside.right { width: 268px; flex-shrink: 0; background: var(--panel); border-left: 1px solid var(--border); padding: 14px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+    .section { display: flex; flex-direction: column; gap: 7px; }
+    .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); display: flex; justify-content: space-between; align-items: center; }
+    textarea.md-in { flex: 1; width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; color: var(--text); font-family: var(--font); font-size: 13px; line-height: 1.65; resize: none; outline: none; user-select: text; }
+    .text-in { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; color: #fff; font-size: 12px; outline: none; user-select: text; }
+    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .theme-btn { background: var(--bg); border: 1.5px solid var(--border); color: var(--text-dim); border-radius: 7px; padding: 7px 8px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 7px; }
+    .theme-btn.active { border-color: var(--accent); color: #fff; background: rgba(59,130,246,0.12); }
+    .t-dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); flex-shrink: 0; }
+    .seg-group { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 3px; gap: 3px; }
+    .seg-group.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .seg-btn { background: transparent; border: none; color: var(--text-dim); padding: 6px 4px; border-radius: 5px; font-size: 11.5px; cursor: pointer; }
+    .seg-btn.active { background: var(--panel-elev); color: #fff; border: 1px solid var(--border-strong); }
+    main.stage { flex: 1; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 24px; background: #0a0c10; background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px); background-size: 18px 18px; overflow: hidden; }
+    #cardCanvas { max-width: 100%; max-height: 100%; width: auto; height: auto; border-radius: 10px; box-shadow: 0 18px 50px rgba(0,0,0,0.75); }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #f8fafc; border: 1px solid var(--border-strong); padding: 8px 14px; border-radius: 999px; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 100; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 920px) { html, body { height: auto; overflow: auto; } .workspace { flex-direction: column; overflow: visible; } aside.editor, aside.right { width: 100%; border: none; border-bottom: 1px solid var(--border); } textarea.md-in { min-height: 180px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="tool-tag">TOOL 13</span><span class="brand-title">MD2Card</span><span class="brand-sub" data-i18n="subtitle">Markdown 轉質感分享卡</span></div>
+    <div class="header-right"><span class="pill-local" data-i18n="localBadge">100% 本機渲染</span><button class="btn-ghost btn-lang" id="btnLang">EN</button></div>
+  </header>
+  <div class="workspace">
+    <aside class="editor">
+      <div class="section-label"><span data-i18n="mdLabel">Markdown 內容</span></div>
+      <textarea id="mdInput" class="md-in" spellcheck="false"></textarea>
+      <div class="section"><div class="section-label" data-i18n="footerLabel">底部署名 / 來源</div><input type="text" id="footerInput" class="text-in" value="— Notes · 2027" /></div>
+    </aside>
+    <main class="stage"><canvas id="cardCanvas"></canvas></main>
+    <aside class="right">
+      <div class="section">
+        <div class="section-label" data-i18n="themeLabel">卡片主題</div>
+        <div class="theme-grid" id="themeGroup">
+          <button class="theme-btn active" data-theme="obsidian"><span class="t-dot" style="background:#151922"></span><span data-i18n="tObs">曜石深色</span></button>
+          <button class="theme-btn" data-theme="paper"><span class="t-dot" style="background:#f6f1e7"></span><span data-i18n="tPaper">溫潤紙本</span></button>
+          <button class="theme-btn" data-theme="ocean"><span class="t-dot" style="background:#1e3a8a"></span><span data-i18n="tOcean">深海藍調</span></button>
+          <button class="theme-btn" data-theme="forest"><span class="t-dot" style="background:#14332a"></span><span data-i18n="tForest">靜謐森林</span></button>
+        </div>
+      </div>
+      <div class="section"><div class="section-label" data-i18n="fontLabel">字體風格</div><div class="seg-group" id="fontGroup"><button class="seg-btn active" data-font="sans" data-i18n="fSans">現代無襯線</button><button class="seg-btn" data-font="serif" data-i18n="fSerif">典雅襯線體</button></div></div>
+      <div class="section"><div class="section-label" data-i18n="ratioLabel">卡片比例</div><div class="seg-group cols-3" id="ratioGroup"><button class="seg-btn active" data-ratio="auto" data-i18n="rAuto">自動</button><button class="seg-btn" data-ratio="1:1">1:1</button><button class="seg-btn" data-ratio="4:5">4:5</button></div></div>
+      <div class="section" style="margin-top:auto;"><button class="btn-primary" id="btnDl" data-i18n="dlBtn">下載高解析 PNG</button><button class="btn-ghost" id="btnCopy" style="width:100%;padding:8px;" data-i18n="copyBtn">複製卡片至剪貼簿</button></div>
+    </aside>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+    (() => {
+      const SAMPLE_MD = `# 關於慢下來的筆記\n\n> 真正有用的工具，應該像一張乾淨的書桌：打開就能專心做事，不打擾、不追蹤。\n\n## 今日重點\n- 所有的資料處理都在瀏覽器本機完成\n- 支援繁體中文與英文自動斷行排版\n- 一鍵匯出高解析度 PNG 分享卡\n\n---\n保持克制，讓內容本身說話。`;
+      const THEMES = {
+        obsidian: { bg1: "#1e293b", bg2: "#0f172a", card: "#111622", border: "#283247", text: "#e8edf5", dim: "#8b95a8", accent: "#60a5fa", quoteBg: "rgba(96,165,250,0.08)" },
+        paper:    { bg1: "#e7dfd1", bg2: "#d8ccb8", card: "#faf7f2", border: "#e2d9c8", text: "#1f2421", dim: "#6b655c", accent: "#b45309", quoteBg: "rgba(180,83,9,0.07)" },
+        ocean:    { bg1: "#1d4ed8", bg2: "#0f172a", card: "#0c1936", border: "#1e3a8a", text: "#f1f5f9", dim: "#93c5fd", accent: "#38bdf8", quoteBg: "rgba(56,189,248,0.1)" },
+        forest:   { bg1: "#065f46", bg2: "#091e1a", card: "#0d241e", border: "#1b4332", text: "#ecfdf5", dim: "#86efac", accent: "#34d399", quoteBg: "rgba(52,211,153,0.1)" }
+      };
+      const I18N = {
+        zh: { subtitle: "Markdown 轉質感分享卡", localBadge: "100% 本機渲染", mdLabel: "Markdown 內容", footerLabel: "底部署名 / 來源", themeLabel: "卡片主題", tObs: "曜石深色", tPaper: "溫潤紙本", tOcean: "深海藍調", tForest: "靜謐森林", fontLabel: "字體風格", fSans: "現代無襯線", fSerif: "典雅襯線體", ratioLabel: "卡片比例", rAuto: "自動", dlBtn: "下載高解析 PNG", copyBtn: "複製卡片至剪貼簿", toastDl: "已匯出高解析 PNG 分享卡", toastCopy: "已複製卡片至剪貼簿" },
+        en: { subtitle: "MARKDOWN TO SHAREABLE CARD", localBadge: "100% Local Render", mdLabel: "Markdown Content", footerLabel: "Footer / Author", themeLabel: "Card Theme", tObs: "Obsidian", tPaper: "Warm Paper", tOcean: "Deep Ocean", tForest: "Forest Mist", fontLabel: "Typography", fSans: "Sans-Serif", fSerif: "Classic Serif", ratioLabel: "Aspect Ratio", rAuto: "Auto", dlBtn: "Download High-Res PNG", copyBtn: "Copy Card to Clipboard", toastDl: "High-res PNG card downloaded", toastCopy: "Card copied to clipboard" }
+      };
+      const state = { lang: "zh", theme: "obsidian", font: "sans", ratio: "auto" }, $ = id => document.getElementById(id), canvas = $("cardCanvas"), ctx = canvas.getContext("2d");
+      let toastTimer;
+      function showToast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 1800); }
+      function wrapLines(ctx, text, maxW) {
+        const lines = []; let cur = "";
+        for (const ch of Array.from(text)) { if (ctx.measureText(cur + ch).width > maxW && cur.length > 0) { lines.push(cur); cur = ch === " " ? "" : ch; } else cur += ch; }
+        if (cur) lines.push(cur); return lines.length ? lines : [""];
+      }
+      function renderCard() {
+        const t = THEMES[state.theme], fontFamily = state.font === "serif" ? '"Noto Serif TC", "Songti TC", Georgia, serif' : '-apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", sans-serif';
+        const W = 1080, outerPad = 68, innerPad = 68, contentW = W - (outerPad + innerPad) * 2;
+        const rawLines = $("mdInput").value.split(/\r?\n/), blocks = [];
+        for (const raw of rawLines) {
+          const line = raw.trim();
+          if (!line) { blocks.push({ type: "sp", h: 20 }); continue; }
+          if (/^---+$/.test(line)) { blocks.push({ type: "hr", h: 36 }); continue; }
+          if (line.startsWith("# ")) { ctx.font = `700 46px ${fontFamily}`; const w = wrapLines(ctx, line.slice(2), contentW); blocks.push({ type: "h1", lines: w, lh: 64, h: w.length * 64 + 16 }); }
+          else if (line.startsWith("## ")) { ctx.font = `700 32px ${fontFamily}`; const w = wrapLines(ctx, line.slice(3), contentW); blocks.push({ type: "h2", lines: w, lh: 48, h: w.length * 48 + 12 }); }
+          else if (line.startsWith("> ")) { ctx.font = `400 28px ${fontFamily}`; const w = wrapLines(ctx, line.slice(2), contentW - 44); blocks.push({ type: "quote", lines: w, lh: 46, h: w.length * 46 + 32 }); }
+          else if (line.startsWith("- ") || line.startsWith("* ")) { ctx.font = `400 28px ${fontFamily}`; const w = wrapLines(ctx, line.slice(2), contentW - 34); blocks.push({ type: "li", lines: w, lh: 46, h: w.length * 46 + 8 }); }
+          else { ctx.font = `400 28px ${fontFamily}`; const w = wrapLines(ctx, line.replace(/\*\*(.*?)\*\*/g, "$1"), contentW); blocks.push({ type: "p", lines: w, lh: 46, h: w.length * 46 + 10 }); }
+        }
+        const autoH = Math.max(640, outerPad * 2 + innerPad * 2 + blocks.reduce((s, b) => s + b.h, 0) + 72);
+        const H = state.ratio === "1:1" ? 1080 : state.ratio === "4:5" ? 1350 : autoH;
+        canvas.width = W; canvas.height = H;
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H); bgGrad.addColorStop(0, t.bg1); bgGrad.addColorStop(1, t.bg2); ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+        const cx = outerPad, cy = outerPad, cw = W - outerPad * 2, ch = H - outerPad * 2;
+        ctx.save(); ctx.beginPath(); ctx.roundRect(cx, cy, cw, ch, 28); ctx.fillStyle = t.card; ctx.shadowColor = "rgba(0,0,0,0.35)"; ctx.shadowBlur = 40; ctx.shadowOffsetY = 16; ctx.fill(); ctx.restore();
+        ctx.strokeStyle = t.border; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(cx, cy, cw, ch, 28); ctx.stroke();
+        let y = cy + innerPad; const x = cx + innerPad; ctx.textBaseline = "top";
+        for (const b of blocks) {
+          if (y > cy + ch - innerPad - 40) break;
+          if (b.type === "sp") { y += b.h; continue; }
+          if (b.type === "hr") { ctx.strokeStyle = t.border; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y + 16); ctx.lineTo(x + contentW, y + 16); ctx.stroke(); y += b.h; continue; }
+          if (b.type === "h1") { ctx.font = `700 46px ${fontFamily}`; ctx.fillStyle = t.text; b.lines.forEach(l => { ctx.fillText(l, x, y); y += b.lh; }); y += 16; }
+          else if (b.type === "h2") { ctx.font = `700 32px ${fontFamily}`; ctx.fillStyle = t.accent; b.lines.forEach(l => { ctx.fillText(l, x, y); y += b.lh; }); y += 12; }
+          else if (b.type === "quote") { const boxH = b.lines.length * b.lh + 20; ctx.fillStyle = t.quoteBg; ctx.beginPath(); ctx.roundRect(x, y, contentW, boxH, 10); ctx.fill(); ctx.fillStyle = t.accent; ctx.fillRect(x, y, 6, boxH); ctx.font = `400 28px ${fontFamily}`; ctx.fillStyle = t.dim; let qy = y + 12; b.lines.forEach(l => { ctx.fillText(l, x + 28, qy); qy += b.lh; }); y += b.h; }
+          else if (b.type === "li") { ctx.fillStyle = t.accent; ctx.beginPath(); ctx.arc(x + 10, y + 18, 5, 0, Math.PI * 2); ctx.fill(); ctx.font = `400 28px ${fontFamily}`; ctx.fillStyle = t.text; b.lines.forEach(l => { ctx.fillText(l, x + 32, y); y += b.lh; }); y += 8; }
+          else { ctx.font = `400 28px ${fontFamily}`; ctx.fillStyle = t.text; b.lines.forEach(l => { ctx.fillText(l, x, y); y += b.lh; }); y += 10; }
+        }
+        const footTxt = $("footerInput").value.trim();
+        if (footTxt) { ctx.font = `500 22px ${fontFamily}`; ctx.fillStyle = t.dim; ctx.textBaseline = "bottom"; ctx.fillText(footTxt, x, cy + ch - innerPad + 10); }
+      }
+      $("mdInput").value = SAMPLE_MD; $("mdInput").addEventListener("input", renderCard); $("footerInput").addEventListener("input", renderCard);
+      $("themeGroup").addEventListener("click", e => { const b = e.target.closest(".theme-btn"); if (!b) return; $("themeGroup").querySelectorAll(".theme-btn").forEach(x => x.classList.remove("active")); b.classList.add("active"); state.theme = b.dataset.theme; renderCard(); });
+      $("fontGroup").addEventListener("click", e => { const b = e.target.closest(".seg-btn"); if (!b) return; $("fontGroup").querySelectorAll(".seg-btn").forEach(x => x.classList.remove("active")); b.classList.add("active"); state.font = b.dataset.font; renderCard(); });
+      $("ratioGroup").addEventListener("click", e => { const b = e.target.closest(".seg-btn"); if (!b) return; $("ratioGroup").querySelectorAll(".seg-btn").forEach(x => x.classList.remove("active")); b.classList.add("active"); state.ratio = b.dataset.ratio; renderCard(); });
+      $("btnDl").addEventListener("click", () => { canvas.toBlob(blob => { const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = "md2card_share.png"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); showToast(I18N[state.lang].toastDl); }, "image/png"); });
+      $("btnCopy").addEventListener("click", () => { canvas.toBlob(async blob => { try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); showToast(I18N[state.lang].toastCopy); } catch (_) {} }, "image/png"); });
+      function applyLang() { const d = I18N[state.lang]; $("btnLang").textContent = state.lang === "zh" ? "EN" : "繁中"; document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; }); }
+      $("btnLang").addEventListener("click", () => { state.lang = state.lang === "zh" ? "en" : "zh"; applyLang(); });
+      applyLang(); renderCard();
+    })();
+  </script>
+</body>
+</html>
