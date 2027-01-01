@@ -1874,6 +1874,16 @@
             </p>
           </div>
           <div class="filter-controls">
+            <div class="filter-bar" role="group" aria-label="Filter tools by category">
+              <button class="filter-btn tool-filter-btn" type="button" data-tool-filter="all" aria-pressed="true" data-i18n="toolFilterAll">全部工具 (28)</button>
+              <button class="filter-btn tool-filter-btn" type="button" data-tool-filter="image" aria-pressed="false" data-i18n="toolFilterImage">影像與設計 (6)</button>
+              <button class="filter-btn tool-filter-btn" type="button" data-tool-filter="doc" aria-pressed="false" data-i18n="toolFilterDoc">文件與文字 (4)</button>
+              <button class="filter-btn tool-filter-btn" type="button" data-tool-filter="privacy" aria-pressed="false" data-i18n="toolFilterPrivacy">隱私與資安 (5)</button>
+              <button class="filter-btn tool-filter-btn" type="button" data-tool-filter="music" aria-pressed="false" data-i18n="toolFilterMusic">音樂與樂器 (5)</button>
+              <button class="filter-btn tool-filter-btn" type="button" data-tool-filter="media" aria-pressed="false" data-i18n="toolFilterMedia">影音多媒體 (2)</button>
+              <button class="filter-btn tool-filter-btn" type="button" data-tool-filter="daily" aria-pressed="false" data-i18n="toolFilterDaily">生活與效率 (6)</button>
+            </div>
+            <input type="search" id="tools-search" class="works-search" placeholder="搜尋工具…" aria-label="Search tools" autocomplete="off" />
             <div class="view-toggle" role="group" aria-label="View mode">
               <button type="button" class="view-btn" data-view="index" aria-pressed="true" data-i18n="viewIndex">目錄</button>
               <button type="button" class="view-btn" data-view="gallery" aria-pressed="false" data-i18n="viewGallery">藝廊</button>
@@ -1882,6 +1892,17 @@
         </div>
 
         <div class="edu-grid" id="tools-grid"></div>
+
+        <aside class="books-bridge" aria-label="Standalone Tools Hub">
+          <div class="books-bridge-copy">
+            <span class="books-bridge-kicker" data-i18n="toolsBridgeKicker">獨立深色面板 · LOCALTOOL HUB</span>
+            <p class="books-bridge-text" data-i18n="toolsBridgeText">想要更專注的深色工作室介面？前往 LocalTool Hub 獨立工具箱，支援星號收藏置頂、按 / 快速搜尋與網址直達分類。</p>
+          </div>
+          <a class="books-bridge-cta" href="https://jackyyuen-28.github.io/tools/" target="_blank" rel="noopener noreferrer">
+            <span data-i18n="toolsBridgeCta">開啟獨立工具箱</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </aside>
       </div>
     </section>
   </main>
@@ -1927,6 +1948,18 @@
         sec4Eyebrow: "第四部 · 實用工具",
         sec4Title: "線上實用工具",
         sec4Desc: "免安裝、純瀏覽器本機運算的實用小工具，保護隱私並支援多格式匯出。",
+        toolFilterAll: "全部工具 (28)",
+        toolFilterImage: "影像與設計 (6)",
+        toolFilterDoc: "文件與文字 (4)",
+        toolFilterPrivacy: "隱私與資安 (5)",
+        toolFilterMusic: "音樂與樂器 (5)",
+        toolFilterMedia: "影音多媒體 (2)",
+        toolFilterDaily: "生活與效率 (6)",
+        toolSearchPlaceholder: "搜尋工具…",
+        toolSearchEmpty: "找不到符合的工具。",
+        toolsBridgeKicker: "獨立深色面板 · LOCALTOOL HUB",
+        toolsBridgeText: "想要更專注的深色工作室介面？前往 LocalTool Hub 獨立工具箱，支援星號收藏置頂、按 / 快速搜尋與網址直達分類。",
+        toolsBridgeCta: "開啟獨立工具箱",
         bookFilterAll: "全部繪本 (24)",
         bookFilterStories: "科普故事系列 (9)",
         bookFilterDryLab: "iGEM 乾實驗室全套 (15)",
@@ -1980,6 +2013,18 @@
         sec4Eyebrow: "SECTION IV · ONLINE TOOLS",
         sec4Title: "Browser-Native Tools",
         sec4Desc: "Zero-install, client-side web utilities that run entirely in your browser for privacy and instant multi-format export.",
+        toolFilterAll: "All Tools (28)",
+        toolFilterImage: "Image & Design (6)",
+        toolFilterDoc: "Documents & Text (4)",
+        toolFilterPrivacy: "Privacy & Security (5)",
+        toolFilterMusic: "Music & Instruments (5)",
+        toolFilterMedia: "Audio & Video (2)",
+        toolFilterDaily: "Daily & Efficiency (6)",
+        toolSearchPlaceholder: "Search tools…",
+        toolSearchEmpty: "No matching tools found.",
+        toolsBridgeKicker: "DEDICATED HUB · LOCALTOOL HUB",
+        toolsBridgeText: "Prefer a focused dark-mode studio launcher? Open the standalone LocalTool Hub with pinned favorites, / quick search, and direct category links.",
+        toolsBridgeCta: "Open LocalTool Hub",
         bookFilterAll: "All Books (24)",
         bookFilterStories: "Science Stories (9)",
         bookFilterDryLab: "iGEM Dry-Lab Series (15)",
@@ -4185,13 +4230,44 @@
       if (citationSlot) citationSlot.innerHTML = "";
     }
 
+    let currentToolFilter = "all";
+    let currentToolSearch = "";
+    const TOOL_CAT_MAP = {
+      "TOOL 01": "image", "TOOL 03": "image", "TOOL 09": "image", "TOOL 10": "image", "TOOL 11": "image", "TOOL 13": "image",
+      "TOOL 04": "doc", "TOOL 07": "doc", "TOOL 08": "doc", "TOOL 12": "doc",
+      "TOOL 02": "privacy", "TOOL 05": "privacy", "TOOL 06": "privacy", "TOOL 16": "privacy", "TOOL 17": "privacy",
+      "TOOL 21": "music", "TOOL 22": "music", "TOOL 23": "music", "TOOL 24": "music", "TOOL 28": "music",
+      "TOOL 14": "media", "TOOL 15": "media",
+      "TOOL 18": "daily", "TOOL 19": "daily", "TOOL 20": "daily", "TOOL 25": "daily", "TOOL 26": "daily", "TOOL 27": "daily"
+    };
+
     function renderTools() {
       const lang = currentLang;
       const dict = I18N[lang];
       const toolsGrid = document.getElementById("tools-grid");
       if (!toolsGrid) return;
 
+      const q = currentToolSearch.trim().toLowerCase();
+      const visibleTools = TOOLS.cards.filter(card => {
+        if (currentToolFilter !== "all") {
+          const cat = card.cat || TOOL_CAT_MAP[card.num] || "daily";
+          if (cat !== currentToolFilter) return false;
+        }
+        if (!q) return true;
+        const hay = [
+          card.num,
+          card.zh.title, card.zh.subtitle, card.zh.category, card.zh.theme, card.zh.desc, ...(card.zh.specs || []),
+          card.en.title, card.en.subtitle, card.en.category, card.en.theme, card.en.desc, ...(card.en.specs || [])
+        ].join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+
       toolsGrid.classList.toggle("is-index", currentView === "index");
+
+      if (visibleTools.length === 0) {
+        toolsGrid.innerHTML = `<div class="works-empty">${escapeHtml(dict.toolSearchEmpty)}</div>`;
+        return;
+      }
 
       if (currentView === "index") {
         const headerHtml = `
@@ -4204,7 +4280,7 @@
             <span></span>
           </div>
         `;
-        const rowsHtml = TOOLS.cards.map(card => {
+        const rowsHtml = visibleTools.map(card => {
           const copy = card[lang];
           const themeLabel = copy.theme || copy.category;
           const typeLabel = copy.type || copy.category;
@@ -4230,7 +4306,7 @@
         return;
       }
 
-      toolsGrid.innerHTML = TOOLS.cards.map(card => {
+      toolsGrid.innerHTML = visibleTools.map(card => {
         const copy = card[lang];
         return `
           <a class="edu-card" href="${card.url}" target="_blank" rel="noopener noreferrer">
@@ -4284,6 +4360,11 @@
       const bookSearchInput = document.getElementById("books-search");
       if (bookSearchInput && dict.bookSearchPlaceholder) {
         bookSearchInput.placeholder = dict.bookSearchPlaceholder;
+      }
+
+      const toolSearchInput = document.getElementById("tools-search");
+      if (toolSearchInput && dict.toolSearchPlaceholder) {
+        toolSearchInput.placeholder = dict.toolSearchPlaceholder;
       }
 
       renderWorks();
@@ -4408,6 +4489,14 @@
       renderPictureBooks();
     }
 
+    function applyToolFilter(filter) {
+      currentToolFilter = filter;
+      document.querySelectorAll(".tool-filter-btn[data-tool-filter]").forEach(btn => {
+        btn.setAttribute("aria-pressed", btn.dataset.toolFilter === currentToolFilter ? "true" : "false");
+      });
+      renderTools();
+    }
+
     document.querySelectorAll(".lang-btn").forEach(btn => {
       btn.addEventListener("click", () => applyLang(btn.dataset.lang));
     });
@@ -4418,6 +4507,10 @@
 
     document.querySelectorAll(".book-filter-btn[data-book-filter]").forEach(btn => {
       btn.addEventListener("click", () => applyBookFilter(btn.dataset.bookFilter));
+    });
+
+    document.querySelectorAll(".tool-filter-btn[data-tool-filter]").forEach(btn => {
+      btn.addEventListener("click", () => applyToolFilter(btn.dataset.toolFilter));
     });
 
     const worksSearchInput = document.getElementById("works-search");
@@ -4433,6 +4526,14 @@
       booksSearchInput.addEventListener("input", e => {
         currentBookSearch = e.target.value || "";
         renderPictureBooks();
+      });
+    }
+
+    const toolsSearchInput = document.getElementById("tools-search");
+    if (toolsSearchInput) {
+      toolsSearchInput.addEventListener("input", e => {
+        currentToolSearch = e.target.value || "";
+        renderTools();
       });
     }
 
