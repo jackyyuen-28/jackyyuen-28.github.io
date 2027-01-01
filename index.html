@@ -1674,6 +1674,46 @@
         border-top: none;
       }
     }
+    /* Visual Tools Hub Integration (Warm Editorial Theme) */
+    .tools-toolbar-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .tools-guide-pill { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--gold-bright); background: rgba(122, 99, 66, 0.1); border: 1px solid var(--rule-gold); text-decoration: none; transition: background 0.18s, transform 0.15s; white-space: nowrap; }
+    .tools-guide-pill:hover { background: rgba(122, 99, 66, 0.18); transform: translateY(-1px); }
+    .tools-cat-bar-head { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 10px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
+    .tools-cat-reset { background: none; border: 0; color: var(--gold-bright); font-size: 12.5px; font-weight: 600; cursor: pointer; padding: 2px 6px; }
+    .tools-cat-reset:hover { text-decoration: underline; }
+    .tools-cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 24px; }
+    .tools-cat-card { display: flex; align-items: center; gap: 11px; background: var(--surface); border: 1px solid var(--rule-strong); border-radius: 10px; padding: 11px 12px; text-align: left; cursor: pointer; transition: border-color 0.18s, transform 0.15s, background 0.18s, box-shadow 0.18s; min-width: 0; font-family: inherit; color: var(--ink); }
+    .tools-cat-card:hover { background: var(--surface-hover); border-color: var(--tc, var(--gold)); transform: translateY(-1px); box-shadow: 0 6px 18px rgba(18, 18, 16, 0.05); }
+    .tools-cat-card[aria-pressed="true"] { border-color: var(--tc, var(--gold)); background: var(--surface-hover); box-shadow: inset 0 0 0 1px var(--tc, var(--gold)), 0 6px 18px rgba(18, 18, 16, 0.06); }
+    .tools-cat-ic { width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--tc, #56637A) 11%, var(--bg)); color: var(--tc, #56637A); border: 1px solid color-mix(in srgb, var(--tc, #56637A) 26%, transparent); }
+    .tools-cat-ic svg, .tool-card-ic svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .tools-cat-info { min-width: 0; flex: 1; }
+    .tools-cat-name { font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 6px; color: var(--ink); }
+    .tools-cat-cnt { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); background: var(--bg); border: 1px solid var(--rule); border-radius: 999px; padding: 1px 7px; }
+    .tools-cat-sub { font-size: 11.5px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .tool-shelf-block { grid-column: 1 / -1; margin-top: 10px; }
+    .tool-shelf-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 8px; margin-bottom: 14px; border-bottom: 1px solid var(--rule-strong); }
+    .tool-shelf-title { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 700; color: var(--ink); }
+    .tool-shelf-sub { font-size: 12px; color: var(--ink-muted); font-weight: 400; }
+    .tool-shelf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
+    .tool-card-top { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 10px; }
+    .tool-card-ic { width: 38px; height: 38px; border-radius: 9px; flex-shrink: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--tc, #56637A) 10%, var(--bg)); color: var(--tc, #56637A); border: 1px solid color-mix(in srgb, var(--tc, #56637A) 25%, transparent); }
+    .tool-pin-btn { background: none; border: 0; font-size: 18px; line-height: 1; color: var(--ink-muted); cursor: pointer; padding: 2px 5px; border-radius: 5px; flex-shrink: 0; transition: color 0.15s, transform 0.12s; }
+    .tool-pin-btn:hover { color: #d97706; transform: scale(1.12); }
+    .tool-pin-btn[aria-pressed="true"] { color: #d97706; }
+    .tool-flow-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--ink-secondary); background: var(--bg); border: 1px solid var(--rule-strong); border-radius: 6px; padding: 5px 9px; margin: 8px 0 4px; width: 100%; }
+    .tool-flow-pill b { color: var(--tc, var(--gold)); font-family: var(--font-mono); font-weight: 700; }
+    .tool-help-pill { display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 600; color: var(--gold-bright); background: rgba(122, 99, 66, 0.1); border: 1px solid var(--rule-gold); border-radius: 5px; padding: 3px 8px; margin-right: 8px; cursor: pointer; transition: background 0.15s; white-space: nowrap; }
+    .tool-help-pill:hover { background: rgba(122, 99, 66, 0.2); }
+    @media (max-width: 1024px) { .tools-cat-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) {
+      .tools-cat-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .tools-cat-card { padding: 9px; gap: 8px; }
+      .tools-cat-ic { width: 30px; height: 30px; }
+      .tools-cat-sub { display: none; }
+      .tool-shelf-grid { grid-template-columns: 1fr; }
+      #tools-search { font-size: 16px; width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -1873,24 +1913,27 @@
               免安裝、純瀏覽器本機運算的實用小工具，保護隱私並支援多格式匯出。
             </p>
           </div>
-          <div class="filter-controls">
-            <div class="filter-bar" role="group" aria-label="Filter tools by category">
-              <button class="filter-btn tool-filter-btn" type="button" data-tool-filter="all" aria-pressed="true" data-i18n="toolFilterAll">全部工具 (50)</button>
-              <button class="filter-btn tool-filter-btn" type="button" data-tool-filter="bio" aria-pressed="false" data-i18n="toolFilterBio">生醫與 iGEM (4)</button>
-              <button class="filter-btn tool-filter-btn" type="button" data-tool-filter="poetry" aria-pressed="false" data-i18n="toolFilterPoetry">詩歌與文學 (3)</button>
-              <button class="filter-btn tool-filter-btn" type="button" data-tool-filter="image" aria-pressed="false" data-i18n="toolFilterImage">影像與設計 (6)</button>
-              <button class="filter-btn tool-filter-btn" type="button" data-tool-filter="doc" aria-pressed="false" data-i18n="toolFilterDoc">文件與文字 (4)</button>
-              <button class="filter-btn tool-filter-btn" type="button" data-tool-filter="privacy" aria-pressed="false" data-i18n="toolFilterPrivacy">隱私與資安 (5)</button>
-              <button class="filter-btn tool-filter-btn" type="button" data-tool-filter="music" aria-pressed="false" data-i18n="toolFilterMusic">音樂與樂器 (5)</button>
-              <button class="filter-btn tool-filter-btn" type="button" data-tool-filter="media" aria-pressed="false" data-i18n="toolFilterMedia">影音多媒體 (2)</button>
-              <button class="filter-btn tool-filter-btn" type="button" data-tool-filter="daily" aria-pressed="false" data-i18n="toolFilterDaily">生活與效率 (6)</button>
-            </div>
-            <input type="search" id="tools-search" class="works-search" placeholder="搜尋工具…" aria-label="Search tools" autocomplete="off" />
+          <div class="filter-controls tools-toolbar-row">
+            <input type="search" id="tools-search" class="works-search" placeholder="搜尋工具名、用途或格式（如 PNG、PCR、詩、PDF）…" aria-label="Search tools" autocomplete="off" />
+            <a class="tools-guide-pill" href="https://jackyyuen-28.github.io/tools/guide/" target="_blank" rel="noopener noreferrer" data-i18n="toolsGuideCta">📖 50 款邊用邊看指南</a>
             <div class="view-toggle" role="group" aria-label="View mode">
               <button type="button" class="view-btn" data-view="index" aria-pressed="true" data-i18n="viewIndex">目錄</button>
               <button type="button" class="view-btn" data-view="gallery" aria-pressed="false" data-i18n="viewGallery">藝廊</button>
             </div>
           </div>
+        </div>
+
+        <div class="tools-cat-bar-head">
+          <span id="tools-cat-prompt">你想做什麼？（點選場景篩選）</span>
+          <button type="button" class="tools-cat-reset" id="tools-cat-reset" data-i18n="toolFilterAll">全部工具 (50)</button>
+        </div>
+        <nav class="tools-cat-grid" id="tools-cat-grid" aria-label="Filter tools by scenario"></nav>
+
+        <div id="tools-pinned-wrap" style="margin-bottom:22px;" hidden>
+          <div class="tool-shelf-head">
+            <div class="tool-shelf-title"><span style="color:#d97706;">★</span><span id="tools-pinned-title">常用收藏</span></div>
+          </div>
+          <div class="tool-shelf-grid" id="tools-pinned-grid"></div>
         </div>
 
         <div class="edu-grid" id="tools-grid"></div>
@@ -4829,11 +4872,136 @@
       "TOOL 18": "daily", "TOOL 19": "daily", "TOOL 20": "daily", "TOOL 25": "daily", "TOOL 26": "daily", "TOOL 27": "daily", "TOOL 49": "daily", "TOOL 50": "daily"
     };
 
+    const TOOL_SVG_ICONS = {
+      bio: '<path d="M9 3h6M10 3v5.2L5.2 18.4A2 2 0 0 0 7 21h10a2 2 0 0 0 1.8-2.6L14 8.2V3"/><path d="M8.5 14h7"/>',
+      dna: '<path d="M6 3c0 5 12 5 12 9s-12 4-12 9"/><path d="M18 3c0 5-12 5-12 9s12 4 12 9"/><path d="M8 6h8M8 18h8"/>',
+      grid: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
+      chart: '<path d="M3 3v18h18"/><path d="M7 15l4-5 4 3 5-7"/>',
+      bar: '<path d="M3 3v18h18"/><rect x="7" y="11" width="3" height="7"/><rect x="12" y="7" width="3" height="11"/><rect x="17" y="13" width="3" height="5"/>',
+      timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',
+      poetry: '<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+      book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+      image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
+      doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+      privacy: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+      music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+      media: '<polygon points="5 3 19 12 5 21 5 3"/>',
+      daily: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+      code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+      tree: '<rect x="3" y="9" width="5" height="6" rx="1"/><rect x="16" y="4" width="5" height="5" rx="1"/><rect x="16" y="15" width="5" height="5" rx="1"/><path d="M8 12h4V6.5h4M12 12v5.5h4"/>',
+      split: '<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'
+    };
+    const toolSvg = k => `<svg viewBox="0 0 24 24">${TOOL_SVG_ICONS[k] || TOOL_SVG_ICONS.daily}</svg>`;
+    const TOOL_CATS = [
+      { id: "bio", c: "#0d9488", ic: "bio", zh: "生醫與 iGEM", en: "Biomed & iGEM", sz: "配液・序列・96孔板・電泳・統計", se: "Molarity, DNA, 96-well, Gel, Stats" },
+      { id: "poetry", c: "#9333ea", ic: "poetry", zh: "詩歌與文學", en: "Poetry & Lit", sz: "直書詩卡・節奏・平仄・修訂・提詞", se: "Vertical Cards, Meter, Diff, Prompter" },
+      { id: "image", c: "#2563eb", ic: "image", zh: "影像與設計", en: "Image & Design", sz: "長截圖・美框・壓縮・裁切・取色", se: "Stitch, Mockups, Compress, Crop" },
+      { id: "doc", c: "#4f46e5", ic: "doc", zh: "文件與圖表", en: "Docs & Charts", sz: "PDF・表格・數據出圖・心智圖・簽名", se: "PDF, Tables, Charts, Mind Map" },
+      { id: "privacy", c: "#059669", ic: "privacy", zh: "隱私與開發", en: "Privacy & Dev", sz: "打碼・浮水印・QR・密碼・JSON", se: "Mask, Watermark, QR, Hash, JSON" },
+      { id: "daily", c: "#0891b2", ic: "daily", zh: "生活與效率", en: "Daily & Focus", sz: "分帳・習慣熱力圖・時區・番茄鐘", se: "Bill Split, Habits, Timezone, Focus" },
+      { id: "music", c: "#d97706", ic: "music", zh: "樂器實驗室", en: "Instruments", sz: "鍵盤・口琴・特雷門・小提琴・拍子機", se: "Synth, Harmonica, Theremin, Violin" },
+      { id: "media", c: "#db2777", ic: "media", zh: "影音工具", en: "Audio & Video", sz: "音訊剪輯・螢幕錄影與截幀", se: "Audio Trimmer & Screen Recorder" }
+    ];
+    const TOOL_META = {
+      "TOOL 01": ["image", "多張截圖 → 無縫單張長圖/PDF", "Screenshots → Seamless Image"],
+      "TOOL 02": ["privacy", "截圖/照片 → 去 EXIF & 打碼圖", "Image → EXIF-Free Masked PNG"],
+      "TOOL 03": ["image", "多張原圖 → 壓縮 WebP/JPG ZIP", "Images → Compressed ZIP"],
+      "TOOL 04": ["doc", "多個 PDF → 重排/合併/拆分檔", "PDFs → Merged / Split PDF"],
+      "TOOL 05": ["grid", "網址/Wi-Fi → 帶 Logo QR SVG", "URL/Wi-Fi → Custom QR SVG"],
+      "TOOL 06": ["privacy", "證件影本 → 滿版防盜浮水印圖", "ID Scan → Watermarked Image"],
+      "TOOL 07": ["doc", "PDF 碎裂文字 → 乾淨段落 & Diff", "Messy Text → Clean Copy & Diff"],
+      "TOOL 08": ["poetry", "手寫/簽名照 → 透明 PNG/SVG", "Draw/Photo → Transparent Sign"],
+      "TOOL 09": ["image", "照片 → 1:1 / 護照比例裁切圖", "Photo → ID / Aspect Crop"],
+      "TOOL 10": ["image", "圖片 → 主色盤 & HEX/RGB 色碼", "Image → Palette & HEX/RGB"],
+      "TOOL 11": ["image", "SVG 向量 → 自訂尺寸 PNG/WebP", "SVG Code → High-Res PNG"],
+      "TOOL 12": ["grid", "CSV / TSV ↔ JSON / Markdown", "CSV / TSV ↔ JSON / MD Table"],
+      "TOOL 13": ["image", "Markdown → 質感圖文分享卡", "Markdown → Styled PNG Card"],
+      "TOOL 14": ["media", "音檔 → 波形裁切無損 WAV", "Audio → Trimmed WAV"],
+      "TOOL 15": ["media", "分頁/視窗 → WebM 錄影 & PNG", "Screen → WebM & Snapshots"],
+      "TOOL 16": ["privacy", "長度規則 → 高強度加密密碼", "Rules → CSPRNG Password"],
+      "TOOL 17": ["privacy", "檔案 → SHA-256 一致性驗證", "File → SHA-256 Verification"],
+      "TOOL 18": ["daily", "多城市 → 會議時段 & .ics 檔", "Cities → Overlap & .ics"],
+      "TOOL 19": ["daily", "單一數值 → 同類全單位即時表", "1 Value → All Units Matrix"],
+      "TOOL 20": ["timer", "專注時間 → 番茄鐘 + 白/棕噪音", "Focus → Timer + Ambient Noise"],
+      "TOOL 21": ["music", "鍵盤/點擊 → 多音色合成聲波", "Keys → Polyphonic Web Audio"],
+      "TOOL 22": ["music", "孔位吹吸 → 口琴簧片動態發聲", "Holes → Reed Simulation"],
+      "TOOL 23": ["music", "XY 滑動 → 連續音高與音量控制", "XY Pad → Pitch & Volume"],
+      "TOOL 24": ["music", "四弦拉/撥 → 琴弦駐波發聲", "4 Strings → Bowed/Plucked"],
+      "TOOL 25": ["split", "任一幣別 → 多國幣別同步換算", "1 Currency → Multi-FX Board"],
+      "TOOL 26": ["bio", "服藥紀錄 → 24h 劑量上限檢核", "Dose Log → 24h Safety Ref"],
+      "TOOL 27": ["timer", "時間設定 → 全螢幕超大字倒數", "Minutes → Fullscreen Clock"],
+      "TOOL 28": ["timer", "BPM/拍號 → 高精度節拍音", "BPM → Precision Metronome"],
+      "TOOL 29": ["bio", "濃度/管數 → 稱重與移液表", "Conc/Tubes → Mass & Pipette"],
+      "TOOL 30": ["dna", "DNA/FASTA → Tm・RFC10・翻譯", "DNA/FASTA → Tm, RFC10, 6-Frame"],
+      "TOOL 31": ["grid", "8×12 讀數 → 熱圖 & Mean±SD", "8×12 Matrix → Heatmap & Stats"],
+      "TOOL 32": ["book", "DOI 編號 → APA / Wiki HTML", "DOI → APA / BibTeX / Wiki"],
+      "TOOL 33": ["poetry", "詩稿文字 → 直書/橫排詩卡 PNG", "Poem Text → Vertical Card PNG"],
+      "TOOL 34": ["bar", "詩稿 → 節奏條・韻字・朗誦時長", "Draft → Cadence, Rhymes & Time"],
+      "TOOL 35": ["book", "原文 + 譯文 → 逐行對照 PNG/HTML", "Source + Target → Parallel PNG"],
+      "TOOL 36": ["dna", "片段長度/濃度 → 吸取 µL 配方", "bp & ng/µL → Pipetting µL"],
+      "TOOL 37": ["bar", "電泳膠照 → bp/kDa 標註圖", "Gel Photo → Labeled bp/kDa"],
+      "TOOL 38": ["chart", "時間/OD 表 → 倍增時間 Td & 圖", "Time/OD → Doubling Time & Plot"],
+      "TOOL 39": ["bar", "分組數值 → p 值星號 & 柱狀散點圖", "Replicates → p-Value & Bar-Dot"],
+      "TOOL 40": ["timer", "分生步驟 → 多組倒數 & SOP 清單", "Lab Steps → Timers & SOP"],
+      "TOOL 41": ["book", "五/七言詩 → 平仄標示 & 出律高亮", "Classical Verse → Ping-Ze Map"],
+      "TOOL 42": ["poetry", "初稿 vs 新稿 → 逐字/斷行對照", "Draft A vs B → Char-Level Diff"],
+      "TOOL 43": ["doc", "草稿 → 規範標點 & 投稿進度 CSV", "Draft → Clean Punct & Tracker"],
+      "TOOL 44": ["media", "詩稿 → 全螢幕自動滾動提詞", "Poem → Fullscreen Teleprompter"],
+      "TOOL 45": ["image", "普通截圖 → 漸層美框展示 PNG", "Screenshot → Gradient Mockup"],
+      "TOOL 46": ["chart", "標籤數值 → 長條/折線/甜甜圈圖", "CSV Data → Bar/Line/Donut PNG"],
+      "TOOL 47": ["tree", "縮排大綱 → 樹狀心智圖 SVG/PNG", "Outline → Tree Mind Map SVG"],
+      "TOOL 48": ["code", "原始 JSON → 格式化 & 折疊樹", "Raw JSON → Beautify & Tree"],
+      "TOOL 49": ["split", "代墊明細 → 最少次數轉帳方案", "Expenses → Minimal Transfers"],
+      "TOOL 50": ["grid", "每日打卡 → 16 週熱力圖 & 連續天數", "Check-Ins → 16-Week Heatmap"]
+    };
+    const TOOL_PIN_KEY = "localtool_hub_pins_v2";
+    function getPinnedTools() {
+      try { return new Set(JSON.parse(localStorage.getItem(TOOL_PIN_KEY) || "[]")); } catch (_) { return new Set(); }
+    }
+    function toggleToolPin(num) {
+      const id = num.replace("TOOL ", "");
+      const s = getPinnedTools();
+      s.has(id) ? s.delete(id) : s.add(id);
+      try { localStorage.setItem(TOOL_PIN_KEY, JSON.stringify([...s])); } catch (_) {}
+      renderTools();
+    }
+
     function renderTools() {
       const lang = currentLang;
       const dict = I18N[lang];
       const toolsGrid = document.getElementById("tools-grid");
       if (!toolsGrid) return;
+
+      const pins = getPinnedTools();
+      const promptEl = document.getElementById("tools-cat-prompt");
+      if (promptEl) promptEl.textContent = lang === "zh" ? "你想做什麼？（點選場景篩選）" : "What do you want to do? (Pick a scenario)";
+      const resetEl = document.getElementById("tools-cat-reset");
+      if (resetEl) {
+        resetEl.textContent = lang === "zh" ? `顯示全部 (${TOOLS.cards.length})` : `Show All (${TOOLS.cards.length})`;
+        resetEl.style.opacity = currentToolFilter === "all" ? "0.45" : "1";
+        resetEl.onclick = () => { currentToolFilter = "all"; renderTools(); };
+      }
+
+      // Render Visual Scenario Category Grid
+      const catGrid = document.getElementById("tools-cat-grid");
+      if (catGrid) {
+        catGrid.innerHTML = TOOL_CATS.map(c => {
+          const cnt = TOOLS.cards.filter(card => (card.cat || TOOL_CAT_MAP[card.num] || "daily") === c.id).length;
+          return `<button type="button" class="tools-cat-card" data-tc-id="${c.id}" style="--tc:${c.c}" aria-pressed="${currentToolFilter === c.id}">
+            <div class="tools-cat-ic">${toolSvg(c.ic)}</div>
+            <div class="tools-cat-info">
+              <div class="tools-cat-name"><span>${lang === "zh" ? c.zh : c.en}</span><span class="tools-cat-cnt">${cnt}</span></div>
+              <div class="tools-cat-sub">${lang === "zh" ? c.sz : c.se}</div>
+            </div>
+          </button>`;
+        }).join("");
+        catGrid.querySelectorAll(".tools-cat-card").forEach(btn => {
+          btn.onclick = () => {
+            currentToolFilter = currentToolFilter === btn.dataset.tcId ? "all" : btn.dataset.tcId;
+            renderTools();
+          };
+        });
+      }
 
       const q = currentToolSearch.trim().toLowerCase();
       const visibleTools = TOOLS.cards.filter(card => {
@@ -4842,13 +5010,74 @@
           if (cat !== currentToolFilter) return false;
         }
         if (!q) return true;
+        const meta = TOOL_META[card.num] || [];
         const hay = [
-          card.num,
+          card.num, meta[1] || "", meta[2] || "",
           card.zh.title, card.zh.subtitle, card.zh.category, card.zh.theme, card.zh.desc, ...(card.zh.specs || []),
           card.en.title, card.en.subtitle, card.en.category, card.en.theme, card.en.desc, ...(card.en.specs || [])
         ].join(" ").toLowerCase();
         return hay.includes(q);
       });
+
+      const makeToolCardHtml = (card) => {
+        const copy = card[lang];
+        const catKey = card.cat || TOOL_CAT_MAP[card.num] || "daily";
+        const catObj = TOOL_CATS.find(c => c.id === catKey) || TOOL_CATS[5];
+        const meta = TOOL_META[card.num] || [catObj.ic, "", ""];
+        const idNum = card.num.replace("TOOL ", "");
+        const pinned = pins.has(idNum);
+        const flowStr = lang === "zh" ? meta[1] : meta[2];
+        const flowParts = flowStr ? flowStr.split("→") : null;
+        return `
+          <a class="edu-card" href="${card.url}" target="_blank" rel="noopener noreferrer" style="--tc:${catObj.c}; border-top: 3px solid ${catObj.c};">
+            <div>
+              <div class="tool-card-top">
+                <div class="tool-card-ic">${toolSvg(meta[0])}</div>
+                <div style="flex:1;min-width:0;">
+                  <div class="work-meta-top" style="margin-bottom:2px;">
+                    <span>${escapeHtml(lang === "zh" ? catObj.zh : catObj.en)}</span>
+                    <span class="work-index">${card.num}</span>
+                  </div>
+                  <h3 class="edu-title" style="margin:0;">${escapeHtml(copy.title)}</h3>
+                </div>
+                <button type="button" class="tool-pin-btn" data-pin-num="${card.num}" aria-pressed="${pinned}" aria-label="Pin">${pinned ? "★" : "☆"}</button>
+              </div>
+              ${flowParts && flowParts.length === 2 ? `<div class="tool-flow-pill"><span>${escapeHtml(flowParts[0].trim())}</span><b>→</b><span>${escapeHtml(flowParts[1].trim())}</span></div>` : ""}
+              ${renderDescPoints(copy.desc)}
+            </div>
+            <div>
+              <div class="work-footer">
+                <div class="work-specs">${renderSpecs(copy.specs)}</div>
+                <div style="display:flex;align-items:center;flex-shrink:0;">
+                  <span class="tool-help-pill" data-guide-id="${idNum}">${lang === "zh" ? "？示範" : "? Guide"}</span>
+                  <span class="work-cta">${escapeHtml(copy.cta)} <span class="cta-arrow" aria-hidden="true">→</span></span>
+                </div>
+              </div>
+            </div>
+          </a>
+        `;
+      };
+
+      const bindCardActions = (root) => {
+        root.querySelectorAll("[data-pin-num]").forEach(btn => {
+          btn.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); toggleToolPin(btn.dataset.pinNum); });
+        });
+        root.querySelectorAll("[data-guide-id]").forEach(el => {
+          el.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); window.open(`https://jackyyuen-28.github.io/tools/guide/#tool-${el.dataset.guideId}`, "_blank", "noopener"); });
+        });
+      };
+
+      // Pinned shelf (shared with /tools/)
+      const pinnedWrap = document.getElementById("tools-pinned-wrap");
+      const pinnedGrid = document.getElementById("tools-pinned-grid");
+      const pinnedTitle = document.getElementById("tools-pinned-title");
+      const pinnedItems = visibleTools.filter(c => pins.has(c.num.replace("TOOL ", "")));
+      if (pinnedWrap && pinnedGrid) {
+        if (pinnedTitle) pinnedTitle.textContent = lang === "zh" ? `常用收藏 (${pinnedItems.length})` : `Pinned (${pinnedItems.length})`;
+        pinnedWrap.hidden = !pinnedItems.length || currentView === "index";
+        pinnedGrid.innerHTML = pinnedItems.map(makeToolCardHtml).join("");
+        bindCardActions(pinnedGrid);
+      }
 
       toolsGrid.classList.toggle("is-index", currentView === "index");
 
@@ -4871,20 +5100,20 @@
         const rowsHtml = visibleTools.map(card => {
           const copy = card[lang];
           const themeLabel = copy.theme || copy.category;
-          const typeLabel = copy.type || copy.category;
+          const meta = TOOL_META[card.num] || ["", "", ""];
+          const flowStr = lang === "zh" ? meta[1] : meta[2];
           return `
             <a class="index-row is-edu" href="${card.url}" target="_blank" rel="noopener noreferrer" data-category="tools">
               <span class="index-row-num">${card.num}</span>
               <div class="index-row-title-wrap">
                 <div class="index-row-title">${escapeHtml(copy.title)}</div>
-                <div class="index-row-sub">${escapeHtml(copy.subtitle)}</div>
+                <div class="index-row-sub">${escapeHtml(flowStr || copy.subtitle)}</div>
                 <div class="index-row-mobile-meta">
                   <span class="index-row-mobile-theme">${escapeHtml(themeLabel)}</span>
-                  <span class="index-row-mobile-genre">${escapeHtml(typeLabel)}</span>
                 </div>
               </div>
               <span class="index-row-theme">${escapeHtml(themeLabel)}</span>
-              <span class="index-row-genre">${escapeHtml(typeLabel)}</span>
+              <span class="index-row-genre">${escapeHtml(flowStr || copy.category)}</span>
               <div class="index-row-desc">${escapeHtml(copy.desc)}</div>
               <span class="index-row-arrow work-cta"><span class="cta-arrow" aria-hidden="true">→</span></span>
             </a>
@@ -4894,31 +5123,27 @@
         return;
       }
 
-      const TOOL_CAT_COLOR = { bio: "#0d9488", poetry: "#9333ea", image: "#2563eb", doc: "#4f46e5", privacy: "#059669", daily: "#0891b2", music: "#d97706", media: "#db2777" };
-      toolsGrid.innerHTML = visibleTools.map(card => {
-        const copy = card[lang];
-        const catKey = card.cat || TOOL_CAT_MAP[card.num] || "daily";
-        const accent = TOOL_CAT_COLOR[catKey] || "#2563eb";
-        return `
-          <a class="edu-card" href="${card.url}" target="_blank" rel="noopener noreferrer" style="border-top: 3px solid ${accent};">
-            <div>
-              <div class="work-meta-top">
-                <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:8px;height:8px;border-radius:50%;background:${accent};display:inline-block;"></span>${escapeHtml(copy.theme && copy.type ? `${copy.theme} · ${copy.type}` : copy.category)}</span>
-                <span class="work-index">${card.num}</span>
+      const mainItems = visibleTools.filter(c => !pins.has(c.num.replace("TOOL ", "")));
+      if (currentToolFilter === "all" && !q) {
+        toolsGrid.innerHTML = TOOL_CATS.map(c => {
+          const items = mainItems.filter(card => (card.cat || TOOL_CAT_MAP[card.num] || "daily") === c.id);
+          if (!items.length) return "";
+          return `<div class="tool-shelf-block">
+            <div class="tool-shelf-head">
+              <div class="tool-shelf-title">
+                <span style="width:10px;height:10px;border-radius:50%;background:${c.c};display:inline-block;"></span>
+                <span>${lang === "zh" ? c.zh : c.en}</span>
+                <span class="tool-shelf-sub">${lang === "zh" ? c.sz : c.se}</span>
               </div>
-              <h3 class="edu-title">${escapeHtml(copy.title)}</h3>
-              <div class="work-title-secondary">${escapeHtml(copy.subtitle)}</div>
-              ${renderDescPoints(copy.desc)}
+              <span style="font-family:var(--font-mono);font-size:12px;color:var(--ink-muted);">${items.length}</span>
             </div>
-            <div>
-              <div class="work-footer">
-                <div class="work-specs">${renderSpecs(copy.specs)}</div>
-                <span class="work-cta" style="flex-shrink: 0;">${escapeHtml(copy.cta)} <span class="cta-arrow" aria-hidden="true">→</span></span>
-              </div>
-            </div>
-          </a>
-        `;
-      }).join("");
+            <div class="tool-shelf-grid">${items.map(makeToolCardHtml).join("")}</div>
+          </div>`;
+        }).join("");
+      } else {
+        toolsGrid.innerHTML = mainItems.map(makeToolCardHtml).join("");
+      }
+      bindCardActions(toolsGrid);
     }
 
     function applyLang(lang) {
