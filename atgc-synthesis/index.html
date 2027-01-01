@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ATGC: Double Helix Synthesis Race | 雙螺旋合成競賽</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -25,6 +25,7 @@
     }
 
     * { box-sizing: border-box; }
+    button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 
     body {
       font-family: 'Plus Jakarta Sans', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -33,6 +34,14 @@
       background-repeat: no-repeat;
       color: var(--ink-primary);
       min-height: 100vh;
+      min-height: 100dvh;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .touch-scroll-x {
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
     }
 
     .font-serif-ed {
@@ -156,7 +165,7 @@
           <span id="turn-dot" class="w-1.5 h-1.5 rounded-full bg-[#15803D]"></span>
           <span id="turn-pill-text" data-i18n="badgePlayerTurn">你的回合</span>
         </span>
-        <p id="bh-status" class="text-xs font-medium text-[#18181B] truncate">Protocol online.</p>
+        <p id="bh-status" class="text-xs font-medium text-[#18181B] whitespace-normal sm:truncate text-center leading-snug">Protocol online.</p>
       </div>
 
       <!-- Right Cluster: Rules, Codex, Language -->
@@ -253,17 +262,17 @@
       <!-- Main 12-Column Arena: 2 (Opponents) + 8 (Expanded Bench) + 2 (Market) -->
       <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 items-stretch">
 
-        <!-- Left (col-span-2): Compact Opponent Sequencers -->
-        <aside class="lg:col-span-2 panel-surface rounded-2xl p-2.5 flex flex-col">
+        <!-- Left (col-span-2 on desktop, below tubes on mobile): Compact Opponent Sequencers -->
+        <aside class="order-3 lg:order-1 lg:col-span-2 panel-surface rounded-2xl p-2.5 flex flex-col">
           <div class="flex items-center justify-between mb-2 px-1 shrink-0">
             <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#57534E]" data-i18n="opponentsTitle">對手定序儀</h3>
             <span class="w-1.5 h-1.5 rounded-full bg-[#7A6342]/60"></span>
           </div>
-          <div id="bh-opponents-container" class="flex-1 overflow-y-auto space-y-2 no-scrollbar max-h-[380px]"></div>
+          <div id="bh-opponents-container" class="flex-1 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-2 no-scrollbar max-h-[380px]"></div>
         </aside>
 
-        <!-- Center (col-span-8): Spacious Primary Synthesis Workbench -->
-        <div class="lg:col-span-8 panel-surface rounded-3xl p-3 sm:p-4 flex flex-col">
+        <!-- Center (col-span-8 on desktop, FIRST on mobile): Spacious Primary Synthesis Workbench -->
+        <div class="order-1 lg:order-2 lg:col-span-8 panel-surface rounded-3xl p-3 sm:p-4 flex flex-col">
           <!-- Workbench Toolbar -->
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2 border-b border-[rgba(24,24,27,0.08)] shrink-0">
             <div class="flex items-center gap-3">
@@ -351,8 +360,8 @@
           </div>
         </div>
 
-        <!-- Right (col-span-2): Compact Reagent Market Pool -->
-        <aside class="lg:col-span-2 panel-surface rounded-2xl p-2.5 flex flex-col">
+        <!-- Right (col-span-2 on desktop, 2nd on mobile): Compact Reagent Market Pool -->
+        <aside class="order-2 lg:order-3 lg:col-span-2 panel-surface rounded-2xl p-2.5 flex flex-col">
           <div class="flex items-center justify-between mb-2 px-1 shrink-0">
             <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#7A6342]" data-i18n="marketTitle">試劑市場池</h3>
             <span class="text-[9px] font-mono-ed text-[#858076] uppercase" data-i18n="marketSub">Phase 3</span>
@@ -373,7 +382,7 @@
           <span class="text-[11px] text-[#858076] font-medium hidden md:inline" data-i18n="queueHint">嚴格先進先出隊列：後方分子處於待機狀態，需依序合成推進</span>
           <span class="text-[11px] text-[#858076] font-semibold tracking-wide" data-i18n="queueBack">← 隊列尾端</span>
         </div>
-        <div id="bh-hand-container" class="flex gap-2.5 overflow-x-auto py-1 px-1 no-scrollbar justify-start items-center min-h-[7rem]"></div>
+        <div id="bh-hand-container" class="touch-scroll-x flex gap-2.5 overflow-x-auto py-1 px-1 no-scrollbar justify-start items-center min-h-[7rem]"></div>
       </div>
 
     </div>

@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>PCR Primer Crisis: Amplification Lab | PCR 引物危機：基因擴增作戰室</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -23,6 +23,7 @@
     }
 
     * { box-sizing: border-box; }
+    button, a, .dna-base-cell { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 
     body {
       font-family: 'Plus Jakarta Sans', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -31,6 +32,15 @@
       background-repeat: no-repeat;
       color: var(--ink-primary);
       min-height: 100vh;
+      min-height: 100dvh;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .touch-scroll-x { -webkit-overflow-scrolling: touch; }
+    @media (max-width: 640px) {
+      .dna-base-cell { width: 22px; padding: 3px 0; }
+      .pcr-nudge-btn { min-height: 36px; min-width: 38px; }
     }
 
     .font-serif-ed { font-family: 'Cormorant Garamond', 'Noto Serif TC', Georgia, serif; }
@@ -92,6 +102,7 @@
 
     input[type="range"] {
       accent-color: #7A6342;
+      min-height: 28px;
     }
   </style>
 </head>
@@ -171,6 +182,7 @@
         <div class="flex flex-wrap items-center gap-3">
           <span class="text-xs font-bold text-[#18181B] tracking-wide" data-i18n="dnaWorkbenchTitle">雙鏈 DNA 模板工作台 (260 bp)</span>
           <span class="text-[11px] text-[#858076] hidden md:inline" data-i18n="dnaClickHint">點擊鹼基直接定位；支援鍵盤 ←/→ 移動、[ / ] 伸縮、F/R 切換、Enter 擴增</span>
+          <span class="text-[11px] text-[#858076] md:hidden" data-i18n="dnaMobileHint">左右滑動檢視 260 bp 序列，點選鹼基即可定位</span>
         </div>
 
         <div class="flex items-center gap-1.5">
@@ -196,7 +208,7 @@
       </div>
 
       <!-- Double-Stranded DNA Track with Per-Base GC Heatmap Strip -->
-      <div id="dna-track" class="bg-white border border-[rgba(24,24,27,0.1)] rounded-xl p-3 overflow-x-auto space-y-2 font-mono-ed text-[11px]"></div>
+      <div id="dna-track" class="touch-scroll-x bg-white border border-[rgba(24,24,27,0.1)] rounded-xl p-2.5 sm:p-3 overflow-x-auto space-y-2 font-mono-ed text-[11px]"></div>
     </section>
 
     <!-- MIDDLE GRID: FWD / REV CONTROLLERS + PAIR/CYCLER -->
@@ -210,14 +222,14 @@
             <span id="fwd-pos-badge" class="text-[11px] font-mono-ed font-semibold text-[#15803D] bg-[#ECFDF5] px-2 py-0.5 rounded-md border border-[#A7F3D0]"></span>
           </div>
 
-          <div class="flex flex-wrap items-center gap-1 mb-2">
-            <button onclick="nudgePrimer('FWD', -5, 0)" class="px-2 py-1 rounded-lg bg-white hover:bg-[#EFECE5] border border-[rgba(24,24,27,0.1)] text-[11px] font-mono-ed font-semibold cursor-pointer">-5</button>
-            <button onclick="nudgePrimer('FWD', -1, 0)" class="px-2 py-1 rounded-lg bg-white hover:bg-[#EFECE5] border border-[rgba(24,24,27,0.1)] text-[11px] font-mono-ed font-semibold cursor-pointer">-1</button>
-            <button onclick="nudgePrimer('FWD', 1, 0)" class="px-2 py-1 rounded-lg bg-white hover:bg-[#EFECE5] border border-[rgba(24,24,27,0.1)] text-[11px] font-mono-ed font-semibold cursor-pointer">+1</button>
-            <button onclick="nudgePrimer('FWD', 5, 0)" class="px-2 py-1 rounded-lg bg-white hover:bg-[#EFECE5] border border-[rgba(24,24,27,0.1)] text-[11px] font-mono-ed font-semibold cursor-pointer">+5</button>
-            <span class="mx-1 text-[#CBD5E1]">|</span>
-            <button onclick="nudgePrimer('FWD', 0, -1)" class="px-2.5 py-1 rounded-lg bg-[#ECFDF5] hover:bg-[#15803D] hover:text-white text-[#15803D] border border-[#A7F3D0] text-[11px] font-mono-ed font-semibold cursor-pointer" data-i18n="btnLenShort">-1 bp</button>
-            <button onclick="nudgePrimer('FWD', 0, 1)" class="px-2.5 py-1 rounded-lg bg-[#ECFDF5] hover:bg-[#15803D] hover:text-white text-[#15803D] border border-[#A7F3D0] text-[11px] font-mono-ed font-semibold cursor-pointer" data-i18n="btnLenLong">+1 bp</button>
+          <div class="flex flex-wrap items-center gap-1.5 mb-2">
+            <button onclick="nudgePrimer('FWD', -5, 0)" class="pcr-nudge-btn px-2.5 py-1 rounded-lg bg-white hover:bg-[#EFECE5] border border-[rgba(24,24,27,0.1)] text-[11px] font-mono-ed font-semibold cursor-pointer">-5</button>
+            <button onclick="nudgePrimer('FWD', -1, 0)" class="pcr-nudge-btn px-2.5 py-1 rounded-lg bg-white hover:bg-[#EFECE5] border border-[rgba(24,24,27,0.1)] text-[11px] font-mono-ed font-semibold cursor-pointer">-1</button>
+            <button onclick="nudgePrimer('FWD', 1, 0)" class="pcr-nudge-btn px-2.5 py-1 rounded-lg bg-white hover:bg-[#EFECE5] border border-[rgba(24,24,27,0.1)] text-[11px] font-mono-ed font-semibold cursor-pointer">+1</button>
+            <button onclick="nudgePrimer('FWD', 5, 0)" class="pcr-nudge-btn px-2.5 py-1 rounded-lg bg-white hover:bg-[#EFECE5] border border-[rgba(24,24,27,0.1)] text-[11px] font-mono-ed font-semibold cursor-pointer">+5</button>
+            <span class="mx-0.5 text-[#CBD5E1] hidden sm:inline">|</span>
+            <button onclick="nudgePrimer('FWD', 0, -1)" class="pcr-nudge-btn px-2.5 py-1 rounded-lg bg-[#ECFDF5] hover:bg-[#15803D] hover:text-white text-[#15803D] border border-[#A7F3D0] text-[11px] font-mono-ed font-semibold cursor-pointer" data-i18n="btnLenShort">-1 bp</button>
+            <button onclick="nudgePrimer('FWD', 0, 1)" class="pcr-nudge-btn px-2.5 py-1 rounded-lg bg-[#ECFDF5] hover:bg-[#15803D] hover:text-white text-[#15803D] border border-[#A7F3D0] text-[11px] font-mono-ed font-semibold cursor-pointer" data-i18n="btnLenLong">+1 bp</button>
           </div>
 
           <div class="bg-white border border-[rgba(24,24,27,0.09)] rounded-xl px-3 py-2 font-mono-ed text-xs break-all">
@@ -236,14 +248,14 @@
             <span id="rev-pos-badge" class="text-[11px] font-mono-ed font-semibold text-[#BE123C] bg-[#FFF1F2] px-2 py-0.5 rounded-md border border-[#FECDD3]"></span>
           </div>
 
-          <div class="flex flex-wrap items-center gap-1 mb-2">
-            <button onclick="nudgePrimer('REV', -5, 0)" class="px-2 py-1 rounded-lg bg-white hover:bg-[#EFECE5] border border-[rgba(24,24,27,0.1)] text-[11px] font-mono-ed font-semibold cursor-pointer">-5</button>
-            <button onclick="nudgePrimer('REV', -1, 0)" class="px-2 py-1 rounded-lg bg-white hover:bg-[#EFECE5] border border-[rgba(24,24,27,0.1)] text-[11px] font-mono-ed font-semibold cursor-pointer">-1</button>
-            <button onclick="nudgePrimer('REV', 1, 0)" class="px-2 py-1 rounded-lg bg-white hover:bg-[#EFECE5] border border-[rgba(24,24,27,0.1)] text-[11px] font-mono-ed font-semibold cursor-pointer">+1</button>
-            <button onclick="nudgePrimer('REV', 5, 0)" class="px-2 py-1 rounded-lg bg-white hover:bg-[#EFECE5] border border-[rgba(24,24,27,0.1)] text-[11px] font-mono-ed font-semibold cursor-pointer">+5</button>
-            <span class="mx-1 text-[#CBD5E1]">|</span>
-            <button onclick="nudgePrimer('REV', 0, -1)" class="px-2.5 py-1 rounded-lg bg-[#FFF1F2] hover:bg-[#BE123C] hover:text-white text-[#BE123C] border border-[#FECDD3] text-[11px] font-mono-ed font-semibold cursor-pointer">-1 bp</button>
-            <button onclick="nudgePrimer('REV', 0, 1)" class="px-2.5 py-1 rounded-lg bg-[#FFF1F2] hover:bg-[#BE123C] hover:text-white text-[#BE123C] border border-[#FECDD3] text-[11px] font-mono-ed font-semibold cursor-pointer">+1 bp</button>
+          <div class="flex flex-wrap items-center gap-1.5 mb-2">
+            <button onclick="nudgePrimer('REV', -5, 0)" class="pcr-nudge-btn px-2.5 py-1 rounded-lg bg-white hover:bg-[#EFECE5] border border-[rgba(24,24,27,0.1)] text-[11px] font-mono-ed font-semibold cursor-pointer">-5</button>
+            <button onclick="nudgePrimer('REV', -1, 0)" class="pcr-nudge-btn px-2.5 py-1 rounded-lg bg-white hover:bg-[#EFECE5] border border-[rgba(24,24,27,0.1)] text-[11px] font-mono-ed font-semibold cursor-pointer">-1</button>
+            <button onclick="nudgePrimer('REV', 1, 0)" class="pcr-nudge-btn px-2.5 py-1 rounded-lg bg-white hover:bg-[#EFECE5] border border-[rgba(24,24,27,0.1)] text-[11px] font-mono-ed font-semibold cursor-pointer">+1</button>
+            <button onclick="nudgePrimer('REV', 5, 0)" class="pcr-nudge-btn px-2.5 py-1 rounded-lg bg-white hover:bg-[#EFECE5] border border-[rgba(24,24,27,0.1)] text-[11px] font-mono-ed font-semibold cursor-pointer">+5</button>
+            <span class="mx-0.5 text-[#CBD5E1] hidden sm:inline">|</span>
+            <button onclick="nudgePrimer('REV', 0, -1)" class="pcr-nudge-btn px-2.5 py-1 rounded-lg bg-[#FFF1F2] hover:bg-[#BE123C] hover:text-white text-[#BE123C] border border-[#FECDD3] text-[11px] font-mono-ed font-semibold cursor-pointer">-1 bp</button>
+            <button onclick="nudgePrimer('REV', 0, 1)" class="pcr-nudge-btn px-2.5 py-1 rounded-lg bg-[#FFF1F2] hover:bg-[#BE123C] hover:text-white text-[#BE123C] border border-[#FECDD3] text-[11px] font-mono-ed font-semibold cursor-pointer">+1 bp</button>
           </div>
 
           <div class="bg-white border border-[rgba(24,24,27,0.09)] rounded-xl px-3 py-2 font-mono-ed text-xs break-all space-y-0.5">
@@ -754,6 +766,7 @@
         btnResetMission: '重置',
         dnaWorkbenchTitle: '雙鏈 DNA 模板工作台 (260 bp)',
         dnaClickHint: '點擊鹼基直接定位；支援鍵盤 ←/→ 移動、[ / ] 伸縮、F/R 切換、Enter 擴增',
+        dnaMobileHint: '左右滑動檢視 260 bp 序列，點選鹼基即可定位',
         activeToolLbl: '放置模式:',
         modeFwd: 'FWD 前向引物',
         modeRev: 'REV 反向引物',
@@ -852,6 +865,7 @@
         btnResetMission: 'Reset',
         dnaWorkbenchTitle: 'Double-Stranded DNA Workbench (260 bp)',
         dnaClickHint: 'Click base to anchor; keys ←/→ slide, [ / ] resize, F/R switch, Enter run PCR',
+        dnaMobileHint: 'Swipe horizontally to browse 260 bp, tap any base to anchor',
         activeToolLbl: 'Click Tool:',
         modeFwd: 'FWD Primer',
         modeRev: 'REV Primer',
