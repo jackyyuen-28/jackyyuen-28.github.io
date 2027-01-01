@@ -2,7 +2,9 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>永恆與一日：詞語卡牌編年史 | Eternity and a Day — Lexicon Cards RPG (Criterion Remaster)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -27,14 +29,14 @@
   --dim: #96a4b8;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 html, body {
   width: 100%; height: 100%; background: var(--bg); color: var(--txt);
   font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-  overflow: hidden;
+  overflow: hidden; overscroll-behavior: none; touch-action: manipulation;
 }
-#root { position: relative; width: 100vw; height: 100vh; background: #0a1019; overflow: hidden; }
-#cv { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+#root { position: relative; width: 100vw; height: 100vh; height: 100dvh; background: #0a1019; overflow: hidden; }
+#cv { display: block; width: 100%; height: 100%; image-rendering: pixelated; touch-action: none; }
 
 /* Language visibility helpers */
 body.lang-zh .en, body.lang-zh .en-s, body.lang-zh .en-block, body.lang-zh .sep { display: none !important; }
@@ -668,35 +670,81 @@ kbd {
 @keyframes breathe { 0%,100%{box-shadow:0 0 12px rgba(232,185,99,0.35)} 50%{box-shadow:0 0 26px rgba(255,215,106,0.75)} }
 .istart { animation: breathe 2.4s ease-in-out infinite; font-size: 14px; padding: 10px 24px; font-weight: 700; }
 
-/* Touch */
+/* Touch Controls (Mobile & Tablet) */
 #tpad {
-  position: absolute; left: 12px; bottom: 92px; z-index: 22; display: none;
-  grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); gap: 4px;
+  position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 26; display: none;
+  grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(3, 50px); gap: 5px;
+  touch-action: none;
 }
-#tact { position: absolute; right: 12px; bottom: 92px; z-index: 22; display: none; flex-direction: column; gap: 5px; }
+#tact {
+  position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 26; display: none;
+  flex-direction: column; gap: 6px; touch-action: none;
+}
 .tb {
-  background: rgba(18,27,41,0.9); border: 1px solid rgba(232,185,99,0.55); color: var(--amber2);
-  border-radius: 8px; font-size: 14px; font-family: inherit; display: flex; align-items: center;
-  justify-content: center; cursor: pointer; width: 44px; height: 44px;
+  background: rgba(14,22,36,0.82); border: 1.5px solid rgba(232,185,99,0.58); color: var(--amber2);
+  border-radius: 12px; font-size: 16px; font-family: inherit; display: flex; align-items: center;
+  justify-content: center; cursor: pointer; width: 50px; height: 50px;
+  backdrop-filter: blur(4px); box-shadow: 0 4px 14px rgba(0,0,0,0.55); touch-action: none;
 }
-.tb.w { width: 88px; font-size: 11px; }
-.tb:active { background: var(--amber); color: #06090e; }
+.tb.tb-act { border-color: var(--gold); background: rgba(232,185,99,0.22); color: #fff8dc; }
+.tb.w { width: auto; min-width: 78px; padding: 0 11px; height: 40px; font-size: 11.5px; font-weight: 700; gap: 4px; }
+.tb:active, .tb.pressed { background: var(--amber); color: #06090e; transform: scale(0.95); }
 body.touch #tpad { display: grid; }
 body.touch #tact { display: flex; }
 @media (pointer: fine) and (min-width: 900px) {
   body.touch #tpad, body.touch #tact { display: none !important; }
 }
+@media (max-width: 820px), (pointer: coarse) {
+  #tpad { display: grid; }
+  #tact { display: flex; }
+}
 
 @media (max-width: 820px) {
-  .bcons { grid-template-columns: 1fr; }
-  .bfield { grid-template-columns: 1fr; gap: 10px; padding: 12px; }
+  .top {
+    flex-direction: column; align-items: stretch; padding: calc(6px + env(safe-area-inset-top)) 8px 6px;
+    gap: 5px; min-height: auto;
+  }
+  .top-left { max-width: none; min-width: 0; display: flex; align-items: center; gap: 6px; }
+  .act-t { font-size: 11.5px; flex-shrink: 0; max-width: 46%; }
+  .quest-b { margin-top: 0; flex: 1; font-size: 10.5px; padding: 3px 7px; }
+  .cluster { display: none; }
+  .top-right { flex-direction: row; align-items: center; justify-content: space-between; width: 100%; gap: 6px; }
+  .lang-switch { flex-shrink: 0; }
+  .btns {
+    flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; max-width: none; flex: 1;
+    scrollbar-width: none; padding-bottom: 2px;
+  }
+  .btns::-webkit-scrollbar { display: none; }
+  .hb { padding: 5px 8px; font-size: 11px; flex-shrink: 0; }
+  #era-badge { top: 82px; left: 8px; font-size: 10px; padding: 3px 9px; }
+  #weather-hud { display: none; }
+  #poet-compass { display: none; }
+  .bot { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
+  .ctl-keys { display: none; }
+  .ctl { justify-content: center; font-size: 10px; }
+  .hot { padding: 3px 5px; gap: 3px; }
+  .slot { min-width: 44px; height: 34px; }
+  #dlg { bottom: calc(66px + env(safe-area-inset-bottom)); padding: 12px 14px; max-height: 62vh; }
+  #dlg-photo-wrap { height: 108px; }
+  .icard { padding: 14px 14px; max-height: 92dvh; }
+  .ibody { font-size: 12px; padding: 10px 12px; line-height: 1.65; }
+  .feat { grid-template-columns: 1fr; gap: 6px; }
+  .controls-note { display: none; }
+  .istart { width: 100%; padding: 12px 18px; font-size: 14.5px; }
+  .bstage { max-height: 94dvh; }
+  .bcons { grid-template-columns: 1fr; padding: 10px 12px; gap: 8px; }
+  .blog { max-height: 86px; font-size: 11.5px; padding: 7px 9px; }
+  .bfield { grid-template-columns: 1fr; gap: 8px; padding: 10px 12px; min-height: auto; }
   .bvs { display: none; }
   .bside.foe { flex-direction: row-reverse; justify-content: flex-start; }
-  .plate { width: auto; max-width: none; flex: 1; }
-  .avatar { width: 92px; height: 128px; }
-  .avatar canvas { width: 88px; height: 122px; }
-  .mgrid { grid-template-columns: 1fr; }
-  #poet-compass { display: none; }
+  .plate { width: auto; max-width: none; min-width: 0; flex: 1; padding: 7px 10px; }
+  .avatar { width: 82px; height: 114px; }
+  .avatar canvas { width: 78px; height: 108px; }
+  .mgrid { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .mgrid .cb { min-height: 52px; padding: 7px 9px; font-size: 11px; }
+  .cstrip .cb, .cstrip .hb { padding: 7px 9px; font-size: 11px; }
+  .card { padding: 14px 14px; max-height: 90dvh; }
+  .deckgrid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
 }
 
 </style>
@@ -1036,17 +1084,17 @@ body.touch #tact { display: flex; }
     </div>
   </div>
 
-  <!-- Touch Controls -->
-  <div id="tpad">
-    <span></span><button class="tb" data-d="up">▲</button><span></span>
-    <button class="tb" data-d="left">◀</button><button class="tb" data-d="act">E</button><button class="tb" data-d="right">▶</button>
-    <span></span><button class="tb" data-d="down">▼</button><span></span>
+  <!-- Touch Controls (Mobile & Tablet) -->
+  <div id="tpad" aria-label="Directional Pad">
+    <span></span><button class="tb" data-d="up" aria-label="Up">▲</button><span></span>
+    <button class="tb" data-d="left" aria-label="Left">◀</button><button class="tb tb-act" data-d="act" aria-label="Interact">💬</button><button class="tb" data-d="right" aria-label="Right">▶</button>
+    <span></span><button class="tb" data-d="down" aria-label="Down">▼</button><span></span>
   </div>
-  <div id="tact">
-    <button class="tb w" data-a="R">⏳ Era</button>
-    <button class="tb w" data-a="V">🃏 Cards</button>
-    <button class="tb w" data-a="Q">📜 Quests</button>
-    <button class="tb w" data-a="A">🎬 Film</button>
+  <div id="tact" aria-label="Quick Actions">
+    <button class="tb w tb-act" data-a="ACT">💬 <span class="zh">互動</span><span class="en-s">Act</span></button>
+    <button class="tb w" data-a="R">⏳ <span class="zh">時空</span><span class="en-s">Era</span></button>
+    <button class="tb w" data-a="HAND">🤝 <span class="zh">牽手</span><span class="en-s">Hand</span></button>
+    <button class="tb w" data-a="V">🃏 <span class="zh">卡牌</span><span class="en-s">Cards</span></button>
   </div>
 
   <!-- BOTTOM HUD -->
@@ -6759,18 +6807,72 @@ function startGame() {
   };
   if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
     document.body.classList.add('touch');
-    const km = { up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD' };
-    document.querySelectorAll('#tpad .tb').forEach(b => {
-      const d = b.dataset.d;
-      b.addEventListener('touchstart', ev => { ev.preventDefault(); if (d === 'act') Game.interact(); else Game.keys[km[d]] = true; }, { passive: false });
-      b.addEventListener('touchend', ev => { ev.preventDefault(); if (d !== 'act') Game.keys[km[d]] = false; }, { passive: false });
-    });
-    document.querySelectorAll('#tact .tb').forEach(b => b.addEventListener('click', () => {
-      const a = b.dataset.a;
-      if (a === 'R') Game.toggleEra(); else if (a === 'V') Cards.open();
-      else if (a === 'Q') Quests.open(); else if (a === 'A') CinemaArchive.open();
-    }));
   }
+  /* Unified Pointer/Touch D-Pad & Quick Actions (works on iOS, Android, Tablet & small screens) */
+  const km = { up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD' };
+  const clearDirs = () => { Game.keys.KeyW = Game.keys.KeyS = Game.keys.KeyA = Game.keys.KeyD = false; };
+  document.querySelectorAll('#tpad .tb').forEach(b => {
+    const d = b.dataset.d;
+    const down = ev => {
+      ev.preventDefault();
+      b.classList.add('pressed');
+      if (d === 'act') { Game.interact(); return; }
+      clearDirs(); Game.keys[km[d]] = true;
+    };
+    const up = ev => {
+      if (ev) ev.preventDefault();
+      b.classList.remove('pressed');
+      if (d !== 'act') Game.keys[km[d]] = false;
+    };
+    b.addEventListener('pointerdown', down, { passive: false });
+    b.addEventListener('pointerup', up, { passive: false });
+    b.addEventListener('pointercancel', up, { passive: false });
+    b.addEventListener('pointerleave', up, { passive: false });
+  });
+  document.querySelectorAll('#tact .tb').forEach(b => b.addEventListener('click', () => {
+    const a = b.dataset.a;
+    if (a === 'ACT') Game.interact();
+    else if (a === 'R') Game.toggleEra();
+    else if (a === 'V') Cards.open();
+    else if (a === 'HAND') {
+      Game.holdHand = !Game.holdHand;
+      b.classList.toggle('pressed', Game.holdHand);
+      if (Game.holdHand && !S.boy.follow) Game.toast(I18n.i('🤝 找到小男孩後牽手即可雙倍回溫！', '🤝 Find the boy to hold hands for 2× Warmth!'));
+    }
+  }));
+
+  /* One-Handed Tap / Drag on Canvas to Walk or Interact (Mobile & Desktop friendly!) */
+  const cvEl = $id('cv');
+  let dragWalk = false;
+  const steerToPointer = ev => {
+    if (Game.dlgOn || Battle.on || Game.anyModal() || S.mode === 'driving') return;
+    const rect = cvEl.getBoundingClientRect();
+    const px = ev.clientX - rect.left, py = ev.clientY - rect.top;
+    const cx = rect.width / 2, cy = rect.height / 2;
+    const dx = px - cx, dy = py - cy;
+    clearDirs();
+    if (Math.hypot(dx, dy) < 28) return;
+    if (Math.abs(dx) > Math.abs(dy)) Game.keys[dx > 0 ? 'KeyD' : 'KeyA'] = true;
+    else Game.keys[dy > 0 ? 'KeyS' : 'KeyW'] = true;
+  };
+  cvEl.addEventListener('pointerdown', ev => {
+    if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+    if (Game.dlgOn || Battle.on || Game.anyModal() || S.mode === 'driving') return;
+    const rect = cvEl.getBoundingClientRect();
+    const dx = (ev.clientX - rect.left) - rect.width / 2;
+    const dy = (ev.clientY - rect.top) - rect.height / 2;
+    // Tapping near center when next to an interactable triggers Interact immediately!
+    if (Math.hypot(dx, dy) < 52 && Game.nearInteract()) {
+      Game.interact(); return;
+    }
+    dragWalk = true;
+    steerToPointer(ev);
+  });
+  cvEl.addEventListener('pointermove', ev => { if (dragWalk) steerToPointer(ev); });
+  const stopDrag = () => { if (dragWalk) { dragWalk = false; clearDirs(); } };
+  window.addEventListener('pointerup', stopDrag);
+  window.addEventListener('pointercancel', stopDrag);
+
   requestAnimationFrame(loop);
 })();
 
