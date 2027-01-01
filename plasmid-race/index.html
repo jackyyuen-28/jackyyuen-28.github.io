@@ -2,7 +2,10 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#040711" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>THE PLASMID RACE — 質粒競速：合成生物學卡牌大賽</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -21,7 +24,8 @@
       --neon-rose: #fb7185;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    button, a, .card-unit { touch-action: manipulation; }
 
     body {
       font-family: 'Outfit', 'Noto Sans TC', sans-serif;
@@ -36,6 +40,74 @@
       background-size: 100% 100%, 100% 100%, 100% 100%, 40px 40px, 40px 40px;
       background-attachment: fixed;
       overflow-x: hidden;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* Smooth touch horizontal scrolling on mobile */
+    .scroll-tray {
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .scroll-tray::-webkit-scrollbar { display: none; }
+
+    /* Prevent sticky hover lift on touch devices */
+    @media (hover: hover) and (pointer: fine) {
+      .card-unit.playable-unit:hover {
+        transform: translateY(-14px) scale(1.06);
+        z-index: 30;
+      }
+      .card-unit.playable-unit:hover .art-card {
+        box-shadow: 0 22px 38px rgba(0, 0, 0, 0.78), 0 0 24px rgba(34, 211, 238, 0.42);
+        border-color: #67e8f9;
+      }
+      .card-unit.playable-unit:hover .art-card::after {
+        transform: translateX(140%);
+      }
+    }
+    @media (max-width: 639px) {
+      .card-unit.playable-unit:active {
+        transform: scale(0.95);
+      }
+    }
+
+    /* Responsive Hand Carousel (Mobile) / Centered Fan (Desktop) */
+    #hand-container {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-end;
+      padding: 0.5rem 0.25rem 0.35rem;
+    }
+    @media (max-width: 639px) {
+      #hand-container {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 0.65rem;
+      }
+      #hand-container > .card-unit {
+        flex: 0 0 112px;
+        scroll-snap-align: start;
+      }
+      .bench-slot { min-height: 148px !important; }
+      #header-toolbar {
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        max-width: 100%;
+        padding-bottom: 2px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      #header-toolbar::-webkit-scrollbar { display: none; }
+      #header-toolbar > * { flex-shrink: 0; }
+    }
+    @media (min-width: 640px) {
+      #hand-container {
+        flex-wrap: wrap;
+        justify-content: center;
+        min-height: 195px;
+      }
     }
 
     .mono { font-family: 'JetBrains Mono', monospace; }
@@ -198,17 +270,6 @@
       gap: 5px;
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .card-unit.playable-unit:hover {
-      transform: translateY(-14px) scale(1.06);
-      z-index: 30;
-    }
-    .card-unit.playable-unit:hover .art-card {
-      box-shadow: 0 22px 38px rgba(0, 0, 0, 0.78), 0 0 24px rgba(34, 211, 238, 0.42);
-      border-color: #67e8f9;
-    }
-    .card-unit.playable-unit:hover .art-card::after {
-      transform: translateX(140%);
-    }
     .card-pip-strip {
       display: flex;
       flex-wrap: nowrap;
@@ -288,13 +349,13 @@
   <div id="vfx-layer" class="fixed inset-0 pointer-events-none z-[70] overflow-hidden"></div>
 
   <!-- ===================== 1. TITLE & SETUP OVERLAY ===================== -->
-  <div id="setup-screen" class="fixed inset-0 bg-[#03060f]/95 backdrop-blur-md z-50 flex items-center justify-center p-3 md:p-6 overflow-y-auto">
+  <div id="setup-screen" class="fixed inset-0 bg-[#03060f]/95 backdrop-blur-md z-50 flex items-start lg:items-center justify-center p-3 md:p-6 overflow-y-auto">
     <div class="max-w-6xl w-full glass-panel rounded-3xl p-5 md:p-8 border border-cyan-500/20 shadow-2xl my-auto">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
 
         <!-- Left: Box Art Showcase -->
         <div class="lg:col-span-4 flex flex-col items-center text-center">
-          <div class="relative group w-56 md:w-64 rounded-2xl overflow-hidden shadow-[0_20px_60px_rgba(34,211,238,0.22)] border border-cyan-400/30 transition-transform duration-500 hover:scale-[1.03]">
+          <div class="relative group w-32 sm:w-48 lg:w-64 rounded-2xl overflow-hidden shadow-[0_20px_60px_rgba(34,211,238,0.22)] border border-cyan-400/30 transition-transform duration-500 hover:scale-[1.03]">
             <img src="assets/cards/BOX - front.jpg" alt="The Plasmid Race Box Art" class="w-full h-auto block" />
             <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none"></div>
           </div>
@@ -420,8 +481,8 @@
       </div>
     </div>
 
-    <!-- Deck Counters & Action Buttons -->
-    <div class="flex flex-wrap items-center gap-2 text-xs">
+    <!-- Deck Counters & Action Buttons (Single horizontal scroll row on mobile) -->
+    <div id="header-toolbar" class="flex flex-wrap items-center gap-2 text-xs">
       <!-- Deck & Discard Visual Pill -->
       <div class="bg-slate-900/90 px-3 py-1.5 rounded-xl border border-slate-700/80 flex items-center gap-3 font-semibold text-slate-300">
         <div class="flex items-center gap-1.5" title="中央牌庫剩餘張數 / Cards in Deck">
@@ -552,30 +613,30 @@
           <p id="mentor-tip-line" class="text-[10.5px] text-slate-400 leading-snug hidden"></p>
         </div>
 
-        <!-- Right: Verify & End Turn Controls -->
+        <!-- Right: Verify & End Turn Controls (44px+ Mobile Touch Targets) -->
         <div class="md:col-span-3 flex flex-row md:flex-col gap-2 justify-end">
-          <button id="verify-btn" onclick="triggerVerification()" class="flex-1 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-black px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 text-xs md:text-sm shadow-lg shadow-emerald-500/20 transition-all">
-            <i class="fa-solid fa-microscope"></i> 發表驗證 Verify!
+          <button id="verify-btn" onclick="triggerVerification()" class="flex-1 min-h-[44px] bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-black px-3 sm:px-4 py-2.5 rounded-xl flex items-center justify-center gap-1.5 text-xs md:text-sm shadow-lg shadow-emerald-500/20 transition-all">
+            <i class="fa-solid fa-microscope"></i> <span class="zh-only">發表驗證</span><span class="en-only">Verify!</span>
           </button>
-          <button id="end-turn-btn" onclick="endHumanTurn()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-4 py-2 rounded-xl border border-slate-700 text-xs transition-colors flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-forward-step"></i> 結束回合 End Turn
+          <button id="end-turn-btn" onclick="endHumanTurn()" class="flex-1 min-h-[44px] bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-3 sm:px-4 py-2 rounded-xl border border-slate-700 text-xs transition-colors flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-forward-step"></i> <span class="zh-only">結束回合</span><span class="en-only">End Turn</span>
           </button>
         </div>
       </div>
 
-      <!-- MIDDLE: MY LAB BENCH (5 Real-Art Slots) -->
-      <div class="glass-panel rounded-3xl p-4 relative">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h3 class="text-xs font-extrabold text-cyan-300 tracking-wider uppercase flex items-center gap-2">
-            <i class="fa-solid fa-flask"></i> 我的質粒裝配實驗台 / My Lab Bench (5-Card Expression Chain)
+      <!-- MIDDLE: MY LAB BENCH (5 Real-Art Slots: 3+2 clean grid on phones, 5 across on tablet/desktop) -->
+      <div class="glass-panel rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 relative">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 sm:mb-3">
+          <h3 class="text-[11px] sm:text-xs font-extrabold text-cyan-300 tracking-wider uppercase flex items-center gap-1.5">
+            <i class="fa-solid fa-flask"></i> <span class="zh-only">我的質粒實驗台</span><span class="en-only">My Lab Bench</span>
           </h3>
-          <div class="flex items-center gap-3 text-[10px] text-slate-400">
-            <span><i class="fa-solid fa-eye text-cyan-400 mr-1"></i>槽位 1・2・4 公開</span>
-            <span><i class="fa-solid fa-eye-slash text-amber-400 mr-1"></i>槽位 3・5 對手不可見（暗置）</span>
+          <div class="flex items-center gap-2 sm:gap-3 text-[9.5px] sm:text-[10px] text-slate-400">
+            <span><i class="fa-solid fa-eye text-cyan-400 mr-0.5"></i>1·2·4 公開</span>
+            <span><i class="fa-solid fa-eye-slash text-amber-400 mr-0.5"></i>3·5 暗置</span>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+        <div class="grid grid-cols-3 md:grid-cols-5 gap-2 sm:gap-3">
           <!-- Slot 1: Vector -->
           <div id="slot-vector" class="bench-slot border-2 border-dashed border-sky-500/25 bg-slate-950/40 rounded-2xl p-2 flex flex-col items-center justify-between min-h-[210px] relative">
             <div class="w-full flex justify-between items-center text-[10px] font-extrabold text-sky-400 px-1 mb-1.5">
@@ -660,6 +721,9 @@
               <i class="fa-solid fa-hand-pointer text-emerald-400 mr-0.5"></i>
               <span class="zh-only">雙擊或拖曳至實驗台快速裝配</span><span class="log-sep">/</span><span class="en-only">Double-click or drag to bench</span>
             </span>
+            <span class="text-[10px] text-cyan-300 sm:hidden">
+              <i class="fa-solid fa-arrows-left-right mr-0.5"></i>左右滑動瀏覽・點擊裝配
+            </span>
           </div>
           <div class="flex items-center gap-3 text-[10px] text-slate-400">
             <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> 可裝配 Build</span>
@@ -667,15 +731,15 @@
             <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-400"></span> 防禦反制 Counter</span>
           </div>
         </div>
-        <div id="hand-container" class="flex flex-wrap gap-3 justify-center items-end min-h-[195px] pt-2 pb-1"></div>
+        <div id="hand-container"></div>
       </div>
 
     </section>
   </main>
 
   <!-- ===================== 4. CARD ACTION & BIO-INSPECT MODAL ===================== -->
-  <div id="card-action-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 hidden p-4">
-    <div class="glass-panel border border-cyan-500/30 rounded-3xl p-5 md:p-6 max-w-xl w-full shadow-2xl relative grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
+  <div id="card-action-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 hidden p-3 sm:p-4 overflow-y-auto">
+    <div class="glass-panel border border-cyan-500/30 rounded-3xl p-4 sm:p-6 max-w-xl w-full max-h-[92vh] overflow-y-auto shadow-2xl relative grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-5 items-center my-auto">
       <button onclick="closeCardModal()" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition-colors">
         <i class="fa-solid fa-xmark"></i>
       </button>
