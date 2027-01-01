@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 08 · SignPure 離線手寫簽名與透明簽章工具</title>
+  <style>
+    :root {
+      --bg: #0d1015;
+      --panel: #151922;
+      --panel-elev: #1c222e;
+      --border: #272f3f;
+      --border-strong: #374157;
+      --text: #e8edf5;
+      --text-dim: #8b95a8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.12);
+      --radius: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      height: 52px;
+      flex-shrink: 0;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .tool-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-dim);
+      border-left: 1px solid var(--border);
+      padding-left: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-center {
+      display: flex;
+      align-items: center;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .pill-local {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--green);
+      background: var(--green-bg);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .pill-local::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .seg-group {
+      display: inline-grid;
+      grid-template-columns: repeat(2, 1fr);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-group.full { width: 100%; }
+
+    .seg-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-dim);
+      padding: 5px 12px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-family: inherit;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover { color: var(--text); }
+
+    .seg-btn.active {
+      background: var(--panel-elev);
+      color: var(--text);
+      border-color: var(--border-strong);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-ghost {
+      background: var(--panel-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: #242c3b;
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-lang {
+      font-family: var(--mono);
+      font-weight: 600;
+      min-width: 58px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Workspace */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      overflow: hidden;
+    }
+
+    aside.left-panel {
+      width: 276px;
+      flex-shrink: 0;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    aside.right-panel {
+      width: 256px;
+      flex-shrink: 0;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .val-badge {
+      font-family: var(--mono);
+      color: var(--text);
+      font-size: 11px;
+    }
+
+    /* Swatches */
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 2px solid var(--border-strong);
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+
+    .swatch:hover { transform: scale(1.08); }
+    .swatch.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35);
+    }
+
+    input[type="color"] {
+      width: 26px;
+      height: 26px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    /* Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: 2px solid #fff;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    /* Center Stage */
+    main.viewport {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      gap: 12px;
+      background-color: #0a0c10;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 18px 18px;
+      overflow: hidden;
+    }
+
+    /* Light checkerboard so dark ink is crisp and transparency is obvious */
+    .pad-shell {
+      position: relative;
+      width: min(760px, 100%);
+      height: min(440px, 100%);
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+
+    #drawCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .baseline-guide {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      bottom: 28%;
+      border-bottom: 1.5px dashed rgba(100, 116, 139, 0.55);
+      pointer-events: none;
+    }
+
+    .baseline-guide::before {
+      content: "✕";
+      position: absolute;
+      left: 0;
+      bottom: 4px;
+      font-size: 13px;
+      color: rgba(100, 116, 139, 0.65);
+      font-family: var(--mono);
+    }
+
+    /* Photo Dropzone & Preview */
+    .dropzone {
+      width: 100%;
+      max-width: 460px;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 14px;
+      background: rgba(21, 25, 34, 0.85);
+      padding: 40px 28px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    .drop-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--panel-elev);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #60a5fa;
+    }
+
+    .drop-title { font-size: 15px; font-weight: 600; }
+    .drop-desc { font-size: 12px; color: var(--text-dim); line-height: 1.6; }
+
+    .kbd {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--panel-elev);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+
+    .photo-stage {
+      display: none;
+      max-width: 100%;
+      max-height: 100%;
+      line-height: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+
+    .photo-stage.active { display: inline-flex; }
+
+    #photoCanvas {
+      display: block;
+      max-width: calc(100vw - 580px);
+      max-height: calc(100vh - 110px);
+      width: auto;
+      height: auto;
+    }
+
+    .info-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+    }
+
+    .shortcuts-box {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .shortcut-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid var(--border-strong);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+
+    @media (max-width: 960px) {
+      html, body { height: auto; overflow: auto; }
+      .workspace { flex-direction: column; overflow: visible; }
+      aside.left-panel, aside.right-panel { width: 100%; border: none; border-bottom: 1px solid var(--border); }
+      .pad-shell { height: 300px; }
+      .brand-sub, .pill-local { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="tool-tag">TOOL 08</span>
+      <span class="brand-title">SignPure</span>
+      <span class="brand-sub" data-i18n="subtitle">離線手寫簽名與透明簽章工具</span>
+    </div>
+
+    <div class="header-center">
+      <div class="seg-group" id="modeGroup">
+        <button class="seg-btn active" data-mode="draw" data-i18n="modeDraw">手寫簽名</button>
+        <button class="seg-btn" data-mode="photo" data-i18n="modePhoto">拍照去背</button>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <span class="pill-local" data-i18n="localBadge">100% 本機運算</span>
+      <button class="btn-ghost btn-lang" id="btnLang">EN</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- Left Sidebar -->
+    <aside class="left-panel">
+      <!-- DRAW CONTROLS -->
+      <div id="drawControls" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="section">
+          <div class="section-label" data-i18n="inkColor">墨水顏色</div>
+          <div class="swatch-row">
+            <button class="swatch active" data-color="#000000" style="background:#000000" title="Black"></button>
+            <button class="swatch" data-color="#1d4ed8" style="background:#1d4ed8" title="Pen Blue"></button>
+            <button class="swatch" data-color="#dc2626" style="background:#dc2626" title="Stamp Red"></button>
+            <input type="color" id="customInk" value="#000000" />
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-label">
+            <span data-i18n="penSize">筆劃粗細</span>
+            <span class="val-badge" id="penSizeVal">4.0 px</span>
+          </div>
+          <input type="range" id="penSizeSlider" min="1.5" max="12" step="0.5" value="4" />
+        </div>
+
+        <div class="section">
+          <label class="toggle-row">
+            <span data-i18n="showGuide">顯示簽名底線引導</span>
+            <input type="checkbox" id="optGuide" checked />
+          </label>
+        </div>
+
+        <div class="section">
+          <div class="section-label" data-i18n="canvasOps">畫布操作</div>
+          <div class="action-grid">
+            <button class="btn-ghost" id="btnUndo" disabled data-i18n="undo">復原</button>
+            <button class="btn-ghost" id="btnClear" disabled data-i18n="clear">清空</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHOTO EXTRACT CONTROLS -->
+      <div id="photoControls" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="section">
+          <button class="btn-ghost" id="btnPickPhoto" style="width:100%;padding:8px;" data-i18n="pickPhoto">選擇簽名照片</button>
+        </div>
+
+        <div class="section">
+          <div class="section-label">
+            <span data-i18n="threshold">去背閾值（移除紙張）</span>
+            <span class="val-badge" id="threshVal">185</span>
+          </div>
+          <input type="range" id="threshSlider" min="60" max="245" value="185" />
+        </div>
+
+        <div class="section">
+          <div class="section-label" data-i18n="recolorLabel">筆跡重新染色</div>
+          <div class="seg-group full" id="recolorGroup" style="grid-template-columns:repeat(2,1fr);">
+            <button class="seg-btn active" data-tint="orig" data-i18n="tintOrig">保留原色</button>
+            <button class="seg-btn" data-tint="#000000" data-i18n="tintBlack">純黑</button>
+            <button class="seg-btn" data-tint="#1d4ed8" data-i18n="tintBlue">鋼筆藍</button>
+            <button class="seg-btn" data-tint="#dc2626" data-i18n="tintRed">印章紅</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Viewport -->
+    <main class="viewport" id="viewport">
+      <input type="file" id="photoInput" accept="image/*" class="hidden" />
+
+      <!-- Draw Pad -->
+      <div class="pad-shell" id="padShell">
+        <canvas id="drawCanvas"></canvas>
+        <div class="baseline-guide" id="baselineGuide"></div>
+      </div>
+
+      <!-- Photo Dropzone -->
+      <div class="dropzone hidden" id="photoDropzone">
+        <div class="drop-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+        </div>
+        <div class="drop-title" data-i18n="dropTitle">拖放白紙簽名照片至此，或點擊選擇檔案</div>
+        <div class="drop-desc" data-i18n="dropDesc">
+          支援直接按 <span class="kbd">Ctrl</span> + <span class="kbd">V</span> 貼上照片<br />
+          系統將於本機自動去除紙張背景，轉為銳利透明簽章
+        </div>
+      </div>
+
+      <!-- Photo Preview -->
+      <div class="photo-stage" id="photoStage">
+        <canvas id="photoCanvas"></canvas>
+      </div>
+    </main>
+
+    <!-- Right Sidebar: Export -->
+    <aside class="right-panel">
+      <div class="section">
+        <div class="section-label" data-i18n="trimLabel">裁切設定</div>
+        <label class="toggle-row">
+          <span data-i18n="autoTrim">自動裁切多餘透明邊界</span>
+          <input type="checkbox" id="optTrim" checked />
+        </label>
+      </div>
+
+      <div class="info-box">
+        <div class="meta-row">
+          <span data-i18n="bgTypeLabel">匯出背景</span>
+          <span style="color:var(--green);" data-i18n="bgTrans">100% 透明底</span>
+        </div>
+        <div class="meta-row">
+          <span data-i18n="strokeCountLabel">目前狀態</span>
+          <span id="metaStatus">—</span>
+        </div>
+      </div>
+
+      <div class="section">
+        <button class="btn-primary" id="btnDlPng" disabled data-i18n="dlPng">下載透明底 PNG</button>
+        <button class="btn-ghost" id="btnDlSvg" disabled style="width:100%;padding:8px;" data-i18n="dlSvg">下載無損向量 SVG</button>
+        <button class="btn-ghost" id="btnCopyPng" disabled style="width:100%;padding:8px;" data-i18n="copyPng">複製透明 PNG 至剪貼簿</button>
+      </div>
+
+      <div class="shortcuts-box">
+        <div class="shortcut-item">
+          <span data-i18n="scUndo">復原上一筆</span>
+          <span class="kbd">Ctrl+Z</span>
+        </div>
+        <div class="shortcut-item">
+          <span data-i18n="scPaste">貼上簽名照片</span>
+          <span class="kbd">Ctrl+V</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const I18N = {
+        zh: {
+          subtitle: "離線手寫簽名與透明簽章工具",
+          modeDraw: "手寫簽名",
+          modePhoto: "拍照去背",
+          localBadge: "100% 本機運算",
+          inkColor: "墨水顏色",
+          penSize: "筆劃粗細",
+          showGuide: "顯示簽名底線引導",
+          canvasOps: "畫布操作",
+          undo: "復原",
+          clear: "清空",
+          pickPhoto: "選擇簽名照片",
+          threshold: "去背閾值（移除紙張）",
+          recolorLabel: "筆跡重新染色",
+          tintOrig: "保留原色",
+          tintBlack: "純黑",
+          tintBlue: "鋼筆藍",
+          tintRed: "印章紅",
+          dropTitle: "拖放白紙簽名照片至此，或點擊選擇檔案",
+          dropDesc: '支援直接按 <span class="kbd">Ctrl</span> + <span class="kbd">V</span> 貼上照片<br />系統將於本機自動去除紙張背景，轉為銳利透明簽章',
+          trimLabel: "裁切設定",
+          autoTrim: "自動裁切多餘透明邊界",
+          bgTypeLabel: "匯出背景",
+          bgTrans: "100% 透明底",
+          strokeCountLabel: "目前狀態",
+          dlPng: "下載透明底 PNG",
+          dlSvg: "下載無損向量 SVG",
+          copyPng: "複製透明 PNG 至剪貼簿",
+          scUndo: "復原上一筆",
+          scPaste: "貼上簽名照片",
+          statusStrokes: "筆劃",
+          statusPhoto: "已去背",
+          toastPng: "已匯出透明底 PNG",
+          toastSvg: "已匯出無損向量 SVG",
+          toastCopied: "已複製透明 PNG，可直接貼進文件",
+          toastCopyFail: "瀏覽器不支援直接複製圖片，請使用下載",
+          toastPhotoLoaded: "已載入照片並完成本機去背"
+        },
+        en: {
+          subtitle: "LOCAL SIGNATURE STUDIO",
+          modeDraw: "Draw",
+          modePhoto: "Photo Extract",
+          localBadge: "100% Local Processing",
+          inkColor: "Ink Color",
+          penSize: "Stroke Width",
+          showGuide: "Show Baseline Guide",
+          canvasOps: "Canvas",
+          undo: "Undo",
+          clear: "Clear",
+          pickPhoto: "Choose Signature Photo",
+          threshold: "Background Threshold",
+          recolorLabel: "Recolor Ink",
+          tintOrig: "Original",
+          tintBlack: "Black",
+          tintBlue: "Pen Blue",
+          tintRed: "Stamp Red",
+          dropTitle: "Drop a paper signature photo here, or click to browse",
+          dropDesc: 'Press <span class="kbd">Ctrl</span> + <span class="kbd">V</span> to paste an image directly<br />Paper background is stripped locally into a crisp transparent PNG',
+          trimLabel: "Cropping",
+          autoTrim: "Auto-trim transparent edges",
+          bgTypeLabel: "Background",
+          bgTrans: "100% Transparent",
+          strokeCountLabel: "Status",
+          dlPng: "Download Transparent PNG",
+          dlSvg: "Download Vector SVG",
+          copyPng: "Copy Transparent PNG",
+          scUndo: "Undo stroke",
+          scPaste: "Paste photo",
+          statusStrokes: "strokes",
+          statusPhoto: "Extracted",
+          toastPng: "Transparent PNG downloaded",
+          toastSvg: "Vector SVG downloaded",
+          toastCopied: "Transparent PNG copied to clipboard",
+          toastCopyFail: "Clipboard copy unsupported; please download",
+          toastPhotoLoaded: "Photo loaded & background removed"
+        }
+      };
+
+      const state = {
+        lang: "zh",
+        mode: "draw", // draw | photo
+        color: "#000000",
+        penSize: 4,
+        strokes: [],  // [{ color, baseWidth, points: [{x, y, w}] }]
+        drawing: false,
+        currentStroke: null,
+        // Photo mode
+        photoImg: null,
+        threshold: 185,
+        tint: "orig"
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const drawCanvas = $("drawCanvas");
+      const drawCtx = drawCanvas.getContext("2d");
+      const photoCanvas = $("photoCanvas");
+      const photoCtx = photoCanvas.getContext("2d", { willReadFrequently: true });
+      const offPhoto = document.createElement("canvas");
+      const offPhotoCtx = offPhoto.getContext("2d", { willReadFrequently: true });
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      // ===== High-DPI Canvas Setup =====
+      const PAD_W = 1520;
+      const PAD_H = 880;
+      drawCanvas.width = PAD_W;
+      drawCanvas.height = PAD_H;
+
+      function getDrawPoint(e) {
+        const rect = drawCanvas.getBoundingClientRect();
+        return {
+          x: ((e.clientX - rect.left) / rect.width) * PAD_W,
+          y: ((e.clientY - rect.top) / rect.height) * PAD_H,
+          t: performance.now()
+        };
+      }
+
+      function redrawAllStrokes() {
+        drawCtx.clearRect(0, 0, PAD_W, PAD_H);
+        for (const stroke of state.strokes) {
+          drawStroke(drawCtx, stroke);
+        }
+        updateButtons();
+      }
+
+      function drawStroke(ctx, stroke) {
+        const pts = stroke.points;
+        if (!pts.length) return;
+        ctx.save();
+        ctx.strokeStyle = stroke.color;
+        ctx.fillStyle = stroke.color;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        if (pts.length === 1) {
+          ctx.beginPath();
+          ctx.arc(pts[0].x, pts[0].y, pts[0].w / 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          return;
+        }
+
+        for (let i = 1; i < pts.length; i++) {
+          const p0 = pts[i - 1];
+          const p1 = pts[i];
+          const midX = (p0.x + p1.x) / 2;
+          const midY = (p0.y + p1.y) / 2;
+          const prevMidX = i === 1 ? p0.x : (pts[i - 2].x + p0.x) / 2;
+          const prevMidY = i === 1 ? p0.y : (pts[i - 2].y + p0.y) / 2;
+
+          ctx.beginPath();
+          ctx.lineWidth = (p0.w + p1.w) / 2;
+          ctx.moveTo(prevMidX, prevMidY);
+          ctx.quadraticCurveTo(p0.x, p0.y, midX, midY);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      drawCanvas.addEventListener("pointerdown", (e) => {
+        if (state.mode !== "draw" || e.button !== 0) return;
+        e.preventDefault();
+        drawCanvas.setPointerCapture(e.pointerId);
+        state.drawing = true;
+        const pt = getDrawPoint(e);
+        const baseW = state.penSize * 2; // scaled for 1520px internal canvas
+        pt.w = baseW;
+        state.currentStroke = { color: state.color, baseWidth: baseW, points: [pt] };
+        state.strokes.push(state.currentStroke);
+        redrawAllStrokes();
+      });
+
+      drawCanvas.addEventListener("pointermove", (e) => {
+        if (!state.drawing || !state.currentStroke) return;
+        const pt = getDrawPoint(e);
+        const pts = state.currentStroke.points;
+        const last = pts[pts.length - 1];
+        const dist = Math.hypot(pt.x - last.x, pt.y - last.y);
+        if (dist < 2) return;
+
+        const dt = Math.max(1, pt.t - last.t);
+        const velocity = dist / dt; // px per ms
+        const baseW = state.currentStroke.baseWidth;
+        // Faster movement -> thinner stroke (natural ink feel)
+        const targetW = Math.max(baseW * 0.42, Math.min(baseW * 1.15, baseW * (1.15 - velocity * 0.22)));
+        pt.w = last.w * 0.65 + targetW * 0.35;
+        pts.push(pt);
+        redrawAllStrokes();
+      });
+
+      function endStroke() {
+        if (!state.drawing) return;
+        state.drawing = false;
+        state.currentStroke = null;
+        updateButtons();
+      }
+
+      drawCanvas.addEventListener("pointerup", endStroke);
+      drawCanvas.addEventListener("pointercancel", endStroke);
+
+      // ===== Photo Background Removal Engine =====
+      function loadPhotoFile(file) {
+        if (!file || !file.type.startsWith("image/")) return;
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          state.photoImg = img;
+          // Cap max dimension at 1800px for crisp yet fast pixel processing
+          const scale = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight));
+          const w = Math.round(img.naturalWidth * scale);
+          const h = Math.round(img.naturalHeight * scale);
+
+          offPhoto.width = photoCanvas.width = w;
+          offPhoto.height = photoCanvas.height = h;
+          offPhotoCtx.drawImage(img, 0, 0, w, h);
+
+          $("photoDropzone").classList.add("hidden");
+          $("photoStage").classList.add("active");
+          processPhoto();
+          showToast(I18N[state.lang].toastPhotoLoaded);
+        };
+        img.src = url;
+      }
+
+      function hexToRgb(hex) {
+        const v = parseInt(hex.slice(1), 16);
+        return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+      }
+
+      function processPhoto() {
+        if (!state.photoImg) return;
+        const w = offPhoto.width;
+        const h = offPhoto.height;
+        const src = offPhotoCtx.getImageData(0, 0, w, h);
+        const out = photoCtx.createImageData(w, h);
+        const d = src.data;
+        const o = out.data;
+
+        const thresh = state.threshold;
+        const feather = 28; // smooth anti-aliased edge transition
+        const tintRgb = state.tint !== "orig" ? hexToRgb(state.tint) : null;
+
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3];
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+
+          let alpha = 0;
+          if (lum < thresh - feather) {
+            alpha = 255;
+          } else if (lum < thresh) {
+            alpha = Math.round(((thresh - lum) / feather) * 255);
+          }
+          alpha = Math.round((alpha * a) / 255);
+
+          if (tintRgb && alpha > 0) {
+            o[i] = tintRgb[0];
+            o[i + 1] = tintRgb[1];
+            o[i + 2] = tintRgb[2];
+          } else {
+            o[i] = r;
+            o[i + 1] = g;
+            o[i + 2] = b;
+          }
+          o[i + 3] = alpha;
+        }
+        photoCtx.putImageData(out, 0, 0);
+        updateButtons();
+      }
+
+      // ===== Auto-Trim Export Helper =====
+      function getExportCanvas() {
+        const srcCanvas = state.mode === "draw" ? drawCanvas : photoCanvas;
+        if (!$("optTrim").checked) return srcCanvas;
+
+        const w = srcCanvas.width;
+        const h = srcCanvas.height;
+        const data = srcCanvas.getContext("2d").getImageData(0, 0, w, h).data;
+
+        let minX = w, minY = h, maxX = -1, maxY = -1;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            if (data[(y * w + x) * 4 + 3] > 8) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+        if (maxX < minX || maxY < minY) return srcCanvas;
+
+        const pad = 20;
+        const cw = maxX - minX + 1;
+        const ch = maxY - minY + 1;
+        const trimmed = document.createElement("canvas");
+        trimmed.width = cw + pad * 2;
+        trimmed.height = ch + pad * 2;
+        trimmed.getContext("2d").drawImage(srcCanvas, minX, minY, cw, ch, pad, pad, cw, ch);
+        return trimmed;
+      }
+
+      function buildVectorSvg() {
+        if (!state.strokes.length) return "";
+        let minX = PAD_W, minY = PAD_H, maxX = 0, maxY = 0;
+        const useTrim = $("optTrim").checked;
+
+        if (useTrim) {
+          for (const s of state.strokes) {
+            for (const p of s.points) {
+              const r = p.w;
+              if (p.x - r < minX) minX = p.x - r;
+              if (p.x + r > maxX) maxX = p.x + r;
+              if (p.y - r < minY) minY = p.y - r;
+              if (p.y + r > maxY) maxY = p.y + r;
+            }
+          }
+        } else {
+          minX = 0; minY = 0; maxX = PAD_W; maxY = PAD_H;
+        }
+
+        const pad = useTrim ? 20 : 0;
+        const vx = Math.max(0, Math.floor(minX - pad));
+        const vy = Math.max(0, Math.floor(minY - pad));
+        const vw = Math.max(10, Math.ceil(maxX - minX + pad * 2));
+        const vh = Math.max(10, Math.ceil(maxY - minY + pad * 2));
+
+        let paths = "";
+        for (const s of state.strokes) {
+          const pts = s.points;
+          if (!pts.length) continue;
+          if (pts.length === 1) {
+            paths += `  <circle cx="${pts[0].x.toFixed(1)}" cy="${pts[0].y.toFixed(1)}" r="${(pts[0].w / 2).toFixed(1)}" fill="${s.color}" />\n`;
+            continue;
+          }
+          let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+          for (let i = 1; i < pts.length; i++) {
+            const p0 = pts[i - 1], p1 = pts[i];
+            const mx = ((p0.x + p1.x) / 2).toFixed(1);
+            const my = ((p0.y + p1.y) / 2).toFixed(1);
+            d += ` Q ${p0.x.toFixed(1)} ${p0.y.toFixed(1)}, ${mx} ${my}`;
+          }
+          paths += `  <path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.baseWidth.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" />\n`;
+        }
+
+        return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vx} ${vy} ${vw} ${vh}" width="${vw}" height="${vh}">\n${paths}</svg>`;
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // ===== UI State Sync =====
+      function updateButtons() {
+        const dict = I18N[state.lang];
+        const isDraw = state.mode === "draw";
+        const hasContent = isDraw ? state.strokes.length > 0 : Boolean(state.photoImg);
+
+        $("btnUndo").disabled = !isDraw || state.strokes.length === 0;
+        $("btnClear").disabled = !isDraw || state.strokes.length === 0;
+        $("btnDlPng").disabled = !hasContent;
+        $("btnCopyPng").disabled = !hasContent;
+        $("btnDlSvg").disabled = !isDraw || state.strokes.length === 0;
+
+        if (!hasContent) {
+          $("metaStatus").textContent = "—";
+        } else if (isDraw) {
+          $("metaStatus").textContent = `${state.strokes.length} ${dict.statusStrokes}`;
+        } else {
+          $("metaStatus").textContent = dict.statusPhoto;
+        }
+      }
+
+      function applyLanguage() {
+        const dict = I18N[state.lang];
+        document.documentElement.lang = state.lang === "zh" ? "zh-Hant" : "en";
+        $("btnLang").textContent = state.lang === "zh" ? "EN" : "繁中";
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.dataset.i18n;
+          if (!dict[key]) return;
+          if (key === "dropDesc") el.innerHTML = dict[key];
+          else el.textContent = dict[key];
+        });
+        updateButtons();
+      }
+
+      function switchMode(mode) {
+        state.mode = mode;
+        const isDraw = mode === "draw";
+        $("drawControls").classList.toggle("hidden", !isDraw);
+        $("photoControls").classList.toggle("hidden", isDraw);
+        $("padShell").classList.toggle("hidden", !isDraw);
+        $("photoDropzone").classList.toggle("hidden", isDraw || Boolean(state.photoImg));
+        $("photoStage").classList.toggle("active", !isDraw && Boolean(state.photoImg));
+        $("btnDlSvg").classList.toggle("hidden", !isDraw);
+        updateButtons();
+      }
+
+      // ===== Event Bindings =====
+      $("btnLang").addEventListener("click", () => {
+        state.lang = state.lang === "zh" ? "en" : "zh";
+        applyLanguage();
+      });
+
+      $("modeGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        $("modeGroup").querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        switchMode(btn.dataset.mode);
+      });
+
+      document.querySelectorAll(".swatch").forEach((sw) => {
+        sw.addEventListener("click", () => {
+          document.querySelectorAll(".swatch").forEach((s) => s.classList.remove("active"));
+          sw.classList.add("active");
+          state.color = sw.dataset.color;
+          $("customInk").value = state.color;
+        });
+      });
+
+      $("customInk").addEventListener("input", (e) => {
+        document.querySelectorAll(".swatch").forEach((s) => s.classList.remove("active"));
+        state.color = e.target.value;
+      });
+
+      $("penSizeSlider").addEventListener("input", (e) => {
+        state.penSize = Number(e.target.value);
+        $("penSizeVal").textContent = `${state.penSize.toFixed(1)} px`;
+      });
+
+      $("optGuide").addEventListener("change", (e) => {
+        $("baselineGuide").classList.toggle("hidden", !e.target.checked);
+      });
+
+      $("btnUndo").addEventListener("click", () => {
+        state.strokes.pop();
+        redrawAllStrokes();
+      });
+
+      $("btnClear").addEventListener("click", () => {
+        state.strokes = [];
+        redrawAllStrokes();
+      });
+
+      // Photo mode events
+      $("btnPickPhoto").addEventListener("click", () => $("photoInput").click());
+      $("photoDropzone").addEventListener("click", () => $("photoInput").click());
+      $("photoInput").addEventListener("change", (e) => {
+        if (e.target.files[0]) loadPhotoFile(e.target.files[0]);
+        e.target.value = "";
+      });
+
+      ["dragenter", "dragover"].forEach((ev) => {
+        $("viewport").addEventListener(ev, (e) => {
+          if (state.mode !== "photo") return;
+          e.preventDefault();
+          $("photoDropzone").classList.add("dragover");
+        });
+      });
+      ["dragleave", "drop"].forEach((ev) => {
+        $("viewport").addEventListener(ev, (e) => {
+          if (state.mode !== "photo") return;
+          e.preventDefault();
+          $("photoDropzone").classList.remove("dragover");
+        });
+      });
+      $("viewport").addEventListener("drop", (e) => {
+        if (state.mode !== "photo") return;
+        if (e.dataTransfer.files[0]) loadPhotoFile(e.dataTransfer.files[0]);
+      });
+
+      window.addEventListener("paste", (e) => {
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        for (const it of items) {
+          if (it.type.startsWith("image/")) {
+            if (state.mode !== "photo") {
+              $("modeGroup").querySelectorAll(".seg-btn").forEach((b) => {
+                b.classList.toggle("active", b.dataset.mode === "photo");
+              });
+              switchMode("photo");
+            }
+            loadPhotoFile(it.getAsFile());
+            break;
+          }
+        }
+      });
+
+      $("threshSlider").addEventListener("input", (e) => {
+        state.threshold = Number(e.target.value);
+        $("threshVal").textContent = state.threshold;
+        processPhoto();
+      });
+
+      $("recolorGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        $("recolorGroup").querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.tint = btn.dataset.tint;
+        processPhoto();
+      });
+
+      // Export actions
+      $("btnDlPng").addEventListener("click", () => {
+        const out = getExportCanvas();
+        out.toBlob((blob) => {
+          if (!blob) return;
+          downloadBlob(blob, "signature_transparent.png");
+          showToast(I18N[state.lang].toastPng);
+        }, "image/png");
+      });
+
+      $("btnDlSvg").addEventListener("click", () => {
+        const svg = buildVectorSvg();
+        if (!svg) return;
+        downloadBlob(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }), "signature_vector.svg");
+        showToast(I18N[state.lang].toastSvg);
+      });
+
+      $("btnCopyPng").addEventListener("click", () => {
+        const out = getExportCanvas();
+        out.toBlob(async (blob) => {
+          try {
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+            showToast(I18N[state.lang].toastCopied);
+          } catch (_) {
+            showToast(I18N[state.lang].toastCopyFail);
+          }
+        }, "image/png");
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && state.mode === "draw") {
+          e.preventDefault();
+          state.strokes.pop();
+          redrawAllStrokes();
+        }
+      });
+
+      applyLanguage();
+      switchMode("draw");
+    })();
+  </script>
+</body>
+</html>
