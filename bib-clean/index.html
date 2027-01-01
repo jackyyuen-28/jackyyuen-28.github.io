@@ -66,7 +66,7 @@
       </div>
 
       <h2 style="margin-top:6px;" data-i18n="manualTitle">或手動新增書目</h2>
-      <div class="field"><label data-i18n="fAuthor">作者 (如 Yuen JM, Chan A)</label><input id="fAuthor" /></div>
+      <div class="field"><label data-i18n="fAuthor">作者 (如 Watson JD, Crick FH)</label><input id="fAuthor" /></div>
       <div class="field"><label data-i18n="fTitle">論文標題</label><input id="fTitle" /></div>
       <div class="row">
         <div class="field"><label data-i18n="fJournal">期刊名稱</label><input id="fJournal" /></div>
@@ -106,8 +106,8 @@
   <script>
     (() => {
       const I18N = {
-        zh: { sub: "論文與 iGEM Wiki 引用格式化器", sample: "載入範例書目", doiTitle: "透過 DOI 自動查詢 (Crossref)", fetch: "查詢", manualTitle: "或手動新增書目", fAuthor: "作者 (如 Yuen JM, Chan A)", fTitle: "論文標題", fJournal: "期刊名稱", fYear: "年份", fVol: "卷(期)：頁碼", addBtn: "+ 加入引用清單", listTitle: "已收錄文獻", fmtTitle: "輸出引用格式", sortBtn: "依作者排序", copyBtn: "複製全部", copied: "已複製到剪貼簿", fetched: "已自動帶入 DOI 書目", fetchErr: "找不到此 DOI 或無法連線" },
-        en: { sub: "CITATION & iGEM WIKI FORMATTER", sample: "Load Sample Refs", doiTitle: "Lookup by DOI (Crossref)", fetch: "Lookup", manualTitle: "Or Add Reference Manually", fAuthor: "Authors (e.g. Yuen JM, Chan A)", fTitle: "Title", fJournal: "Journal", fYear: "Year", fVol: "Vol(Issue):Pages", addBtn: "+ Add Reference", listTitle: "Saved References", fmtTitle: "Formatted Output", sortBtn: "Sort A–Z", copyBtn: "Copy All", copied: "Copied to clipboard", fetched: "DOI metadata fetched", fetchErr: "DOI not found or offline" }
+        zh: { sub: "論文與 iGEM Wiki 引用格式化器", sample: "載入範例書目", doiTitle: "透過 DOI 自動查詢 (Crossref)", fetch: "查詢", manualTitle: "或手動新增書目", fAuthor: "作者 (如 Watson JD, Crick FH)", fTitle: "論文標題", fJournal: "期刊名稱", fYear: "年份", fVol: "卷(期)：頁碼", addBtn: "+ 加入引用清單", listTitle: "已收錄文獻", fmtTitle: "輸出引用格式", sortBtn: "依作者排序", copyBtn: "複製全部", copied: "已複製到剪貼簿", fetched: "已自動帶入 DOI 書目", fetchErr: "找不到此 DOI 或無法連線" },
+        en: { sub: "CITATION & iGEM WIKI FORMATTER", sample: "Load Sample Refs", doiTitle: "Lookup by DOI (Crossref)", fetch: "Lookup", manualTitle: "Or Add Reference Manually", fAuthor: "Authors (e.g. Watson JD, Crick FH)", fTitle: "Title", fJournal: "Journal", fYear: "Year", fVol: "Vol(Issue):Pages", addBtn: "+ Add Reference", listTitle: "Saved References", fmtTitle: "Formatted Output", sortBtn: "Sort A–Z", copyBtn: "Copy All", copied: "Copied to clipboard", fetched: "DOI metadata fetched", fetchErr: "DOI not found or offline" }
       };
 
       let lang = "zh", style = "apa", refs = [], toastTimer;
