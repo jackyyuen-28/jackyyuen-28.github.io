@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 27 · MegaClock 巨大計時器與倒數器</title>
+  <style>
+    :root { --bg: #0d1015; --panel: #151922; --panel-elev: #1c222e; --border: #272f3f; --border-strong: #374157; --text: #e8edf5; --text-dim: #8b95a8; --accent: #3b82f6; --accent-hover: #2563eb; --green: #10b981; --amber: #f59e0b; --red: #ef4444; --radius: 8px; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100vh; width: 100vw; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 13px; user-select: none; }
+    body { display: flex; flex-direction: column; }
+    header { height: 52px; flex-shrink: 0; background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; z-index: 10; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tool-tag { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 5px; background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--text-dim); border-left: 1px solid var(--border); padding-left: 10px; }
+    .header-center, .header-right { display: flex; align-items: center; gap: 8px; }
+    .seg-group { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 3px; gap: 3px; }
+    .seg-btn { background: transparent; border: 1px solid transparent; color: var(--text-dim); padding: 5px 12px; border-radius: 5px; font-size: 12px; font-family: inherit; cursor: pointer; }
+    .seg-btn.active { background: var(--panel-elev); color: #93c5fd; border-color: var(--accent); font-weight: 600; }
+    .btn-ghost { background: var(--panel-elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 12px; font-family: inherit; cursor: pointer; }
+    .btn-ghost:hover { background: #242c3b; border-color: var(--border-strong); }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 56px; }
+    main.stage { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; background: #07090d; }
+    #bgCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+    .clock-center { position: relative; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 18px; width: 100%; padding: 0 24px; }
+    .mega-time { font-family: var(--mono); font-size: clamp(64px, 16vw, 200px); font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1; color: #f8fafc; text-shadow: 0 6px 32px rgba(0, 0, 0, 0.7); transition: color 0.3s; }
+    .mega-time.warn { color: #fbbf24; text-shadow: 0 0 36px rgba(245, 158, 11, 0.45); }
+    .mega-time.danger { color: #f87171; text-shadow: 0 0 42px rgba(239, 68, 68, 0.65); animation: pulse 0.8s infinite; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+    .controls-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .btn-main { min-width: 120px; padding: 11px 22px; border-radius: 999px; border: none; background: var(--accent); color: #fff; font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .btn-main.running { background: var(--amber); color: #0f172a; }
+    .btn-round { padding: 10px 18px; border-radius: 999px; background: rgba(28, 34, 46, 0.85); border: 1px solid var(--border-strong); color: var(--text); font-size: 13px; font-family: inherit; cursor: pointer; }
+    .preset-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; background: rgba(21, 25, 34, 0.78); border: 1px solid var(--border); padding: 8px 12px; border-radius: 10px; }
+    .chip { background: var(--bg); border: 1px solid var(--border); color: var(--text-dim); border-radius: 6px; padding: 5px 10px; font-family: var(--mono); font-size: 12px; cursor: pointer; }
+    .chip:hover, .chip.active { border-color: var(--accent); color: #fff; background: rgba(59,130,246,0.16); }
+    .custom-in { width: 54px; background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 4px 6px; color: #fff; font-family: var(--mono); font-size: 12px; text-align: center; outline: none; user-select: text; }
+    .laps-box { max-height: 110px; width: 100%; max-width: 360px; overflow-y: auto; background: rgba(21, 25, 34, 0.8); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; display: flex; flex-direction: column; gap: 4px; font-family: var(--mono); font-size: 12px; }
+    .lap-row { display: flex; justify-content: space-between; color: var(--text-dim); } .lap-row strong { color: var(--text); }
+    .hint-foot { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 5; font-size: 11.5px; color: var(--text-dim); font-family: var(--mono); opacity: 0.75; white-space: nowrap; }
+    .hidden { display: none !important; }
+    @media (max-width: 760px) { .brand-sub { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="tool-tag">TOOL 27</span><span class="brand-title">MegaClock</span><span class="brand-sub" data-i18n="subtitle">巨大計時器與倒數器</span></div>
+    <div class="header-center"><div class="seg-group" id="modeGroup"><button class="seg-btn active" data-mode="countdown" data-i18n="mCount">倒數器</button><button class="seg-btn" data-mode="stopwatch" data-i18n="mStop">碼錶</button></div></div>
+    <div class="header-right">
+      <div class="seg-group" id="vizGroup"><button class="seg-btn active" data-viz="fluid" data-i18n="vFluid">流體</button><button class="seg-btn" data-viz="ring" data-i18n="vRing">圓環</button></div>
+      <button class="btn-ghost" id="btnFS" data-i18n="fsBtn">全螢幕</button><button class="btn-ghost btn-lang" id="btnLang">EN</button>
+    </div>
+  </header>
+  <main class="stage" id="stage">
+    <canvas id="bgCanvas"></canvas>
+    <div class="clock-center">
+      <div class="mega-time" id="timeDisplay">05:00</div>
+      <div class="controls-bar"><button class="btn-main" id="btnStart" data-i18n="start">開始</button><button class="btn-round" id="btnLap" style="display:none;" data-i18n="lap">計圈</button><button class="btn-round" id="btnReset" data-i18n="reset">重設</button></div>
+      <div class="preset-bar" id="presetBar">
+        <button class="chip" data-sec="60">1m</button><button class="chip" data-sec="180">3m</button><button class="chip active" data-sec="300">5m</button><button class="chip" data-sec="600">10m</button><button class="chip" data-sec="1500">25m</button><button class="chip" data-sec="3600">60m</button>
+        <span style="color:var(--border-strong);">|</span><input type="number" id="inMin" class="custom-in" value="5" min="0" max="999" /><span style="color:var(--text-dim);">m</span><input type="number" id="inSec" class="custom-in" value="0" min="0" max="59" /><span style="color:var(--text-dim);">s</span>
+      </div>
+      <div class="laps-box hidden" id="lapsBox"></div>
+    </div>
+    <div class="hint-foot" data-i18n="hint">Space：開始／暫停 · R：重設 · F：全螢幕</div>
+  </main>
+  <script>
+    (() => {
+      const I18N = {
+        zh: { subtitle: "巨大計時器與倒數器", mCount: "倒數器", mStop: "碼錶", vFluid: "流體", vRing: "圓環", fsBtn: "全螢幕", start: "開始", pause: "暫停", lap: "計圈", reset: "重設", hint: "Space：開始／暫停 · R：重設 · F：全螢幕" },
+        en: { subtitle: "GIANT TIMER & STOPWATCH", mCount: "Countdown", mStop: "Stopwatch", vFluid: "Fluid", vRing: "Ring", fsBtn: "Fullscreen", start: "Start", pause: "Pause", lap: "Lap", reset: "Reset", hint: "Space: Start / Pause · R: Reset · F: Fullscreen" }
+      };
+      const state = { lang: "zh", mode: "countdown", viz: "fluid", running: false, totalMs: 300000, remainMs: 300000, elapsedMs: 0, lastTick: 0, laps: [] };
+      const $ = id => document.getElementById(id), canvas = $("bgCanvas"), ctx = canvas.getContext("2d");
+      function playChime() {
+        try {
+          const ac = new (window.AudioContext || window.webkitAudioContext)();
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 0.14;
+            o.type = "sine"; o.frequency.value = freq; g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.28, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+            o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.75);
+          });
+        } catch (_) {}
+      }
+      function formatTime(ms, showCs = false) {
+        const c = Math.max(0, ms), ts = Math.floor(c / 1000), h = Math.floor(ts / 3600), m = Math.floor((ts % 3600) / 60), s = ts % 60, cs = Math.floor((c % 1000) / 10), p = n => String(n).padStart(2, "0");
+        return (h > 0 ? `${p(h)}:${p(m)}:${p(s)}` : `${p(m)}:${p(s)}`) + (showCs ? `.${p(cs)}` : "");
+      }
+      function updateDisplay() {
+        const el = $("timeDisplay"); el.classList.remove("warn", "danger");
+        if (state.mode === "countdown") {
+          el.textContent = formatTime(state.remainMs, state.remainMs < 10000 && state.remainMs > 0);
+          if (state.remainMs <= 10000 && state.remainMs > 0) el.classList.add("danger");
+          else if (state.remainMs <= state.totalMs * 0.25 && state.remainMs > 0) el.classList.add("warn");
+        } else el.textContent = formatTime(state.elapsedMs, true);
+        $("btnStart").textContent = state.running ? I18N[state.lang].pause : I18N[state.lang].start;
+        $("btnStart").classList.toggle("running", state.running);
+      }
+      function toggleRun() { if (state.mode === "countdown" && state.remainMs <= 0) resetTimer(); state.running = !state.running; state.lastTick = performance.now(); updateDisplay(); }
+      function resetTimer() { state.running = false; state.remainMs = state.totalMs; state.elapsedMs = 0; state.laps = []; $("lapsBox").innerHTML = ""; $("lapsBox").classList.add("hidden"); updateDisplay(); }
+      function setCustomCountdown() { const m = Math.max(0, Number($("inMin").value) || 0), s = Math.max(0, Math.min(59, Number($("inSec").value) || 0)); state.totalMs = Math.max(1000, (m * 60 + s) * 1000); state.remainMs = state.totalMs; state.running = false; updateDisplay(); }
+      function resize() { canvas.width = canvas.clientWidth * devicePixelRatio; canvas.height = canvas.clientHeight * devicePixelRatio; }
+      window.addEventListener("resize", resize); resize();
+      let waveT = 0;
+      function loop(now) {
+        requestAnimationFrame(loop);
+        if (state.running) {
+          const dt = now - state.lastTick; state.lastTick = now;
+          if (state.mode === "countdown") { state.remainMs = Math.max(0, state.remainMs - dt); if (state.remainMs === 0) { state.running = false; playChime(); } }
+          else state.elapsedMs += dt;
+          updateDisplay();
+        }
+        waveT += 0.03; const w = canvas.width, h = canvas.height, dpr = devicePixelRatio; ctx.clearRect(0, 0, w, h);
+        let pct = 1, color = "#3b82f6";
+        if (state.mode === "countdown") { pct = state.totalMs > 0 ? state.remainMs / state.totalMs : 0; if (state.remainMs <= 10000) color = "#ef4444"; else if (pct <= 0.25) color = "#f59e0b"; }
+        else { pct = (state.elapsedMs % 60000) / 60000; color = "#10b981"; }
+        if (state.viz === "fluid") {
+          const levelY = h * (1 - pct); ctx.beginPath(); ctx.moveTo(0, h);
+          for (let x = 0; x <= w; x += 16 * dpr) ctx.lineTo(x, levelY + Math.sin(x * 0.004 + waveT) * 14 * dpr + Math.cos(x * 0.002 - waveT * 0.7) * 8 * dpr);
+          ctx.lineTo(w, h); ctx.closePath(); ctx.fillStyle = color; ctx.globalAlpha = 0.2; ctx.fill(); ctx.globalAlpha = 0.55; ctx.strokeStyle = color; ctx.lineWidth = 2.5 * dpr; ctx.stroke(); ctx.globalAlpha = 1;
+        } else {
+          const r = Math.min(w, h) * 0.38, cx = w / 2, cy = h / 2;
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.strokeStyle = "rgba(255,255,255,0.06)"; ctx.lineWidth = 14 * dpr; ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct); ctx.strokeStyle = color; ctx.lineWidth = 14 * dpr; ctx.lineCap = "round"; ctx.stroke();
+        }
+      }
+      requestAnimationFrame(loop);
+      $("btnStart").addEventListener("click", toggleRun); $("btnReset").addEventListener("click", resetTimer);
+      $("btnLap").addEventListener("click", () => { if (state.mode !== "stopwatch" || state.elapsedMs === 0) return; state.laps.unshift(state.elapsedMs); const box = $("lapsBox"); box.classList.remove("hidden"); box.innerHTML = state.laps.map((ms, i) => `<div class="lap-row"><span>LAP ${state.laps.length - i}</span><strong>${formatTime(ms, true)}</strong></div>`).join(""); });
+      $("modeGroup").addEventListener("click", e => { const btn = e.target.closest(".seg-btn"); if (!btn) return; $("modeGroup").querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); state.mode = btn.dataset.mode; state.running = false; const isStop = state.mode === "stopwatch"; $("presetBar").classList.toggle("hidden", isStop); $("btnLap").style.display = isStop ? "inline-flex" : "none"; if (!isStop) $("lapsBox").classList.add("hidden"); updateDisplay(); });
+      $("vizGroup").addEventListener("click", e => { const btn = e.target.closest(".seg-btn"); if (!btn) return; $("vizGroup").querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); state.viz = btn.dataset.viz; });
+      $("presetBar").addEventListener("click", e => { const chip = e.target.closest(".chip"); if (!chip) return; $("presetBar").querySelectorAll(".chip").forEach(c => c.classList.remove("active")); chip.classList.add("active"); const sec = Number(chip.dataset.sec); $("inMin").value = Math.floor(sec / 60); $("inSec").value = sec % 60; setCustomCountdown(); });
+      $("inMin").addEventListener("input", setCustomCountdown); $("inSec").addEventListener("input", setCustomCountdown);
+      $("btnFS").addEventListener("click", () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); });
+      window.addEventListener("keydown", e => { if (document.activeElement.tagName === "INPUT") return; if (e.code === "Space") { e.preventDefault(); toggleRun(); } else if (e.key.toLowerCase() === "r") resetTimer(); else if (e.key.toLowerCase() === "f") $("btnFS").click(); });
+      function applyLang() { const d = I18N[state.lang]; $("btnLang").textContent = state.lang === "zh" ? "EN" : "繁中"; document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; }); updateDisplay(); }
+      $("btnLang").addEventListener("click", () => { state.lang = state.lang === "zh" ? "en" : "zh"; applyLang(); });
+      applyLang();
+    })();
+  </script>
+</body>
+</html>
