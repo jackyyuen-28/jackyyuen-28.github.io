@@ -343,11 +343,14 @@
         };
       };
 
-      this.canvas.addEventListener("mousemove", (e) => {
-        this.mouse = toCanvasCoords(e.clientX, e.clientY);
+      this.canvas.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "mouse") {
+          this.mouse = toCanvasCoords(e.clientX, e.clientY);
+        }
       });
 
-      this.canvas.addEventListener("mousedown", (e) => {
+      this.canvas.addEventListener("pointerdown", (e) => {
+        if (e.pointerType !== "mouse") e.preventDefault();
         global.BioAudio.unlock();
         const pt = toCanvasCoords(e.clientX, e.clientY);
         this.mouse = pt;
@@ -426,12 +429,26 @@
         global.BioEduHub.openCodex(activeId, "dossier");
       });
 
+      const PAD_PREF_KEY = "kos_pad_pref_v1";
       const touchPad = document.getElementById("touch-pad");
       const btnPad = document.getElementById("btn-touchpad");
+      const isTouchDevice = () =>
+        (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+        "ontouchstart" in window ||
+        navigator.maxTouchPoints > 0;
+
+      let savedPad = null;
+      try { savedPad = localStorage.getItem(PAD_PREF_KEY); } catch (_) {}
+      const startVisible = savedPad === "on" ? true : savedPad === "off" ? false : isTouchDevice();
+      touchPad.classList.toggle("hidden", !startVisible);
+      btnPad.classList.toggle("active", startVisible);
+
       btnPad.addEventListener("click", () => {
         touchPad.classList.toggle("hidden");
-        const hidden = touchPad.classList.contains("hidden");
-        btnPad.classList.toggle("active", !hidden);
+        const visible = !touchPad.classList.contains("hidden");
+        btnPad.classList.toggle("active", visible);
+        try { localStorage.setItem(PAD_PREF_KEY, visible ? "on" : "off"); } catch (_) {}
+        global.BioAudio.play("ui");
         this.refreshAudioLabels();
       });
 
@@ -448,27 +465,93 @@
     }
 
     initTouchPad() {
-      document.querySelectorAll(".pad-btn[data-act]").forEach((btn) => {
+      const setAct = (act, down, btn) => {
+        const code = this.keybinds.p1[act];
+        if (!code) return;
+        if (down) {
+          if (!this.keys[code]) {
+            this.justPressed[code] = true;
+            const now = performance.now();
+            if ((act === "left" || act === "right") && this.lastTap[code] && now - this.lastTap[code] < 240) {
+              this.dashPulse[code] = 0.24;
+            }
+            this.lastTap[code] = now;
+          }
+          this.keys[code] = true;
+          if (btn) btn.classList.add("pressed");
+        } else {
+          this.keys[code] = false;
+          if (btn) btn.classList.remove("pressed");
+        }
+      };
+
+      // Action buttons (multi-touch + pointer capture)
+      document.querySelectorAll(".pad-actions .pad-btn[data-act]").forEach((btn) => {
         const act = btn.dataset.act;
         const press = (e) => {
           e.preventDefault();
           global.BioAudio.unlock();
-          const code = this.keybinds.p1[act];
-          if (!code) return;
-          if (!this.keys[code]) this.justPressed[code] = true;
-          this.keys[code] = true;
-          btn.classList.add("pressed");
+          btn.setPointerCapture?.(e.pointerId);
+          setAct(act, true, btn);
         };
         const release = (e) => {
           e.preventDefault();
-          const code = this.keybinds.p1[act];
-          if (code) this.keys[code] = false;
-          btn.classList.remove("pressed");
+          setAct(act, false, btn);
         };
         btn.addEventListener("pointerdown", press);
         btn.addEventListener("pointerup", release);
-        btn.addEventListener("pointerleave", release);
         btn.addEventListener("pointercancel", release);
+        btn.addEventListener("lostpointercapture", release);
+      });
+
+      // D-pad with smooth thumb-slide switching across directions
+      const dpad = document.getElementById("pad-dpad");
+      const dirBtns = Array.from(document.querySelectorAll("#pad-dpad .pad-btn[data-act]"));
+      const activeDpadPointers = new Map();
+
+      const updateDpadFromPoint = (pointerId, clientX, clientY) => {
+        const hit = document.elementFromPoint(clientX, clientY);
+        const targetBtn = hit && hit.closest ? hit.closest("#pad-dpad .pad-btn[data-act]") : null;
+        const prevBtn = activeDpadPointers.get(pointerId);
+        if (prevBtn === targetBtn) return;
+        if (prevBtn) setAct(prevBtn.dataset.act, false, prevBtn);
+        if (targetBtn) {
+          activeDpadPointers.set(pointerId, targetBtn);
+          setAct(targetBtn.dataset.act, true, targetBtn);
+        } else {
+          activeDpadPointers.delete(pointerId);
+        }
+      };
+
+      if (dpad) {
+        dpad.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          global.BioAudio.unlock();
+          dpad.setPointerCapture?.(e.pointerId);
+          updateDpadFromPoint(e.pointerId, e.clientX, e.clientY);
+        });
+        dpad.addEventListener("pointermove", (e) => {
+          if (!activeDpadPointers.has(e.pointerId) && e.buttons === 0) return;
+          e.preventDefault();
+          updateDpadFromPoint(e.pointerId, e.clientX, e.clientY);
+        });
+        const releaseDpad = (e) => {
+          const prevBtn = activeDpadPointers.get(e.pointerId);
+          if (prevBtn) {
+            setAct(prevBtn.dataset.act, false, prevBtn);
+            activeDpadPointers.delete(e.pointerId);
+          }
+        };
+        dpad.addEventListener("pointerup", releaseDpad);
+        dpad.addEventListener("pointercancel", releaseDpad);
+        dpad.addEventListener("lostpointercapture", releaseDpad);
+      }
+
+      // Safety release all virtual keys if window loses focus
+      window.addEventListener("blur", () => {
+        dirBtns.forEach((b) => setAct(b.dataset.act, false, b));
+        document.querySelectorAll(".pad-actions .pad-btn[data-act]").forEach((b) => setAct(b.dataset.act, false, b));
+        activeDpadPointers.clear();
       });
     }
 
