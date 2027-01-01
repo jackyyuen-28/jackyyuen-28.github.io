@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 14 · AudioTrim 本機音訊剪輯與轉檔</title>
+  <style>
+    :root { --bg: #0d1015; --panel: #151922; --panel-elev: #1c222e; --border: #272f3f; --border-strong: #374157; --text: #e8edf5; --text-dim: #8b95a8; --accent: #3b82f6; --accent-hover: #2563eb; --green: #10b981; --green-bg: rgba(16, 185, 129, 0.12); --amber: #f59e0b; --radius: 8px; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100vh; width: 100vw; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 13px; user-select: none; }
+    body { display: flex; flex-direction: column; }
+    header { height: 52px; flex-shrink: 0; background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tool-tag { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 5px; background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--text-dim); border-left: 1px solid var(--border); padding-left: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .pill-local { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--green); background: var(--green-bg); border: 1px solid rgba(16, 185, 129, 0.25); padding: 4px 9px; border-radius: 999px; }
+    .pill-local::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    .btn-ghost { background: var(--panel-elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 12px; font-family: inherit; cursor: pointer; }
+    .btn-ghost:hover:not(:disabled) { background: #242c3b; border-color: var(--border-strong); }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 56px; }
+    .btn-primary { background: var(--accent); color: #fff; border: none; border-radius: var(--radius); padding: 10px 16px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    main.stage { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 20px; gap: 16px; background: #0a0c10; overflow: hidden; }
+    .dropzone { flex: 1; border: 1.5px dashed var(--border-strong); border-radius: 14px; background: rgba(21,25,34,0.78); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; cursor: pointer; text-align: center; }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--accent); background: rgba(59,130,246,0.08); }
+    .drop-title { font-size: 16px; font-weight: 600; } .drop-desc { font-size: 12px; color: var(--text-dim); }
+    .editor-shell { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+    .wave-card { flex: 1; min-height: 180px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .wave-meta { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 12px; color: var(--text-dim); }
+    .wave-wrap { flex: 1; min-height: 0; position: relative; background: #07090d; border-radius: 8px; border: 1px solid var(--border); overflow: hidden; cursor: ew-resize; }
+    #waveCanvas { width: 100%; height: 100%; display: block; }
+    .controls-panel { flex-shrink: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    .ctrl-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .time-pill { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-family: var(--mono); font-size: 12px; display: flex; gap: 6px; align-items: center; }
+    .time-pill span { color: var(--text-dim); } .time-pill strong { color: #60a5fa; }
+    .slider-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-dim); }
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 76px; height: 5px; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; background: var(--accent); cursor: pointer; border: 2px solid #fff; }
+    .toggle-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; }
+    .toggle-pill input { accent-color: var(--accent); }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #f8fafc; border: 1px solid var(--border-strong); padding: 8px 14px; border-radius: 999px; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 100; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="tool-tag">TOOL 14</span><span class="brand-title">AudioTrim</span><span class="brand-sub" data-i18n="subtitle">本機音訊剪輯與無損轉檔</span></div>
+    <div class="header-right"><span class="pill-local" data-i18n="localBadge">100% 本機解碼</span><button class="btn-ghost" id="btnOpen" data-i18n="openBtn">開啟音檔</button><button class="btn-ghost btn-lang" id="btnLang">EN</button></div>
+  </header>
+  <main class="stage" id="stage">
+    <input type="file" id="fileInput" accept="audio/*" class="hidden" />
+    <div class="dropzone" id="dropzone"><div class="drop-title" data-i18n="dropTitle">拖放音訊檔至此，或點擊選擇檔案</div><div class="drop-desc" data-i18n="dropDesc">支援 MP3、WAV、M4A、OGG、WebM · 全程於瀏覽器本機剪輯並匯出無損 WAV</div></div>
+    <div class="editor-shell hidden" id="editorShell">
+      <div class="wave-card">
+        <div class="wave-meta"><span id="metaFile">—</span><span id="metaInfo">—</span></div>
+        <div class="wave-wrap" id="waveWrap"><canvas id="waveCanvas"></canvas></div>
+      </div>
+      <div class="controls-panel">
+        <div class="ctrl-group">
+          <button class="btn-primary" id="btnPlay" style="min-width:104px;" data-i18n="playSel">▶ 試聽選區</button>
+          <div class="time-pill"><span data-i18n="tStart">起點</span><strong id="valStart">00:00.0</strong></div>
+          <div class="time-pill"><span data-i18n="tEnd">終點</span><strong id="valEnd">00:00.0</strong></div>
+          <div class="time-pill"><span data-i18n="tDur">長度</span><strong id="valDur" style="color:var(--green);">0.0s</strong></div>
+        </div>
+        <div class="ctrl-group">
+          <div class="slider-item"><span data-i18n="fadeIn">淡入</span><input type="range" id="fadeIn" min="0" max="5" step="0.5" value="0" /><span id="fadeInVal" style="font-family:var(--mono);min-width:28px;">0s</span></div>
+          <div class="slider-item"><span data-i18n="fadeOut">淡出</span><input type="range" id="fadeOut" min="0" max="5" step="0.5" value="0" /><span id="fadeOutVal" style="font-family:var(--mono);min-width:28px;">0s</span></div>
+          <label class="toggle-pill"><input type="checkbox" id="optNorm" /><span data-i18n="norm">音量正規化</span></label>
+          <button class="btn-primary" id="btnExport" style="background:var(--green);color:#062016;" data-i18n="exportWav">匯出無損 WAV</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div class="toast" id="toast"></div>
+  <script>
+    (() => {
+      const I18N = {
+        zh: { subtitle: "本機音訊剪輯與無損轉檔", localBadge: "100% 本機解碼", openBtn: "開啟音檔", dropTitle: "拖放音訊檔至此，或點擊選擇檔案", dropDesc: "支援 MP3、WAV、M4A、OGG、WebM · 全程於瀏覽器本機剪輯並匯出無損 WAV", playSel: "▶ 試聽選區", stopSel: "■ 停止", tStart: "起點", tEnd: "終點", tDur: "長度", fadeIn: "淡入", fadeOut: "淡出", norm: "音量正規化", exportWav: "匯出無損 WAV", toastDecoded: "音訊本機解碼完成", toastWav: "已匯出無損 WAV 檔案" },
+        en: { subtitle: "LOCAL AUDIO TRIMMER & WAV CONVERTER", localBadge: "100% Local Decode", openBtn: "Open Audio", dropTitle: "Drop an audio file here, or click to browse", dropDesc: "Supports MP3, WAV, M4A, OGG, WebM · Trim locally and export lossless WAV", playSel: "▶ Play Sel", stopSel: "■ Stop", tStart: "Start", tEnd: "End", tDur: "Dur", fadeIn: "Fade In", fadeOut: "Fade Out", norm: "Normalize", exportWav: "Export Lossless WAV", toastDecoded: "Audio decoded locally", toastWav: "Lossless WAV exported" }
+      };
+      const state = { lang: "zh", buffer: null, fileName: "audio", start: 0, end: 1, dragging: null, playing: false, playStartTime: 0, playOffset: 0 }, $ = id => document.getElementById(id), canvas = $("waveCanvas"), ctx = canvas.getContext("2d");
+      let audioCtx, playSource, toastTimer;
+      function showToast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2000); }
+      function fmtTime(sec) { return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${(sec % 60).toFixed(1).padStart(4, "0")}`; }
+      async function loadAudio(file) {
+        if (!file) return; stopPlayback(); if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const buf = await audioCtx.decodeAudioData(await file.arrayBuffer()); state.buffer = buf; state.fileName = file.name.replace(/\.[^.]+$/, ""); state.start = 0; state.end = 1;
+        $("dropzone").classList.add("hidden"); $("editorShell").classList.remove("hidden"); $("metaFile").textContent = file.name;
+        $("metaInfo").textContent = `${buf.sampleRate} Hz · ${buf.numberOfChannels}ch · ${fmtTime(buf.duration)}`;
+        resizeCanvas(); updateTimeUI(); showToast(I18N[state.lang].toastDecoded);
+      }
+      function updateTimeUI() { if (!state.buffer) return; const dur = state.buffer.duration, s = state.start * dur, e = state.end * dur; $("valStart").textContent = fmtTime(s); $("valEnd").textContent = fmtTime(e); $("valDur").textContent = `${(e - s).toFixed(1)}s`; }
+      function stopPlayback() { if (playSource) { try { playSource.stop(); } catch (_) {} playSource = null; } state.playing = false; $("btnPlay").textContent = I18N[state.lang].playSel; }
+      function togglePlay() {
+        if (!state.buffer) return; if (state.playing) { stopPlayback(); return; } if (audioCtx.state === "suspended") audioCtx.resume();
+        const dur = state.buffer.duration, s = state.start * dur, len = Math.max(0.05, (state.end - state.start) * dur);
+        playSource = audioCtx.createBufferSource(); playSource.buffer = state.buffer; playSource.connect(audioCtx.destination);
+        playSource.onended = () => { state.playing = false; $("btnPlay").textContent = I18N[state.lang].playSel; };
+        state.playStartTime = audioCtx.currentTime; state.playOffset = s; state.playing = true; $("btnPlay").textContent = I18N[state.lang].stopSel; playSource.start(0, s, len);
+      }
+      function encodeWav(buffer, startSec, endSec, fadeInSec, fadeOutSec, normalize) {
+        const sr = buffer.sampleRate, chCount = buffer.numberOfChannels, startFrame = Math.floor(startSec * sr), endFrame = Math.min(buffer.length, Math.floor(endSec * sr)), frameCount = Math.max(1, endFrame - startFrame);
+        const channels = []; let peak = 0;
+        for (let c = 0; c < chCount; c++) {
+          const slice = buffer.getChannelData(c).slice(startFrame, endFrame), fIn = Math.floor(fadeInSec * sr), fOut = Math.floor(fadeOutSec * sr);
+          for (let i = 0; i < frameCount; i++) { let v = slice[i]; if (fIn > 0 && i < fIn) v *= (i / fIn); if (fOut > 0 && i > frameCount - fOut) v *= ((frameCount - i) / fOut); slice[i] = v; if (Math.abs(v) > peak) peak = Math.abs(v); }
+          channels.push(slice);
+        }
+        const gain = (normalize && peak > 0.001) ? (0.98 / peak) : 1, dataBytes = frameCount * chCount * 2, wavBuf = new ArrayBuffer(44 + dataBytes), view = new DataView(wavBuf);
+        const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+        writeStr(0, "RIFF"); view.setUint32(4, 36 + dataBytes, true); writeStr(8, "WAVE"); writeStr(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+        view.setUint16(22, chCount, true); view.setUint32(24, sr, true); view.setUint32(28, sr * chCount * 2, true); view.setUint16(32, chCount * 2, true); view.setUint16(34, 16, true);
+        writeStr(36, "data"); view.setUint32(40, dataBytes, true);
+        let offset = 44;
+        for (let i = 0; i < frameCount; i++) for (let c = 0; c < chCount; c++) { const sample = Math.max(-1, Math.min(1, channels[c][i] * gain)); view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true); offset += 2; }
+        return new Blob([wavBuf], { type: "audio/wav" });
+      }
+      function resizeCanvas() { canvas.width = canvas.clientWidth * devicePixelRatio; canvas.height = canvas.clientHeight * devicePixelRatio; }
+      window.addEventListener("resize", resizeCanvas);
+      function drawWave() {
+        requestAnimationFrame(drawWave); if (!state.buffer || !canvas.width) return;
+        const w = canvas.width, h = canvas.height, dpr = devicePixelRatio; ctx.fillStyle = "#07090d"; ctx.fillRect(0, 0, w, h);
+        const data = state.buffer.getChannelData(0), step = Math.ceil(data.length / w), mid = h / 2, sx = state.start * w, ex = state.end * w;
+        ctx.fillStyle = "rgba(59, 130, 246, 0.14)"; ctx.fillRect(sx, 0, ex - sx, h);
+        for (let x = 0; x < w; x++) {
+          let min = 1, max = -1; const idx = x * step;
+          for (let j = 0; j < step && idx + j < data.length; j += Math.max(1, Math.floor(step / 12))) { const v = data[idx + j]; if (v < min) min = v; if (v > max) max = v; }
+          ctx.fillStyle = (x >= sx && x <= ex) ? "#60a5fa" : "#334155"; ctx.fillRect(x, mid + min * mid * 0.88, 1, Math.max(1, (max - min) * mid * 0.88));
+        }
+        ctx.fillStyle = "#3b82f6"; ctx.fillRect(sx - 2 * dpr, 0, 4 * dpr, h); ctx.fillStyle = "#f59e0b"; ctx.fillRect(ex - 2 * dpr, 0, 4 * dpr, h);
+        if (state.playing && audioCtx) { const px = ((state.playOffset + (audioCtx.currentTime - state.playStartTime)) / state.buffer.duration) * w; ctx.fillStyle = "#10b981"; ctx.fillRect(px, 0, 2.5 * dpr, h); }
+      }
+      drawWave();
+      $("waveWrap").addEventListener("pointerdown", e => { if (!state.buffer) return; const r = $("waveWrap").getBoundingClientRect(), xNorm = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); state.dragging = Math.abs(xNorm - state.start) < Math.abs(xNorm - state.end) ? "start" : "end"; $("waveWrap").setPointerCapture(e.pointerId); updateDrag(xNorm); });
+      $("waveWrap").addEventListener("pointermove", e => { if (!state.dragging) return; const r = $("waveWrap").getBoundingClientRect(); updateDrag(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))); });
+      $("waveWrap").addEventListener("pointerup", () => state.dragging = null);
+      function updateDrag(xNorm) { if (state.dragging === "start") state.start = Math.min(state.end - 0.01, xNorm); else state.end = Math.max(state.start + 0.01, xNorm); updateTimeUI(); }
+      $("btnOpen").addEventListener("click", () => $("fileInput").click()); $("dropzone").addEventListener("click", () => $("fileInput").click());
+      $("fileInput").addEventListener("change", e => { if (e.target.files[0]) loadAudio(e.target.files[0]); e.target.value = ""; });
+      ["dragenter","dragover"].forEach(ev => $("stage").addEventListener(ev, e => { e.preventDefault(); $("dropzone").classList.add("dragover"); }));
+      ["dragleave","drop"].forEach(ev => $("stage").addEventListener(ev, e => { e.preventDefault(); $("dropzone").classList.remove("dragover"); }));
+      $("stage").addEventListener("drop", e => { if (e.dataTransfer.files[0]) loadAudio(e.dataTransfer.files[0]); });
+      $("btnPlay").addEventListener("click", togglePlay); $("fadeIn").addEventListener("input", e => $("fadeInVal").textContent = `${e.target.value}s`); $("fadeOut").addEventListener("input", e => $("fadeOutVal").textContent = `${e.target.value}s`);
+      $("btnExport").addEventListener("click", () => { if (!state.buffer) return; const dur = state.buffer.duration, blob = encodeWav(state.buffer, state.start * dur, state.end * dur, Number($("fadeIn").value), Number($("fadeOut").value), $("optNorm").checked), url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = `${state.fileName}_trimmed.wav`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); showToast(I18N[state.lang].toastWav); });
+      function applyLang() { const d = I18N[state.lang]; $("btnLang").textContent = state.lang === "zh" ? "EN" : "繁中"; document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; }); }
+      $("btnLang").addEventListener("click", () => { state.lang = state.lang === "zh" ? "en" : "zh"; applyLang(); });
+      applyLang();
+    })();
+  </script>
+</body>
+</html>
