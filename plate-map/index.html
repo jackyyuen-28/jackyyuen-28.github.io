@@ -37,7 +37,7 @@
     .plate-wrap { overflow-x: auto; }
     .plate-grid { display: grid; grid-template-columns: 26px repeat(12, minmax(46px, 1fr)); gap: 5px; user-select: none; }
     .col-hdr, .row-hdr { display: grid; place-items: center; font: 700 11px var(--mono); color: var(--dim); }
-    .well { aspect-ratio: 1; border-radius: 50%; border: 1.5px solid var(--border2); background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; font: 600 10px var(--mono); transition: transform .1s, border-color .1s; overflow: hidden; padding: 2px; text-align: center; }
+    .well { aspect-ratio: 1; touch-action: none; border-radius: 50%; border: 1.5px solid var(--border2); background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; font: 600 10px var(--mono); transition: transform .1s, border-color .1s; overflow: hidden; padding: 2px; text-align: center; }
     .well:hover { transform: scale(1.07); border-color: #fff; }
     .well small { font-size: 9px; opacity: .85; line-height: 1.1; }
     table { width: 100%; border-collapse: collapse; font: 12px var(--mono); }
@@ -46,6 +46,38 @@
     .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #f8fafc; border: 1px solid var(--border2); padding: 8px 14px; border-radius: 999px; font-size: 12px; opacity: 0; pointer-events: none; transition: .2s; }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     @media (max-width: 960px) { .workspace { grid-template-columns: 1fr; } .brand-sub { display: none; } }
+  
+    /* Mobile & Touch Hardening */
+    html, body { max-width: 100%; overflow-x: hidden; }
+    main, aside, section, .card, .workspace, .container { min-width: 0; }
+    button, .btn, .chip, .pill, input, select, textarea { touch-action: manipulation; }
+    .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    @media (max-width: 768px) {
+      body { min-height: 100dvh; padding-bottom: env(safe-area-inset-bottom); }
+      header { height: auto !important; min-height: 52px; flex-wrap: wrap; padding: 10px 12px !important; gap: 8px !important; }
+      .brand { min-width: 0; flex: 1 1 auto; }
+      .brand-sub { display: none !important; }
+      .header-right, .controls { width: 100%; flex-wrap: wrap; gap: 6px !important; justify-content: flex-start; }
+      .btn, button { min-height: 36px; }
+      input, select, textarea { font-size: 16px !important; }
+      .container, .workspace { padding: 12px !important; gap: 12px !important; grid-template-columns: 1fr !important; }
+      .card { padding: 12px !important; }
+      .grid-3, .grid-2, .row2, .row, .editors, .meta-bar { grid-template-columns: 1fr !important; }
+      .seg.cols-4 { grid-template-columns: repeat(2, 1fr) !important; }
+      .stats { grid-template-columns: repeat(2, 1fr) !important; }
+      .frag-row, .add-row { grid-template-columns: 1fr 1fr !important; }
+      .form-grid { grid-template-columns: 1fr !important; }
+      .r-row { grid-template-columns: 24px 1fr 68px 30px !important; gap: 5px !important; }
+      .p-line { gap: 4px !important; padding: 8px !important; }
+      .cell { width: 34px !important; }
+      .cell .ch { font-size: 15px !important; }
+      .tpl-row { width: 100%; margin-left: 0 !important; margin-top: 4px; }
+      canvas { max-width: 100% !important; height: auto !important; }
+      #chartCanvas, #plotCanvas { height: auto !important; aspect-ratio: 2 / 1; }
+      .stage { padding: 12px !important; }
+      .plate-grid { grid-template-columns: 20px repeat(12, minmax(34px, 1fr)) !important; gap: 3px !important; }
+      .well { font-size: 9px !important; }
+    }
   </style>
 </head>
 <body>
@@ -78,10 +110,10 @@
 
       <h2 style="margin-top:6px;" data-i18n="statsLbl">各組統計 (Mean ± SD)</h2>
       <div style="overflow-x:auto;">
-        <table>
+        <div class="table-scroll"><table>
           <thead><tr><th data-i18n="thGrp">組別</th><th>n</th><th>Mean ± SD</th></tr></thead>
           <tbody id="statsBody"></tbody>
-        </table>
+        </table></div>
       </div>
     </aside>
 
@@ -156,7 +188,7 @@
             const idx = r * 12 + c;
             const w = wells[idx];
             const el = document.createElement("div");
-            el.className = "well";
+            el.className = "well"; el.dataset.idx = idx;
             const gObj = GROUPS.find(x => x.id === w.group) || GROUPS[6];
             if (heatmap && typeof w.val === "number") {
               el.style.background = heatColor(w.val, minV, maxV);
@@ -167,13 +199,29 @@
               el.style.borderColor = w.group === "empty" ? "var(--border2)" : gObj.color;
               el.innerHTML = `<span>${ROWS[r]}${c + 1}</span>${typeof w.val === "number" ? `<small>${w.val.toFixed(2)}</small>` : ""}`;
             }
-            el.addEventListener("pointerdown", () => { painting = true; w.group = activeGroup; renderPlate(); renderStats(); });
-            el.addEventListener("pointerenter", () => { if (painting) { w.group = activeGroup; renderPlate(); renderStats(); } });
+            el.addEventListener("pointerdown", (ev) => { ev.preventDefault(); painting = true; paintWell(idx, el); });
             grid.appendChild(el);
           }
         }
       }
-      window.addEventListener("pointerup", () => { painting = false; });
+      function paintWell(idx, el) {
+        const w = wells[idx]; if (!w || w.group === activeGroup) return;
+        w.group = activeGroup;
+        if (!heatmap && el) {
+          const gObj = GROUPS.find(x => x.id === w.group) || GROUPS[6];
+          el.style.background = w.group === "empty" ? "var(--bg)" : gObj.color + "33";
+          el.style.borderColor = w.group === "empty" ? "var(--border2)" : gObj.color;
+        }
+        renderStats();
+      }
+      $("plateGrid").addEventListener("pointermove", (ev) => {
+        if (!painting) return;
+        const target = document.elementFromPoint(ev.clientX, ev.clientY);
+        const wellEl = target && target.closest ? target.closest(".well") : null;
+        if (wellEl && wellEl.dataset.idx != null) paintWell(Number(wellEl.dataset.idx), wellEl);
+      });
+      window.addEventListener("pointerup", () => { if (painting) { painting = false; renderPlate(); } });
+      window.addEventListener("pointercancel", () => { painting = false; });
 
       function renderStats() {
         const body = $("statsBody"); body.innerHTML = "";
