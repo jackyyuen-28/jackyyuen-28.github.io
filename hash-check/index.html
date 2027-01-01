@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 17 · HashCheck 檔案雜湊校驗比對器</title>
+  <style>
+    :root { --bg: #0d1015; --panel: #151922; --panel-elev: #1c222e; --border: #272f3f; --border-strong: #374157; --text: #e8edf5; --text-dim: #8b95a8; --accent: #3b82f6; --accent-hover: #2563eb; --green: #10b981; --green-bg: rgba(16, 185, 129, 0.14); --red: #ef4444; --red-bg: rgba(239, 68, 68, 0.15); --radius: 8px; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100vh; width: 100vw; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 13px; user-select: none; }
+    body { display: flex; flex-direction: column; }
+    header { height: 52px; flex-shrink: 0; background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tool-tag { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 5px; background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--text-dim); border-left: 1px solid var(--border); padding-left: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .pill-local { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--green); background: var(--green-bg); border: 1px solid rgba(16, 185, 129, 0.25); padding: 4px 9px; border-radius: 999px; }
+    .pill-local::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    .btn-ghost { background: var(--panel-elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 12px; font-family: inherit; cursor: pointer; }
+    .btn-ghost:hover:not(:disabled) { background: #242c3b; border-color: var(--border-strong); }
+    .btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 56px; }
+    .btn-primary { background: var(--accent); color: #fff; border: none; border-radius: 6px; padding: 8px 14px; font-size: 12.5px; font-weight: 600; font-family: inherit; cursor: pointer; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+    .workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: 340px 1fr; overflow: hidden; }
+    aside.left { background: var(--panel); border-right: 1px solid var(--border); padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+    .section { display: flex; flex-direction: column; gap: 8px; }
+    .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); }
+    .seg-group { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 3px; gap: 3px; }
+    .seg-btn { background: transparent; border: none; color: var(--text-dim); padding: 6px; border-radius: 5px; font-size: 12px; cursor: pointer; }
+    .seg-btn.active { background: var(--panel-elev); color: #fff; border: 1px solid var(--border-strong); font-weight: 600; }
+    .dropzone { border: 1.5px dashed var(--border-strong); border-radius: 12px; background: var(--bg); padding: 28px 16px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--accent); background: rgba(59,130,246,0.08); }
+    .drop-title { font-size: 13.5px; font-weight: 600; } .drop-desc { font-size: 11.5px; color: var(--text-dim); line-height: 1.5; }
+    textarea.txt-in { width: 100%; height: 140px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; color: var(--text); font-family: var(--mono); font-size: 12px; resize: none; outline: none; user-select: text; }
+    .meta-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .meta-row { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-dim); font-family: var(--mono); gap: 8px; }
+    .meta-row strong { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    main.stage { padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; background: #0a0c10; overflow-y: auto; }
+    .verify-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .verify-in { width: 100%; background: var(--bg); border: 1.5px solid var(--border); border-radius: 7px; padding: 9px 12px; color: #fff; font-family: var(--mono); font-size: 12.5px; outline: none; user-select: text; }
+    .verify-banner { padding: 8px 12px; border-radius: 7px; font-size: 12.5px; font-weight: 700; display: none; align-items: center; gap: 8px; }
+    .verify-banner.match { display: flex; background: var(--green-bg); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
+    .verify-banner.mismatch { display: flex; background: var(--red-bg); color: #f87171; border: 1px solid rgba(239,68,68,0.4); }
+    .hash-list { display: flex; flex-direction: column; gap: 10px; }
+    .hash-card { background: var(--panel); border: 1.5px solid var(--border); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+    .hash-card.matched { border-color: var(--green); background: rgba(16,185,129,0.06); }
+    .hash-head { display: flex; justify-content: space-between; align-items: center; }
+    .hash-algo { font-family: var(--mono); font-size: 12px; font-weight: 800; color: #60a5fa; }
+    .hash-val { font-family: var(--mono); font-size: 12px; color: #cbd5e1; word-break: break-all; line-height: 1.5; user-select: text; background: var(--bg); padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border); }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #f8fafc; border: 1px solid var(--border-strong); padding: 8px 14px; border-radius: 999px; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 100; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+    @media (max-width: 860px) { html, body { height: auto; overflow: auto; } .workspace { grid-template-columns: 1fr; overflow: visible; } aside.left { border-right: none; border-bottom: 1px solid var(--border); } .brand-sub, .pill-local { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="tool-tag">TOOL 17</span><span class="brand-title">HashCheck</span><span class="brand-sub" data-i18n="subtitle">檔案雜湊校驗比對器</span></div>
+    <div class="header-right"><span class="pill-local" data-i18n="localBadge">Web Crypto 本機運算</span><button class="btn-ghost btn-lang" id="btnLang">EN</button></div>
+  </header>
+  <div class="workspace">
+    <aside class="left">
+      <div class="section"><div class="section-label" data-i18n="srcMode">校驗來源</div><div class="seg-group" id="modeGroup"><button class="seg-btn active" data-mode="file" data-i18n="mFile">檔案 (File)</button><button class="seg-btn" data-mode="text" data-i18n="mText">純文字 (Text)</button></div></div>
+      <input type="file" id="fileInput" class="hidden" />
+      <div class="dropzone" id="dropzone"><div class="drop-title" data-i18n="dropTitle">拖放任意檔案至此，或點擊選擇</div><div class="drop-desc" data-i18n="dropDesc">支援軟體安裝包、ISO、PDF 等大檔<br />全程於瀏覽器本機計算，絕不上傳</div></div>
+      <div id="textWrap" class="section hidden"><div class="section-label" data-i18n="txtLabel">輸入要計算雜湊的文字</div><textarea id="textInput" class="txt-in" placeholder="Hello World..."></textarea></div>
+      <div class="meta-card"><div class="meta-row"><span data-i18n="mName">對象</span><strong id="metaName">—</strong></div><div class="meta-row"><span data-i18n="mSize">大小</span><strong id="metaSize">—</strong></div><div class="meta-row"><span data-i18n="mTime">耗時</span><strong id="metaTime">—</strong></div></div>
+      <button class="btn-primary" id="btnExport" disabled style="margin-top:auto;" data-i18n="exportBtn">匯出驗證報告 (.txt)</button>
+    </aside>
+    <main class="stage">
+      <div class="verify-card"><div class="section-label" data-i18n="verifyLabel">比對官方校驗碼（貼上後自動核對）</div><input type="text" id="verifyInput" class="verify-in" data-i18n-ph="verifyPh" placeholder="貼上官方提供的 SHA-256 / SHA-512 / SHA-1 雜湊值..." /><div class="verify-banner" id="verifyBanner"></div></div>
+      <div class="hash-list" id="hashList"></div>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+    (() => {
+      const ALGOS = ["SHA-256", "SHA-512", "SHA-384", "SHA-1"];
+      const I18N = {
+        zh: { subtitle: "檔案雜湊校驗比對器", localBadge: "Web Crypto 本機運算", srcMode: "校驗來源", mFile: "檔案 (File)", mText: "純文字 (Text)", dropTitle: "拖放任意檔案至此，或點擊選擇", dropDesc: "支援軟體安裝包、ISO、PDF 等大檔<br />全程於瀏覽器本機計算，絕不上傳", txtLabel: "輸入要計算雜湊的文字", mName: "對象", mSize: "大小", mTime: "耗時", exportBtn: "匯出驗證報告 (.txt)", verifyLabel: "比對官方校驗碼（貼上後自動核對）", verifyPh: "貼上官方提供的 SHA-256 / SHA-512 / SHA-1 雜湊值...", copy: "複製", matchMsg: "✅ 驗證通過！雜湊值完全一致：", mismatchMsg: "❌ 警告：雜湊值不符！檔案可能已損毀或遭竄改", toastCopy: "已複製雜湊值", toastExport: "已匯出驗證報告" },
+        en: { subtitle: "LOCAL FILE CHECKSUM VERIFIER", localBadge: "Web Crypto Local Engine", srcMode: "Source", mFile: "File", mText: "Plain Text", dropTitle: "Drop any file here, or click to browse", dropDesc: "Supports installers, ISOs, PDFs & large files<br />Computed 100% locally — nothing uploaded", txtLabel: "Enter text to hash", mName: "Target", mSize: "Size", mTime: "Elapsed", exportBtn: "Export Report (.txt)", verifyLabel: "Compare Expected Checksum (Auto-Verify)", verifyPh: "Paste expected SHA-256 / SHA-512 / SHA-1 hash...", copy: "Copy", matchMsg: "✅ Verified! Exact match with ", mismatchMsg: "❌ Mismatch! File may be corrupted or tampered with", toastCopy: "Hash copied", toastExport: "Verification report exported" }
+      };
+      const state = { lang: "zh", mode: "file", targetName: "", targetSize: 0, hashes: {} }, $ = id => document.getElementById(id); let toastTimer;
+      function showToast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 1800); }
+      function fmtBytes(b) { if (b < 1024) return b + " B"; if (b < 1048576) return (b / 1024).toFixed(1) + " KB"; return (b / 1048576).toFixed(2) + " MB"; }
+      function bufToHex(buf) { return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join(""); }
+      async function computeBuffer(buffer, name, size) {
+        const t0 = performance.now(); state.targetName = name; state.targetSize = size; state.hashes = {};
+        for (const algo of ALGOS) state.hashes[algo] = bufToHex(await crypto.subtle.digest(algo, buffer));
+        $("metaName").textContent = name; $("metaSize").textContent = fmtBytes(size); $("metaTime").textContent = `${(performance.now() - t0).toFixed(1)} ms`;
+        $("btnExport").disabled = false; renderHashes();
+      }
+      function renderHashes() {
+        const expected = $("verifyInput").value.trim().toLowerCase(), dict = I18N[state.lang], list = $("hashList"); list.innerHTML = "";
+        let matchedAlgo = null;
+        ALGOS.forEach(algo => {
+          const val = state.hashes[algo] || "—", isMatch = expected && val !== "—" && val === expected; if (isMatch) matchedAlgo = algo;
+          const card = document.createElement("div"); card.className = "hash-card" + (isMatch ? " matched" : "");
+          card.innerHTML = `<div class="hash-head"><span class="hash-algo">${algo}</span><button class="btn-ghost" style="padding:3px 8px;font-size:11px;" ${val === "—" ? "disabled" : ""}>${dict.copy}</button></div><div class="hash-val">${val}</div>`;
+          card.querySelector("button").addEventListener("click", () => { navigator.clipboard?.writeText(val); showToast(dict.toastCopy); });
+          list.appendChild(card);
+        });
+        const banner = $("verifyBanner"); banner.className = "verify-banner";
+        if (expected && Object.keys(state.hashes).length > 0) { if (matchedAlgo) { banner.classList.add("match"); banner.textContent = dict.matchMsg + matchedAlgo; } else { banner.classList.add("mismatch"); banner.textContent = dict.mismatchMsg; } }
+      }
+      async function handleFile(file) { if (!file) return; await computeBuffer(await file.arrayBuffer(), file.name, file.size); }
+      $("modeGroup").addEventListener("click", e => { const b = e.target.closest(".seg-btn"); if (!b) return; $("modeGroup").querySelectorAll(".seg-btn").forEach(x => x.classList.remove("active")); b.classList.add("active"); state.mode = b.dataset.mode; $("dropzone").classList.toggle("hidden", state.mode !== "file"); $("textWrap").classList.toggle("hidden", state.mode !== "text"); });
+      $("dropzone").addEventListener("click", () => $("fileInput").click()); $("fileInput").addEventListener("change", e => { if (e.target.files[0]) handleFile(e.target.files[0]); e.target.value = ""; });
+      ["dragenter","dragover"].forEach(ev => $("dropzone").addEventListener(ev, e => { e.preventDefault(); $("dropzone").classList.add("dragover"); }));
+      ["dragleave","drop"].forEach(ev => $("dropzone").addEventListener(ev, e => { e.preventDefault(); $("dropzone").classList.remove("dragover"); }));
+      $("dropzone").addEventListener("drop", e => { if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+      $("textInput").addEventListener("input", e => { const enc = new TextEncoder().encode(e.target.value); computeBuffer(enc.buffer, "Plain Text", enc.byteLength); });
+      $("verifyInput").addEventListener("input", renderHashes);
+      $("btnExport").addEventListener("click", () => {
+        const lines = [`HashCheck Verification Report`, `Generated: ${new Date().toLocaleString()}`, `Target: ${state.targetName} (${fmtBytes(state.targetSize)})`, `----------------------------------------`, ...ALGOS.map(a => `${a}: ${state.hashes[a] || ""}`)];
+        const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" })), a = document.createElement("a"); a.href = url; a.download = `hashcheck_${state.targetName}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); showToast(I18N[state.lang].toastExport);
+      });
+      function applyLang() { const d = I18N[state.lang]; $("btnLang").textContent = state.lang === "zh" ? "EN" : "繁中"; document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.dataset.i18n; if (!d[k]) return; if (k === "dropDesc") el.innerHTML = d[k]; else el.textContent = d[k]; }); document.querySelectorAll("[data-i18n-ph]").forEach(el => { if (d[el.dataset.i18nPh]) el.placeholder = d[el.dataset.i18nPh]; }); renderHashes(); }
+      $("btnLang").addEventListener("click", () => { state.lang = state.lang === "zh" ? "en" : "zh"; applyLang(); });
+      applyLang();
+    })();
+  </script>
+</body>
+</html>
