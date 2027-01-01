@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 37 · GelRuler 電泳膠條帶估算與標註工具</title>
+  <style>
+    :root {
+      --bg: #0d1015; --panel: #151922; --elev: #1c222e;
+      --border: #272f3f; --border2: #374157;
+      --text: #e8edf5; --dim: #8b95a8; --accent: #3b82f6; --green: #10b981; --amber: #f59e0b;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; background: var(--bg); color: var(--text); font: 13px/1.5 var(--font); display: flex; flex-direction: column; }
+    header { height: 54px; background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tool-tag { font: 700 11px var(--mono); padding: 3px 7px; border-radius: 5px; background: rgba(59,130,246,.15); color: #60a5fa; border: 1px solid rgba(59,130,246,.3); }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--dim); border-left: 1px solid var(--border); padding-left: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn { background: var(--elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font: 500 12px var(--font); cursor: pointer; }
+    .btn:hover { background: #242c3b; border-color: var(--border2); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 54px; }
+
+    .workspace { display: grid; grid-template-columns: 320px 1fr; gap: 16px; max-width: 1280px; width: 100%; margin: 0 auto; padding: 18px; flex: 1; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 11px; }
+    .card h2 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); display: flex; justify-content: space-between; align-items: center; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .seg button { background: var(--bg); border: 1px solid var(--border); color: var(--dim); padding: 7px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+    .seg button.active { background: rgba(59,130,246,.16); border-color: var(--accent); color: #93c5fd; font-weight: 600; }
+    select, input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; font: 12px var(--mono); outline: none; }
+    .list { display: flex; flex-direction: column; gap: 5px; max-height: 170px; overflow-y: auto; }
+    .item { display: flex; justify-content: space-between; align-items: center; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; font: 12px var(--mono); }
+    .stage { background: #07090d; border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; overflow: auto; }
+    #gelCanvas { max-width: 100%; max-height: calc(100vh - 170px); cursor: crosshair; border: 1px solid var(--border2); border-radius: 4px; }
+    .hint { font-size: 12px; color: var(--dim); }
+    .badge { font: 700 11px var(--mono); color: #34d399; }
+    @media (max-width: 900px) { .workspace { grid-template-columns: 1fr; } .brand-sub { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="tool-tag">TOOL 37</span>
+      <span class="brand-title">GelRuler</span>
+      <span class="brand-sub" data-i18n="sub">電泳膠條帶分子量估算與標註工具</span>
+    </div>
+    <div class="header-right">
+      <input type="file" id="fileIn" accept="image/*" style="display:none;" />
+      <button class="btn" id="btnOpen" data-i18n="open">開啟膠圖</button>
+      <button class="btn" id="btnDemo" data-i18n="demo">載入示範膠圖</button>
+      <button class="btn btn-primary" id="btnPng" data-i18n="dl">匯出標註 PNG</button>
+      <button class="btn btn-lang" id="btnLang">EN</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="card">
+      <h2 data-i18n="modeLbl">1. 操作模式</h2>
+      <div class="seg" id="modeSeg">
+        <button class="active" data-m="cal" data-i18n="mCal">標定 Ladder</button>
+        <button data-m="meas" data-i18n="mMeas">量測未知條帶</button>
+      </div>
+
+      <h2 data-i18n="ladLbl">2. Ladder 預設刻度</h2>
+      <select id="selLadder">
+        <option value="1kb">1 kb DNA Ladder (bp)</option>
+        <option value="100bp">100 bp DNA Ladder (bp)</option>
+        <option value="prot">Protein Marker (kDa)</option>
+      </select>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <span style="font-size:11.5px;color:var(--dim);white-space:nowrap;" data-i18n="nextVal">下一個點值：</span>
+        <input type="number" id="nextSize" value="10000" />
+      </div>
+
+      <h2>
+        <span data-i18n="calList">已標定點</span>
+        <span class="badge" id="r2Badge">R² = —</span>
+      </h2>
+      <div class="list" id="calItems"></div>
+
+      <h2>
+        <span data-i18n="measList">未知條帶估算</span>
+        <button class="btn" id="btnClear" style="padding:3px 7px;font-size:11px;" data-i18n="clr">清除點位</button>
+      </h2>
+      <div class="list" id="measItems"></div>
+
+      <h2 data-i18n="laneLbl">3. 泳道標題（以逗號分隔）</h2>
+      <input id="laneIn" value="M, WT, Insert A, Digest, Neg" />
+    </aside>
+
+    <main class="stage">
+      <canvas id="gelCanvas" width="840" height="560"></canvas>
+      <div class="hint" id="hintTxt" data-i18n="hint">請先在「標定 Ladder」模式下由上而下點選至少 3 條已知條帶，再切換至「量測未知條帶」。</div>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const LADDERS = {
+        "1kb": { unit: "bp", vals: [10000, 8000, 6000, 5000, 4000, 3000, 2000, 1500, 1000, 500] },
+        "100bp": { unit: "bp", vals: [1500, 1000, 900, 800, 700, 600, 500, 400, 300, 200, 100] },
+        "prot": { unit: "kDa", vals: [250, 150, 100, 75, 50, 37, 25, 20, 15, 10] }
+      };
+      const I18N = {
+        zh: { sub: "電泳膠條帶分子量估算與標註工具", open: "開啟膠圖", demo: "載入示範膠圖", dl: "匯出標註 PNG", modeLbl: "1. 操作模式", mCal: "標定 Ladder", mMeas: "量測未知條帶", ladLbl: "2. Ladder 預設刻度", nextVal: "下一個點值：", calList: "已標定點", measList: "未知條帶估算", clr: "清除點位", laneLbl: "3. 泳道標題（以逗號分隔）", hint: "點擊膠圖上的條帶：先在「標定 Ladder」由上而下點選至少 3 條已知刻度，再切換「量測未知條帶」。" },
+        en: { sub: "GEL BAND SIZE ESTIMATOR & ANNOTATOR", open: "Open Gel Image", demo: "Load Demo Gel", dl: "Export Annotated PNG", modeLbl: "1. Mode", mCal: "Calibrate Ladder", mMeas: "Measure Unknown", ladLbl: "2. Ladder Preset", nextVal: "Next Size:", calList: "Calibration Points", measList: "Measured Bands", clr: "Clear Points", laneLbl: "3. Lane Labels (comma-separated)", hint: "Click gel bands: calibrate at least 3 ladder bands top-to-bottom, then switch to Measure Unknown." }
+      };
+
+      const $ = id => document.getElementById(id);
+      const cvs = $("gelCanvas"), ctx = cvs.getContext("2d");
+      let lang = "zh", mode = "cal", ladKey = "1kb", bgImg = null;
+      let calPts = [], measPts = [], reg = null;
+
+      function makeDemoGel() {
+        const off = document.createElement("canvas"); off.width = 840; off.height = 560;
+        const c = off.getContext("2d");
+        c.fillStyle = "#0b0e14"; c.fillRect(0, 0, 840, 560);
+        // Subtle gel noise
+        c.fillStyle = "rgba(255,255,255,0.03)";
+        for (let i = 0; i < 600; i++) c.fillRect(Math.random() * 840, Math.random() * 560, 2, 2);
+        // Wells
+        const xs = [110, 260, 410, 560, 710];
+        c.fillStyle = "#020305";
+        xs.forEach(x => c.fillRect(x - 32, 52, 64, 14));
+        const drawBand = (x, y, glow = 0.85, h = 6) => {
+          const g = c.createRadialGradient(x, y, 2, x, y, 42);
+          g.addColorStop(0, `rgba(210, 235, 255, ${glow})`);
+          g.addColorStop(0.5, `rgba(130, 190, 255, ${glow * 0.45})`);
+          g.addColorStop(1, "rgba(0,0,0,0)");
+          c.fillStyle = g;
+          c.fillRect(x - 36, y - h, 72, h * 2);
+        };
+        // Ladder y = 520 - 110 * log10(bp) + offset -> realistic log spacing
+        const bpToY = bp => 560 - (Math.log10(bp) - 2.3) * 235;
+        LADDERS["1kb"].vals.forEach(bp => drawBand(xs[0], bpToY(bp), bp === 3000 || bp === 1000 ? 0.95 : 0.72, 5));
+        // Samples
+        drawBand(xs[1], bpToY(4200), 0.9, 6);
+        drawBand(xs[2], bpToY(2450), 0.92, 6);
+        drawBand(xs[3], bpToY(3100), 0.82, 5);
+        drawBand(xs[3], bpToY(1250), 0.86, 5);
+        const img = new Image();
+        img.onload = () => {
+          bgImg = img; calPts = []; measPts = []; reg = null;
+          // Auto-seed 4 calibration points on demo for instant usability
+          [10000, 3000, 1000, 500].forEach(bp => calPts.push({ x: xs[0], y: bpToY(bp), size: bp }));
+          fitReg();
+          measPts.push({ x: xs[2], y: bpToY(2450), est: predict(bpToY(2450)) });
+          render();
+        };
+        img.src = off.toDataURL();
+      }
+
+      function fitReg() {
+        if (calPts.length < 2) { reg = null; $("r2Badge").textContent = "R² = —"; return; }
+        const n = calPts.length;
+        const ys = calPts.map(p => p.y), ls = calPts.map(p => Math.log10(p.size));
+        const my = ys.reduce((a, b) => a + b, 0) / n, ml = ls.reduce((a, b) => a + b, 0) / n;
+        let num = 0, den = 0;
+        for (let i = 0; i < n; i++) { num += (ys[i] - my) * (ls[i] - ml); den += (ys[i] - my) ** 2; }
+        const a = den ? num / den : 0, b = ml - a * my;
+        let ssRes = 0, ssTot = 0;
+        for (let i = 0; i < n; i++) { const pred = a * ys[i] + b; ssRes += (ls[i] - pred) ** 2; ssTot += (ls[i] - ml) ** 2; }
+        const r2 = ssTot ? 1 - ssRes / ssTot : 1;
+        reg = { a, b, r2 };
+        $("r2Badge").textContent = `R² = ${r2.toFixed(4)}`;
+      }
+
+      function predict(y) {
+        if (!reg) return null;
+        return Math.pow(10, reg.a * y + reg.b);
+      }
+
+      function render() {
+        if (bgImg) { cvs.width = bgImg.width; cvs.height = bgImg.height; ctx.drawImage(bgImg, 0, 0); }
+        else { ctx.fillStyle = "#0b0e14"; ctx.fillRect(0, 0, cvs.width, cvs.height); }
+
+        const unit = LADDERS[ladKey].unit;
+        // Lane labels
+        const lanes = $("laneIn").value.split(",").map(s => s.trim()).filter(Boolean);
+        if (lanes.length) {
+          ctx.fillStyle = "rgba(13,16,21,0.72)"; ctx.fillRect(0, 0, cvs.width, 38);
+          ctx.fillStyle = "#e8edf5"; ctx.font = "bold 15px ui-monospace, monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          const step = cvs.width / (lanes.length + 0.6);
+          lanes.forEach((lb, i) => ctx.fillText(lb, step * (i + 0.8), 19));
+        }
+
+        // Calibration marks
+        calPts.forEach(p => {
+          ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(p.x - 18, p.y); ctx.lineTo(p.x + 18, p.y); ctx.stroke();
+          ctx.fillStyle = "#fbbf24"; ctx.font = "bold 13px ui-monospace, monospace"; ctx.textAlign = "right";
+          ctx.fillText(`${p.size}`, p.x - 24, p.y + 4);
+        });
+
+        // Measured marks
+        measPts.forEach((p, idx) => {
+          const val = p.est ? (p.est >= 100 ? Math.round(p.est) : p.est.toFixed(1)) : "?";
+          ctx.strokeStyle = "#10b981"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(p.x + 9, p.y); ctx.lineTo(p.x + 36, p.y - 12); ctx.stroke();
+          ctx.fillStyle = "rgba(16,185,129,0.92)";
+          const label = `#${idx + 1}: ~${val} ${unit}`;
+          ctx.font = "bold 13px ui-monospace, monospace";
+          const w = ctx.measureText(label).width + 12;
+          ctx.fillRect(p.x + 36, p.y - 24, w, 22);
+          ctx.fillStyle = "#062016"; ctx.textAlign = "left";
+          ctx.fillText(label, p.x + 42, p.y - 9);
+        });
+
+        // Sidebar lists
+        $("calItems").innerHTML = calPts.map((p, i) => `<div class="item"><span>${p.size} ${unit}</span><span style="color:var(--dim);">y=${Math.round(p.y)}</span></div>`).join("");
+        $("measItems").innerHTML = measPts.map((p, i) => `<div class="item"><span>Band #${i + 1}</span><span style="color:#34d399;font-weight:700;">~${p.est ? Math.round(p.est) : "?"} ${unit}</span></div>`).join("");
+      }
+
+      cvs.addEventListener("click", e => {
+        const rect = cvs.getBoundingClientRect();
+        const x = (e.clientX - rect.left) * (cvs.width / rect.width);
+        const y = (e.clientY - rect.top) * (cvs.height / rect.height);
+        if (mode === "cal") {
+          const val = Math.max(1, Number($("nextSize").value) || 1000);
+          calPts.push({ x, y, size: val });
+          fitReg();
+          measPts.forEach(m => m.est = predict(m.y));
+          const list = LADDERS[ladKey].vals;
+          const idx = list.indexOf(val);
+          if (idx >= 0 && idx + 1 < list.length) $("nextSize").value = list[idx + 1];
+        } else {
+          measPts.push({ x, y, est: predict(y) });
+        }
+        render();
+      });
+
+      $("modeSeg").addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        $("modeSeg").querySelectorAll("button").forEach(x => x.classList.remove("active"));
+        b.classList.add("active"); mode = b.dataset.m;
+      });
+      $("selLadder").addEventListener("change", e => { ladKey = e.target.value; $("nextSize").value = LADDERS[ladKey].vals[0]; render(); });
+      $("laneIn").addEventListener("input", render);
+      $("btnClear").addEventListener("click", () => { calPts = []; measPts = []; reg = null; $("r2Badge").textContent = "R² = —"; $("nextSize").value = LADDERS[ladKey].vals[0]; render(); });
+      $("btnOpen").addEventListener("click", () => $("fileIn").click());
+      $("fileIn").addEventListener("change", e => {
+        const f = e.target.files[0]; if (!f) return;
+        const img = new Image(); img.onload = () => { bgImg = img; calPts = []; measPts = []; reg = null; render(); };
+        img.src = URL.createObjectURL(f);
+      });
+      $("btnDemo").addEventListener("click", makeDemoGel);
+      $("btnPng").addEventListener("click", () => {
+        cvs.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "gelruler_annotated.png"; a.click(); });
+      });
+
+      function applyLang() {
+        const d = I18N[lang]; $("btnLang").textContent = lang === "zh" ? "EN" : "繁中";
+        document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
+      }
+      $("btnLang").addEventListener("click", () => { lang = lang === "zh" ? "en" : "zh"; applyLang(); });
+      applyLang(); makeDemoGel();
+    })();
+  </script>
+</body>
+</html>
