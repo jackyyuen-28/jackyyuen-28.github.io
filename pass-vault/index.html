@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 16 · PassVault 離線高強度密碼生成器</title>
+  <style>
+    :root { --bg: #0d1015; --panel: #151922; --panel-elev: #1c222e; --border: #272f3f; --border-strong: #374157; --text: #e8edf5; --text-dim: #8b95a8; --accent: #3b82f6; --accent-hover: #2563eb; --green: #10b981; --green-bg: rgba(16, 185, 129, 0.12); --amber: #f59e0b; --red: #ef4444; --radius: 8px; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100vh; width: 100vw; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 13px; user-select: none; }
+    body { display: flex; flex-direction: column; }
+    header { height: 52px; flex-shrink: 0; background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tool-tag { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 5px; background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--text-dim); border-left: 1px solid var(--border); padding-left: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .pill-local { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--green); background: var(--green-bg); border: 1px solid rgba(16, 185, 129, 0.25); padding: 4px 9px; border-radius: 999px; }
+    .pill-local::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    .btn-ghost { background: var(--panel-elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 12px; font-family: inherit; cursor: pointer; }
+    .btn-ghost:hover { background: #242c3b; border-color: var(--border-strong); }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 56px; }
+    .btn-primary { background: var(--accent); color: #fff; border: none; border-radius: var(--radius); padding: 9px 14px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .workspace { flex: 1; min-height: 0; display: flex; overflow: hidden; }
+    aside.controls { width: 300px; flex-shrink: 0; background: var(--panel); border-right: 1px solid var(--border); padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+    .section { display: flex; flex-direction: column; gap: 8px; }
+    .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); display: flex; justify-content: space-between; align-items: center; }
+    .val-badge { font-family: var(--mono); color: #60a5fa; font-weight: 700; }
+    .seg-group { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 3px; gap: 3px; }
+    .seg-group.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .seg-btn { background: transparent; border: none; color: var(--text-dim); padding: 6px; border-radius: 5px; font-size: 12px; cursor: pointer; }
+    .seg-btn.active { background: var(--panel-elev); color: #fff; border: 1px solid var(--border-strong); font-weight: 600; }
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 5px; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 15px; height: 15px; border-radius: 50%; background: var(--accent); cursor: pointer; border: 2px solid #fff; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; cursor: pointer; font-size: 12px; }
+    .toggle-row input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+    main.stage { flex: 1; min-width: 0; min-height: 0; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; background: #0a0c10; overflow: hidden; }
+    .hero-card { background: var(--panel); border: 1.5px solid var(--border-strong); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .pw-display { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px 18px; font-family: var(--mono); font-size: clamp(18px, 2.4vw, 28px); font-weight: 700; word-break: break-all; line-height: 1.4; user-select: text; min-height: 68px; display: flex; align-items: center; }
+    .ch-num { color: #60a5fa; } .ch-sym { color: #f59e0b; }
+    .meter-wrap { display: flex; flex-direction: column; gap: 6px; }
+    .meter-bar { height: 7px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+    .meter-fill { height: 100%; width: 0%; background: var(--green); transition: width 0.25s, background 0.25s; }
+    .meter-meta { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11.5px; color: var(--text-dim); }
+    .hero-actions { display: flex; gap: 10px; }
+    .batch-card { flex: 1; min-height: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .batch-head { display: flex; justify-content: space-between; align-items: center; }
+    .batch-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .batch-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; font-family: var(--mono); font-size: 12.5px; }
+    .batch-pw { word-break: break-all; user-select: text; color: #e2e8f0; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #f8fafc; border: 1px solid var(--border-strong); padding: 8px 14px; border-radius: 999px; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 100; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+    @media (max-width: 860px) { html, body { height: auto; overflow: auto; } .workspace { flex-direction: column; overflow: visible; } aside.controls { width: 100%; border-right: none; border-bottom: 1px solid var(--border); } .brand-sub, .pill-local { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="tool-tag">TOOL 16</span><span class="brand-title">PassVault</span><span class="brand-sub" data-i18n="subtitle">離線高強度密碼生成器</span></div>
+    <div class="header-right"><span class="pill-local" data-i18n="localBadge">CSPRNG 真隨機離線運算</span><button class="btn-ghost btn-lang" id="btnLang">EN</button></div>
+  </header>
+  <div class="workspace">
+    <aside class="controls">
+      <div class="section"><div class="section-label" data-i18n="modeLabel">生成模式</div><div class="seg-group" id="modeGroup"><button class="seg-btn active" data-mode="random" data-i18n="mRand">隨機密碼</button><button class="seg-btn" data-mode="phrase" data-i18n="mPhrase">易記短語</button></div></div>
+      <div id="randOpts" class="section">
+        <div class="section-label"><span data-i18n="lenLabel">密碼長度</span><span class="val-badge" id="lenVal">20</span></div>
+        <input type="range" id="lenSlider" min="8" max="64" value="20" />
+        <label class="toggle-row"><span data-i18n="cUpper">大寫字母 (A–Z)</span><input type="checkbox" id="cUpper" checked /></label>
+        <label class="toggle-row"><span data-i18n="cLower">小寫字母 (a–z)</span><input type="checkbox" id="cLower" checked /></label>
+        <label class="toggle-row"><span data-i18n="cNum">數字 (0–9)</span><input type="checkbox" id="cNum" checked /></label>
+        <label class="toggle-row"><span data-i18n="cSym">特殊符號 (!@#$%...)</span><input type="checkbox" id="cSym" checked /></label>
+        <label class="toggle-row"><span data-i18n="cNoAmb">排除易混淆字元 (0O1lI)</span><input type="checkbox" id="cNoAmb" checked /></label>
+      </div>
+      <div id="phraseOpts" class="section hidden">
+        <div class="section-label"><span data-i18n="wordsLabel">單字數量</span><span class="val-badge" id="wordsVal">4</span></div>
+        <input type="range" id="wordsSlider" min="3" max="8" value="4" />
+        <div class="section-label" style="margin-top:4px;" data-i18n="sepLabel">分隔符號</div>
+        <div class="seg-group cols-4" id="sepGroup"><button class="seg-btn active" data-sep="-">-</button><button class="seg-btn" data-sep="_">_</button><button class="seg-btn" data-sep=".">.</button><button class="seg-btn" data-sep=" ">Space</button></div>
+        <label class="toggle-row"><span data-i18n="pCap">字首大寫</span><input type="checkbox" id="pCap" checked /></label>
+        <label class="toggle-row"><span data-i18n="pNum">附加隨機數字</span><input type="checkbox" id="pNum" checked /></label>
+      </div>
+    </aside>
+    <main class="stage">
+      <div class="hero-card">
+        <div class="pw-display" id="pwDisplay"></div>
+        <div class="meter-wrap"><div class="meter-bar"><div class="meter-fill" id="meterFill"></div></div><div class="meter-meta"><span id="strengthTxt" style="font-weight:700;">—</span><span id="entropyTxt">0 bits</span></div></div>
+        <div class="hero-actions"><button class="btn-primary" id="btnCopyMain" style="flex:1;" data-i18n="copyMain">複製主密碼</button><button class="btn-ghost" id="btnRegen" style="padding:9px 16px;" data-i18n="regenBtn">↻ 重新生成</button></div>
+      </div>
+      <div class="batch-card">
+        <div class="batch-head"><span class="section-label" data-i18n="batchTitle">批量候選清單（共 8 組）</span><div style="display:flex;gap:6px;"><button class="btn-ghost" id="btnDlTxt" style="padding:4px 9px;font-size:11.5px;">匯出 .txt</button><button class="btn-ghost" id="btnDlCsv" style="padding:4px 9px;font-size:11.5px;">匯出 .csv</button></div></div>
+        <div class="batch-list" id="batchList"></div>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+    (() => {
+      const WORDS = ["amber","anchor","apple","atlas","autumn","bamboo","beacon","breeze","bridge","canyon","cedar","cipher","cloud","cobalt","comet","coral","crisp","crystal","dawn","delta","drift","echo","ember","falcon","fern","fjord","flint","forest","frost","galaxy","glacier","granite","harbor","haven","horizon","indigo","island","ivory","jasper","jungle","kelp","lantern","laurel","lemon","lotus","lunar","maple","meadow","meteor","mist","nebula","nectar","noble","oak","oasis","obsidian","ocean","olive","onyx","orbit","orchid","otter","pebble","phoenix","pine","planet","prism","pulse","quartz","raven","reef","ridge","river","robin","saffron","sage","salmon","saturn","shadow","silver","slate","solar","spark","spruce","star","stone","storm","summit","swift","timber","topaz","trail","tulip","valley","velvet","verge","violet","voyage","willow","zephyr"];
+      const I18N = {
+        zh: { subtitle: "離線高強度密碼生成器", localBadge: "CSPRNG 真隨機離線運算", modeLabel: "生成模式", mRand: "隨機密碼", mPhrase: "易記短語", lenLabel: "密碼長度", cUpper: "大寫字母 (A–Z)", cLower: "小寫字母 (a–z)", cNum: "數字 (0–9)", cSym: "特殊符號 (!@#$%...)", cNoAmb: "排除易混淆字元 (0O1lI)", wordsLabel: "單字數量", sepLabel: "分隔符號", pCap: "字首大寫", pNum: "附加隨機數字", copyMain: "複製主密碼", regenBtn: "↻ 重新生成", batchTitle: "批量候選清單（共 8 組）", sWeak: "偏弱", sFair: "中等", sStrong: "高強度", sUltra: "極高強度 (軍規級)", copyBtn: "複製", toastCopy: "已複製密碼至剪貼簿", toastDl: "已匯出檔案" },
+        en: { subtitle: "OFFLINE CSPRNG PASSWORD VAULT", localBadge: "CSPRNG Offline Engine", modeLabel: "Mode", mRand: "Random", mPhrase: "Passphrase", lenLabel: "Length", cUpper: "Uppercase (A–Z)", cLower: "Lowercase (a–z)", cNum: "Numbers (0–9)", cSym: "Symbols (!@#$%...)", cNoAmb: "Exclude Ambiguous (0O1lI)", wordsLabel: "Word Count", sepLabel: "Separator", pCap: "Capitalize", pNum: "Add Number", copyMain: "Copy Password", regenBtn: "↻ Regenerate", batchTitle: "Batch Candidates (8)", sWeak: "Weak", sFair: "Fair", sStrong: "Strong", sUltra: "Ultra Strong", copyBtn: "Copy", toastCopy: "Password copied", toastDl: "File exported" }
+      };
+      const state = { lang: "zh", mode: "random", sep: "-", mainPw: "", batch: [] }, $ = id => document.getElementById(id); let toastTimer;
+      function showToast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 1800); }
+      function randInt(max) { const arr = new Uint32Array(1), limit = Math.floor(0xFFFFFFFF / max) * max; let v; do { crypto.getRandomValues(arr); v = arr[0]; } while (v >= limit); return v % max; }
+      function generateOne() {
+        if (state.mode === "random") {
+          let pool = ""; if ($("cUpper").checked) pool += "ABCDEFGHIJKLMNOPQRSTUVWXYZ"; if ($("cLower").checked) pool += "abcdefghijklmnopqrstuvwxyz"; if ($("cNum").checked) pool += "0123456789"; if ($("cSym").checked) pool += "!@#$%^&*-_=+?"; if (!pool) pool = "abcdefghijklmnopqrstuvwxyz"; if ($("cNoAmb").checked) pool = pool.replace(/[0O1lI]/g, "");
+          const len = Number($("lenSlider").value); let out = ""; for (let i = 0; i < len; i++) out += pool[randInt(pool.length)];
+          return { pw: out, entropy: Math.round(len * Math.log2(pool.length)) };
+        } else {
+          const count = Number($("wordsSlider").value), cap = $("pCap").checked, addNum = $("pNum").checked, picked = [];
+          for (let i = 0; i < count; i++) { let w = WORDS[randInt(WORDS.length)]; if (cap) w = w[0].toUpperCase() + w.slice(1); picked.push(w); }
+          if (addNum) picked[picked.length - 1] += String(randInt(90) + 10);
+          return { pw: picked.join(state.sep), entropy: Math.round(count * Math.log2(WORDS.length) + (addNum ? 6.5 : 0)) };
+        }
+      }
+      function colorizePw(pw) { return Array.from(pw).map(ch => { const esc = ch.replace(/&/g,"&amp;").replace(/</g,"&lt;"); if (/[0-9]/.test(ch)) return `<span class="ch-num">${esc}</span>`; if (/[^A-Za-z0-9 ]/.test(ch)) return `<span class="ch-sym">${esc}</span>`; return esc; }).join(""); }
+      function regenerateAll() {
+        const main = generateOne(), d = I18N[state.lang]; state.mainPw = main.pw; $("pwDisplay").innerHTML = colorizePw(main.pw);
+        const bits = main.entropy; $("entropyTxt").textContent = `${bits} bits`; const fill = $("meterFill"), st = $("strengthTxt");
+        fill.style.width = `${Math.min(100, Math.round((bits / 128) * 100))}%`;
+        if (bits < 45) { fill.style.background = "var(--red)"; st.style.color = "var(--red)"; st.textContent = d.sWeak; }
+        else if (bits < 65) { fill.style.background = "var(--amber)"; st.style.color = "var(--amber)"; st.textContent = d.sFair; }
+        else if (bits < 95) { fill.style.background = "var(--green)"; st.style.color = "var(--green)"; st.textContent = d.sStrong; }
+        else { fill.style.background = "#38bdf8"; st.style.color = "#38bdf8"; st.textContent = d.sUltra; }
+        state.batch = [main.pw]; for (let i = 0; i < 7; i++) state.batch.push(generateOne().pw);
+        const list = $("batchList"); list.innerHTML = "";
+        state.batch.forEach(pw => {
+          const row = document.createElement("div"); row.className = "batch-row";
+          row.innerHTML = `<span class="batch-pw">${colorizePw(pw)}</span><button class="btn-ghost" style="padding:3px 8px;font-size:11px;">${d.copyBtn}</button>`;
+          row.querySelector("button").addEventListener("click", () => { navigator.clipboard?.writeText(pw); showToast(d.toastCopy); });
+          list.appendChild(row);
+        });
+      }
+      function downloadFile(content, name) { const url = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" })), a = document.createElement("a"); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); showToast(I18N[state.lang].toastDl); }
+      $("modeGroup").addEventListener("click", e => { const b = e.target.closest(".seg-btn"); if (!b) return; $("modeGroup").querySelectorAll(".seg-btn").forEach(x => x.classList.remove("active")); b.classList.add("active"); state.mode = b.dataset.mode; $("randOpts").classList.toggle("hidden", state.mode !== "random"); $("phraseOpts").classList.toggle("hidden", state.mode !== "phrase"); regenerateAll(); });
+      $("lenSlider").addEventListener("input", e => { $("lenVal").textContent = e.target.value; regenerateAll(); }); $("wordsSlider").addEventListener("input", e => { $("wordsVal").textContent = e.target.value; regenerateAll(); });
+      ["cUpper","cLower","cNum","cSym","cNoAmb","pCap","pNum"].forEach(id => $(id).addEventListener("change", regenerateAll));
+      $("sepGroup").addEventListener("click", e => { const b = e.target.closest(".seg-btn"); if (!b) return; $("sepGroup").querySelectorAll(".seg-btn").forEach(x => x.classList.remove("active")); b.classList.add("active"); state.sep = b.dataset.sep; regenerateAll(); });
+      $("btnCopyMain").addEventListener("click", () => { navigator.clipboard?.writeText(state.mainPw); showToast(I18N[state.lang].toastCopy); });
+      $("btnRegen").addEventListener("click", regenerateAll);
+      $("btnDlTxt").addEventListener("click", () => downloadFile(state.batch.join("\n"), "passvault_passwords.txt"));
+      $("btnDlCsv").addEventListener("click", () => downloadFile("Index,Password\n" + state.batch.map((p, i) => `${i + 1},"${p.replace(/"/g, '""')}"`).join("\n"), "passvault_passwords.csv"));
+      function applyLang() { const d = I18N[state.lang]; $("btnLang").textContent = state.lang === "zh" ? "EN" : "繁中"; document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; }); regenerateAll(); }
+      $("btnLang").addEventListener("click", () => { state.lang = state.lang === "zh" ? "en" : "zh"; applyLang(); });
+      applyLang();
+    })();
+  </script>
+</body>
+</html>
