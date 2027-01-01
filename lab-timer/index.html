@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 40 · LabTimer 濕實驗室多通道計時與 SOP 檢核器</title>
+  <style>
+    :root {
+      --bg: #0d1015; --panel: #151922; --elev: #1c222e;
+      --border: #272f3f; --border2: #374157;
+      --text: #e8edf5; --dim: #8b95a8; --accent: #3b82f6; --green: #10b981; --amber: #f59e0b; --red: #ef4444;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; background: var(--bg); color: var(--text); font: 13px/1.5 var(--font); display: flex; flex-direction: column; }
+    header { height: 54px; background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tool-tag { font: 700 11px var(--mono); padding: 3px 7px; border-radius: 5px; background: rgba(59,130,246,.15); color: #60a5fa; border: 1px solid rgba(59,130,246,.3); }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--dim); border-left: 1px solid var(--border); padding-left: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .btn { background: var(--elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font: 500 12px var(--font); cursor: pointer; }
+    .btn:hover { background: #242c3b; border-color: var(--border2); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 54px; }
+
+    .container { max-width: 1220px; width: 100%; margin: 0 auto; padding: 18px; display: grid; grid-template-columns: 1.25fr 0.9fr; gap: 16px; flex: 1; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 15px; display: flex; flex-direction: column; gap: 12px; }
+    .card h2 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); display: flex; justify-content: space-between; align-items: center; }
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 999px; padding: 5px 11px; font-size: 12px; cursor: pointer; }
+    .chip:hover { border-color: var(--accent); color: #93c5fd; }
+    .add-row { display: grid; grid-template-columns: 1.4fr 0.6fr 0.6fr auto; gap: 6px; }
+    input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; font: 12.5px var(--mono); outline: none; }
+    .timer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .t-box { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .t-box.done { border-color: var(--amber); background: rgba(245,158,11,.1); }
+    .t-name { font-weight: 600; font-size: 13px; display: flex; justify-content: space-between; }
+    .t-clock { font: 700 28px var(--mono); color: #34d399; letter-spacing: .03em; }
+    .t-box.done .t-clock { color: var(--amber); }
+    .bar { height: 5px; background: var(--elev); border-radius: 999px; overflow: hidden; }
+    .bar > div { height: 100%; background: var(--accent); transition: width .25s linear; }
+    .t-acts { display: flex; gap: 6px; }
+    .t-acts button { flex: 1; }
+
+    .sop-list { display: flex; flex-direction: column; gap: 6px; }
+    .sop-item { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; cursor: pointer; }
+    .sop-item.checked { opacity: .55; text-decoration: line-through; }
+    @media (max-width: 900px) { .container { grid-template-columns: 1fr; } .brand-sub { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="tool-tag">TOOL 40</span>
+      <span class="brand-title">LabTimer</span>
+      <span class="brand-sub" data-i18n="sub">濕實驗室多通道計時與 SOP 檢核器</span>
+    </div>
+    <div class="header-right">
+      <button class="btn" id="btnBeep" data-i18n="testBeep">測試提示音</button>
+      <button class="btn btn-lang" id="btnLang">EN</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2 data-i18n="preTitle">分子生物學快速預設</h2>
+      <div class="presets" id="presetBar">
+        <button class="chip" data-n="Heat Shock 42°C" data-s="45">Heat Shock 42°C (0:45)</button>
+        <button class="chip" data-n="Ice Recovery" data-s="120">Ice Recovery (2:00)</button>
+        <button class="chip" data-n="Restriction Digest" data-s="900">Digest 37°C (15:00)</button>
+        <button class="chip" data-n="Agarose Gel Run" data-s="1800">Gel Run (30:00)</button>
+        <button class="chip" data-n="SOC Outgrowth" data-s="3600">SOC Outgrowth (60:00)</button>
+        <button class="chip" data-n="Centrifuge Spin" data-s="60">Spin 13k rpm (1:00)</button>
+      </div>
+
+      <h2 data-i18n="addTitle">新增自訂計時通道</h2>
+      <div class="add-row">
+        <input id="inName" placeholder="Timer label (e.g. Ligation)" />
+        <input type="number" id="inMin" value="5" min="0" placeholder="Min" />
+        <input type="number" id="inSec" value="0" min="0" max="59" placeholder="Sec" />
+        <button class="btn btn-primary" id="btnAdd" data-i18n="addBtn">+ 新增</button>
+      </div>
+
+      <div class="timer-grid" id="timerGrid"></div>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span data-i18n="sopTitle">實驗步驟檢核清單 (SOP Checklist)</span>
+        <button class="btn" id="btnResetSop" style="padding:3px 8px;font-size:11px;" data-i18n="reset">重設勾選</button>
+      </h2>
+      <div class="presets" id="sopPresets">
+        <button class="chip" data-k="trans">Transformation</button>
+        <button class="chip" data-k="pcr">PCR Setup</button>
+        <button class="chip" data-k="mini">Miniprep</button>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <input id="sopIn" placeholder="新增自訂實驗步驟..." />
+        <button class="btn" id="btnAddSop">+</button>
+      </div>
+      <div class="sop-list" id="sopList"></div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const I18N = {
+        zh: { sub: "濕實驗室多通道計時與 SOP 檢核器", testBeep: "測試提示音", preTitle: "分子生物學快速預設", addTitle: "新增自訂計時通道", addBtn: "+ 新增", sopTitle: "實驗步驟檢核清單 (SOP Checklist)", reset: "重設勾選", start: "開始", pause: "暫停" },
+        en: { sub: "WET-LAB MULTI-TIMER & SOP CHECKLIST", testBeep: "Test Chime", preTitle: "Molecular Biology Presets", addTitle: "Add Custom Timer Channel", addBtn: "+ Add", sopTitle: "Protocol SOP Checklist", reset: "Uncheck All", start: "Start", pause: "Pause" }
+      };
+      const SOPS = {
+        trans: ["Thaw competent cells on ice (10 min)", "Add 1–5 µL plasmid DNA, gently flick", "Incubate on ice (30 min)", "Heat shock at 42°C (45 sec)", "Return to ice (2 min)", "Add 950 µL SOC, shake 37°C (60 min)", "Plate 100 µL on antibiotic agar"],
+        pcr: ["Thaw buffer, dNTPs, primers on ice", "Prepare Master Mix (n + 10% excess)", "Aliquot Master Mix into PCR tubes", "Add template DNA & negative control", "Spin down briefly & load thermocycler"],
+        mini: ["Pellet 1.5–5 mL overnight culture", "Resuspend in P1 buffer (RNase A)", "Lyse with P2, invert gently 4–6× (<5 min)", "Neutralize with N3 & spin 10 min", "Load supernatant onto spin column", "Wash with PB & PE, dry-spin 1 min", "Elute in 30–50 µL warm EB/water"]
+      };
+      const $ = id => document.getElementById(id);
+      let lang = "zh", nextId = 1;
+      let timers = [
+        { id: nextId++, name: "Heat Shock 42°C", total: 45, rem: 45, running: false, done: false },
+        { id: nextId++, name: "Restriction Digest", total: 900, rem: 900, running: false, done: false }
+      ];
+      let sop = JSON.parse(localStorage.getItem("labtimer_sop") || "null") || SOPS.trans.map(t => ({ text: t, done: false }));
+
+      function beep() {
+        try {
+          const ac = new (window.AudioContext || window.webkitAudioContext)();
+          [880, 1174, 1318].forEach((freq, i) => {
+            const o = ac.createOscillator(), g = ac.createGain();
+            o.frequency.value = freq; o.type = "sine";
+            g.gain.setValueAtTime(0.18, ac.currentTime + i * 0.14);
+            g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + i * 0.14 + 0.22);
+            o.connect(g); g.connect(ac.destination);
+            o.start(ac.currentTime + i * 0.14); o.stop(ac.currentTime + i * 0.14 + 0.24);
+          });
+        } catch {}
+      }
+
+      const fmt = s => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+
+      function renderTimers() {
+        const g = $("timerGrid"); g.innerHTML = "";
+        timers.forEach(t => {
+          const pct = t.total ? Math.round((t.rem / t.total) * 100) : 0;
+          const div = document.createElement("div");
+          div.className = "t-box" + (t.done ? " done" : "");
+          div.innerHTML = `<div class="t-name"><span>${t.name}</span><button class="btn" style="padding:1px 6px;font-size:11px;" data-del="${t.id}">✕</button></div>
+            <div class="t-clock">${fmt(t.rem)}</div>
+            <div class="bar"><div style="width:${pct}%"></div></div>
+            <div class="t-acts">
+              <button class="btn btn-primary" data-tog="${t.id}">${t.running ? I18N[lang].pause : I18N[lang].start}</button>
+              <button class="btn" data-rst="${t.id}">↺</button>
+            </div>`;
+          g.appendChild(div);
+        });
+      }
+
+      function renderSop() {
+        localStorage.setItem("labtimer_sop", JSON.stringify(sop));
+        const box = $("sopList"); box.innerHTML = "";
+        sop.forEach((item, i) => {
+          const div = document.createElement("div");
+          div.className = "sop-item" + (item.done ? " checked" : "");
+          div.innerHTML = `<input type="checkbox" ${item.done ? "checked" : ""} style="width:auto;" /><span style="flex:1;">${item.text}</span>`;
+          div.addEventListener("click", () => { sop[i].done = !sop[i].done; renderSop(); });
+          box.appendChild(div);
+        });
+      }
+
+      setInterval(() => {
+        let changed = false;
+        timers.forEach(t => {
+          if (t.running && t.rem > 0) {
+            t.rem--; changed = true;
+            if (t.rem === 0) { t.running = false; t.done = true; beep(); }
+          }
+        });
+        if (changed) renderTimers();
+      }, 1000);
+
+      $("timerGrid").addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        const id = Number(b.dataset.tog || b.dataset.rst || b.dataset.del);
+        const t = timers.find(x => x.id === id);
+        if (b.dataset.tog && t) { if (t.rem === 0) { t.rem = t.total; t.done = false; } t.running = !t.running; }
+        if (b.dataset.rst && t) { t.running = false; t.done = false; t.rem = t.total; }
+        if (b.dataset.del) timers = timers.filter(x => x.id !== id);
+        renderTimers();
+      });
+
+      $("presetBar").addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        const sec = Number(b.dataset.s);
+        timers.push({ id: nextId++, name: b.dataset.n, total: sec, rem: sec, running: false, done: false });
+        renderTimers();
+      });
+      $("btnAdd").addEventListener("click", () => {
+        const sec = Math.max(1, (Number($("inMin").value) || 0) * 60 + (Number($("inSec").value) || 0));
+        timers.push({ id: nextId++, name: $("inName").value.trim() || `Timer #${nextId}`, total: sec, rem: sec, running: false, done: false });
+        $("inName").value = ""; renderTimers();
+      });
+      $("sopPresets").addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        sop = SOPS[b.dataset.k].map(text => ({ text, done: false }));
+        renderSop();
+      });
+      $("btnAddSop").addEventListener("click", () => {
+        const v = $("sopIn").value.trim(); if (!v) return;
+        sop.push({ text: v, done: false }); $("sopIn").value = ""; renderSop();
+      });
+      $("btnResetSop").addEventListener("click", () => { sop.forEach(x => x.done = false); renderSop(); });
+      $("btnBeep").addEventListener("click", beep);
+
+      function applyLang() {
+        const d = I18N[lang]; $("btnLang").textContent = lang === "zh" ? "EN" : "繁中";
+        document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
+        renderTimers();
+      }
+      $("btnLang").addEventListener("click", () => { lang = lang === "zh" ? "en" : "zh"; applyLang(); });
+      applyLang(); renderSop();
+    })();
+  </script>
+</body>
+</html>
