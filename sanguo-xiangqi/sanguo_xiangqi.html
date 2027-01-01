@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>烽煙棋局 · 三國百二十回戰術象棋</title>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -15,7 +15,7 @@
 html, body {
   width: 100%; height: 100vh; height: 100dvh; overflow: hidden; background: var(--bg); color: var(--text);
   font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Inter", system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased; user-select: none;
+  -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none;
 }
 button, select, input { font-family: inherit; }
 .hidden { display: none !important; }
@@ -120,7 +120,7 @@ button, select, input { font-family: inherit; }
   padding: 6px 12px; background: rgba(11,17,24,0.88); border-bottom: 1px solid rgba(255,255,255,0.07); flex-shrink: 0;
 }
 .map-banner-quest { font-size: 12px; color: var(--gold-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.map-svg-wrap { flex: 1; min-height: 0; position: relative; overflow: hidden; cursor: grab; background: radial-gradient(circle at 46% 52%, #1d2d3d 0%, #0b131c 100%); }
+.map-svg-wrap { flex: 1; min-height: 0; position: relative; overflow: hidden; cursor: grab; touch-action: none; background: radial-gradient(circle at 46% 52%, #1d2d3d 0%, #0b131c 100%); }
 .map-svg-wrap:active { cursor: grabbing; }
 #china-map { width: 100%; height: 100%; display: block; }
 .map-zoom-tools {
@@ -338,7 +338,7 @@ button, select, input { font-family: inherit; }
 .duel-rage { height: 5px; width: 100%; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; margin-top: 2px; }
 .duel-rage-fill { height: 100%; background: linear-gradient(90deg, #e08a3c, #ffd36b); transition: width .25s; }
 .duel-choices-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
-#battle-canvas { display: block; cursor: pointer; border-radius: 6px; box-shadow: 0 14px 36px rgba(0,0,0,0.68), 0 0 0 2px var(--border-gold); touch-action: manipulation; }
+#battle-canvas { display: block; cursor: pointer; border-radius: 6px; box-shadow: 0 14px 36px rgba(0,0,0,0.68), 0 0 0 2px var(--border-gold); touch-action: none; }
 .terrain-bar {
   width: 100%; max-width: 900px; flex-shrink: 0; padding: 5px 10px; border-radius: 6px;
   background: rgba(14,21,30,0.94); border: 1px solid var(--border-gold);
@@ -458,6 +458,36 @@ button, select, input { font-family: inherit; }
   .move-list { display: none; }
   .briefing-grid { grid-template-columns: 1fr; }
   .modal { padding: 14px; max-height: none; }
+}
+/* 手機直向細節優化（防按鈕折行爆版、放大觸控熱區、防 iOS 輸入框自動放大） */
+@media (max-width: 780px) {
+  .topbar { padding: calc(4px + env(safe-area-inset-top, 0px)) 6px 4px; }
+  .topbar-right { max-width: 100%; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .topbar-right::-webkit-scrollbar { display: none; }
+  .topbar-right .btn, .topbar-right .seg-btn { min-height: 30px; padding: 4px 8px; font-size: 11.5px; }
+  .battle-col.left { max-height: 74px; }
+  .battle-col.right { max-height: 106px; padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px)); }
+  .iso-cam-tools { bottom: 6px; right: 6px; gap: 5px; padding: 4px 6px; }
+  .iso-cam-tools .btn { min-height: 32px; min-width: 34px; padding: 4px 8px; font-size: 12px; }
+  .search-input, .input-field { font-size: 16px; }
+  .modal-backdrop { padding: calc(14px + env(safe-area-inset-top, 0px)) 10px calc(28px + env(safe-area-inset-bottom, 0px)); }
+}
+/* 手機橫向（如 844×390）專屬精簡佈局，確保棋盤視野寬敞好點 */
+@media (max-height: 520px) and (max-width: 960px) {
+  .topbar { height: 36px; min-height: 36px; padding: 2px 8px; gap: 4px; flex-wrap: nowrap; }
+  .topbar-mid { width: auto; order: 0; }
+  .topbar .btn, .topbar .seg-btn { padding: 3px 7px; font-size: 11px; }
+  .battle-layout { grid-template-columns: 124px minmax(0, 1fr) 136px; grid-template-rows: 1fr; }
+  .battle-col.left, .battle-col.right { flex-direction: column; max-height: none; overflow-y: auto; overflow-x: hidden; padding: 4px; gap: 4px; }
+  .battle-col .card { min-width: 0; max-width: none; padding: 5px 6px; }
+  .battle-col.left .card:last-child { display: none; }
+  #btl-skills-list { flex-direction: column !important; }
+  .skill-btn { width: 100%; min-width: 0; max-width: none; }
+  .terrain-bar { padding: 3px 7px; font-size: 10.5px; }
+  .iso-cam-hint { display: none !important; }
+  #screen-start { padding: 8px 12px; gap: 6px; }
+  .start-title { font-size: 22px; }
+  .start-sub { display: none; }
 }
 </style>
 </head>
@@ -4003,15 +4033,34 @@ button, select, input { font-family: inherit; }
   });
   window.addEventListener('mouseup', () => { isoCam.dragging = false; });
   canvas.addEventListener('touchstart', e => {
-    if (!battle || e.touches.length !== 1) return;
+    if (!battle) return;
     isoCam.targetPanX = null; isoCam.targetPanY = null;
-    isoCam.dragging = true; isoCam.moved = false;
+    if (e.touches.length === 2) {
+      isoCam.pinching = true; isoCam.dragging = false; isoCam.moved = true;
+      isoCam.pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      isoCam.pinchZoom = isoMode ? isoCam.zoom : isoCam.zoom2d;
+      return;
+    }
+    if (e.touches.length !== 1) return;
+    isoCam.pinching = false; isoCam.dragging = true; isoCam.moved = false;
     isoCam.sx = e.touches[0].clientX; isoCam.sy = e.touches[0].clientY;
     isoCam.ox = isoMode ? isoCam.panX : isoCam.pan2dX;
     isoCam.oy = isoMode ? isoCam.panY : isoCam.pan2dY;
   }, { passive: true });
   canvas.addEventListener('touchmove', e => {
-    if (!isoCam.dragging || !battle || e.touches.length !== 1) return;
+    if (!battle) return;
+    if (isoCam.pinching && e.touches.length === 2) {
+      e.preventDefault();
+      const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      if (isoCam.pinchDist > 10) {
+        const ratio = dist / isoCam.pinchDist;
+        if (isoMode) isoCam.zoom = Math.max(0.95, Math.min(3.80, +(isoCam.pinchZoom * ratio).toFixed(2)));
+        else isoCam.zoom2d = Math.max(0.92, Math.min(2.85, +(isoCam.pinchZoom * ratio).toFixed(2)));
+        resizeBattleCanvas();
+      }
+      return;
+    }
+    if (!isoCam.dragging || e.touches.length !== 1) return;
     const dx = e.touches[0].clientX - isoCam.sx, dy = e.touches[0].clientY - isoCam.sy;
     if (Math.hypot(dx, dy) > 10) isoCam.moved = true;
     if (isoCam.moved) {
@@ -4021,7 +4070,10 @@ button, select, input { font-family: inherit; }
       resizeBattleCanvas();
     }
   }, { passive: false });
-  canvas.addEventListener('touchend', () => { isoCam.dragging = false; setTimeout(() => { isoCam.moved = false; }, 60); }, { passive: true });
+  canvas.addEventListener('touchend', e => {
+    if (e.touches.length < 2) isoCam.pinching = false;
+    if (e.touches.length === 0) { isoCam.dragging = false; setTimeout(() => { isoCam.moved = false; }, 80); }
+  }, { passive: true });
 
   canvas.addEventListener('click', e => {
     if (isoCam.moved) { isoCam.moved = false; return; }
@@ -4054,15 +4106,29 @@ button, select, input { font-family: inherit; }
   window.addEventListener('mousemove', e => { if (!mapView.dragging) return; mapView.tx = e.clientX - mapView.sx; mapView.ty = e.clientY - mapView.sy; applyMapTransform(); });
   window.addEventListener('mouseup', () => { mapView.dragging = false; });
   mapWrap.addEventListener('touchstart', e => {
-    if (e.touches.length !== 1 || e.target.closest('.stage-node') || e.target.closest('.city-node') || e.target.closest('.map-zoom-tools')) return;
-    mapView.dragging = true; mapView.sx = e.touches[0].clientX - mapView.tx; mapView.sy = e.touches[0].clientY - mapView.ty;
+    if (e.target.closest('.map-zoom-tools')) return;
+    if (e.touches.length === 2) {
+      mapView.pinching = true; mapView.dragging = false;
+      mapView.pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      mapView.pinchScale = mapView.scale;
+      return;
+    }
+    if (e.touches.length !== 1 || e.target.closest('.stage-node') || e.target.closest('.city-node')) return;
+    mapView.pinching = false; mapView.dragging = true; mapView.sx = e.touches[0].clientX - mapView.tx; mapView.sy = e.touches[0].clientY - mapView.ty;
   }, { passive: true });
   mapWrap.addEventListener('touchmove', e => {
+    if (mapView.pinching && e.touches.length === 2) {
+      e.preventDefault();
+      const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      if (mapView.pinchDist > 10) { mapView.scale = Math.max(0.8, Math.min(2.6, +(mapView.pinchScale * (dist / mapView.pinchDist)).toFixed(2))); applyMapTransform(); }
+      return;
+    }
     if (!mapView.dragging || e.touches.length !== 1) return;
     e.preventDefault();
     mapView.tx = e.touches[0].clientX - mapView.sx; mapView.ty = e.touches[0].clientY - mapView.sy; applyMapTransform();
   }, { passive: false });
-  mapWrap.addEventListener('touchend', () => { mapView.dragging = false; }, { passive: true });
+  mapWrap.addEventListener('touchend', e => { if (e.touches.length < 2) mapView.pinching = false; if (e.touches.length === 0) mapView.dragging = false; }, { passive: true });
+  window.addEventListener('orientationchange', () => { setTimeout(() => { if (battle) resizeBattleCanvas(); }, 180); });
   document.getElementById('btn-toggle-cities').addEventListener('click', () => { SFX.clack(); showCitiesLayer = !showCitiesLayer; if (!showCitiesLayer) selectedCityId = null; renderMapScreen(); });
   document.getElementById('btn-zoom-in').addEventListener('click', () => { mapView.scale = Math.min(2.6, +(mapView.scale + 0.25).toFixed(2)); applyMapTransform(); });
   document.getElementById('btn-zoom-out').addEventListener('click', () => { mapView.scale = Math.max(0.8, +(mapView.scale - 0.25).toFixed(2)); applyMapTransform(); });
