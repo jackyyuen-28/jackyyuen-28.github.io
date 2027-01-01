@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>LocalTool Hub · 本機隱私工具箱</title>
-<meta name="description" content="28 款純瀏覽器本機運算工具：圖片、文件、隱私、音樂、影音與生活效率。檔案不上傳。" />
+<meta name="description" content="35 款純瀏覽器本機運算工具：生醫實驗室、詩歌排版、圖片、文件、隱私、音樂與生活效率。檔案不上傳。" />
 <style>
   :root{
     --bg:#0b0e13; --panel:#141923; --elev:#1b2230; --line:#262f40; --line2:#36415a;
@@ -83,7 +83,7 @@
 
 <main class="wrap">
   <section class="hero">
-    <h1 data-t="h1">28 款本機隱私工具</h1>
+    <h1 data-t="h1">35 款本機隱私工具</h1>
     <p data-t="lead">全部在瀏覽器內執行，檔案與輸入內容不會上傳。免安裝，開了就用。</p>
     <div class="badges"><span class="badge" data-t="b1">100% 本機運算</span><span class="badge" data-t="b2">零上傳</span><span class="badge hide" data-t="b3">繁中／English</span></div>
   </section>
@@ -96,10 +96,12 @@
 <script>
 (() => {
   const T = {
-    zh:{title:"本機工具箱",back:"← Jacky's Lab",ph:"搜尋名稱、編號或功能…",h1:"28 款本機隱私工具",lead:"全部在瀏覽器內執行，檔案與輸入內容不會上傳。免安裝，開了就用。",b1:"100% 本機運算",b2:"零上傳",b3:"繁中／English",pinned:"常用收藏",all:"全部",unit:"款",none:"找不到符合的工具",foot:"每款工具皆為獨立單頁；匯率等即時資料需要網路。"},
-    en:{title:"LocalTool Hub",back:"← Jacky's Lab",ph:"Search name, number or keyword…",h1:"28 Local, Private Tools",lead:"Everything runs in your browser. Your files and input are never uploaded. No install needed.",b1:"100% local",b2:"Zero upload",b3:"中文 / English",pinned:"Pinned",all:"All",unit:"tools",none:"No matching tools",foot:"Each tool is a standalone page; live data such as exchange rates needs a connection."}
+    zh:{title:"本機工具箱",back:"← Jacky's Lab",ph:"搜尋名稱、編號或功能…",h1:"35 款本機隱私工具",lead:"全部在瀏覽器內執行，檔案與輸入內容不會上傳。免安裝，開了就用。",b1:"100% 本機運算",b2:"零上傳",b3:"繁中／English",pinned:"常用收藏",all:"全部",unit:"款",none:"找不到符合的工具",foot:"每款工具皆為獨立單頁；匯率與 DOI 查詢需要網路。"},
+    en:{title:"LocalTool Hub",back:"← Jacky's Lab",ph:"Search name, number or keyword…",h1:"35 Local, Private Tools",lead:"Everything runs in your browser. Your files and input are never uploaded. No install needed.",b1:"100% local",b2:"Zero upload",b3:"中文 / English",pinned:"Pinned",all:"All",unit:"tools",none:"No matching tools",foot:"Each tool is a standalone page; live FX and DOI lookup need a connection."}
   };
   const CATS=[
+    {id:"bio",c:"#14b8a6",zh:"生醫與 iGEM",en:"Biomed & iGEM"},
+    {id:"poetry",c:"#c084fc",zh:"詩歌與文學",en:"Poetry & Lit"},
     {id:"image",c:"#3b82f6",zh:"影像與設計",en:"Image & Design"},
     {id:"doc",c:"#8b5cf6",zh:"文件與文字",en:"Documents & Text"},
     {id:"privacy",c:"#10b981",zh:"隱私與資安",en:"Privacy & Security"},
@@ -136,7 +138,14 @@
    ["25","rate-board","daily","RateBoard","多幣別匯率計算","FX Board","點選任一幣別作為基準，同步換算其他幣別。","Pick any currency as base and convert all others at once.",["Live","Offline cache"]],
    ["26","dose-guard","daily","DoseGuard","OTC 藥物劑量參考","OTC Dose Tracker","常見非處方藥的劑量上限參考與 24 小時服藥紀錄（僅存本機，非醫療建議）。","Reference limits and a 24-hour local dose log for common OTC drugs (not medical advice).",["Local"]],
    ["27","mega-clock","daily","MegaClock","巨大計時器","Giant Timer","超大字倒數與碼錶，支援全螢幕與快捷鍵。","Giant countdown and stopwatch with fullscreen and hotkeys.",["Fullscreen"]],
-   ["28","pulse-lab","music","PulseLab","練琴拍子機","Practice Metronome","高精度拍子機，多種樂器音色、拍號與細分音符。","Precise metronome with instrument clicks, time signatures and subdivisions.",["Web Audio"]]
+   ["28","pulse-lab","music","PulseLab","練琴拍子機","Practice Metronome","高精度拍子機，多種樂器音色、拍號與細分音符。","Precise metronome with instrument clicks, time signatures and subdivisions.",["Web Audio"]],
+   ["29","molar-calc","bio","MolarCalc","配液與稀釋計算機","Molarity & Dilution Calc","莫耳濃度稱重、C₁V₁=C₂V₂、連續稀釋、PCR Master Mix 與常用 Buffer 配方。","Mass from molarity, C1V1=C2V2, serial dilutions, PCR Master Mix & buffers.",["CSV","Lab"]],
+   ["30","seq-craft","bio","SeqCraft","生物序列快速工坊","Bio-Sequence Workbench","DNA 反向互補、GC%、引子 Tm、六框翻譯與 iGEM RFC10 限制酶切位點掃描。","Reverse complement, GC%, primer Tm, 6-frame translation & RFC10 enzyme scan.",["FASTA","RFC10"]],
+   ["31","plate-map","bio","PlateMap","96 孔板排板與熱圖","96-Well Plate & Heatmap","拖曳標記樣本與對照、貼上 8×12 讀數即時熱圖與 Mean±SD 統計，匯出 PNG/CSV。","Design 96-well layouts, paste readings for heatmaps & Mean±SD; PNG/CSV.",["PNG","CSV"]],
+   ["32","bib-clean","bio","BibClean","論文與 Wiki 引用格式化","Citation & Wiki Formatter","DOI 自動查詢或手動輸入，一鍵轉 APA／Vancouver／Nature／BibTeX／iGEM Wiki HTML。","DOI lookup or manual entry into APA, Vancouver, Nature, BibTeX & Wiki HTML.",["DOI","BibTeX"]],
+   ["33","verse-set","poetry","VerseSet","現代詩排版與直書詩卡","Poetry Vertical Card Studio","保留原詩斷行，支援直書（右至左）與橫排、四款紙感主題與高解析 PNG 匯出。","Preserve line breaks in vertical (R→L) or horizontal layouts across 4 paper themes.",["PNG","直書"]],
+   ["34","rhyme-tone","poetry","RhymeTone","詩歌節奏與意象分析","Poetry Cadence & Recital","逐行字數節奏圖、行尾韻字、高頻意象詞統計與朗誦時長估算。","Line cadence bars, end characters, recurring motifs & recital time estimate.",["TXT","Recital"]],
+   ["35","bi-line","poetry","BiLine","中英雙語對照編輯器","Bilingual Parallel Studio","左右逐行鎖定對齊編輯詩稿與譯文，匯出雙欄 HTML、Markdown 表格與並排 PNG。","Line-locked bilingual editing with parallel HTML, Markdown & PNG export.",["PNG","HTML","MD"]]
   ].map(a=>({id:a[0],slug:a[1],cat:a[2],name:a[3],zh:a[4],en:a[5],dz:a[6],de:a[7],tags:a[8]}));
 
   const $=id=>document.getElementById(id);
