@@ -1875,7 +1875,9 @@
           </div>
           <div class="filter-controls">
             <div class="filter-bar" role="group" aria-label="Filter tools by category">
-              <button class="filter-btn tool-filter-btn" type="button" data-tool-filter="all" aria-pressed="true" data-i18n="toolFilterAll">全部工具 (28)</button>
+              <button class="filter-btn tool-filter-btn" type="button" data-tool-filter="all" aria-pressed="true" data-i18n="toolFilterAll">全部工具 (35)</button>
+              <button class="filter-btn tool-filter-btn" type="button" data-tool-filter="bio" aria-pressed="false" data-i18n="toolFilterBio">生醫與 iGEM (4)</button>
+              <button class="filter-btn tool-filter-btn" type="button" data-tool-filter="poetry" aria-pressed="false" data-i18n="toolFilterPoetry">詩歌與文學 (3)</button>
               <button class="filter-btn tool-filter-btn" type="button" data-tool-filter="image" aria-pressed="false" data-i18n="toolFilterImage">影像與設計 (6)</button>
               <button class="filter-btn tool-filter-btn" type="button" data-tool-filter="doc" aria-pressed="false" data-i18n="toolFilterDoc">文件與文字 (4)</button>
               <button class="filter-btn tool-filter-btn" type="button" data-tool-filter="privacy" aria-pressed="false" data-i18n="toolFilterPrivacy">隱私與資安 (5)</button>
@@ -1948,7 +1950,9 @@
         sec4Eyebrow: "第四部 · 實用工具",
         sec4Title: "線上實用工具",
         sec4Desc: "免安裝、純瀏覽器本機運算的實用小工具，保護隱私並支援多格式匯出。",
-        toolFilterAll: "全部工具 (28)",
+        toolFilterAll: "全部工具 (35)",
+        toolFilterBio: "生醫與 iGEM (4)",
+        toolFilterPoetry: "詩歌與文學 (3)",
         toolFilterImage: "影像與設計 (6)",
         toolFilterDoc: "文件與文字 (4)",
         toolFilterPrivacy: "隱私與資安 (5)",
@@ -2013,7 +2017,9 @@
         sec4Eyebrow: "SECTION IV · ONLINE TOOLS",
         sec4Title: "Browser-Native Tools",
         sec4Desc: "Zero-install, client-side web utilities that run entirely in your browser for privacy and instant multi-format export.",
-        toolFilterAll: "All Tools (28)",
+        toolFilterAll: "All Tools (35)",
+        toolFilterBio: "Biomed & iGEM (4)",
+        toolFilterPoetry: "Poetry & Lit (3)",
         toolFilterImage: "Image & Design (6)",
         toolFilterDoc: "Documents & Text (4)",
         toolFilterPrivacy: "Privacy & Security (5)",
@@ -3391,6 +3397,188 @@
             langBadge: "ZH / EN · Precision",
             cta: "Open PulseLab"
           }
+        },
+        {
+          num: "TOOL 29",
+          url: "https://jackyyuen-28.github.io/molar-calc/",
+          zh: {
+            category: "生醫配液計算",
+            theme: "生醫與 iGEM",
+            type: "線上工具",
+            title: "MolarCalc 實驗室配液與稀釋計算機",
+            subtitle: "WET-LAB MOLARITY & DILUTION CALC",
+            desc: "專為生醫實驗室與 iGEM 團隊打造的配液計算工作台。支援莫耳濃度稱重（內建常見試劑分子量）、C₁V₁=C₂V₂ 稀釋、連續稀釋步驟表、PCR Master Mix 依管數與損耗自動換算，以及 PBS／TAE／TBE／LB／TE 常用緩衝液配方與 CSV 匯出。",
+            specs: ["稱重 / C₁V₁=C₂V₂ / 連續稀釋", "PCR Master Mix · 常用 Buffer", "中英雙語 · CSV 匯出"],
+            langBadge: "中英雙語 · 本機運算",
+            cta: "開啟計算機"
+          },
+          en: {
+            category: "Wet-Lab Calc",
+            theme: "Biomed & iGEM",
+            type: "Web Tool",
+            title: "MolarCalc — Wet-Lab Molarity & Dilution Calc",
+            subtitle: "實驗室配液與稀釋計算機",
+            desc: "A bench-ready calculator for biochemistry labs and iGEM teams: mass from molarity with reagent MW presets, C₁V₁=C₂V₂ dilution, serial dilution step tables, PCR Master Mix scaling with overage, and common buffer recipes (PBS/TAE/TBE/LB/TE) with CSV export.",
+            specs: ["Mass / C₁V₁=C₂V₂ / Serial", "PCR Master Mix · Buffers", "ZH / EN · CSV Export"],
+            langBadge: "ZH / EN · Client-Side",
+            cta: "Open MolarCalc"
+          }
+        },
+        {
+          num: "TOOL 30",
+          url: "https://jackyyuen-28.github.io/seq-craft/",
+          zh: {
+            category: "生物序列工坊",
+            theme: "生醫與 iGEM",
+            type: "線上工具",
+            title: "SeqCraft 生物序列快速工坊",
+            subtitle: "QUICK BIO-SEQUENCE WORKBENCH",
+            desc: "貼上 DNA 或 FASTA 序列，於瀏覽器本機即時計算長度、GC%、估算引子 Tm 與單股分子量，一鍵產生反向互補序列、六框蛋白質翻譯（高亮 M 與終止密碼子），並自動掃描 iGEM BioBrick RFC10 等常見限制酶切位點。",
+            specs: ["反向互補 / GC% / Tm 估算", "六框蛋白質翻譯", "iGEM RFC10 限制酶掃描"],
+            langBadge: "中英雙語 · 本機運算",
+            cta: "開啟序列工坊"
+          },
+          en: {
+            category: "Sequence Tool",
+            theme: "Biomed & iGEM",
+            type: "Web Tool",
+            title: "SeqCraft — Quick Bio-Sequence Workbench",
+            subtitle: "生物序列快速工坊",
+            desc: "Paste any DNA or FASTA sequence for instant local analysis: length, GC%, primer Tm estimate, ssDNA MW, reverse complement, 6-frame protein translation with highlighted start/stop codons, and restriction site scanning including iGEM BioBrick RFC10 enzymes.",
+            specs: ["RevComp / GC% / Est. Tm", "6-Frame Translation", "iGEM RFC10 Enzyme Scan"],
+            langBadge: "ZH / EN · Client-Side",
+            cta: "Open SeqCraft"
+          }
+        },
+        {
+          num: "TOOL 31",
+          url: "https://jackyyuen-28.github.io/plate-map/",
+          zh: {
+            category: "96 孔板工具",
+            theme: "生醫與 iGEM",
+            type: "線上工具",
+            title: "PlateMap 96 孔板排板與熱圖工具",
+            subtitle: "96-WELL PLATE DESIGNER & HEATMAP",
+            desc: "視覺化 96 孔板（A1–H12）拖曳標記樣本組與對照組，支援直接貼上 Excel／CSV 8×12 吸光值或螢光讀數，一鍵切換熱圖顯示並自動計算各組 Mean ± SD 統計，可匯出高解析簡報 PNG 與 CSV。",
+            specs: ["96 孔板拖曳排板", "貼上讀數即時熱圖 + Mean±SD", "PNG 簡報圖 & CSV 匯出"],
+            langBadge: "中英雙語 · 本機運算",
+            cta: "開啟排板工具"
+          },
+          en: {
+            category: "Microplate Tool",
+            theme: "Biomed & iGEM",
+            type: "Web Tool",
+            title: "PlateMap — 96-Well Plate Designer & Heatmap",
+            subtitle: "96 孔板排板與熱圖工具",
+            desc: "Paint sample and control groups across a 96-well plate (A1–H12), paste 8×12 absorbance or fluorescence readings from Excel/CSV, toggle live heatmap visualization with automatic per-group Mean ± SD stats, and export presentation-ready PNG or CSV.",
+            specs: ["Interactive 96-Well Layout", "Live Heatmap + Mean ± SD", "PNG & CSV Export"],
+            langBadge: "ZH / EN · Client-Side",
+            cta: "Open PlateMap"
+          }
+        },
+        {
+          num: "TOOL 32",
+          url: "https://jackyyuen-28.github.io/bib-clean/",
+          zh: {
+            category: "文獻引用格式化",
+            theme: "生醫與 iGEM",
+            type: "線上工具",
+            title: "BibClean 論文與 Wiki 引用格式化器",
+            subtitle: "CITATION & iGEM WIKI FORMATTER",
+            desc: "支援透過 DOI 自動查詢 Crossref 書目或手動新增文獻，一鍵轉換為 APA 7、Vancouver、Nature、BibTeX 與 iGEM Wiki HTML `<ol>` 參考文獻清單，並支援依作者排序與一鍵複製。",
+            specs: ["DOI 自動查詢 (Crossref)", "APA / Vancouver / Nature / BibTeX", "iGEM Wiki HTML 引用輸出"],
+            langBadge: "中英雙語 · 學術引用",
+            cta: "開啟格式化器"
+          },
+          en: {
+            category: "Citation Tool",
+            theme: "Biomed & iGEM",
+            type: "Web Tool",
+            title: "BibClean — Citation & iGEM Wiki Formatter",
+            subtitle: "論文與 Wiki 引用格式化器",
+            desc: "Look up papers by DOI via Crossref or enter citations manually, then format your entire reference list into APA 7, Vancouver, Nature, BibTeX, or ready-to-paste iGEM Wiki HTML with alphabetical sorting and one-click copy.",
+            specs: ["DOI Lookup (Crossref)", "APA / Vancouver / Nature / BibTeX", "iGEM Wiki HTML Output"],
+            langBadge: "ZH / EN · Academic",
+            cta: "Open BibClean"
+          }
+        },
+        {
+          num: "TOOL 33",
+          url: "https://jackyyuen-28.github.io/verse-set/",
+          zh: {
+            category: "現代詩排版",
+            theme: "詩歌與文學",
+            type: "線上工具",
+            title: "VerseSet 現代詩排版與直書詩卡工坊",
+            subtitle: "POETRY TYPESETTER & VERTICAL CARD STUDIO",
+            desc: "專為現代詩人設計的純本機排版工具，忠實保留原詩斷行與詩節空行。支援直書（右至左，附落款印記）與橫排切換、棉紙／曜石／青瓷／古箋四款紙感主題，自由微調字級與行距並匯出高解析 PNG 詩卡。",
+            specs: ["直書（右至左）& 橫排切換", "4 款詩集紙感主題", "高解析 PNG 匯出與複製"],
+            langBadge: "中英雙語 · 本機渲染",
+            cta: "開啟詩卡工坊"
+          },
+          en: {
+            category: "Poetry Typesetter",
+            theme: "Poetry & Literature",
+            type: "Web Tool",
+            title: "VerseSet — Poetry Typesetter & Vertical Card Studio",
+            subtitle: "現代詩排版與直書詩卡工坊",
+            desc: "A browser-native poetry typesetter preserving exact line breaks and stanza spacing. Switch between traditional right-to-left vertical calligraphy layout (with seal stamp) and horizontal editorial layout across 4 paper themes, exporting high-res PNG cards.",
+            specs: ["Vertical (R→L) & Horizontal", "4 Archival Paper Themes", "High-Res PNG & Copy"],
+            langBadge: "ZH / EN · Local Render",
+            cta: "Open VerseSet"
+          }
+        },
+        {
+          num: "TOOL 34",
+          url: "https://jackyyuen-28.github.io/rhyme-tone/",
+          zh: {
+            category: "詩歌節奏分析",
+            theme: "詩歌與文學",
+            type: "線上工具",
+            title: "RhymeTone 詩歌節奏與意象分析器",
+            subtitle: "POETRY RHYTHM, RHYME & RECITAL ANALYZER",
+            desc: "輸入詩稿即刻呈現詩節數、有效詩行、實字數與依語速估算的朗誦時長（適合朗誦會控時）。以視覺化長條圖顯示逐行字數節奏與行尾韻字，並自動統計高頻重複意象詞彙，支援匯出文字分析報告。",
+            specs: ["逐行字數節奏與行尾韻字", "高頻意象詞彙統計", "朗誦時長估算 · 報告匯出"],
+            langBadge: "中英雙語 · 本機運算",
+            cta: "開始分析"
+          },
+          en: {
+            category: "Prosody Analyzer",
+            theme: "Poetry & Literature",
+            type: "Web Tool",
+            title: "RhymeTone — Poetry Rhythm & Recital Analyzer",
+            subtitle: "詩歌節奏與意象分析器",
+            desc: "Analyze stanza count, line cadence bars, end characters/rhymes, recurring motifs/imagery, and estimated recital duration based on adjustable reading pace—ideal for poetry readings and draft revision, with .txt report export.",
+            specs: ["Line Cadence & End Rhymes", "Recurring Motif Extraction", "Recital Timer & .txt Report"],
+            langBadge: "ZH / EN · Client-Side",
+            cta: "Open RhymeTone"
+          }
+        },
+        {
+          num: "TOOL 35",
+          url: "https://jackyyuen-28.github.io/bi-line/",
+          zh: {
+            category: "雙語對照編輯",
+            theme: "詩歌與文學",
+            type: "線上工具",
+            title: "BiLine 中英雙語詩歌對照編輯器",
+            subtitle: "BILINGUAL PARALLEL TEXT STUDIO",
+            desc: "專為詩作外譯校對與雙語文稿編寫設計。左右兩欄逐行／逐節鎖定對齊並即時預覽，一鍵匯出紙感排版雙欄 HTML、並排高解析 PNG 分享圖，或複製為標準 Markdown 雙欄對照表格。",
+            specs: ["左右逐行鎖定對齊預覽", "匯出雙欄高解析 PNG", "匯出 HTML & Markdown 表格"],
+            langBadge: "中英雙語 · 翻譯校對",
+            cta: "開啟對照編輯"
+          },
+          en: {
+            category: "Parallel Text",
+            theme: "Poetry & Literature",
+            type: "Web Tool",
+            title: "BiLine — Bilingual Parallel Text Studio",
+            subtitle: "中英雙語詩歌對照編輯器",
+            desc: "Crafted for poetry translation and bilingual manuscripts. Edit source and target texts side-by-side with line-locked alignment preview, then export as a styled parallel HTML page, high-res side-by-side PNG card, or Markdown table.",
+            specs: ["Line-Locked Parallel Preview", "Side-by-Side High-Res PNG", "HTML & Markdown Table Export"],
+            langBadge: "ZH / EN · Translation",
+            cta: "Open BiLine"
+          }
         }
       ]
     };
@@ -4233,6 +4421,8 @@
     let currentToolFilter = "all";
     let currentToolSearch = "";
     const TOOL_CAT_MAP = {
+      "TOOL 29": "bio", "TOOL 30": "bio", "TOOL 31": "bio", "TOOL 32": "bio",
+      "TOOL 33": "poetry", "TOOL 34": "poetry", "TOOL 35": "poetry",
       "TOOL 01": "image", "TOOL 03": "image", "TOOL 09": "image", "TOOL 10": "image", "TOOL 11": "image", "TOOL 13": "image",
       "TOOL 04": "doc", "TOOL 07": "doc", "TOOL 08": "doc", "TOOL 12": "doc",
       "TOOL 02": "privacy", "TOOL 05": "privacy", "TOOL 06": "privacy", "TOOL 16": "privacy", "TOOL 17": "privacy",
