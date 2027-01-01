@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 38 · GrowthCurve OD₆₀₀ 生長曲線與倍增時間分析器</title>
+  <style>
+    :root {
+      --bg: #0d1015; --panel: #151922; --elev: #1c222e;
+      --border: #272f3f; --border2: #374157;
+      --text: #e8edf5; --dim: #8b95a8; --accent: #3b82f6; --green: #10b981;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; background: var(--bg); color: var(--text); font: 13px/1.5 var(--font); display: flex; flex-direction: column; }
+    header { height: 54px; background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tool-tag { font: 700 11px var(--mono); padding: 3px 7px; border-radius: 5px; background: rgba(59,130,246,.15); color: #60a5fa; border: 1px solid rgba(59,130,246,.3); }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--dim); border-left: 1px solid var(--border); padding-left: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .btn { background: var(--elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font: 500 12px var(--font); cursor: pointer; }
+    .btn:hover { background: #242c3b; border-color: var(--border2); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 54px; }
+
+    .container { max-width: 1240px; width: 100%; margin: 0 auto; padding: 18px; display: grid; grid-template-columns: 360px 1fr; gap: 16px; flex: 1; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 15px; display: flex; flex-direction: column; gap: 12px; }
+    .card h2 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); display: flex; justify-content: space-between; align-items: center; }
+    textarea { width: 100%; min-height: 220px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 9px; font: 12px/1.6 var(--mono); outline: none; resize: vertical; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .seg button { background: var(--bg); border: 1px solid var(--border); color: var(--dim); padding: 6px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+    .seg button.active { background: rgba(59,130,246,.16); border-color: var(--accent); color: #93c5fd; font-weight: 600; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    input[type="number"] { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; font: 12px var(--mono); }
+    #chartCanvas { width: 100%; height: 360px; background: #0a0d12; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { font-size: 11px; color: var(--dim); text-transform: uppercase; }
+    td.num { font-family: var(--mono); text-align: right; color: #34d399; font-weight: 600; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+    @media (max-width: 920px) { .container { grid-template-columns: 1fr; } .brand-sub { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="tool-tag">TOOL 38</span>
+      <span class="brand-title">GrowthCurve</span>
+      <span class="brand-sub" data-i18n="sub">OD₆₀₀ 細菌生長曲線與倍增時間分析器</span>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-primary" id="btnPng" data-i18n="dlPng">下載高解析 PNG</button>
+      <button class="btn btn-lang" id="btnLang">EN</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2 data-i18n="inTitle">貼上時間與 OD₆₀₀ 表格（Tab / 逗號分隔）</h2>
+      <textarea id="dataIn">Time_h,WT,Mutant_A,Induced
+0,0.05,0.05,0.05
+0.5,0.07,0.06,0.06
+1.0,0.12,0.09,0.08
+1.5,0.22,0.14,0.11
+2.0,0.41,0.23,0.16
+2.5,0.75,0.38,0.24
+3.0,1.18,0.60,0.35
+3.5,1.48,0.88,0.48
+4.0,1.62,1.12,0.62
+5.0,1.70,1.35,0.81</textarea>
+
+      <h2 data-i18n="scaleLbl">Y 軸座標</h2>
+      <div class="seg" id="scaleSeg">
+        <button class="active" data-s="log" data-i18n="sLog">半對數 (Log₁₀ OD)</button>
+        <button data-s="lin" data-i18n="sLin">線性 (Linear OD)</button>
+      </div>
+
+      <h2 data-i18n="winLbl">對數生長期擬合視窗 (小時)</h2>
+      <div class="row2">
+        <div><label style="font-size:11px;color:var(--dim);" data-i18n="tStart">起始時間 (h)</label><input type="number" id="tStart" value="0.5" step="0.5" /></div>
+        <div><label style="font-size:11px;color:var(--dim);" data-i18n="tEnd">結束時間 (h)</label><input type="number" id="tEnd" value="2.5" step="0.5" /></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="chartLbl">生長曲線預覽（淡藍區塊為倍增時間擬合區間）</h2>
+      <canvas id="chartCanvas" width="840" height="400"></canvas>
+
+      <h2 data-i18n="statLbl">倍增時間 (Doubling Time) 與比生長速率</h2>
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="thGrp">樣本組別</th>
+            <th style="text-align:right;">μ (h⁻¹)</th>
+            <th style="text-align:right;" data-i18n="thTd">倍增時間 Td (min)</th>
+            <th style="text-align:right;">R²</th>
+            <th style="text-align:right;" data-i18n="thMax">最大 OD₆₀₀</th>
+          </tr>
+        </thead>
+        <tbody id="statBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const COLORS = ["#3b82f6", "#10b981", "#f59e0b", "#ec4899", "#a855f7", "#06b6d4"];
+      const I18N = {
+        zh: { sub: "OD₆₀₀ 細菌生長曲線與倍增時間分析器", dlPng: "下載高解析 PNG", inTitle: "貼上時間與 OD₆₀₀ 表格（Tab / 逗號分隔）", scaleLbl: "Y 軸座標", sLog: "半對數 (Log₁₀ OD)", sLin: "線性 (Linear OD)", winLbl: "對數生長期擬合視窗 (小時)", tStart: "起始時間 (h)", tEnd: "結束時間 (h)", chartLbl: "生長曲線預覽（淡藍區塊為倍增時間擬合區間）", statLbl: "倍增時間 (Doubling Time) 與比生長速率", thGrp: "樣本組別", thTd: "倍增時間 Td (min)", thMax: "最大 OD₆₀₀" },
+        en: { sub: "OD₆₀₀ GROWTH CURVE & DOUBLING TIME ANALYZER", dlPng: "Download High-Res PNG", inTitle: "Paste Time & OD₆₀₀ Table (CSV / TSV)", scaleLbl: "Y-Axis Scale", sLog: "Semi-Log (Log₁₀ OD)", sLin: "Linear OD", winLbl: "Exponential Phase Window (hours)", tStart: "Start Time (h)", tEnd: "End Time (h)", chartLbl: "Growth Curve Preview (Shaded = Fit Window)", statLbl: "Doubling Time & Specific Growth Rate", thGrp: "Series", thTd: "Doubling Time (min)", thMax: "Max OD₆₀₀" }
+      };
+      const $ = id => document.getElementById(id);
+      const cvs = $("chartCanvas"), ctx = cvs.getContext("2d");
+      let lang = "zh", scale = "log";
+
+      function parseData() {
+        const lines = $("dataIn").value.trim().split(/\r?\n/).filter(Boolean);
+        if (lines.length < 2) return null;
+        const sep = lines[0].includes("\t") ? "\t" : ",";
+        const headers = lines[0].split(sep).map(s => s.trim());
+        const times = [], series = headers.slice(1).map(name => ({ name, vals: [] }));
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(sep).map(s => Number(s.trim()));
+          if (isNaN(cols[0])) continue;
+          times.push(cols[0]);
+          series.forEach((s, idx) => s.vals.push(isNaN(cols[idx + 1]) ? null : cols[idx + 1]));
+        }
+        return { times, series };
+      }
+
+      function fitExp(times, vals, t0, t1) {
+        const pts = [];
+        for (let i = 0; i < times.length; i++) {
+          if (times[i] >= t0 && times[i] <= t1 && vals[i] > 0) pts.push([times[i], Math.log(vals[i])]);
+        }
+        if (pts.length < 2) return null;
+        const n = pts.length;
+        const mx = pts.reduce((a, p) => a + p[0], 0) / n, my = pts.reduce((a, p) => a + p[1], 0) / n;
+        let num = 0, den = 0;
+        pts.forEach(([x, y]) => { num += (x - mx) * (y - my); den += (x - mx) ** 2; });
+        const mu = den ? num / den : 0, b = my - mu * mx;
+        let ssRes = 0, ssTot = 0;
+        pts.forEach(([x, y]) => { ssRes += (y - (mu * x + b)) ** 2; ssTot += (y - my) ** 2; });
+        const r2 = ssTot ? 1 - ssRes / ssTot : 1;
+        const tdMin = mu > 0 ? (Math.LN2 / mu) * 60 : Infinity;
+        return { mu, tdMin, r2 };
+      }
+
+      function render() {
+        const parsed = parseData();
+        const W = cvs.width, H = cvs.height;
+        ctx.fillStyle = "#0a0d12"; ctx.fillRect(0, 0, W, H);
+        if (!parsed || !parsed.times.length) return;
+
+        const { times, series } = parsed;
+        const pad = { l: 68, r: 30, t: 38, b: 48 };
+        const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+        const minT = Math.min(...times), maxT = Math.max(...times) || 1;
+        const allV = series.flatMap(s => s.vals).filter(v => v != null && v > 0);
+        const minV = scale === "log" ? Math.min(...allV, 0.01) : 0;
+        const maxV = Math.max(...allV, 0.1) * 1.12;
+
+        const mapX = t => pad.l + ((t - minT) / (maxT - minT || 1)) * pw;
+        const mapY = v => {
+          if (scale === "log") {
+            const lv = Math.log10(Math.max(v, 0.001)), lmin = Math.log10(minV), lmax = Math.log10(maxV);
+            return pad.t + ph - ((lv - lmin) / (lmax - lmin || 1)) * ph;
+          }
+          return pad.t + ph - ((v - minV) / (maxV - minV || 1)) * ph;
+        };
+
+        // Shaded fit window
+        const t0 = Number($("tStart").value) || 0, t1 = Number($("tEnd").value) || 2;
+        const wx0 = Math.max(pad.l, mapX(t0)), wx1 = Math.min(W - pad.r, mapX(t1));
+        if (wx1 > wx0) {
+          ctx.fillStyle = "rgba(59, 130, 246, 0.11)";
+          ctx.fillRect(wx0, pad.t, wx1 - wx0, ph);
+        }
+
+        // Grid & axes
+        ctx.strokeStyle = "#1f2736"; ctx.lineWidth = 1;
+        for (let i = 0; i <= 5; i++) {
+          const y = pad.t + (ph / 5) * i;
+          ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+          const val = scale === "log"
+            ? Math.pow(10, Math.log10(maxV) - ((Math.log10(maxV) - Math.log10(minV)) / 5) * i)
+            : maxV - ((maxV - minV) / 5) * i;
+          ctx.fillStyle = "#8b95a8"; ctx.font = "11px ui-monospace, monospace"; ctx.textAlign = "right";
+          ctx.fillText(val.toFixed(2), pad.l - 8, y + 4);
+        }
+        ctx.strokeStyle = "#374157"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(W - pad.r, pad.t + ph); ctx.stroke();
+
+        // X ticks
+        ctx.fillStyle = "#8b95a8"; ctx.textAlign = "center";
+        for (let i = 0; i <= 5; i++) {
+          const t = minT + ((maxT - minT) / 5) * i;
+          ctx.fillText(`${t.toFixed(1)}h`, mapX(t), H - 22);
+        }
+
+        // Plot series & stats
+        const tbody = $("statBody"); tbody.innerHTML = "";
+        series.forEach((s, si) => {
+          const col = COLORS[si % COLORS.length];
+          ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          let started = false;
+          times.forEach((t, i) => {
+            const v = s.vals[i]; if (v == null || v <= 0) return;
+            const x = mapX(t), y = mapY(v);
+            if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+          times.forEach((t, i) => {
+            const v = s.vals[i]; if (v == null || v <= 0) return;
+            ctx.beginPath(); ctx.arc(mapX(t), mapY(v), 4, 0, Math.PI * 2); ctx.fill();
+          });
+
+          // Legend
+          ctx.fillRect(pad.l + si * 125, 13, 10, 10);
+          ctx.fillStyle = "#e8edf5"; ctx.font = "12px sans-serif"; ctx.textAlign = "left";
+          ctx.fillText(s.name, pad.l + si * 125 + 15, 22);
+
+          const fit = fitExp(times, s.vals, t0, t1);
+          const maxOd = Math.max(...s.vals.filter(v => v != null));
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td><span class="dot" style="background:${col}"></span>${s.name}</td>
+            <td class="num">${fit ? fit.mu.toFixed(3) : "—"}</td>
+            <td class="num">${fit && isFinite(fit.tdMin) ? fit.tdMin.toFixed(1) : "—"}</td>
+            <td class="num">${fit ? fit.r2.toFixed(4) : "—"}</td>
+            <td class="num">${maxOd.toFixed(2)}</td>`;
+          tbody.appendChild(tr);
+        });
+      }
+
+      $("scaleSeg").addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        $("scaleSeg").querySelectorAll("button").forEach(x => x.classList.remove("active"));
+        b.classList.add("active"); scale = b.dataset.s; render();
+      });
+      ["dataIn","tStart","tEnd"].forEach(id => $(id).addEventListener("input", render));
+      $("btnPng").addEventListener("click", () => {
+        cvs.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "growthcurve_od600.png"; a.click(); });
+      });
+      function applyLang() {
+        const d = I18N[lang]; $("btnLang").textContent = lang === "zh" ? "EN" : "繁中";
+        document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
+      }
+      $("btnLang").addEventListener("click", () => { lang = lang === "zh" ? "en" : "zh"; applyLang(); });
+      applyLang(); render();
+    })();
+  </script>
+</body>
+</html>
