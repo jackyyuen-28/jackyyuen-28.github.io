@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 15 · ScreenSnap 瀏覽器螢幕錄影與截幀</title>
+  <style>
+    :root { --bg: #0d1015; --panel: #151922; --panel-elev: #1c222e; --border: #272f3f; --border-strong: #374157; --text: #e8edf5; --text-dim: #8b95a8; --accent: #3b82f6; --accent-hover: #2563eb; --green: #10b981; --green-bg: rgba(16, 185, 129, 0.12); --red: #ef4444; --radius: 8px; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100vh; width: 100vw; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 13px; user-select: none; }
+    body { display: flex; flex-direction: column; }
+    header { height: 52px; flex-shrink: 0; background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tool-tag { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 5px; background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--text-dim); border-left: 1px solid var(--border); padding-left: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .pill-local { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--green); background: var(--green-bg); border: 1px solid rgba(16, 185, 129, 0.25); padding: 4px 9px; border-radius: 999px; }
+    .pill-local::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    .btn-ghost { background: var(--panel-elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 12px; font-family: inherit; cursor: pointer; }
+    .btn-ghost:hover:not(:disabled) { background: #242c3b; border-color: var(--border-strong); }
+    .btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 56px; }
+    .btn-primary { width: 100%; background: var(--accent); color: #fff; border: none; border-radius: var(--radius); padding: 10px 12px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-rec { background: var(--red); } .btn-rec:hover:not(:disabled) { background: #dc2626; }
+    .workspace { flex: 1; min-height: 0; display: flex; overflow: hidden; }
+    aside.controls { width: 288px; flex-shrink: 0; background: var(--panel); border-right: 1px solid var(--border); padding: 14px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+    .section { display: flex; flex-direction: column; gap: 8px; }
+    .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); display: flex; justify-content: space-between; align-items: center; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; font-size: 12px; }
+    .toggle-row input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+    .timer-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .rec-badge { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--text-dim); }
+    .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); }
+    .rec-badge.live { color: #f87171; } .rec-badge.live .rec-dot { background: var(--red); animation: blink 1s infinite; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+    .timer-val { font-family: var(--mono); font-size: 32px; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; }
+    .snaps-box { flex: 1; min-height: 100px; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; }
+    .snap-item { position: relative; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); background: #07090d; aspect-ratio: 16 / 9; cursor: pointer; }
+    .snap-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .snap-dl { position: absolute; inset: 0; background: rgba(13,16,21,0.72); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; opacity: 0; transition: opacity 0.15s; }
+    .snap-item:hover .snap-dl { opacity: 1; }
+    main.stage { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; background: #07090d; background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 18px 18px; position: relative; }
+    .empty-box { max-width: 440px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; background: rgba(21,25,34,0.8); border: 1px solid var(--border); border-radius: 14px; padding: 36px 28px; }
+    .empty-title { font-size: 16px; font-weight: 700; } .empty-desc { font-size: 12px; color: var(--text-dim); line-height: 1.6; }
+    #videoEl { display: none; max-width: 100%; max-height: 100%; border-radius: 10px; border: 1px solid var(--border-strong); box-shadow: 0 16px 48px rgba(0,0,0,0.7); background: #000; }
+    #videoEl.active { display: block; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #f8fafc; border: 1px solid var(--border-strong); padding: 8px 14px; border-radius: 999px; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 100; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+    @media (max-width: 860px) { html, body { height: auto; overflow: auto; } .workspace { flex-direction: column; overflow: visible; } aside.controls { width: 100%; border-right: none; border-bottom: 1px solid var(--border); } .brand-sub, .pill-local { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="tool-tag">TOOL 15</span><span class="brand-title">ScreenSnap</span><span class="brand-sub" data-i18n="subtitle">瀏覽器螢幕錄影與截幀</span></div>
+    <div class="header-right"><span class="pill-local" data-i18n="localBadge">100% 本機錄製</span><button class="btn-ghost btn-lang" id="btnLang">EN</button></div>
+  </header>
+  <div class="workspace">
+    <aside class="controls">
+      <div class="timer-card"><div class="rec-badge" id="recBadge"><span class="rec-dot"></span><span id="recStateTxt">STANDBY</span></div><div class="timer-val" id="timerVal">00:00</div></div>
+      <div class="section"><label class="toggle-row"><span data-i18n="optAudio">同時錄製分頁／系統音訊</span><input type="checkbox" id="optAudio" checked /></label></div>
+      <div class="section">
+        <button class="btn-primary" id="btnStart" data-i18n="startRec">開始螢幕錄影</button>
+        <button class="btn-primary btn-rec hidden" id="btnStop" data-i18n="stopRec">停止錄影</button>
+        <button class="btn-ghost" id="btnSnap" disabled style="width:100%;padding:8px;" data-i18n="snapBtn">📷 擷取目前影格 (PNG)</button>
+        <button class="btn-ghost" id="btnDownload" disabled style="width:100%;padding:8px;color:var(--green);border-color:rgba(16,185,129,0.35);" data-i18n="dlWebm">下載錄影檔 (.webm)</button>
+      </div>
+      <div class="section" style="flex:1;min-height:0;"><div class="section-label"><span data-i18n="snapsTitle">已擷取影格（點擊下載）</span><span id="snapCount" style="font-family:var(--mono);">0</span></div><div class="snaps-box" id="snapsBox"></div></div>
+    </aside>
+    <main class="stage">
+      <div class="empty-box" id="emptyBox"><div class="empty-title" data-i18n="emptyTitle">準備好錄製您的螢幕畫面</div><div class="empty-desc" data-i18n="emptyDesc">點擊左側「開始螢幕錄影」選擇要錄製的分頁、視窗或全螢幕。<br />影片與截圖皆保留在本機記憶體，關閉分頁即自動清除。</div></div>
+      <video id="videoEl" playsinline></video>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+    (() => {
+      const I18N = {
+        zh: { subtitle: "瀏覽器螢幕錄影與截幀", localBadge: "100% 本機錄製", optAudio: "同時錄製分頁／系統音訊", startRec: "開始螢幕錄影", stopRec: "停止錄影", snapBtn: "📷 擷取目前影格 (PNG)", dlWebm: "下載錄影檔 (.webm)", snapsTitle: "已擷取影格（點擊下載）", emptyTitle: "準備好錄製您的螢幕畫面", emptyDesc: "點擊左側「開始螢幕錄影」選擇要錄製的分頁、視窗或全螢幕。<br />影片與截圖皆保留在本機記憶體，關閉分頁即自動清除。", toastStart: "錄影已開始", toastStop: "錄影完成，可預覽或下載", toastSnap: "已擷取高畫質影格", toastErr: "無法啟動螢幕共享（需使用 HTTPS 或 localhost）" },
+        en: { subtitle: "SCREEN RECORDER & FRAME CAPTURE", localBadge: "100% Local Recording", optAudio: "Capture Tab / System Audio", startRec: "Start Recording", stopRec: "Stop Recording", snapBtn: "📷 Capture Frame (PNG)", dlWebm: "Download Video (.webm)", snapsTitle: "Captured Frames (Click to Save)", emptyTitle: "Ready to Capture Your Screen", emptyDesc: "Click 'Start Recording' to pick a tab, window, or screen.<br />Recordings stay 100% in local memory and are never uploaded.", toastStart: "Recording started", toastStop: "Recording finished", toastSnap: "Frame captured", toastErr: "Screen capture unavailable or cancelled" }
+      };
+      const state = { lang: "zh", stream: null, recorder: null, chunks: [], blobUrl: null, startTs: 0, timerId: null, snapCount: 0 }, $ = id => document.getElementById(id), video = $("videoEl");
+      let toastTimer;
+      function showToast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2200); }
+      function fmtDur(ms) { const s = Math.floor(ms / 1000); return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }
+      async function startRecording() {
+        try {
+          const stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: $("optAudio").checked });
+          state.stream = stream; state.chunks = []; if (state.blobUrl) { URL.revokeObjectURL(state.blobUrl); state.blobUrl = null; }
+          video.srcObject = stream; video.muted = true; video.controls = false; video.play(); $("emptyBox").classList.add("hidden"); video.classList.add("active");
+          const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm";
+          const rec = new MediaRecorder(stream, { mimeType: mime }); state.recorder = rec;
+          rec.ondataavailable = e => { if (e.data && e.data.size > 0) state.chunks.push(e.data); };
+          rec.onstop = finalizeRecording; stream.getVideoTracks()[0].onended = () => { if (rec.state !== "inactive") rec.stop(); };
+          rec.start(250); state.startTs = Date.now(); state.timerId = setInterval(() => { $("timerVal").textContent = fmtDur(Date.now() - state.startTs); }, 250);
+          $("recBadge").classList.add("live"); $("recStateTxt").textContent = "REC"; $("btnStart").classList.add("hidden"); $("btnStop").classList.remove("hidden"); $("btnSnap").disabled = false; $("btnDownload").disabled = true;
+          showToast(I18N[state.lang].toastStart);
+        } catch (_) { showToast(I18N[state.lang].toastErr); }
+      }
+      function stopRecording() { if (state.recorder && state.recorder.state !== "inactive") state.recorder.stop(); if (state.stream) state.stream.getTracks().forEach(t => t.stop()); }
+      function finalizeRecording() {
+        clearInterval(state.timerId); if (state.stream) state.stream.getTracks().forEach(t => t.stop());
+        state.blobUrl = URL.createObjectURL(new Blob(state.chunks, { type: "video/webm" }));
+        video.srcObject = null; video.src = state.blobUrl; video.muted = false; video.controls = true;
+        $("recBadge").classList.remove("live"); $("recStateTxt").textContent = "READY"; $("btnStart").classList.remove("hidden"); $("btnStop").classList.add("hidden"); $("btnDownload").disabled = false;
+        showToast(I18N[state.lang].toastStop);
+      }
+      function captureFrame() {
+        if (!video.videoWidth) return; const c = document.createElement("canvas"); c.width = video.videoWidth; c.height = video.videoHeight; c.getContext("2d").drawImage(video, 0, 0);
+        const dataUrl = c.toDataURL("image/png"); state.snapCount++; $("snapCount").textContent = state.snapCount;
+        const item = document.createElement("div"); item.className = "snap-item"; item.innerHTML = `<img src="${dataUrl}" alt="" /><div class="snap-dl">PNG #${state.snapCount}</div>`;
+        item.addEventListener("click", () => { const a = document.createElement("a"); a.href = dataUrl; a.download = `screensnap_frame_${state.snapCount}.png`; a.click(); });
+        $("snapsBox").prepend(item); showToast(I18N[state.lang].toastSnap);
+      }
+      $("btnStart").addEventListener("click", startRecording); $("btnStop").addEventListener("click", stopRecording); $("btnSnap").addEventListener("click", captureFrame);
+      $("btnDownload").addEventListener("click", () => { if (!state.blobUrl) return; const a = document.createElement("a"); a.href = state.blobUrl; a.download = `screensnap_${Date.now()}.webm`; a.click(); });
+      function applyLang() { const d = I18N[state.lang]; $("btnLang").textContent = state.lang === "zh" ? "EN" : "繁中"; document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.dataset.i18n; if (!d[k]) return; if (k === "emptyDesc") el.innerHTML = d[k]; else el.textContent = d[k]; }); }
+      $("btnLang").addEventListener("click", () => { state.lang = state.lang === "zh" ? "en" : "zh"; applyLang(); });
+      applyLang();
+    })();
+  </script>
+</body>
+</html>
