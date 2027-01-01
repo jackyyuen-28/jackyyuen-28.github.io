@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 20 · PomodoroLab 極簡專注與白噪音儀</title>
+  <style>
+    :root { --bg: #0d1015; --panel: #151922; --panel-elev: #1c222e; --border: #272f3f; --border-strong: #374157; --text: #e8edf5; --text-dim: #8b95a8; --accent: #3b82f6; --green: #10b981; --green-bg: rgba(16, 185, 129, 0.12); --amber: #f59e0b; --radius: 8px; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100vh; width: 100vw; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 13px; user-select: none; }
+    body { display: flex; flex-direction: column; }
+    header { height: 52px; flex-shrink: 0; background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tool-tag { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 5px; background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--text-dim); border-left: 1px solid var(--border); padding-left: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .pill-local { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--green); background: var(--green-bg); border: 1px solid rgba(16, 185, 129, 0.25); padding: 4px 9px; border-radius: 999px; }
+    .pill-local::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    .btn-ghost { background: var(--panel-elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 12px; font-family: inherit; cursor: pointer; }
+    .btn-ghost:hover { background: #242c3b; border-color: var(--border-strong); }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 56px; }
+    .workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: 290px 1fr 290px; overflow: hidden; }
+    aside { background: var(--panel); padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+    aside.left { border-right: 1px solid var(--border); } aside.right { border-left: 1px solid var(--border); }
+    .section { display: flex; flex-direction: column; gap: 8px; }
+    .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); display: flex; justify-content: space-between; align-items: center; }
+    .noise-btn { background: var(--bg); border: 1.5px solid var(--border); border-radius: 9px; padding: 10px 12px; color: var(--text); text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .noise-btn.active { border-color: var(--green); background: rgba(16,185,129,0.1); }
+    .n-title { font-size: 13px; font-weight: 600; } .n-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    .n-badge { font-family: var(--mono); font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: var(--panel-elev); color: var(--text-dim); }
+    .noise-btn.active .n-badge { background: var(--green); color: #052e16; font-weight: 700; }
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 5px; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--green); cursor: pointer; border: 2px solid #fff; }
+    main.stage { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; gap: 20px; background: #07090d; position: relative; }
+    .seg-group { display: inline-flex; background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: 4px; gap: 4px; }
+    .seg-btn { background: transparent; border: none; color: var(--text-dim); padding: 6px 14px; border-radius: 999px; font-size: 12px; font-family: inherit; cursor: pointer; }
+    .seg-btn.active { background: var(--panel-elev); color: #fff; font-weight: 600; }
+    .ring-wrap { position: relative; width: 260px; height: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .ring-svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+    .timer-txt { font-family: var(--mono); font-size: 56px; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; z-index: 2; }
+    .timer-sub { font-size: 12px; color: var(--text-dim); z-index: 2; margin-top: 4px; }
+    .task-in { width: 100%; max-width: 300px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; color: #fff; font-size: 12.5px; text-align: center; outline: none; user-select: text; }
+    .action-row { display: flex; gap: 10px; }
+    .btn-main { min-width: 130px; padding: 11px 24px; border-radius: 999px; border: none; background: var(--accent); color: #fff; font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .btn-main.running { background: var(--amber); color: #0f172a; }
+    .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 3px; }
+    .stat-box .lbl { font-size: 11px; color: var(--text-dim); } .stat-box .val { font-family: var(--mono); font-size: 20px; font-weight: 800; color: #60a5fa; }
+    .log-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .log-item { background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
+    .log-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; }
+    .log-meta { font-family: var(--mono); font-size: 10.5px; color: var(--text-dim); display: flex; justify-content: space-between; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #f8fafc; border: 1px solid var(--border-strong); padding: 8px 14px; border-radius: 999px; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 100; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 960px) { html, body { height: auto; overflow: auto; } .workspace { grid-template-columns: 1fr; overflow: visible; } aside.left, aside.right { border: none; border-bottom: 1px solid var(--border); } .brand-sub, .pill-local { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="tool-tag">TOOL 20</span><span class="brand-title">PomodoroLab</span><span class="brand-sub" data-i18n="subtitle">極簡專注與白噪音儀</span></div>
+    <div class="header-right"><span class="pill-local" data-i18n="localBadge">純 Web Audio 合成環境音</span><button class="btn-ghost btn-lang" id="btnLang">EN</button></div>
+  </header>
+  <div class="workspace">
+    <aside class="left">
+      <div class="section">
+        <div class="section-label" data-i18n="noiseTitle">本機合成環境噪音</div>
+        <button class="noise-btn" data-noise="white"><div><div class="n-title" data-i18n="nWhite">白噪音 (White Noise)</div><div class="n-sub" data-i18n="nWhiteSub">均勻全頻，隔絕人聲干擾</div></div><span class="n-badge">OFF</span></button>
+        <button class="noise-btn" data-noise="pink"><div><div class="n-title" data-i18n="nPink">粉紅噪音 (Pink Noise)</div><div class="n-sub" data-i18n="nPinkSub">柔和自然，如微風與林葉聲</div></div><span class="n-badge">OFF</span></button>
+        <button class="noise-btn" data-noise="brown"><div><div class="n-title" data-i18n="nBrown">深海雨聲 (Brown Noise)</div><div class="n-sub" data-i18n="nBrownSub">深沉低頻，適合深度閱讀寫作</div></div><span class="n-badge">OFF</span></button>
+      </div>
+      <div class="section"><div class="section-label"><span data-i18n="volLabel">環境音音量</span><span id="volVal" style="font-family:var(--mono);">35%</span></div><input type="range" id="volSlider" min="0" max="100" value="35" /></div>
+    </aside>
+    <main class="stage">
+      <div class="seg-group" id="phaseGroup"><button class="seg-btn active" data-phase="focus" data-min="25" data-i18n="pFocus">專注 25m</button><button class="seg-btn" data-phase="short" data-min="5" data-i18n="pShort">短休 5m</button><button class="seg-btn" data-phase="long" data-min="15" data-i18n="pLong">長休 15m</button></div>
+      <div class="ring-wrap">
+        <svg class="ring-svg" viewBox="0 0 240 240"><circle cx="120" cy="120" r="108" fill="none" stroke="#1c222e" stroke-width="10" /><circle id="ringArc" cx="120" cy="120" r="108" fill="none" stroke="#3b82f6" stroke-width="10" stroke-linecap="round" stroke-dasharray="678.58" stroke-dashoffset="0" style="transition: stroke-dashoffset 0.3s linear, stroke 0.3s;" /></svg>
+        <div class="timer-txt" id="timerTxt">25:00</div><div class="timer-sub" id="phaseLabel">FOCUS SESSION</div>
+      </div>
+      <input type="text" id="taskInput" class="task-in" data-i18n-ph="taskPh" placeholder="目前專注任務（可留空）..." />
+      <div class="action-row"><button class="btn-main" id="btnStart" data-i18n="start">開始專注</button><button class="btn-ghost" id="btnReset" style="border-radius:999px;padding:10px 18px;" data-i18n="reset">重設</button></div>
+    </main>
+    <aside class="right">
+      <div class="stat-row"><div class="stat-box"><span class="lbl" data-i18n="stCount">已完成番茄</span><span class="val" id="stCount">0</span></div><div class="stat-box"><span class="lbl" data-i18n="stMins">累積分鐘</span><span class="val" id="stMins" style="color:var(--green);">0</span></div></div>
+      <div class="section-label"><span data-i18n="logTitle">本機專注紀錄</span><button class="btn-ghost" id="btnClearLog" style="padding:2px 7px;font-size:11px;" data-i18n="clear">清空</button></div>
+      <div class="log-list" id="logList"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto;"><button class="btn-ghost" id="btnExpCsv">匯出 CSV</button><button class="btn-ghost" id="btnExpJson">匯出 JSON</button></div>
+    </aside>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+    (() => {
+      const I18N = {
+        zh: { subtitle: "極簡專注與白噪音儀", localBadge: "純 Web Audio 合成環境音", noiseTitle: "本機合成環境噪音", nWhite: "白噪音 (White Noise)", nWhiteSub: "均勻全頻，隔絕人聲干擾", nPink: "粉紅噪音 (Pink Noise)", nPinkSub: "柔和自然，如微風與林葉聲", nBrown: "深海雨聲 (Brown Noise)", nBrownSub: "深沉低頻，適合深度閱讀寫作", volLabel: "環境音音量", pFocus: "專注 25m", pShort: "短休 5m", pLong: "長休 15m", taskPh: "目前專注任務（可留空）...", start: "開始專注", pause: "暫停", reset: "重設", stCount: "已完成番茄", stMins: "累積分鐘", logTitle: "本機專注紀錄", clear: "清空", emptyLog: "完成一個專注循環後自動記錄於此", defaultTask: "深度專注", toastDone: "專注完成！已記錄至本機報表", toastExp: "已匯出專注報表" },
+        en: { subtitle: "POMODORO & AMBIENT NOISE STUDIO", localBadge: "Web Audio Noise Synth", noiseTitle: "Synthesized Ambient Noise", nWhite: "White Noise", nWhiteSub: "Balanced full-spectrum masking", nPink: "Pink Noise", nPinkSub: "Gentle breeze & soft rain texture", nBrown: "Brown Noise", nBrownSub: "Deep low rumble for reading & writing", volLabel: "Noise Volume", pFocus: "Focus 25m", pShort: "Short 5m", pLong: "Long 15m", taskPh: "Current focus task (optional)...", start: "Start", pause: "Pause", reset: "Reset", stCount: "Sessions", stMins: "Total Mins", logTitle: "Local Focus Log", clear: "Clear", emptyLog: "Completed sessions are saved locally here", defaultTask: "Deep Focus", toastDone: "Session complete & logged!", toastExp: "Focus report exported" }
+      };
+      const LOG_KEY = "pomodorolab_logs_v1";
+      const state = { lang: "zh", phase: "focus", totalSec: 1500, remainSec: 1500, running: false, timerId: null, activeNoise: null, noiseVol: 0.35, logs: [] }, $ = id => document.getElementById(id);
+      let toastTimer, audioCtx, noiseSrc, noiseGain;
+      function showToast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2000); }
+      function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); }
+      function stopNoise() { if (noiseSrc) { try { noiseSrc.stop(); } catch (_) {} noiseSrc.disconnect(); noiseSrc = null; } state.activeNoise = null; document.querySelectorAll(".noise-btn").forEach(b => { b.classList.remove("active"); b.querySelector(".n-badge").textContent = "OFF"; }); }
+      function startNoise(type) {
+        if (state.activeNoise === type) { stopNoise(); return; } initAudio(); stopNoise();
+        const sr = audioCtx.sampleRate, len = sr * 3, buf = audioCtx.createBuffer(1, len, sr), out = buf.getChannelData(0);
+        if (type === "white") for (let i = 0; i < len; i++) out[i] = (Math.random() * 2 - 1) * 0.35;
+        else if (type === "pink") { let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0; for (let i = 0; i < len; i++) { const w = Math.random()*2-1; b0=0.99886*b0+w*0.0555179; b1=0.99332*b1+w*0.0750759; b2=0.969*b2+w*0.153852; b3=0.8665*b3+w*0.3104856; b4=0.55*b4+w*0.5329522; b5=-0.7616*b5-w*0.016898; out[i]=(b0+b1+b2+b3+b4+b5+b6+w*0.5362)*0.06; b6=w*0.115926; } }
+        else { let last = 0; for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; out[i] = last * 2.2; } }
+        noiseSrc = audioCtx.createBufferSource(); noiseSrc.buffer = buf; noiseSrc.loop = true; noiseGain = audioCtx.createGain(); noiseGain.gain.value = state.noiseVol * 0.45;
+        noiseSrc.connect(noiseGain); noiseGain.connect(audioCtx.destination); noiseSrc.start(); state.activeNoise = type;
+        const btn = document.querySelector(`.noise-btn[data-noise="${type}"]`); if (btn) { btn.classList.add("active"); btn.querySelector(".n-badge").textContent = "ON"; }
+      }
+      function playBell() { try { initAudio(); [523.25, 783.99].forEach((f, i) => { const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime + i * 0.22; o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9); o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 1); }); } catch (_) {} }
+      function loadLogs() { try { state.logs = JSON.parse(localStorage.getItem(LOG_KEY) || "[]"); } catch (_) { state.logs = []; } }
+      function saveLogs() { try { localStorage.setItem(LOG_KEY, JSON.stringify(state.logs)); } catch (_) {} }
+      function renderLogs() {
+        const list = $("logList"), d = I18N[state.lang]; $("stCount").textContent = state.logs.length; $("stMins").textContent = state.logs.reduce((s, l) => s + l.mins, 0); list.innerHTML = "";
+        if (!state.logs.length) { list.innerHTML = `<div style="color:var(--text-dim);font-size:12px;text-align:center;padding:24px 8px;">${d.emptyLog}</div>`; return; }
+        state.logs.slice().reverse().forEach(l => { const item = document.createElement("div"); item.className = "log-item"; item.innerHTML = `<div class="log-top"><span>${l.task}</span><span style="color:var(--green);font-family:var(--mono);">${l.mins}m</span></div><div class="log-meta"><span>${new Date(l.ts).toLocaleDateString()}</span><span>${new Date(l.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span></div>`; list.appendChild(item); });
+      }
+      function updateTimerUI() {
+        $("timerTxt").textContent = `${String(Math.floor(state.remainSec / 60)).padStart(2, "0")}:${String(state.remainSec % 60).padStart(2, "0")}`;
+        const arc = $("ringArc"); arc.style.strokeDashoffset = (678.58 * (state.totalSec > 0 ? (1 - state.remainSec / state.totalSec) : 0)).toFixed(2); arc.style.stroke = state.phase === "focus" ? "#3b82f6" : "#10b981";
+        $("phaseLabel").textContent = state.phase === "focus" ? "FOCUS SESSION" : "BREAK TIME";
+        const btn = $("btnStart"); btn.textContent = state.running ? I18N[state.lang].pause : I18N[state.lang].start; btn.classList.toggle("running", state.running);
+      }
+      function toggleTimer() {
+        if (state.running) { clearInterval(state.timerId); state.running = false; updateTimerUI(); return; }
+        state.running = true;
+        state.timerId = setInterval(() => {
+          state.remainSec--;
+          if (state.remainSec <= 0) { clearInterval(state.timerId); state.running = false; state.remainSec = 0; playBell(); if (state.phase === "focus") { state.logs.push({ task: $("taskInput").value.trim() || I18N[state.lang].defaultTask, mins: Math.round(state.totalSec / 60), ts: Date.now() }); saveLogs(); renderLogs(); showToast(I18N[state.lang].toastDone); } }
+          updateTimerUI();
+        }, 1000);
+        updateTimerUI();
+      }
+      function resetTimer() { clearInterval(state.timerId); state.running = false; state.remainSec = state.totalSec; updateTimerUI(); }
+      document.querySelectorAll(".noise-btn").forEach(b => b.addEventListener("click", () => startNoise(b.dataset.noise)));
+      $("volSlider").addEventListener("input", e => { state.noiseVol = Number(e.target.value) / 100; $("volVal").textContent = `${e.target.value}%`; if (noiseGain) noiseGain.gain.value = state.noiseVol * 0.45; });
+      $("phaseGroup").addEventListener("click", e => { const b = e.target.closest(".seg-btn"); if (!b) return; $("phaseGroup").querySelectorAll(".seg-btn").forEach(x => x.classList.remove("active")); b.classList.add("active"); state.phase = b.dataset.phase; state.totalSec = Number(b.dataset.min) * 60; resetTimer(); });
+      $("btnStart").addEventListener("click", toggleTimer); $("btnReset").addEventListener("click", resetTimer);
+      $("btnClearLog").addEventListener("click", () => { state.logs = []; saveLogs(); renderLogs(); });
+      function downloadFile(content, name, mime) { const url = URL.createObjectURL(new Blob([content], { type: mime })), a = document.createElement("a"); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); showToast(I18N[state.lang].toastExp); }
+      $("btnExpCsv").addEventListener("click", () => downloadFile(["Timestamp,Task,Minutes", ...state.logs.map(l => `"${new Date(l.ts).toISOString()}","${l.task.replace(/"/g,'""')}",${l.mins}`)].join("\n"), "pomodorolab_report.csv", "text/csv;charset=utf-8"));
+      $("btnExpJson").addEventListener("click", () => downloadFile(JSON.stringify(state.logs, null, 2), "pomodorolab_report.json", "application/json;charset=utf-8"));
+      function applyLang() { const d = I18N[state.lang]; $("btnLang").textContent = state.lang === "zh" ? "EN" : "繁中"; document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; }); document.querySelectorAll("[data-i18n-ph]").forEach(el => { if (d[el.dataset.i18nPh]) el.placeholder = d[el.dataset.i18nPh]; }); updateTimerUI(); renderLogs(); }
+      $("btnLang").addEventListener("click", () => { state.lang = state.lang === "zh" ? "en" : "zh"; applyLang(); });
+      loadLogs(); applyLang();
+    })();
+  </script>
+</body>
+</html>
