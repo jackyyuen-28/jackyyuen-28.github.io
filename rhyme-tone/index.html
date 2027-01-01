@@ -44,6 +44,36 @@
     .chip { background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; font-size: 12px; color: var(--text); }
     .chip span { font: 11px var(--mono); color: #60a5fa; margin-left: 4px; }
     @media (max-width: 900px) { .container { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(2, 1fr); } .brand-sub { display: none; } }
+  
+    /* Mobile & Touch Hardening */
+    html, body { max-width: 100%; overflow-x: hidden; }
+    main, aside, section, .card, .workspace, .container { min-width: 0; }
+    button, .btn, .chip, .pill, input, select, textarea { touch-action: manipulation; }
+    .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    @media (max-width: 768px) {
+      body { min-height: 100dvh; padding-bottom: env(safe-area-inset-bottom); }
+      header { height: auto !important; min-height: 52px; flex-wrap: wrap; padding: 10px 12px !important; gap: 8px !important; }
+      .brand { min-width: 0; flex: 1 1 auto; }
+      .brand-sub { display: none !important; }
+      .header-right, .controls { width: 100%; flex-wrap: wrap; gap: 6px !important; justify-content: flex-start; }
+      .btn, button { min-height: 36px; }
+      input, select, textarea { font-size: 16px !important; }
+      .container, .workspace { padding: 12px !important; gap: 12px !important; grid-template-columns: 1fr !important; }
+      .card { padding: 12px !important; }
+      .grid-3, .grid-2, .row2, .row, .editors, .meta-bar { grid-template-columns: 1fr !important; }
+      .seg.cols-4 { grid-template-columns: repeat(2, 1fr) !important; }
+      .stats { grid-template-columns: repeat(2, 1fr) !important; }
+      .frag-row, .add-row { grid-template-columns: 1fr 1fr !important; }
+      .form-grid { grid-template-columns: 1fr !important; }
+      .r-row { grid-template-columns: 24px 1fr 68px 30px !important; gap: 5px !important; }
+      .p-line { gap: 4px !important; padding: 8px !important; }
+      .cell { width: 34px !important; }
+      .cell .ch { font-size: 15px !important; }
+      .tpl-row { width: 100%; margin-left: 0 !important; margin-top: 4px; }
+      canvas { max-width: 100% !important; height: auto !important; }
+      #chartCanvas, #plotCanvas { height: auto !important; aspect-ratio: 2 / 1; }
+      .stage { padding: 12px !important; }
+    }
   </style>
 </head>
 <body>
