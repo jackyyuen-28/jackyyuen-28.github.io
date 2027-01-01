@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 31 · PlateMap 96 孔板排板與熱圖工具</title>
+  <style>
+    :root {
+      --bg: #0d1015; --panel: #151922; --elev: #1c222e;
+      --border: #272f3f; --border2: #374157;
+      --text: #e8edf5; --dim: #8b95a8; --accent: #3b82f6; --green: #10b981;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; background: var(--bg); color: var(--text); font: 13px/1.5 var(--font); display: flex; flex-direction: column; }
+    header { height: 54px; background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tool-tag { font: 700 11px var(--mono); padding: 3px 7px; border-radius: 5px; background: rgba(59,130,246,.15); color: #60a5fa; border: 1px solid rgba(59,130,246,.3); }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--dim); border-left: 1px solid var(--border); padding-left: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .btn { background: var(--elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font: 500 12px var(--font); cursor: pointer; }
+    .btn:hover { background: #242c3b; border-color: var(--border2); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 54px; }
+
+    .workspace { display: grid; grid-template-columns: 290px 1fr; gap: 16px; max-width: 1260px; width: 100%; margin: 0 auto; padding: 18px; flex: 1; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .card h2 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); }
+    .group-btn { display: flex; align-items: center; gap: 8px; width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 7px; padding: 7px 10px; cursor: pointer; font-size: 12px; }
+    .group-btn.active { border-color: var(--accent); background: rgba(59,130,246,.14); }
+    .dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+    input, textarea { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; font: 12px var(--mono); outline: none; }
+    textarea { min-height: 92px; resize: vertical; }
+
+    .plate-wrap { overflow-x: auto; }
+    .plate-grid { display: grid; grid-template-columns: 26px repeat(12, minmax(46px, 1fr)); gap: 5px; user-select: none; }
+    .col-hdr, .row-hdr { display: grid; place-items: center; font: 700 11px var(--mono); color: var(--dim); }
+    .well { aspect-ratio: 1; border-radius: 50%; border: 1.5px solid var(--border2); background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; font: 600 10px var(--mono); transition: transform .1s, border-color .1s; overflow: hidden; padding: 2px; text-align: center; }
+    .well:hover { transform: scale(1.07); border-color: #fff; }
+    .well small { font-size: 9px; opacity: .85; line-height: 1.1; }
+    table { width: 100%; border-collapse: collapse; font: 12px var(--mono); }
+    th, td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--dim); font-family: var(--font); font-size: 11px; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #f8fafc; border: 1px solid var(--border2); padding: 8px 14px; border-radius: 999px; font-size: 12px; opacity: 0; pointer-events: none; transition: .2s; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 960px) { .workspace { grid-template-columns: 1fr; } .brand-sub { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="tool-tag">TOOL 31</span>
+      <span class="brand-title">PlateMap</span>
+      <span class="brand-sub" data-i18n="sub">96 孔板排板與熱圖工具</span>
+    </div>
+    <div class="header-right">
+      <button class="btn" id="btnDemo" data-i18n="demo">載入範例數據</button>
+      <button class="btn btn-primary" id="btnPng" data-i18n="dlPng">匯出 PNG</button>
+      <button class="btn" id="btnCsv">CSV</button>
+      <button class="btn btn-lang" id="btnLang">EN</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="card">
+      <h2 data-i18n="brushLbl">孔位標記畫筆（按住拖曳塗抹）</h2>
+      <div id="groupList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn" id="btnToggleHeat" style="flex:1;" data-i18n="heatBtn">切換熱圖模式</button>
+        <button class="btn" id="btnClear" data-i18n="clear">清空</button>
+      </div>
+
+      <h2 style="margin-top:6px;" data-i18n="pasteLbl">貼上 8×12 讀數 (Excel / CSV)</h2>
+      <textarea id="dataIn" placeholder="0.045, 0.048, 0.120, ..."></textarea>
+      <button class="btn btn-primary" id="btnApplyData" data-i18n="applyData">套用讀數並計算統計</button>
+
+      <h2 style="margin-top:6px;" data-i18n="statsLbl">各組統計 (Mean ± SD)</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th data-i18n="thGrp">組別</th><th>n</th><th>Mean ± SD</th></tr></thead>
+          <tbody id="statsBody"></tbody>
+        </table>
+      </div>
+    </aside>
+
+    <main class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 data-i18n="plateTitle">96-Well Microplate (A1 – H12)</h2>
+        <span id="modeTag" style="font:11.5px var(--mono);color:#60a5fa;">Layout Mode</span>
+      </div>
+      <div class="plate-wrap">
+        <div class="plate-grid" id="plateGrid"></div>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const ROWS = ["A","B","C","D","E","F","G","H"];
+      const GROUPS = [
+        { id: "blank", zh: "空白對照 (Blank)", en: "Blank", color: "#475569" },
+        { id: "ctrl", zh: "陰性對照 (Neg Ctrl)", en: "Neg Ctrl", color: "#3b82f6" },
+        { id: "pos", zh: "陽性對照 (Pos Ctrl)", en: "Pos Ctrl", color: "#10b981" },
+        { id: "s1", zh: "樣本組 A (Sample A)", en: "Sample A", color: "#f59e0b" },
+        { id: "s2", zh: "樣本組 B (Sample B)", en: "Sample B", color: "#ec4899" },
+        { id: "s3", zh: "樣本組 C (Sample C)", en: "Sample C", color: "#8b5cf6" },
+        { id: "empty", zh: "橡皮擦 (清除)", en: "Eraser", color: "#0d1015" }
+      ];
+      const I18N = {
+        zh: { sub: "96 孔板排板與熱圖工具", demo: "載入範例數據", dlPng: "匯出 PNG", brushLbl: "孔位標記畫筆（按住拖曳塗抹）", heatBtn: "切換熱圖模式", clear: "清空", pasteLbl: "貼上 8×12 讀數 (Excel / CSV)", applyData: "套用讀數並計算統計", statsLbl: "各組統計 (Mean ± SD)", thGrp: "組別", plateTitle: "96-Well Microplate (A1 – H12)" },
+        en: { sub: "96-WELL PLATE DESIGNER & HEATMAP", demo: "Load Demo Data", dlPng: "Export PNG", brushLbl: "Well Brush (Click or Drag)", heatBtn: "Toggle Heatmap", clear: "Clear", pasteLbl: "Paste 8×12 Readings (CSV/TSV)", applyData: "Apply Readings & Stats", statsLbl: "Group Stats (Mean ± SD)", thGrp: "Group", plateTitle: "96-Well Microplate (A1 – H12)" }
+      };
+
+      const wells = Array.from({ length: 96 }, () => ({ group: "empty", val: null }));
+      let lang = "zh", activeGroup = "s1", heatmap = false, painting = false, toastTimer;
+      const $ = id => document.getElementById(id);
+      function showToast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1800); }
+
+      function heatColor(v, min, max) {
+        const t = max > min ? Math.max(0, Math.min(1, (v - min) / (max - min))) : 0.5;
+        const r = Math.round(20 + t * 225);
+        const g = Math.round(60 + (1 - Math.abs(t - 0.5) * 2) * 155);
+        const b = Math.round(210 - t * 170);
+        return `rgb(${r},${g},${b})`;
+      }
+
+      function renderGroups() {
+        const box = $("groupList"); box.innerHTML = "";
+        GROUPS.forEach(g => {
+          const btn = document.createElement("button");
+          btn.className = "group-btn" + (activeGroup === g.id ? " active" : "");
+          btn.innerHTML = `<span class="dot" style="background:${g.color};border:1px solid #64748b;"></span><span>${lang === "zh" ? g.zh : g.en}</span>`;
+          btn.onclick = () => { activeGroup = g.id; renderGroups(); };
+          box.appendChild(btn);
+        });
+      }
+
+      function renderPlate() {
+        const grid = $("plateGrid"); grid.innerHTML = "";
+        const vals = wells.map(w => w.val).filter(v => typeof v === "number" && !isNaN(v));
+        const minV = vals.length ? Math.min(...vals) : 0;
+        const maxV = vals.length ? Math.max(...vals) : 1;
+        $("modeTag").textContent = heatmap ? "Heatmap Mode" : "Layout Mode";
+
+        grid.appendChild(document.createElement("div"));
+        for (let c = 1; c <= 12; c++) {
+          const h = document.createElement("div"); h.className = "col-hdr"; h.textContent = c; grid.appendChild(h);
+        }
+        for (let r = 0; r < 8; r++) {
+          const rh = document.createElement("div"); rh.className = "row-hdr"; rh.textContent = ROWS[r]; grid.appendChild(rh);
+          for (let c = 0; c < 12; c++) {
+            const idx = r * 12 + c;
+            const w = wells[idx];
+            const el = document.createElement("div");
+            el.className = "well";
+            const gObj = GROUPS.find(x => x.id === w.group) || GROUPS[6];
+            if (heatmap && typeof w.val === "number") {
+              el.style.background = heatColor(w.val, minV, maxV);
+              el.style.color = "#fff";
+              el.innerHTML = `<span>${w.val.toFixed(2)}</span>`;
+            } else {
+              el.style.background = w.group === "empty" ? "var(--bg)" : gObj.color + "33";
+              el.style.borderColor = w.group === "empty" ? "var(--border2)" : gObj.color;
+              el.innerHTML = `<span>${ROWS[r]}${c + 1}</span>${typeof w.val === "number" ? `<small>${w.val.toFixed(2)}</small>` : ""}`;
+            }
+            el.addEventListener("pointerdown", () => { painting = true; w.group = activeGroup; renderPlate(); renderStats(); });
+            el.addEventListener("pointerenter", () => { if (painting) { w.group = activeGroup; renderPlate(); renderStats(); } });
+            grid.appendChild(el);
+          }
+        }
+      }
+      window.addEventListener("pointerup", () => { painting = false; });
+
+      function renderStats() {
+        const body = $("statsBody"); body.innerHTML = "";
+        GROUPS.filter(g => g.id !== "empty").forEach(g => {
+          const vs = wells.filter(w => w.group === g.id && typeof w.val === "number").map(w => w.val);
+          if (!vs.length) return;
+          const mean = vs.reduce((a, b) => a + b, 0) / vs.length;
+          const sd = vs.length > 1 ? Math.sqrt(vs.reduce((a, b) => a + (b - mean) ** 2, 0) / (vs.length - 1)) : 0;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td><span class="dot" style="display:inline-block;width:8px;height:8px;background:${g.color};margin-right:6px;"></span>${lang === "zh" ? g.zh.split(" ")[0] : g.en}</td><td>${vs.length}</td><td>${mean.toFixed(3)} ± ${sd.toFixed(3)}</td>`;
+          body.appendChild(tr);
+        });
+      }
+
+      $("btnApplyData").addEventListener("click", () => {
+        const lines = $("dataIn").value.trim().split(/\r?\n/);
+        for (let r = 0; r < Math.min(8, lines.length); r++) {
+          const cols = lines[r].trim().split(/[\t,\s]+/);
+          for (let c = 0; c < Math.min(12, cols.length); c++) {
+            const v = parseFloat(cols[c]);
+            wells[r * 12 + c].val = isNaN(v) ? null : v;
+          }
+        }
+        heatmap = true; renderPlate(); renderStats();
+      });
+
+      $("btnDemo").addEventListener("click", () => {
+        const mat = [];
+        for (let r = 0; r < 8; r++) {
+          const row = [];
+          for (let c = 0; c < 12; c++) {
+            const idx = r * 12 + c;
+            if (c === 0) { wells[idx].group = "blank"; wells[idx].val = +(0.04 + Math.random() * 0.01).toFixed(3); }
+            else if (c === 1) { wells[idx].group = "ctrl"; wells[idx].val = +(0.12 + Math.random() * 0.02).toFixed(3); }
+            else if (c === 11) { wells[idx].group = "pos"; wells[idx].val = +(1.85 + Math.random() * 0.08).toFixed(3); }
+            else {
+              wells[idx].group = r < 3 ? "s1" : r < 6 ? "s2" : "s3";
+              const base = 0.15 + (c - 1) * 0.16 + (r < 3 ? 0.12 : r < 6 ? 0.0 : -0.05);
+              wells[idx].val = +Math.max(0.05, base + (Math.random() - 0.5) * 0.06).toFixed(3);
+            }
+            row.push(wells[idx].val);
+          }
+          mat.push(row.join("\t"));
+        }
+        $("dataIn").value = mat.join("\n");
+        heatmap = true; renderPlate(); renderStats();
+      });
+
+      $("btnToggleHeat").addEventListener("click", () => { heatmap = !heatmap; renderPlate(); });
+      $("btnClear").addEventListener("click", () => { wells.forEach(w => { w.group = "empty"; w.val = null; }); $("dataIn").value = ""; heatmap = false; renderPlate(); renderStats(); });
+
+      $("btnCsv").addEventListener("click", () => {
+        let csv = "Well,Group,Value\n";
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 12; c++) {
+          const w = wells[r * 12 + c];
+          csv += `${ROWS[r]}${c + 1},${w.group},${w.val ?? ""}\n`;
+        }
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+        a.download = "platemap_96well.csv"; a.click();
+        showToast("CSV exported");
+      });
+
+      $("btnPng").addEventListener("click", () => {
+        const cvs = document.createElement("canvas"); cvs.width = 1080; cvs.height = 760;
+        const ctx = cvs.getContext("2d");
+        ctx.fillStyle = "#0d1015"; ctx.fillRect(0, 0, cvs.width, cvs.height);
+        ctx.fillStyle = "#e8edf5"; ctx.font = "bold 24px sans-serif"; ctx.fillText("PlateMap · 96-Well Plate", 40, 48);
+        const vals = wells.map(w => w.val).filter(v => typeof v === "number");
+        const minV = vals.length ? Math.min(...vals) : 0, maxV = vals.length ? Math.max(...vals) : 1;
+        for (let r = 0; r < 8; r++) {
+          ctx.fillStyle = "#8b95a8"; ctx.font = "bold 16px monospace"; ctx.fillText(ROWS[r], 32, 118 + r * 76);
+          for (let c = 0; c < 12; c++) {
+            if (r === 0) { ctx.fillStyle = "#8b95a8"; ctx.fillText(String(c + 1), 84 + c * 80, 76); }
+            const w = wells[r * 12 + c];
+            const cx = 92 + c * 80, cy = 112 + r * 76;
+            const gObj = GROUPS.find(x => x.id === w.group) || GROUPS[6];
+            ctx.beginPath(); ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+            ctx.fillStyle = (heatmap && typeof w.val === "number") ? heatColor(w.val, minV, maxV) : (w.group === "empty" ? "#151922" : gObj.color + "55");
+            ctx.fill();
+            ctx.strokeStyle = gObj.color; ctx.lineWidth = 2; ctx.stroke();
+            ctx.fillStyle = "#fff"; ctx.font = "12px monospace"; ctx.textAlign = "center";
+            ctx.fillText(typeof w.val === "number" ? w.val.toFixed(2) : `${ROWS[r]}${c + 1}`, cx, cy + 4);
+            ctx.textAlign = "left";
+          }
+        }
+        cvs.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "platemap_96well.png"; a.click(); showToast("PNG exported"); });
+      });
+
+      function applyLang() {
+        const d = I18N[lang]; $("btnLang").textContent = lang === "zh" ? "EN" : "繁中";
+        document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
+        renderGroups(); renderStats();
+      }
+      $("btnLang").addEventListener("click", () => { lang = lang === "zh" ? "en" : "zh"; applyLang(); });
+      applyLang(); renderPlate();
+    })();
+  </script>
+</body>
+</html>
