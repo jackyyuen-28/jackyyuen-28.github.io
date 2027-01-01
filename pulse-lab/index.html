@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 28 · PulseLab 樂器專屬練琴拍子機</title>
+  <style>
+    :root { --bg: #0d1015; --panel: #151922; --panel-elev: #1c222e; --border: #272f3f; --border-strong: #374157; --text: #e8edf5; --text-dim: #8b95a8; --accent: #3b82f6; --amber: #f59e0b; --green: #10b981; --green-bg: rgba(16, 185, 129, 0.12); --radius: 8px; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100vh; width: 100vw; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 13px; user-select: none; }
+    body { display: flex; flex-direction: column; }
+    header { height: 52px; flex-shrink: 0; background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tool-tag { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 5px; background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--text-dim); border-left: 1px solid var(--border); padding-left: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .pill-local { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--green); background: var(--green-bg); border: 1px solid rgba(16, 185, 129, 0.25); padding: 4px 9px; border-radius: 999px; }
+    .pill-local::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    .btn-ghost { background: var(--panel-elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 12px; font-family: inherit; cursor: pointer; }
+    .btn-ghost:hover { background: #242c3b; border-color: var(--border-strong); }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 56px; }
+    .workspace { flex: 1; min-height: 0; display: flex; overflow: hidden; }
+    aside.controls { width: 300px; flex-shrink: 0; background: var(--panel); border-right: 1px solid var(--border); padding: 16px; display: flex; flex-direction: column; gap: 15px; overflow-y: auto; }
+    .section { display: flex; flex-direction: column; gap: 8px; }
+    .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); }
+    .seg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .seg-grid.cols-5 { grid-template-columns: repeat(5, 1fr); } .seg-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .opt-btn { background: var(--bg); border: 1px solid var(--border); color: var(--text-dim); border-radius: 6px; padding: 7px 6px; font-size: 12px; font-family: inherit; cursor: pointer; text-align: center; }
+    .opt-btn.active { background: rgba(59,130,246,0.16); border-color: var(--accent); color: #93c5fd; font-weight: 600; }
+    .bpm-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .bpm-top { display: flex; align-items: baseline; justify-content: space-between; }
+    .bpm-num { font-family: var(--mono); font-size: 36px; font-weight: 800; color: #fff; line-height: 1; }
+    .bpm-mark { font-size: 12px; color: #60a5fa; font-weight: 600; }
+    .bpm-row { display: flex; align-items: center; gap: 8px; }
+    input[type="range"] { -webkit-appearance: none; appearance: none; flex: 1; height: 5px; background: var(--panel-elev); border: 1px solid var(--border); border-radius: 999px; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 15px; height: 15px; border-radius: 50%; background: var(--accent); cursor: pointer; border: 2px solid #fff; }
+    .btn-drone { width: 100%; padding: 9px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); color: var(--text); font-size: 12.5px; font-family: inherit; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .btn-drone.active { border-color: var(--amber); background: rgba(245,158,11,0.14); color: #fde68a; }
+    main.stage { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 20px 24px 24px; background: #07090d; position: relative; }
+    #pendCanvas { width: 100%; max-width: 560px; flex: 1; min-height: 180px; display: block; }
+    .beats-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 12px 0 18px; }
+    .beat-pad { width: 52px; height: 52px; border-radius: 10px; background: var(--panel); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--text-dim); }
+    .beat-pad[data-level="2"] { border-color: #3b82f6; color: #93c5fd; } .beat-pad[data-level="0"] { opacity: 0.35; border-style: dashed; }
+    .beat-pad.lit { transform: scale(1.1); background: var(--accent); border-color: #fff; color: #fff; box-shadow: 0 0 24px rgba(59,130,246,0.75); }
+    .beat-pad[data-level="2"].lit { background: var(--amber); border-color: #fff; color: #0f172a; box-shadow: 0 0 28px rgba(245,158,11,0.85); }
+    .play-bar { display: flex; gap: 12px; align-items: center; }
+    .btn-play { min-width: 140px; padding: 12px 26px; border-radius: 999px; border: none; background: var(--accent); color: #fff; font-size: 15px; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .btn-play.running { background: #ef4444; }
+    .btn-tap { padding: 11px 20px; border-radius: 999px; background: var(--panel-elev); border: 1px solid var(--border-strong); color: var(--text); font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; }
+    @media (max-width: 860px) { html, body { height: auto; overflow: auto; } .workspace { flex-direction: column; overflow: visible; } aside.controls { width: 100%; border-right: none; border-bottom: 1px solid var(--border); } .brand-sub, .pill-local { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="tool-tag">TOOL 28</span><span class="brand-title">PulseLab</span><span class="brand-sub" data-i18n="subtitle">樂器專屬練琴拍子機</span></div>
+    <div class="header-right"><span class="pill-local" data-i18n="localBadge">高精度排程引擎</span><button class="btn-ghost btn-lang" id="btnLang">EN</button></div>
+  </header>
+  <div class="workspace">
+    <aside class="controls">
+      <div class="section"><div class="section-label" data-i18n="instLabel">樂器專屬音色</div><div class="seg-grid" id="instGroup"><button class="opt-btn active" data-inst="piano" data-i18n="iPiano">鋼琴 · 木魚</button><button class="opt-btn" data-inst="violin" data-i18n="iViolin">小提琴 · 穿透</button><button class="opt-btn" data-inst="harp" data-i18n="iHarp">口琴 · 柔和</button><button class="opt-btn" data-inst="guitar" data-i18n="iGuitar">吉他 · 鼓邊</button></div></div>
+      <div class="section"><div class="section-label">BPM (30–240)</div><div class="bpm-box"><div class="bpm-top"><span class="bpm-num" id="bpmNum">100</span><span class="bpm-mark" id="bpmMark">Moderato</span></div><div class="bpm-row"><button class="btn-ghost" id="btnBpmMinus" style="padding:4px 9px;">-</button><input type="range" id="bpmSlider" min="30" max="240" value="100" /><button class="btn-ghost" id="btnBpmPlus" style="padding:4px 9px;">+</button></div></div></div>
+      <div class="section"><div class="section-label" data-i18n="sigLabel">拍號 (Time Signature)</div><div class="seg-grid cols-5" id="sigGroup"><button class="opt-btn" data-beats="2">2/4</button><button class="opt-btn" data-beats="3">3/4</button><button class="opt-btn active" data-beats="4">4/4</button><button class="opt-btn" data-beats="6">6/8</button><button class="opt-btn" data-beats="5">5/4</button></div></div>
+      <div class="section"><div class="section-label" data-i18n="subLabel">細分音符 (Subdivision)</div><div class="seg-grid cols-4" id="subGroup"><button class="opt-btn active" data-sub="1">♩</button><button class="opt-btn" data-sub="2">♫</button><button class="opt-btn" data-sub="3">3連</button><button class="opt-btn" data-sub="4">♬</button></div></div>
+      <div class="section" style="margin-top:auto;"><div class="section-label" data-i18n="tunerLabel">弦樂／管樂基準定音</div><button class="btn-drone" id="btnDrone"><span data-i18n="droneTxt">A440 Hz 持續定音</span><span id="droneState" style="font-family:var(--mono);font-size:11px;">OFF</span></button></div>
+    </aside>
+    <main class="stage">
+      <canvas id="pendCanvas"></canvas>
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div style="font-size:11px;color:var(--text-dim);margin-bottom:4px;" data-i18n="beatHint">點擊方塊切換：強拍（藍框）／弱拍／靜音</div>
+        <div class="beats-row" id="beatsRow"></div>
+        <div class="play-bar"><button class="btn-play" id="btnPlay" data-i18n="play">開始節拍</button><button class="btn-tap" id="btnTap">TAP TEMPO</button></div>
+      </div>
+    </main>
+  </div>
+  <script>
+    (() => {
+      const I18N = {
+        zh: { subtitle: "樂器專屬練琴拍子機", localBadge: "高精度排程引擎", instLabel: "樂器專屬音色", iPiano: "鋼琴 · 木魚", iViolin: "小提琴 · 穿透", iHarp: "口琴 · 柔和", iGuitar: "吉他 · 鼓邊", sigLabel: "拍號 (Time Signature)", subLabel: "細分音符 (Subdivision)", tunerLabel: "弦樂／管樂基準定音", droneTxt: "A440 Hz 持續定音", beatHint: "點擊方塊切換：強拍（藍框）／弱拍／靜音", play: "開始節拍", stop: "停止" },
+        en: { subtitle: "INSTRUMENT PRACTICE METRONOME", localBadge: "Precision Scheduler", instLabel: "Instrument Click", iPiano: "Piano · Wood", iViolin: "Violin · Crisp", iHarp: "Harp · Soft", iGuitar: "Guitar · Rim", sigLabel: "Time Signature", subLabel: "Subdivision", tunerLabel: "Reference Pitch", droneTxt: "A440 Hz Drone", beatHint: "Click pads to cycle: Accent / Normal / Mute", play: "Start", stop: "Stop" }
+      };
+      const state = { lang: "zh", inst: "piano", bpm: 100, beats: 4, sub: 1, pattern: [2,1,1,1], running: false, droneOn: false, currentStep: 0, nextNoteTime: 0, timerId: null, lastBeatTime: 0, beatDir: 1 };
+      const $ = id => document.getElementById(id); let audioCtx, droneOsc, droneGain;
+      function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); }
+      function getTempoMarking(bpm) { if (bpm < 56) return "Largo"; if (bpm < 72) return "Adagio"; if (bpm < 96) return "Andante"; if (bpm < 116) return "Moderato"; if (bpm < 144) return "Allegro"; if (bpm < 176) return "Vivace"; return "Presto"; }
+      function playClick(time, level, isSub) {
+        if (level === 0) return; const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), isAcc = level === 2 && !isSub;
+        if (state.inst === "piano") { osc.type = "triangle"; osc.frequency.setValueAtTime(isAcc ? 1200 : isSub ? 600 : 880, time); osc.frequency.exponentialRampToValueAtTime(isAcc ? 600 : 400, time + 0.035); gain.gain.setValueAtTime(isAcc ? 0.65 : isSub ? 0.2 : 0.42, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.045); }
+        else if (state.inst === "violin") { osc.type = "square"; osc.frequency.setValueAtTime(isAcc ? 1760 : isSub ? 980 : 1320, time); gain.gain.setValueAtTime(isAcc ? 0.35 : isSub ? 0.12 : 0.22, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.025); }
+        else if (state.inst === "harp") { osc.type = "sine"; osc.frequency.setValueAtTime(isAcc ? 520 : isSub ? 320 : 390, time); gain.gain.setValueAtTime(isAcc ? 0.55 : isSub ? 0.18 : 0.35, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.06); }
+        else { osc.type = "sawtooth"; osc.frequency.setValueAtTime(isAcc ? 1050 : isSub ? 1800 : 720, time); gain.gain.setValueAtTime(isAcc ? 0.4 : isSub ? 0.14 : 0.28, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.03); }
+        osc.connect(gain); gain.connect(audioCtx.destination); osc.start(time); osc.stop(time + 0.07);
+      }
+      function scheduler() {
+        while (state.nextNoteTime < audioCtx.currentTime + 0.1) {
+          const beatIdx = Math.floor(state.currentStep / state.sub), isSub = (state.currentStep % state.sub) !== 0, level = state.pattern[beatIdx] ?? 1;
+          playClick(state.nextNoteTime, level, isSub);
+          if (!isSub) { const delayMs = Math.max(0, (state.nextNoteTime - audioCtx.currentTime) * 1000); setTimeout(() => { highlightBeat(beatIdx); state.lastBeatTime = performance.now(); state.beatDir *= -1; }, delayMs); }
+          state.nextNoteTime += (60.0 / state.bpm) / state.sub; state.currentStep = (state.currentStep + 1) % (state.beats * state.sub);
+        }
+        state.timerId = setTimeout(scheduler, 25);
+      }
+      function highlightBeat(idx) { const pads = $("beatsRow").children; for (let i = 0; i < pads.length; i++) pads[i].classList.toggle("lit", i === idx); setTimeout(() => { if (pads[idx]) pads[idx].classList.remove("lit"); }, 140); }
+      function togglePlay() { initAudio(); state.running = !state.running; if (state.running) { state.currentStep = 0; state.nextNoteTime = audioCtx.currentTime + 0.04; scheduler(); } else clearTimeout(state.timerId); updatePlayBtn(); }
+      function updatePlayBtn() { const btn = $("btnPlay"); btn.textContent = state.running ? I18N[state.lang].stop : I18N[state.lang].play; btn.classList.toggle("running", state.running); }
+      function buildBeatPads() {
+        const row = $("beatsRow"); row.innerHTML = "";
+        while (state.pattern.length < state.beats) state.pattern.push(1); state.pattern.length = state.beats;
+        for (let i = 0; i < state.beats; i++) {
+          const pad = document.createElement("div"); pad.className = "beat-pad"; pad.dataset.level = state.pattern[i]; pad.textContent = i + 1;
+          pad.addEventListener("click", () => { state.pattern[i] = (state.pattern[i] + 1) % 3; pad.dataset.level = state.pattern[i]; });
+          row.appendChild(pad);
+        }
+      }
+      function setBpm(v) { state.bpm = Math.max(30, Math.min(240, Math.round(v))); $("bpmNum").textContent = state.bpm; $("bpmSlider").value = state.bpm; $("bpmMark").textContent = getTempoMarking(state.bpm); }
+      const taps = [];
+      $("btnTap").addEventListener("click", () => { const now = performance.now(); if (taps.length && now - taps[taps.length - 1] > 2000) taps.length = 0; taps.push(now); if (taps.length > 5) taps.shift(); if (taps.length >= 2) setBpm(60000 / ((taps[taps.length - 1] - taps[0]) / (taps.length - 1))); });
+      $("btnDrone").addEventListener("click", () => {
+        initAudio(); state.droneOn = !state.droneOn;
+        if (state.droneOn) { droneOsc = audioCtx.createOscillator(); droneGain = audioCtx.createGain(); droneOsc.type = "sine"; droneOsc.frequency.value = 440; droneGain.gain.value = 0.14; droneOsc.connect(droneGain); droneGain.connect(audioCtx.destination); droneOsc.start(); }
+        else if (droneOsc) { droneOsc.stop(); droneOsc = null; }
+        $("btnDrone").classList.toggle("active", state.droneOn); $("droneState").textContent = state.droneOn ? "ON" : "OFF";
+      });
+      const pCanvas = $("pendCanvas"), pCtx = pCanvas.getContext("2d");
+      function resize() { pCanvas.width = pCanvas.clientWidth * devicePixelRatio; pCanvas.height = pCanvas.clientHeight * devicePixelRatio; }
+      window.addEventListener("resize", resize); resize();
+      function drawPendulum(now) {
+        requestAnimationFrame(drawPendulum);
+        const w = pCanvas.width, h = pCanvas.height, dpr = devicePixelRatio; pCtx.clearRect(0, 0, w, h);
+        const pivotX = w / 2, pivotY = h * 0.86, armLen = Math.min(w * 0.42, h * 0.72);
+        pCtx.beginPath(); pCtx.arc(pivotX, pivotY, armLen, -Math.PI * 0.72, -Math.PI * 0.28); pCtx.strokeStyle = "rgba(148, 163, 184, 0.16)"; pCtx.lineWidth = 4 * dpr; pCtx.stroke();
+        let angle = 0;
+        if (state.running && state.lastBeatTime > 0) { const prog = Math.min(1, (now - state.lastBeatTime) / (60000 / state.bpm)); angle = Math.cos(prog * Math.PI) * 0.58 * state.beatDir; }
+        const tipX = pivotX + Math.sin(angle) * armLen, tipY = pivotY - Math.cos(angle) * armLen;
+        pCtx.beginPath(); pCtx.moveTo(pivotX, pivotY); pCtx.lineTo(tipX, tipY); pCtx.strokeStyle = state.running ? "#60a5fa" : "#475569"; pCtx.lineWidth = 5 * dpr; pCtx.lineCap = "round"; pCtx.stroke();
+        pCtx.beginPath(); pCtx.arc(tipX, tipY, 14 * dpr, 0, Math.PI * 2); pCtx.fillStyle = state.running ? "#3b82f6" : "#334155"; pCtx.fill(); pCtx.strokeStyle = "#e2e8f0"; pCtx.lineWidth = 2 * dpr; pCtx.stroke();
+        pCtx.beginPath(); pCtx.arc(pivotX, pivotY, 8 * dpr, 0, Math.PI * 2); pCtx.fillStyle = "#94a3b8"; pCtx.fill();
+      }
+      requestAnimationFrame(drawPendulum);
+      $("btnPlay").addEventListener("click", togglePlay); $("bpmSlider").addEventListener("input", e => setBpm(e.target.value));
+      $("btnBpmMinus").addEventListener("click", () => setBpm(state.bpm - 1)); $("btnBpmPlus").addEventListener("click", () => setBpm(state.bpm + 1));
+      $("instGroup").addEventListener("click", e => { const btn = e.target.closest(".opt-btn"); if (!btn) return; $("instGroup").querySelectorAll(".opt-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); state.inst = btn.dataset.inst; });
+      $("sigGroup").addEventListener("click", e => { const btn = e.target.closest(".opt-btn"); if (!btn) return; $("sigGroup").querySelectorAll(".opt-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); state.beats = Number(btn.dataset.beats); state.pattern = [2, ...Array(state.beats - 1).fill(1)]; buildBeatPads(); });
+      $("subGroup").addEventListener("click", e => { const btn = e.target.closest(".opt-btn"); if (!btn) return; $("subGroup").querySelectorAll(".opt-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); state.sub = Number(btn.dataset.sub); });
+      window.addEventListener("keydown", e => { if (e.code === "Space") { e.preventDefault(); togglePlay(); } });
+      function applyLang() { const d = I18N[state.lang]; $("btnLang").textContent = state.lang === "zh" ? "EN" : "繁中"; document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; }); updatePlayBtn(); }
+      $("btnLang").addEventListener("click", () => { state.lang = state.lang === "zh" ? "en" : "zh"; applyLang(); });
+      buildBeatPads(); applyLang();
+    })();
+  </script>
+</body>
+</html>
