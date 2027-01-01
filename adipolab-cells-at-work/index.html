@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>AdipoLab | GPER Study</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -310,6 +310,108 @@
       padding: 8px 10px; margin: 8px 0; font-size: 12px; color: #bae6fd;
     }
 
+    button, .card-click {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* Mobile Board Switcher & Bottom Quick Dock (hidden on desktop) */
+    .mobile-board-tabs {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .mobile-tab-btn {
+      padding: 10px 8px;
+      border-radius: 9px;
+      border: 2px solid var(--border);
+      background: var(--panel-dark);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    .mobile-tab-btn.active-p1 {
+      background: rgba(236, 72, 153, 0.22);
+      border-color: var(--pink);
+      color: #f9a8d4;
+    }
+    .mobile-tab-btn.active-p2 {
+      background: rgba(6, 182, 212, 0.22);
+      border-color: var(--cyan);
+      color: #67e8f9;
+    }
+
+    .mobile-dock {
+      display: none;
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 45;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 2px solid var(--border);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.45);
+    }
+    .mobile-dock .btn-act {
+      min-height: 46px;
+      font-size: 11px;
+      padding: 6px 4px;
+    }
+
+    @media (max-width: 860px) {
+      body { padding: 8px 10px 24px; }
+      .topbar { gap: 6px; margin-bottom: 8px; }
+      .tagline { display: none; }
+      .btn-top { padding: 7px 10px; font-size: 11.5px; }
+
+      /* Menu: horizontal swipeable cast + play modes first */
+      .char-grid {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 10px;
+        padding-bottom: 6px;
+        margin-bottom: 12px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .char-card {
+        flex: 0 0 156px;
+        scroll-snap-align: start;
+      }
+      .char-card img { height: 100px; }
+      .menu-grid { display: flex; flex-direction: column-reverse; gap: 12px; }
+
+      /* Game HUD & Compact Flasks */
+      #screen-game { padding-bottom: 78px; }
+      .hud { padding: 8px 10px; gap: 6px; top: 4px; }
+      .day-box { padding: 2px 10px; }
+      .day-val { font-size: 17px; }
+      .race-bar { padding: 7px 10px; gap: 8px; margin-bottom: 8px; }
+      .speech-strip { padding: 8px 10px; gap: 10px; margin-bottom: 8px; }
+      .speech-avatar { width: 48px; height: 48px; }
+      .bubble { padding: 6px 10px; }
+      .bubble-text { font-size: 12px; }
+
+      .mobile-board-tabs { display: grid; }
+      .board.mobile-hidden { display: none; }
+      .board { padding: 10px; }
+      .obj-box { padding: 6px 8px; margin-bottom: 8px; }
+      .obj-item { font-size: 11px; }
+      .flask { padding: 8px; margin-bottom: 8px; }
+      .viewport-wrap { height: 92px; margin-bottom: 6px; }
+      .btn-act { min-height: 44px; font-size: 11.5px; }
+      .sync-induce-btn { min-height: 46px; font-size: 13px; }
+      .opt-btn { min-height: 46px; padding: 12px 14px; font-size: 13.5px; }
+      .hotkey-bar { display: none; }
+      .mobile-dock.visible { display: grid; }
+    }
+
     /* Toast */
     .toast {
       position: fixed; top: 18%; left: 50%; transform: translateX(-50%);
@@ -506,9 +608,15 @@
       </div>
     </div>
 
+    <!-- Mobile Board Switcher (<= 860px) -->
+    <div class="mobile-board-tabs" id="mobile-board-tabs">
+      <button type="button" id="mtab-p1" class="mobile-tab-btn active-p1" onclick="setMobileBoardTab('p1')">P1 LAB</button>
+      <button type="button" id="mtab-p2" class="mobile-tab-btn" onclick="setMobileBoardTab('p2')">P2 LAB</button>
+    </div>
+
     <!-- Lab Boards -->
     <div class="boards">
-      <div class="panel board">
+      <div class="panel board" id="board-p1-wrap">
         <div class="board-hdr">
           <h3 style="font-weight:900;color:#f472b6;font-size:15px;" data-i18n="board_p1"></h3>
           <span class="mono" style="font-size:10px;color:#94a3b8;">3T3-L1 · DMEM · 5% CO₂</span>
@@ -525,7 +633,7 @@
         <div id="p1-flasks"></div>
       </div>
 
-      <div class="panel board p2">
+      <div class="panel board p2 mobile-hidden" id="board-p2-wrap">
         <div class="board-hdr">
           <h3 id="p2-board-title" style="font-weight:900;color:#22d3ee;font-size:15px;"></h3>
           <span class="mono" style="font-size:10px;color:#94a3b8;">3T3-L1 · DMEM · 5% CO₂</span>
@@ -552,6 +660,22 @@
       <span class="kbd">E</span> STAIN ·
       <span class="kbd">Space</span> PAUSE
       <span id="p2-hotkey-hint" class="hidden"> ｜ P2: <span class="kbd">I</span><span class="kbd">O</span><span class="kbd">P</span> FEED · <span class="kbd">U</span> PASS · <span class="kbd">J</span> INDUCE · <span class="kbd">K</span> STAIN</span>
+    </div>
+
+    <!-- Sticky Thumb Quick-Action Dock for Mobile -->
+    <div class="mobile-dock" id="mobile-dock">
+      <button type="button" id="mdock-feed" class="btn-act bg-feed" onclick="mobileQuickAction('FEED_ALL')">
+        <span data-i18n="dock_feed">💧 全換液</span>
+      </button>
+      <button type="button" id="mdock-pass" class="btn-act bg-pass" onclick="mobileQuickAction('PASS')">
+        <span data-i18n="dock_pass">🧬 傳代</span>
+      </button>
+      <button type="button" id="mdock-induce" class="btn-act bg-induce" onclick="mobileQuickAction('INDUCE')">
+        <span data-i18n="dock_induce">⚡ 同步誘導</span>
+      </button>
+      <button type="button" id="mdock-stain" class="btn-act bg-stain" onclick="mobileQuickAction('STAIN')">
+        <span data-i18n="dock_stain">🔴 染色</span>
+      </button>
     </div>
   </div>
 
@@ -814,7 +938,11 @@ const I18N = {
     shout_optimal: 'OPTIMAL FEED! 精準換液 +30',
     chart_title_p1: 'Player 1 — 油紅 O 分化率 (%)',
     chart_title_ai: 'Dr. Cheng AI — 油紅 O 分化率 (%)',
-    chart_title_p2: 'Player 2 — 油紅 O 分化率 (%)'
+    chart_title_p2: 'Player 2 — 油紅 O 分化率 (%)',
+    dock_feed: '💧 全換液',
+    dock_pass: '🧬 傳代',
+    dock_induce: '⚡ 同步誘導',
+    dock_stain: '🔴 染色'
   },
   en: {
     hdr_tagline: '3T3-L1 Adipogenesis × Non-Genomic GPER Signaling Sim',
@@ -911,7 +1039,11 @@ const I18N = {
     shout_optimal: 'OPTIMAL FEED! +30 PTS',
     chart_title_p1: 'Player 1 — ORO Differentiation (%)',
     chart_title_ai: 'Dr. Cheng AI — ORO Differentiation (%)',
-    chart_title_p2: 'Player 2 — ORO Differentiation (%)'
+    chart_title_p2: 'Player 2 — ORO Differentiation (%)',
+    dock_feed: '💧 FEED ALL',
+    dock_pass: '🧬 PASSAGE',
+    dock_induce: '⚡ INDUCE',
+    dock_stain: '🔴 STAIN'
   }
 };
 
@@ -939,6 +1071,8 @@ function applyI18n() {
     document.getElementById('p2-name-label').innerText = (gameState.mode === 'pve' ? t('hud_p2_ai') : t('hud_p2_human')) + ' ';
     document.getElementById('p2-board-title').innerText = gameState.mode === 'pve' ? t('board_p2_ai') : t('board_p2_human');
     document.getElementById('race-p2-lbl').innerText = gameState.mode === 'pve' ? t('race_p2_ai') : t('race_p2_human');
+    document.getElementById('mtab-p1').innerText = t('board_p1');
+    document.getElementById('mtab-p2').innerText = gameState.mode === 'pve' ? t('board_p2_ai') : t('board_p2_human');
     ['p1', 'p2'].forEach(pKey => {
       if (!uiCache[pKey]) return;
       for (let i = 0; i < 3; i++) {
@@ -1190,6 +1324,79 @@ let aiAccum = 0;
 let uiCache = {};
 let lastSpeech = null;
 let activeQuizState = null;
+let mobileBoardTab = 'p1';
+
+function setMobileBoardTab(tab) {
+  mobileBoardTab = tab;
+  const b1 = document.getElementById('board-p1-wrap');
+  const b2 = document.getElementById('board-p2-wrap');
+  const t1 = document.getElementById('mtab-p1');
+  const t2 = document.getElementById('mtab-p2');
+  if (b1 && b2) {
+    b1.classList.toggle('mobile-hidden', tab !== 'p1');
+    b2.classList.toggle('mobile-hidden', tab !== 'p2');
+  }
+  if (t1 && t2) {
+    t1.className = 'mobile-tab-btn' + (tab === 'p1' ? ' active-p1' : '');
+    t2.className = 'mobile-tab-btn' + (tab === 'p2' ? ' active-p2' : '');
+  }
+  updateMobileDock();
+}
+
+function getMobileTargetPlayer() {
+  return (gameState.mode === 'pvp' && mobileBoardTab === 'p2') ? 'p2' : 'p1';
+}
+
+function mobileQuickAction(type) {
+  if (isFrozen()) return;
+  const pKey = getMobileTargetPlayer();
+  const p = gameState.players[pKey];
+  if (type === 'FEED_ALL') {
+    let firstActive = -1;
+    for (let i = 0; i < 3; i++) {
+      if (p.flasks[i].active) {
+        if (firstActive === -1) firstActive = i;
+        handleAction(pKey, i, 'FEED', i !== firstActive);
+      }
+    }
+  } else if (type === 'PASS') {
+    const src = p.flasks.find(f => f.active && f.confl >= 60);
+    if (src) handleAction(pKey, src.id, 'PASS');
+  } else if (type === 'INDUCE') {
+    syncInduceAll(pKey);
+  } else if (type === 'STAIN') {
+    const fin = p.flasks.find(f => f.phase === 'finish' && !f.stained);
+    if (fin) handleAction(pKey, fin.id, 'STAIN');
+  }
+}
+
+function updateMobileDock() {
+  const dock = document.getElementById('mobile-dock');
+  if (!dock) return;
+  dock.classList.toggle('visible', gameState.running);
+  if (!gameState.running) return;
+  const pKey = getMobileTargetPlayer();
+  const p = gameState.players[pKey];
+  const numActive = p.flasks.filter(f => f.active).length;
+  const anyOptimal = p.flasks.some(f => f.active && f.ph >= 35 && f.ph <= 65);
+  const canPass = numActive < 3 && p.flasks.some(f => f.active && f.confl >= 60);
+  const canInduce = numActive === 3 && p.flasks.every(f => f.confl >= 98 && f.phase === 'growth');
+  const canStain = p.flasks.some(f => f.phase === 'finish' && !f.stained);
+
+  const bFeed = document.getElementById('mdock-feed');
+  const bPass = document.getElementById('mdock-pass');
+  const bInd = document.getElementById('mdock-induce');
+  const bStain = document.getElementById('mdock-stain');
+
+  bFeed.disabled = p.failed || p.finished;
+  bFeed.classList.toggle('btn-ready', anyOptimal && !bFeed.disabled);
+  bPass.disabled = !canPass;
+  bPass.classList.toggle('btn-ready', canPass);
+  bInd.disabled = !canInduce;
+  bInd.classList.toggle('btn-ready', canInduce);
+  bStain.disabled = !canStain;
+  bStain.classList.toggle('btn-ready', canStain);
+}
 
 let gameState = {
   mode: 'pve', difficulty: 'normal', eventsEnabled: true,
@@ -1541,7 +1748,12 @@ function startGame(mode) {
   document.getElementById('screen-game').classList.remove('hidden');
   document.getElementById('btn-pause').innerText = '⏸';
   document.getElementById('btn-speed').innerText = '1x';
+  document.getElementById('btn-speed').style.background = '#1e293b';
+  document.getElementById('btn-speed').style.color = '#f8fafc';
   document.getElementById('p2-hotkey-hint').classList.toggle('hidden', mode !== 'pvp');
+  document.getElementById('mtab-p1').innerText = t('board_p1');
+  document.getElementById('mtab-p2').innerText = mode === 'pve' ? t('board_p2_ai') : t('board_p2_human');
+  setMobileBoardTab('p1');
 
   if (mode === 'pve') {
     document.getElementById('p2-name-label').innerText = t('hud_p2_ai') + ' ';
@@ -1945,6 +2157,7 @@ function updateDOM(forceAll = false) {
       fc.stat.innerText = st;
     }
   });
+  updateMobileDock();
 }
 
 function setObj(el, done, active) {
@@ -2083,6 +2296,7 @@ function returnToMenu() {
   document.getElementById('screen-results').classList.add('hidden');
   document.getElementById('screen-game').classList.add('hidden');
   document.getElementById('screen-menu').classList.remove('hidden');
+  updateMobileDock();
 }
 
 function endGame(outcome) {
@@ -2092,6 +2306,7 @@ function endGame(outcome) {
   if (rafId) cancelAnimationFrame(rafId);
   document.getElementById('screen-game').classList.add('hidden');
   document.getElementById('screen-results').classList.remove('hidden');
+  updateMobileDock();
   renderResultsScreen(outcome);
 }
 
