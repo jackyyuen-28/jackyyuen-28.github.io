@@ -34,7 +34,10 @@
   .search input:focus{border-color:var(--accent)}
   .search kbd{position:absolute;right:9px;top:50%;transform:translateY(-50%);font:10px var(--mono);color:var(--dim);border:1px solid var(--line2);border-radius:4px;padding:0 5px;background:var(--elev)}
   .lang{font:600 12px var(--mono);background:var(--elev);border:1px solid var(--line);border-radius:7px;padding:7px 11px;min-width:52px}
-  .lang:hover{border-color:var(--line2)}
+  .guide-cta{font:600 12px var(--font);background:rgba(59,130,246,.16);border:1px solid rgba(59,130,246,.42);color:#bfdbfe;border-radius:7px;padding:7px 11px;white-space:nowrap;transition:.15s}
+  .guide-cta:hover{background:rgba(59,130,246,.28);color:#fff}
+  .help-pill{font:600 11px var(--font);color:#93c5fd;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.28);border-radius:5px;padding:2px 7px;margin-right:6px;transition:.15s}
+  .help-pill:hover{background:rgba(59,130,246,.28);color:#fff}
 
   /* Hero */
   .hero{padding:26px 0 12px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
@@ -118,6 +121,7 @@
   <a class="brand" href="../"><span class="mark">LT</span><b data-t="title">本機工具箱</b></a>
   <a class="back" href="../" data-t="back">← 返回主站</a>
   <div class="search"><input id="q" type="search" autocomplete="off" /><kbd>/</kbd></div>
+  <a class="guide-cta" href="guide/" data-t="guideBtn">📖 邊用邊看指南</a>
   <button class="lang" id="lang" aria-label="Switch language">EN</button>
 </div></header>
 
@@ -173,8 +177,8 @@
   const svg = k => `<svg viewBox="0 0 24 24">${ICONS[k] || ICONS.daily}</svg>`;
 
   const T = {
-    zh:{title:"本機工具箱",back:"← 返回主站",ph:"搜尋工具名、用途或格式（如 PNG、PCR、詩、PDF）…",h1:"50 款本機隱私工具",lead:"依場景一目了然快速挑選。全部在瀏覽器內執行，檔案與輸入內容零上傳、免安裝、手機電腦通用。",b1:"100% 本機運算",b2:"輸入 → 輸出 一看即明",b3:"繁中／English",vShelf:"分類書架",vGrid:"全部格狀",pickCat:"你想做什麼？（點選場景篩選）",showAll:"顯示全部 (50)",pinned:"常用收藏",all:"全部工具",unit:"款",none:"找不到符合的工具，試試換個關鍵字",foot:"每款工具皆為獨立單頁，可離線使用（DOI 與即時匯率查詢需網路）。"},
-    en:{title:"LocalTool Hub",back:"← Main Site",ph:"Search name, task or format (e.g. PNG, PCR, Poem, PDF)…",h1:"50 Local, Private Tools",lead:"Visual, scenario-first directory. Everything runs in your browser—zero upload, no install, mobile & desktop ready.",b1:"100% Local",b2:"Input → Output at a Glance",b3:"中文 / English",vShelf:"Category Shelves",vGrid:"All Grid",pickCat:"What do you want to do?",showAll:"Show All (50)",pinned:"Pinned",all:"All Tools",unit:"tools",none:"No matching tools found",foot:"Each tool is a standalone page; DOI lookup & live FX need a connection."}
+    zh:{title:"本機工具箱",back:"← 返回主站",guideBtn:"📖 邊用邊看指南",helpBtn:"？示範",ph:"搜尋工具名、用途或格式（如 PNG、PCR、詩、PDF）…",h1:"50 款本機隱私工具",lead:"依場景一目了然快速挑選。全部在瀏覽器內執行，檔案與輸入內容零上傳、免安裝、手機電腦通用。",b1:"100% 本機運算",b2:"輸入 → 輸出 一看即明",b3:"繁中／English",vShelf:"分類書架",vGrid:"全部格狀",pickCat:"你想做什麼？（點選場景篩選）",showAll:"顯示全部 (50)",pinned:"常用收藏",all:"全部工具",unit:"款",none:"找不到符合的工具，試試換個關鍵字",foot:"每款工具皆為獨立單頁，可離線使用（DOI 與即時匯率查詢需網路）。"},
+    en:{title:"LocalTool Hub",back:"← Main Site",guideBtn:"📖 Interactive Guide",helpBtn:"? Guide",ph:"Search name, task or format (e.g. PNG, PCR, Poem, PDF)…",h1:"50 Local, Private Tools",lead:"Visual, scenario-first directory. Everything runs in your browser—zero upload, no install, mobile & desktop ready.",b1:"100% Local",b2:"Input → Output at a Glance",b3:"中文 / English",vShelf:"Category Shelves",vGrid:"All Grid",pickCat:"What do you want to do?",showAll:"Show All (50)",pinned:"Pinned",all:"All Tools",unit:"tools",none:"No matching tools found",foot:"Each tool is a standalone page; DOI lookup & live FX need a connection."}
   };
 
   const CATS=[
@@ -274,7 +278,11 @@
       </div>
       <div class="flow"><span>${(flow[0]||"").trim()}</span><span class="arr">→</span><span>${(flow[1]||"").trim()}</span></div>
       <div class="desc">${st.lang==="zh"?t.dz:t.de}</div>
-      <div class="foot"><div class="tags">${t.tags.map(x=>`<span>${x}</span>`).join("")}</div><span class="go">→</span></div>`;
+      <div class="foot"><div class="tags">${t.tags.map(x=>`<span>${x}</span>`).join("")}</div><div style="display:flex;align-items:center;"><span class="help-pill" data-guide="${t.id}">${T[st.lang].helpBtn}</span><span class="go">→</span></div></div>`;
+    a.querySelector(".help-pill").addEventListener("click",e=>{
+      e.preventDefault();e.stopPropagation();
+      location.href=`guide/#tool-${t.id}`;
+    });
     a.querySelector(".pin").addEventListener("click",e=>{
       e.preventDefault();e.stopPropagation();
       st.pins.has(t.id)?st.pins.delete(t.id):st.pins.add(t.id);
