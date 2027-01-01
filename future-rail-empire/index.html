@@ -45,6 +45,7 @@
   <link rel="stylesheet" href="assets/v47_5_playtest_polish.css?v=482">
   <link rel="stylesheet" href="assets/v48_station_chronicles.css?v=483">
   <link rel="stylesheet" href="assets/v49_p1_gameplay.css?v=490">
+  <link rel="stylesheet" href="assets/v50_mobile_and_perf.css?v=500">
 </head>
 <body class="flex flex-col h-[100dvh] overflow-hidden bg-slate-950 text-slate-100">
 
@@ -665,6 +666,7 @@
   <script src="assets/v48_station_chronicles_db.js?v=482"></script>
   <script src="assets/v48_station_chronicles.js?v=490"></script>
   <script src="assets/v49_p1_gameplay.js?v=490"></script>
+  <script src="assets/v50_mobile_and_perf.js?v=500"></script>
   <!-- 如需擴充全球新大區，只需在此加入一行，例如： <script src="packs/region_middle_east.js"></script> -->
 
   <script>
@@ -1973,7 +1975,8 @@
 
     function resizeCanvases() {
       const rect = document.getElementById('map-container').getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dprCap = window.__V50_DPR_CAP || (window.innerWidth <= 768 ? 1.0 : 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, Math.min(1.5, dprCap));
       mapCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
       mapCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
       mapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -3348,9 +3351,9 @@
       });
     }
 
-    function handleMapClick(mx, my) {
+    function handleMapClick(mx, my, isTouch = false) {
       if (state.activeTab === 'build' && state.buildSubmode === 'demolish') {
-        let best = null, bestD = 16;
+        let best = null, bestD = isTouch ? 24 : 16;
         for (const tr of state.tracks) {
           if (tr.owner !== 'player') continue;
           const p1 = projectCity(getCity(tr.a)), p2 = projectCity(getCity(tr.b));
@@ -3361,25 +3364,31 @@
           state.demolishTrackId = best.id;
           playSfx('click');
           renderDemolishInspector();
+          if (isTouch && window.V50_OPEN_MOBILE_DRAWER) window.V50_OPEN_MOBILE_DRAWER();
         }
         return;
       }
+      const trainHitR = isTouch ? 22 : 14;
       for (const tr of state.trains) {
         const line = state.lines.find(l => l.id === tr.lineId);
         if (!line) continue;
         const p1 = projectCity(getCity(line.stops[tr.fromIdx])), p2 = projectCity(getCity(line.stops[tr.toIdx]));
         const tx = p1.x + (p2.x - p1.x) * tr.progress, ty = p1.y + (p2.y - p1.y) * tr.progress;
-        if (Math.hypot(mx - tx, my - ty) <= 14) {
-          state.selectedTrainId = tr.id; playSfx('click'); switchTab('cab'); refreshCabTrainSelect(); return;
+        if (Math.hypot(mx - tx, my - ty) <= trainHitR) {
+          state.selectedTrainId = tr.id; playSfx('click'); switchTab('cab'); refreshCabTrainSelect();
+          if (isTouch && window.V50_OPEN_MOBILE_DRAWER) window.V50_OPEN_MOBILE_DRAWER();
+          return;
         }
       }
 
       let hitCity = null;
+      let bestCityDist = isTouch ? 28 : 18;
       for (const c of state.cities) {
         const lodOk = ((c.tier || 1) === 1) || mapCamera.scale >= 1.65 || state.tracks.some(t => t.a === c.id || t.b === c.id);
         if (!lodOk) continue;
         const p = projectCity(c);
-        if (Math.hypot(mx - p.x, my - p.y) <= 18) { hitCity = c; break; }
+        const d = Math.hypot(mx - p.x, my - p.y);
+        if (d <= bestCityDist) { bestCityDist = d; hitCity = c; }
       }
       if (!hitCity) return;
       if (hitCity.continent && state.unlockedContinents && state.mode !== 'sandbox' && !state.unlockedContinents.includes(hitCity.continent)) {
@@ -3847,22 +3856,71 @@
       document.getElementById('btn-view-focus').addEventListener('click', () => { focusCorridor(); playSfx('click'); });
       document.getElementById('btn-view-all').addEventListener('click', () => { focusAll(); playSfx('click'); });
 
+      const activePtrs = new Map();
+      let pinchDist = 0;
+      let ptrDownType = 'mouse';
+
       mapCanvas.addEventListener('pointerdown', e => {
-        mapCamera.dragging = true; mapCamera.moved = false;
-        mapCamera.lastX = e.clientX; mapCamera.lastY = e.clientY;
-        mapCanvas.setPointerCapture(e.pointerId);
+        activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        ptrDownType = e.pointerType || 'mouse';
+        try { mapCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+        if (activePtrs.size === 1) {
+          mapCamera.dragging = true; mapCamera.moved = false;
+          mapCamera.lastX = e.clientX; mapCamera.lastY = e.clientY;
+        } else if (activePtrs.size === 2) {
+          mapCamera.moved = true;
+          mapCamera.dragging = false;
+          const pts = Array.from(activePtrs.values());
+          pinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        }
+        window.__V50_GESTURE_ACTIVE = true;
       });
       mapCanvas.addEventListener('pointermove', e => {
+        if (!activePtrs.has(e.pointerId)) return;
+        activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePtrs.size === 2) {
+          const pts = Array.from(activePtrs.values());
+          const newDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          if (pinchDist > 8 && newDist > 8) {
+            const r = mapCanvas.getBoundingClientRect();
+            const mx = (pts[0].x + pts[1].x) / 2 - r.left;
+            const my = (pts[0].y + pts[1].y) / 2 - r.top;
+            const factor = Math.max(0.85, Math.min(1.18, newDist / pinchDist));
+            const newScale = Math.max(0.75, Math.min(55.0, mapCamera.scale * factor));
+            const ratio = newScale / mapCamera.scale;
+            mapCamera.tx = mx - (mx - mapCamera.tx) * ratio;
+            mapCamera.ty = my - (my - mapCamera.ty) * ratio;
+            mapCamera.scale = newScale;
+          }
+          pinchDist = newDist;
+          mapCamera.moved = true;
+          return;
+        }
         if (!mapCamera.dragging) return;
         const dx = e.clientX - mapCamera.lastX, dy = e.clientY - mapCamera.lastY;
-        if (Math.hypot(dx, dy) > 4) mapCamera.moved = true;
+        const tapTol = ptrDownType === 'touch' ? 10 : 4;
+        if (Math.hypot(dx, dy) > tapTol) mapCamera.moved = true;
         mapCamera.tx += dx; mapCamera.ty += dy;
         mapCamera.lastX = e.clientX; mapCamera.lastY = e.clientY;
       });
-      mapCanvas.addEventListener('pointerup', e => {
+      const endPointer = e => {
+        activePtrs.delete(e.pointerId);
+        if (activePtrs.size < 2) pinchDist = 0;
+        if (activePtrs.size === 1) {
+          const rem = Array.from(activePtrs.values())[0];
+          mapCamera.dragging = true;
+          mapCamera.lastX = rem.x; mapCamera.lastY = rem.y;
+          return;
+        }
         mapCamera.dragging = false;
-        if (!mapCamera.moved) { const r = mapCanvas.getBoundingClientRect(); handleMapClick(e.clientX - r.left, e.clientY - r.top); }
-      });
+        window.__V50_GESTURE_ACTIVE = false;
+        if (e.type === 'pointerup' && !mapCamera.moved) {
+          const r = mapCanvas.getBoundingClientRect();
+          handleMapClick(e.clientX - r.left, e.clientY - r.top, (e.pointerType || ptrDownType) === 'touch');
+        }
+      };
+      mapCanvas.addEventListener('pointerup', endPointer);
+      mapCanvas.addEventListener('pointercancel', endPointer);
       mapCanvas.addEventListener('wheel', e => {
         e.preventDefault();
         const r = mapCanvas.getBoundingClientRect();
@@ -3937,9 +3995,15 @@
       if (!lastTime) lastTime = ts;
       const dt = Math.min(0.1, (ts - lastTime) / 1000);
       lastTime = ts;
-      stepSimulation(dt); drawMap(); if (state.activeTab === 'cab' || !document.getElementById('v8-cab-pip')?.classList.contains('v8-pip-mini')) drawCabAndMarey(dt);
-      uiTimer += dt;
-      if (uiTimer >= 0.35) { uiTimer = 0; updateHUD(); }
+      if (!document.hidden) {
+        stepSimulation(dt);
+        if (!window.__V50_PAUSE_MAP_DRAW) {
+          drawMap();
+          if (state.activeTab === 'cab' || !document.getElementById('v8-cab-pip')?.classList.contains('v8-pip-mini')) drawCabAndMarey(dt);
+        }
+        uiTimer += dt;
+        if (uiTimer >= 0.45 && !window.__V50_GESTURE_ACTIVE) { uiTimer = 0; updateHUD(); }
+      }
       requestAnimationFrame(mainLoop);
     }
 

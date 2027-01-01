@@ -1,0 +1,251 @@
+/* ==========================================================================
+   V50.0 Cross-Device (Desktop + Mobile) & Smoothness Optimization
+   1. Eliminate expensive backdrop-filter blur over live 60fps canvas
+   2. CSS layout containment on scrollable panels to prevent thrashing
+   3. Full mobile responsive layout: collapsible bottom-sheet drawer,
+      thumb-friendly FAB, horizontal-scroll top bars, safe-area support
+   ========================================================================== */
+
+/* ---------- 1. Smoothness: Remove GPU-stalling backdrop-filter over canvas ---------- */
+header,
+aside,
+#v25-feature-dock,
+#v34-clean-dock,
+#v8-bottom-dock,
+#v8-cab-pip,
+#v20-drawer-toggle-pill,
+#map-prompt-bar,
+#incident-card,
+#surge-card,
+#map-container .backdrop-blur,
+#map-container .backdrop-blur-md,
+.v14-more-menu,
+.v47-dock {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+#map-canvas {
+  touch-action: none !important;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+aside,
+#panel-body,
+#active-lines-list {
+  contain: layout style;
+}
+
+/* Low-power auto mode (triggered if FPS drops on weak GPU) */
+html.v50-low-power * {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+/* ---------- 2. Mobile Drawer Toggle FAB (hidden on desktop) ---------- */
+#v50-mobile-drawer-fab {
+  display: none;
+}
+
+/* ---------- 3. Mobile / Small Tablet Responsive Layout (<= 768px) ---------- */
+@media (max-width: 768px) {
+  html, body {
+    height: 100dvh !important;
+    overscroll-behavior: none;
+  }
+
+  /* Splash screen scrollable on portrait phones */
+  #v7-cover-splash {
+    align-items: flex-start !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding: 10px !important;
+  }
+  #v7-cover-splash .aspect-video {
+    aspect-ratio: auto !important;
+    min-height: 360px !important;
+  }
+  #v21-portal-root,
+  #v21-portal-root .v21-shell {
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Top header: compact horizontal scroll, never squashes buttons */
+  header {
+    height: auto !important;
+    min-height: 44px !important;
+    padding: max(4px, env(safe-area-inset-top)) 8px 4px 8px !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    flex-wrap: nowrap !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px !important;
+  }
+  header::-webkit-scrollbar { display: none; }
+  header > div { flex-shrink: 0; }
+
+  /* Feature dock: smooth single-row horizontal swipe on mobile */
+  #v25-feature-dock,
+  #v34-clean-dock,
+  #v47-dock {
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 4px 8px !important;
+    gap: 5px !important;
+  }
+  #v25-feature-dock::-webkit-scrollbar,
+  #v34-clean-dock::-webkit-scrollbar,
+  #v47-dock::-webkit-scrollbar { display: none; }
+  #v25-feature-dock button,
+  #v34-clean-dock button,
+  #v47-dock button {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    min-height: 30px !important;
+  }
+
+  /* Hide desktop-only edge pills & PiP on phones */
+  #v20-drawer-toggle-pill,
+  #v14-aside-restore,
+  #v8-cab-pip {
+    display: none !important;
+  }
+
+  /* Main map fills 100% of remaining screen */
+  main {
+    position: relative !important;
+  }
+  #map-container {
+    width: 100% !important;
+    height: 100% !important;
+    flex: 1 1 100% !important;
+  }
+
+  /* Right drawer becomes a smooth collapsible bottom sheet */
+  aside {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    top: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 58dvh !important;
+    max-height: 58dvh !important;
+    z-index: 60 !important;
+    border-radius: 16px 16px 0 0 !important;
+    border-top: 2px solid #38bdf8 !important;
+    border-left: none !important;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45) !important;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    transform: translateY(0) !important;
+    padding-bottom: env(safe-area-inset-bottom) !important;
+  }
+  body.v8-drawer-collapsed aside,
+  body.v20-hsr-ui.v8-drawer-collapsed aside {
+    transform: translateY(105%) !important;
+    pointer-events: none !important;
+    display: flex !important;
+  }
+  aside nav .tab-btn {
+    min-height: 36px !important;
+    font-size: 11px !important;
+    padding: 6px 2px !important;
+  }
+  #panel-body {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  /* Thumb-friendly bottom-right FAB to open/close drawer */
+  #v50-mobile-drawer-fab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    position: fixed;
+    right: 12px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    z-index: 65;
+    height: 40px;
+    padding: 0 15px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    color: #ffffff;
+    border: 1px solid rgba(186, 230, 253, 0.7);
+    font-size: 12.5px;
+    font-weight: 800;
+    box-shadow: 0 6px 18px rgba(2, 132, 199, 0.45);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  #v50-mobile-drawer-fab.open {
+    bottom: calc(58dvh + 8px);
+    background: #1e293b;
+    border-color: #64748b;
+  }
+  body.v47-portal-open #v50-mobile-drawer-fab,
+  body.v21-portal-open #v50-mobile-drawer-fab {
+    display: none !important;
+  }
+
+  /* Compact bottom-left buttons so they never collide with FAB */
+  #map-container > .absolute.bottom-3.left-3 {
+    left: 8px !important;
+    bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+    max-width: calc(100vw - 132px);
+  }
+  #map-container > .absolute.bottom-3.left-3 > div:nth-child(2) {
+    display: none !important; /* Hide dense signal legend on narrow phones */
+  }
+  #v48-chronicle-open-btn {
+    left: 8px !important;
+    bottom: calc(54px + env(safe-area-inset-bottom)) !important;
+    height: 28px !important;
+    padding: 0 9px !important;
+    font-size: 10.5px !important;
+  }
+  #v49-corridors-open-btn {
+    left: 84px !important;
+    bottom: calc(54px + env(safe-area-inset-bottom)) !important;
+    height: 28px !important;
+    padding: 0 9px !important;
+    font-size: 10.5px !important;
+  }
+  #v49-bottleneck-pill {
+    left: 8px !important;
+    bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+    max-width: calc(100vw - 24px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Modals fit mobile cleanly */
+  #v48-chronicle-backdrop,
+  #v49-corridors-backdrop {
+    padding: 8px !important;
+  }
+  .v48-card,
+  .v49-modal {
+    max-height: 92dvh !important;
+    border-radius: 14px !important;
+  }
+  .v49-modal-body {
+    grid-template-columns: 1fr !important;
+    padding: 12px !important;
+  }
+  .v48-hero {
+    height: 155px !important;
+  }
+  #toast-container {
+    bottom: calc(64px + env(safe-area-inset-bottom)) !important;
+    right: 8px !important;
+    max-width: 78vw !important;
+  }
+}
