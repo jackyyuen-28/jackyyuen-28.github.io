@@ -2,7 +2,9 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Bio-Type: Tactical Lab | 戰術實驗室 3v3 漫畫卡牌對戰</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -38,7 +40,7 @@
           🔊 <span>音效：開</span>
         </button>
 
-        <select id="bgm-select" onchange="selectBgm(this.value)" aria-label="Background Music" class="manga-btn px-2.5 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-black max-w-[190px] truncate"></select>
+        <select id="bgm-select" onchange="selectBgm(this.value)" aria-label="Background Music" class="manga-btn px-2 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-black max-w-[140px] sm:max-w-[190px] truncate"></select>
 
         <div class="inline-flex rounded-lg border-2 border-slate-900 bg-white p-0.5 shadow-[2px_2px_0_#111827]" role="group" aria-label="Language toggle">
           <button id="lang-btn-zh" type="button" onclick="setLanguage('zh')" class="px-3 py-1 rounded-md text-xs font-black transition bg-slate-900 text-amber-300">繁體中文</button>
@@ -95,11 +97,6 @@
 
         <div id="setup-org-preview" class="p-3 rounded-xl border-2 border-slate-900 bg-slate-50"></div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <button id="mode-btn-ladder" type="button" onclick="setGameMode('ladder')" class="manga-btn py-2 px-3 rounded-xl bg-amber-300 text-slate-900 font-black text-xs sm:text-sm" data-i18n="modeLadder">🏆 4 關錦標賽模式</button>
-          <button id="mode-btn-quick" type="button" onclick="setGameMode('quick')" class="manga-btn py-2 px-3 rounded-xl bg-white text-slate-700 font-black text-xs sm:text-sm" data-i18n="modeQuick">⚡ 單場快速對戰</button>
-        </div>
-
         <button id="btn-start" type="button" onclick="startGame()" disabled class="manga-btn w-full py-3.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-slate-900 font-black text-base tracking-wide" data-i18n="startBattleBtn">
           ⚡ 進入漫畫對決場 (INITIALIZE)
         </button>
@@ -111,9 +108,8 @@
   <main id="screen-battle" class="hidden flex-1 w-full max-w-[1440px] mx-auto px-2.5 sm:px-5 py-3 flex flex-col gap-3">
     <!-- Battle Status Strip -->
     <div class="manga-panel-sm px-3 py-2 flex flex-wrap items-center justify-between gap-2 bg-white">
-      <div class="flex items-center gap-1.5 flex-wrap">
+      <div class="flex items-center gap-1.5">
         <div id="ui-turn" class="px-3 py-1 rounded-lg border-2 border-slate-900 bg-cyan-300 text-slate-900 text-xs font-black">PLAYER TURN</div>
-        <div id="ui-stage" class="hidden px-2.5 py-1 rounded-lg border-2 border-slate-900 bg-violet-200 text-violet-950 text-[11px] font-black">STAGE 1/4</div>
         <div id="ui-round" class="px-2.5 py-1 rounded-lg border-2 border-slate-900 bg-slate-900 text-amber-300 text-[11px] font-mono-lab font-black">R1</div>
       </div>
       <div id="ui-log" class="flex-1 mx-2 px-3 py-1 rounded-lg border-2 border-slate-900 text-[11px] font-mono-lab font-bold truncate text-center bg-emerald-100 text-slate-900">...</div>
@@ -226,11 +222,11 @@
       <aside class="lg:col-span-5 manga-panel p-3 flex flex-col gap-3 bg-[#fffdf8]">
         <!-- Resources & Skills -->
         <div>
-          <div class="flex items-center justify-between mb-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <span class="text-xs font-black text-slate-900 uppercase" data-i18n="resTitle">生物能量與招式 (SKILLS)</span>
-            <div class="flex items-center gap-2 font-mono-lab text-xs font-black">
-              <span class="px-2.5 py-1 rounded-lg border-2 border-slate-900 bg-amber-200">⚡ ATP <span id="p-atp">3</span>/10</span>
-              <span class="px-2.5 py-1 rounded-lg border-2 border-slate-900 bg-emerald-200">🧪 MAT <span id="p-mat">3</span>/10</span>
+            <div class="flex items-center gap-1.5 sm:gap-2 font-mono-lab text-xs font-black">
+              <span class="px-2 sm:px-2.5 py-1 rounded-lg border-2 border-slate-900 bg-amber-200">⚡ ATP <span id="p-atp">3</span>/10</span>
+              <span class="px-2 sm:px-2.5 py-1 rounded-lg border-2 border-slate-900 bg-emerald-200">🧪 MAT <span id="p-mat">3</span>/10</span>
             </div>
           </div>
           <div id="p-skills" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
@@ -242,7 +238,7 @@
             <span class="text-xs font-black text-slate-900 uppercase" data-i18n="plasmidTitle">質粒裝配台 (3-SLOT WORKBENCH)</span>
             <span class="text-[10px] font-bold text-slate-600" data-i18n="plasmidHint">順序：[B]骨架 → [P]啟動子 → [G]基因(1~4) → [T]終止子</span>
           </div>
-          <div id="p-slots" class="flex gap-2"></div>
+          <div id="p-slots" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
         </div>
 
         <!-- Hand Tray -->
@@ -298,7 +294,6 @@
       <h1 id="end-title" class="font-manga-display text-4xl mb-2 text-amber-300">VICTORY</h1>
       <p id="end-desc" class="text-sm text-slate-300 mb-6"></p>
       <div class="flex flex-col sm:flex-row gap-3 justify-center">
-        <button id="btn-next-stage" type="button" onclick="nextLadderStage()" class="hidden manga-btn px-6 py-2.5 rounded-xl bg-emerald-400 text-slate-900 font-black text-sm" data-i18n="nextStageBtn">挑戰下一關 →</button>
         <button type="button" onclick="location.reload()" class="manga-btn px-6 py-2.5 rounded-xl bg-amber-300 text-slate-900 font-black text-sm" data-i18n="restartBtn">重新部署 RESTART</button>
         <a href="https://jackyyuen-28.github.io/" class="manga-btn px-6 py-2.5 rounded-xl bg-white text-slate-900 font-black text-sm" data-i18n="backPortalBtn">返回作品館</a>
       </div>
