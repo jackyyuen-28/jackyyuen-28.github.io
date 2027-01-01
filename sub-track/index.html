@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 43 · SubTrack 文學標點規範化與投稿紀錄看板</title>
+  <style>
+    :root {
+      --bg: #0d1015; --panel: #151922; --elev: #1c222e;
+      --border: #272f3f; --border2: #374157;
+      --text: #e8edf5; --dim: #8b95a8; --accent: #3b82f6; --green: #10b981; --amber: #f59e0b;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      --serif: "Noto Serif TC", Georgia, serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; background: var(--bg); color: var(--text); font: 13px/1.55 var(--font); display: flex; flex-direction: column; }
+    header { height: 54px; background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tool-tag { font: 700 11px var(--mono); padding: 3px 7px; border-radius: 5px; background: rgba(59,130,246,.15); color: #60a5fa; border: 1px solid rgba(59,130,246,.3); }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--dim); border-left: 1px solid var(--border); padding-left: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .btn { background: var(--elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font: 500 12px var(--font); cursor: pointer; }
+    .btn:hover { background: #242c3b; border-color: var(--border2); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 54px; }
+
+    .container { max-width: 1240px; width: 100%; margin: 0 auto; padding: 18px; display: grid; grid-template-columns: 1fr 1.1fr; gap: 16px; flex: 1; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 15px; display: flex; flex-direction: column; gap: 12px; }
+    .card h2 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); display: flex; justify-content: space-between; align-items: center; }
+    textarea { width: 100%; min-height: 230px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 11px; font: 14px/1.85 var(--serif); outline: none; resize: vertical; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+    .stat .k { font-size: 11px; color: var(--dim); }
+    .stat .v { font: 700 16px var(--mono); color: #34d399; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr 120px auto; gap: 6px; }
+    input, select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 7px 8px; font: 12px var(--font); outline: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { font-size: 11px; color: var(--dim); text-transform: uppercase; }
+    .pill { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .st-draft { background: rgba(148,163,184,.18); color: #cbd5e1; }
+    .st-sub { background: rgba(59,130,246,.2); color: #93c5fd; }
+    .st-acc { background: rgba(16,185,129,.2); color: #6ee7b7; }
+    .st-pub { background: rgba(245,158,11,.2); color: #fcd34d; }
+    @media (max-width: 920px) { .container { grid-template-columns: 1fr; } .form-grid { grid-template-columns: 1fr 1fr; } .brand-sub { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="tool-tag">TOOL 43</span>
+      <span class="brand-title">SubTrack</span>
+      <span class="brand-sub" data-i18n="sub">文學標點規範化、頁數估算與投稿看板</span>
+    </div>
+    <div class="header-right">
+      <button class="btn" id="btnCsv" data-i18n="expCsv">匯出投稿 CSV</button>
+      <button class="btn btn-lang" id="btnLang">EN</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>
+        <span data-i18n="normLbl">1. 詩稿標點規範與開本頁數估算</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-primary" id="btnNorm" data-i18n="normBtn">一鍵規範標點</button>
+          <button class="btn" id="btnCopy" data-i18n="copy">複製</button>
+        </div>
+      </h2>
+      <textarea id="msIn">明月幾時有? 把酒問青天.
+不知天上宮闕, 今夕是何年.
+我欲乘風歸去, 又恐瓊樓玉宇, 高處不勝寒--
+起舞弄清影, 何似在人間...
+
+轉朱閣, 低綺戶, 照無眠.
+不應有恨, 何事長向別時圓?
+"人有悲歡離合, 月有陰晴圓缺, 此事古難全."
+但願人長久, 千里共嬋娟.</textarea>
+      <div class="stats">
+        <div class="stat"><div class="k" data-i18n="stCh">全稿字數</div><div class="v" id="stCh">0</div></div>
+        <div class="stat"><div class="k" data-i18n="stLn">有效行數</div><div class="v" id="stLn">0</div></div>
+        <div class="stat"><div class="k" data-i18n="stPg">預估 A5 頁數</div><div class="v" id="stPg">1</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="trkLbl">2. 本機投稿紀錄看板（點擊狀態可循環切換）</h2>
+      <div class="form-grid">
+        <input id="inWork" placeholder="作品篇名" />
+        <input id="inVenue" placeholder="刊物 / 文學獎名稱" />
+        <select id="inStatus">
+          <option value="draft">草稿 Draft</option>
+          <option value="sub" selected>已投 Submitted</option>
+          <option value="acc">錄用 Accepted</option>
+          <option value="pub">刊出 Published</option>
+        </select>
+        <button class="btn btn-primary" id="btnAdd">+</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thWork">作品</th>
+              <th data-i18n="thVenue">刊物 / 獎項</th>
+              <th data-i18n="thDate">日期</th>
+              <th data-i18n="thSt">狀態</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="trkBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const I18N = {
+        zh: { sub: "文學標點規範化、頁數估算與投稿看板", expCsv: "匯出投稿 CSV", normLbl: "1. 詩稿標點規範與開本頁數估算", normBtn: "一鍵規範標點", copy: "複製", stCh: "全稿字數", stLn: "有效行數", stPg: "預估 A5 頁數", trkLbl: "2. 本機投稿紀錄看板（點擊狀態可循環切換）", thWork: "作品", thVenue: "刊物 / 獎項", thDate: "日期", thSt: "狀態" },
+        en: { sub: "LITERARY PUNCTUATION NORMALIZER & SUBMISSION TRACKER", expCsv: "Export CSV", normLbl: "1. Punctuation Normalizer & Chapbook Estimator", normBtn: "Normalize Punctuation", copy: "Copy", stCh: "Characters", stLn: "Lines", stPg: "Est. A5 Pages", trkLbl: "2. Local Submission Board (Click status to cycle)", thWork: "Work", thVenue: "Journal / Prize", thDate: "Date", thSt: "Status" }
+      };
+      const ST_ORDER = ["draft", "sub", "acc", "pub"];
+      const ST_LBL = { draft: "草稿", sub: "已投", acc: "錄用", pub: "刊出" };
+      const $ = id => document.getElementById(id);
+      let lang = "zh";
+      let items = JSON.parse(localStorage.getItem("subtrack_items") || "null") || [
+        { work: "The Waste Land", venue: "The Criterion", date: "1922-10", status: "pub" },
+        { work: "水調歌頭", venue: "Classical Anthology", date: "1076-08", status: "pub" }
+      ];
+
+      function updateStats() {
+        const raw = $("msIn").value;
+        const chars = raw.replace(/\s/g, "").length;
+        const lines = raw.split(/\r?\n/).filter(l => l.trim()).length;
+        const pages = Math.max(1, Math.ceil(lines / 22));
+        $("stCh").textContent = chars;
+        $("stLn").textContent = lines;
+        $("stPg").textContent = `${pages} p`;
+      }
+
+      $("btnNorm").addEventListener("click", () => {
+        let t = $("msIn").value;
+        t = t.replace(/\.\.\./g, "……").replace(/--/g, "——");
+        t = t.replace(/"([^"]*)"/g, "「$1」").replace(/'([^']*)'/g, "『$1』");
+        t = t.replace(/,/g, "，").replace(/\./g, "。").replace(/\?/g, "？").replace(/!/g, "！").replace(/;/g, "；").replace(/:/g, "：");
+        t = t.split(/\r?\n/).map(l => l.replace(/[ \t]+$/g, "").replace(/([，。？！；：——……])\s+/g, "$1")).join("\n");
+        $("msIn").value = t;
+        updateStats();
+      });
+      $("btnCopy").addEventListener("click", () => navigator.clipboard?.writeText($("msIn").value));
+
+      function renderBoard() {
+        localStorage.setItem("subtrack_items", JSON.stringify(items));
+        const tb = $("trkBody"); tb.innerHTML = "";
+        items.forEach((it, idx) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${it.work}</td><td>${it.venue}</td><td style="font-family:var(--mono);color:var(--dim);">${it.date}</td>
+            <td><span class="pill st-${it.status}" data-cyc="${idx}">${ST_LBL[it.status]}</span></td>
+            <td><button class="btn" style="padding:2px 6px;" data-del="${idx}">✕</button></td>`;
+          tb.appendChild(tr);
+        });
+      }
+
+      $("btnAdd").addEventListener("click", () => {
+        const w = $("inWork").value.trim(), v = $("inVenue").value.trim();
+        if (!w) return;
+        items.unshift({ work: w, venue: v || "—", date: new Date().toISOString().slice(0, 10), status: $("inStatus").value });
+        $("inWork").value = ""; $("inVenue").value = ""; renderBoard();
+      });
+      $("trkBody").addEventListener("click", e => {
+        const cyc = e.target.closest("[data-cyc]");
+        if (cyc) {
+          const i = Number(cyc.dataset.cyc);
+          items[i].status = ST_ORDER[(ST_ORDER.indexOf(items[i].status) + 1) % ST_ORDER.length];
+          renderBoard(); return;
+        }
+        const del = e.target.closest("[data-del]");
+        if (del) { items.splice(Number(del.dataset.del), 1); renderBoard(); }
+      });
+      $("btnCsv").addEventListener("click", () => {
+        const csv = "Work,Venue,Date,Status\n" + items.map(i => `"${i.work}","${i.venue}","${i.date}","${i.status}"`).join("\n");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        a.download = "subtrack_submissions.csv"; a.click();
+      });
+      $("msIn").addEventListener("input", updateStats);
+      function applyLang() {
+        const d = I18N[lang]; $("btnLang").textContent = lang === "zh" ? "EN" : "繁中";
+        document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
+      }
+      $("btnLang").addEventListener("click", () => { lang = lang === "zh" ? "en" : "zh"; applyLang(); });
+      applyLang(); updateStats(); renderBoard();
+    })();
+  </script>
+</body>
+</html>
