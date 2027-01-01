@@ -61,30 +61,44 @@
 
   <main class="container">
     <div class="meta-bar">
-      <input id="titleL" value="突觸間隙 —— 阮文略" />
-      <input id="titleR" value="Synaptic Cleft — Jacky Man-leuk Yuen" />
+      <input id="titleL" value="When You Are Old — W. B. Yeats" />
+      <input id="titleR" value="當你老了 —— 葉慈" />
     </div>
 
     <div class="editors">
       <div class="card">
-        <h2><span data-i18n="leftLbl">原文（中文 / 來源語）</span><span id="cntL">0</span></h2>
-        <textarea id="txtL">在訊號尚未抵達彼岸之前
-我們都是懸浮於間隙裡的囊泡
-等待一次微弱的去極化
-讓沉默跨越千分之一毫米的距離
+        <h2><span data-i18n="leftLbl">原文（來源語）</span><span id="cntL">0</span></h2>
+        <textarea id="txtL">When you are old and grey and full of sleep,
+And nodding by the fire, take down this book,
+And slowly read, and dream of the soft look
+Your eyes had once, and of their shadows deep;
 
-直到受體打開
-一座城市才在黎明前甦醒</textarea>
+How many loved your moments of glad grace,
+And loved your beauty with love false or true,
+But one man loved the pilgrim soul in you,
+And loved the sorrows of your changing face;
+
+And bending down beside the glowing bars,
+Murmur, a little sadly, how Love fled
+And paced upon the mountains overhead
+And hid his face amid a crowd of stars.</textarea>
       </div>
       <div class="card">
-        <h2><span data-i18n="rightLbl">譯文（英文 / 目標語）</span><span id="cntR">0</span></h2>
-        <textarea id="txtR">Before the signal reaches the far shore,
-we are all vesicles suspended in the cleft,
-waiting for a faint depolarization
-to carry silence across a thousandth of a millimeter.
+        <h2><span data-i18n="rightLbl">譯文（目標語）</span><span id="cntR">0</span></h2>
+        <textarea id="txtR">當你老了，頭髮花白，睡意沉沉，
+在爐火旁打盹，請取下這本詩集，
+緩緩閱讀，夢見你雙眼昔日的柔情，
+與那眼神中深邃的陰影；
 
-Only when the receptors open
-does a city awaken before dawn.</textarea>
+多少人愛你青春歡暢的時辰，
+以虛情或真意愛慕你的容顏，
+唯有一個人愛你朝聖者的靈魂，
+愛你衰老的臉上痛苦的皺紋；
+
+俯身在微微閃光的爐柵旁，
+帶著淡淡的哀傷低語，愛如何消逝，
+在頭頂的群山之上緩緩踱步，
+把臉龐藏進滿天星斗之中。</textarea>
       </div>
     </div>
 
@@ -101,7 +115,7 @@ does a city awaken before dawn.</textarea>
   <script>
     (() => {
       const I18N = {
-        zh: { sub: "中英雙語詩歌／文稿對照編輯器", dlPng: "匯出雙欄 PNG", dlHtml: "匯出 HTML", copyMd: "複製 Markdown", leftLbl: "原文（中文 / 來源語）", rightLbl: "譯文（英文 / 目標語）", prevLbl: "逐行鎖定對照預覽", copied: "已複製 Markdown 對照表", saved: "已匯出檔案" },
+        zh: { sub: "中英雙語詩歌／文稿對照編輯器", dlPng: "匯出雙欄 PNG", dlHtml: "匯出 HTML", copyMd: "複製 Markdown", leftLbl: "原文（來源語）", rightLbl: "譯文（目標語）", prevLbl: "逐行鎖定對照預覽", copied: "已複製 Markdown 對照表", saved: "已匯出檔案" },
         en: { sub: "BILINGUAL PARALLEL TEXT STUDIO", dlPng: "Export Parallel PNG", dlHtml: "Export HTML", copyMd: "Copy Markdown", leftLbl: "Source Text (Original)", rightLbl: "Target Text (Translation)", prevLbl: "Line-Locked Parallel Preview", copied: "Markdown table copied", saved: "File exported" }
       };
       const $ = id => document.getElementById(id);
