@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 09 · CropFrame 證件照與比例裁切器</title>
+  <style>
+    :root {
+      --bg: #0d1015; --panel: #151922; --panel-elev: #1c222e;
+      --border: #272f3f; --border-strong: #374157;
+      --text: #e8edf5; --text-dim: #8b95a8;
+      --accent: #3b82f6; --accent-hover: #2563eb;
+      --green: #10b981; --green-bg: rgba(16, 185, 129, 0.12);
+      --radius: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100vh; width: 100vw; overflow: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: var(--font); font-size: 13px; user-select: none;
+    }
+    body { display: flex; flex-direction: column; }
+    header {
+      height: 52px; flex-shrink: 0; background: var(--panel);
+      border-bottom: 1px solid var(--border); padding: 0 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .tool-tag {
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+      padding: 3px 7px; border-radius: 5px;
+      background: rgba(59, 130, 246, 0.15); color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub {
+      font-size: 12px; color: var(--text-dim);
+      border-left: 1px solid var(--border); padding-left: 10px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .pill-local {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 11px;
+      color: var(--green); background: var(--green-bg);
+      border: 1px solid rgba(16, 185, 129, 0.25); padding: 4px 9px; border-radius: 999px;
+    }
+    .pill-local::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    .btn-ghost {
+      background: var(--panel-elev); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 6px 10px; font-size: 12px; font-family: inherit;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .btn-ghost:hover:not(:disabled) { background: #242c3b; border-color: var(--border-strong); }
+    .btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 56px; }
+    .btn-primary {
+      width: 100%; background: var(--accent); color: #fff; border: none;
+      border-radius: var(--radius); padding: 10px 12px; font-size: 13px;
+      font-weight: 600; font-family: inherit; cursor: pointer;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .workspace { flex: 1; min-height: 0; display: flex; overflow: hidden; }
+    aside {
+      width: 272px; flex-shrink: 0; background: var(--panel);
+      padding: 14px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto;
+    }
+    aside.left { border-right: 1px solid var(--border); }
+    aside.right { width: 256px; border-left: 1px solid var(--border); }
+    .section { display: flex; flex-direction: column; gap: 8px; }
+    .section-label {
+      font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--text-dim);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .val-badge { font-family: var(--mono); color: var(--text); font-size: 11px; }
+
+    .ratio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .ratio-btn {
+      background: var(--bg); border: 1px solid var(--border); color: var(--text-dim);
+      padding: 7px 6px; border-radius: 6px; font-size: 12px; font-family: inherit;
+      cursor: pointer; text-align: center; transition: all 0.15s;
+    }
+    .ratio-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .ratio-btn.active { background: rgba(59,130,246,0.16); border-color: var(--accent); color: #93c5fd; font-weight: 600; }
+
+    .seg-group {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 3px; gap: 3px;
+    }
+    .seg-btn {
+      background: transparent; border: none; color: var(--text-dim);
+      padding: 6px 4px; border-radius: 5px; font-size: 12px; cursor: pointer;
+    }
+    .seg-btn.active { background: var(--panel-elev); color: var(--text); border: 1px solid var(--border-strong); }
+
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 5px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 999px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
+      background: var(--accent); cursor: pointer; border: 2px solid #fff;
+    }
+    input[type="range"]:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    main.viewport {
+      flex: 1; min-width: 0; min-height: 0; position: relative;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: #0a0c10;
+      background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
+      background-size: 18px 18px; overflow: hidden;
+    }
+    .dropzone {
+      width: 100%; max-width: 460px; border: 1.5px dashed var(--border-strong);
+      border-radius: 14px; background: rgba(21,25,34,0.8); padding: 40px 28px;
+      text-align: center; cursor: pointer; display: flex; flex-direction: column;
+      align-items: center; gap: 12px;
+    }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--accent); background: rgba(59,130,246,0.08); }
+    .drop-title { font-size: 15px; font-weight: 600; }
+    .drop-desc { font-size: 12px; color: var(--text-dim); line-height: 1.6; }
+    .kbd {
+      font-family: var(--mono); font-size: 11px; padding: 1px 5px; border-radius: 4px;
+      background: var(--panel-elev); border: 1px solid var(--border-strong); color: var(--text);
+    }
+
+    .stage-wrap {
+      position: relative; display: none; max-width: 100%; max-height: 100%;
+      line-height: 0; box-shadow: 0 12px 40px rgba(0,0,0,0.65); border: 1px solid var(--border);
+    }
+    .stage-wrap.active { display: inline-flex; }
+    #viewCanvas {
+      display: block; max-width: calc(100vw - 570px); max-height: calc(100vh - 96px);
+      width: auto; height: auto; touch-action: none; cursor: move;
+    }
+    .info-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 10px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .meta-row {
+      display: flex; justify-content: space-between; font-size: 11.5px;
+      color: var(--text-dim); font-family: var(--mono);
+    }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #1e293b; color: #f8fafc; border: 1px solid var(--border-strong);
+      padding: 8px 14px; border-radius: 999px; font-size: 12px; opacity: 0;
+      pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+    @media (max-width: 920px) {
+      html, body { height: auto; overflow: auto; }
+      .workspace { flex-direction: column; overflow: visible; }
+      aside, aside.right { width: 100%; border: none; border-bottom: 1px solid var(--border); }
+      #viewCanvas { max-width: 92vw; max-height: 55vh; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="tool-tag">TOOL 09</span>
+      <span class="brand-title">CropFrame</span>
+      <span class="brand-sub" data-i18n="subtitle">證件照與比例裁切器</span>
+    </div>
+    <div class="header-right">
+      <span class="pill-local" data-i18n="localBadge">100% 本機運算</span>
+      <button class="btn-ghost" id="btnOpen" data-i18n="openImg">開啟圖片</button>
+      <button class="btn-ghost btn-lang" id="btnLang">EN</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="left">
+      <div class="section">
+        <div class="section-label" data-i18n="ratioLabel">裁切比例</div>
+        <div class="ratio-grid" id="ratioGrid">
+          <button class="ratio-btn active" data-ratio="0" data-i18n="rFree">自由比例</button>
+          <button class="ratio-btn" data-ratio="1">1 : 1 (頭像)</button>
+          <button class="ratio-btn" data-ratio="0.8">4 : 5 (IG)</button>
+          <button class="ratio-btn" data-ratio="1.7777">16 : 9</button>
+          <button class="ratio-btn" data-ratio="0.7777" data-i18n="rPass">護照 35×45</button>
+          <button class="ratio-btn" data-ratio="0.8" data-i18n="rHkid">證件 40×50</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label" data-i18n="transformLabel">旋轉與翻轉</div>
+        <div class="ratio-grid">
+          <button class="btn-ghost" id="btnRotL" disabled>↺ -90°</button>
+          <button class="btn-ghost" id="btnRotR" disabled>↻ +90°</button>
+          <button class="btn-ghost" id="btnFlipH" disabled data-i18n="flipH">水平翻轉</button>
+          <button class="btn-ghost" id="btnResetCrop" disabled data-i18n="resetCrop">重設裁切框</button>
+        </div>
+      </div>
+
+      <div class="section" style="margin-top:auto;">
+        <div class="info-box">
+          <div class="meta-row"><span data-i18n="origDim">原圖尺寸</span><span id="metaOrig">—</span></div>
+          <div class="meta-row"><span data-i18n="cropDim">裁切尺寸</span><span id="metaCrop" style="color:#60a5fa;">—</span></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="viewport" id="viewport">
+      <input type="file" id="fileInput" accept="image/*" class="hidden" />
+      <div class="dropzone" id="dropzone">
+        <div class="drop-title" data-i18n="dropTitle">拖放圖片至此，或點擊選擇檔案</div>
+        <div class="drop-desc" data-i18n="dropDesc">
+          支援直接按 <span class="kbd">Ctrl</span> + <span class="kbd">V</span> 貼上截圖<br />
+          拖曳裁切框中央移動，拖曳四角控制點縮放
+        </div>
+      </div>
+      <div class="stage-wrap" id="stageWrap">
+        <canvas id="viewCanvas"></canvas>
+      </div>
+    </main>
+
+    <aside class="right">
+      <div class="section">
+        <div class="section-label" data-i18n="exportFormat">匯出格式</div>
+        <div class="seg-group" id="formatGroup">
+          <button class="seg-btn active" data-format="image/png">PNG</button>
+          <button class="seg-btn" data-format="image/jpeg">JPEG</button>
+          <button class="seg-btn" data-format="image/webp">WebP</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">
+          <span data-i18n="quality">匯出畫質</span>
+          <span class="val-badge" id="qualityVal">92%</span>
+        </div>
+        <input type="range" id="qualitySlider" min="10" max="100" value="92" disabled />
+      </div>
+
+      <div class="section" style="margin-top:auto;">
+        <button class="btn-primary" id="btnDownload" disabled data-i18n="dlBtn">下載裁切圖片</button>
+        <button class="btn-ghost" id="btnCopy" disabled style="width:100%;padding:8px;" data-i18n="copyBtn">複製到剪貼簿</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const I18N = {
+        zh: {
+          subtitle: "證件照與比例裁切器", localBadge: "100% 本機運算", openImg: "開啟圖片",
+          ratioLabel: "裁切比例", rFree: "自由比例", rPass: "護照 35×45", rHkid: "證件 40×50",
+          transformLabel: "旋轉與翻轉", flipH: "水平翻轉", resetCrop: "重設裁切框",
+          origDim: "原圖尺寸", cropDim: "裁切尺寸",
+          dropTitle: "拖放圖片至此，或點擊選擇檔案",
+          dropDesc: '支援直接按 <span class="kbd">Ctrl</span> + <span class="kbd">V</span> 貼上截圖<br />拖曳裁切框中央移動，拖曳四角控制點縮放',
+          exportFormat: "匯出格式", quality: "匯出畫質", dlBtn: "下載裁切圖片", copyBtn: "複製到剪貼簿",
+          toastLoaded: "已載入圖片", toastDl: "已匯出裁切圖片", toastCopy: "已複製到剪貼簿"
+        },
+        en: {
+          subtitle: "ASPECT & ID PHOTO CROPPER", localBadge: "100% Local Processing", openImg: "Open Image",
+          ratioLabel: "Aspect Ratio", rFree: "Free", rPass: "Passport 35×45", rHkid: "ID 40×50",
+          transformLabel: "Transform", flipH: "Flip H", resetCrop: "Reset Box",
+          origDim: "Original", cropDim: "Cropped",
+          dropTitle: "Drop an image here, or click to browse",
+          dropDesc: 'Press <span class="kbd">Ctrl</span> + <span class="kbd">V</span> to paste<br />Drag inside to move, drag corners to resize',
+          exportFormat: "Export Format", quality: "Quality", dlBtn: "Download Cropped", copyBtn: "Copy to Clipboard",
+          toastLoaded: "Image loaded", toastDl: "Cropped image exported", toastCopy: "Copied to clipboard"
+        }
+      };
+
+      const state = {
+        lang: "zh", ratio: 0, format: "image/png", quality: 0.92,
+        fileName: "image", srcCanvas: document.createElement("canvas"),
+        crop: { x: 0, y: 0, w: 0, h: 0 }, dragMode: null, dragStart: null, startCrop: null
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const canvas = $("viewCanvas");
+      const ctx = canvas.getContext("2d");
+
+      let toastTimer;
+      function showToast(msg) {
+        const el = $("toast"); el.textContent = msg; el.classList.add("show");
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+      }
+
+      function applyLang() {
+        const d = I18N[state.lang];
+        $("btnLang").textContent = state.lang === "zh" ? "EN" : "繁中";
+        document.querySelectorAll("[data-i18n]").forEach(el => {
+          const k = el.dataset.i18n;
+          if (!d[k]) return;
+          if (k === "dropDesc") el.innerHTML = d[k]; else el.textContent = d[k];
+        });
+      }
+
+      function initCropBox() {
+        const W = state.srcCanvas.width, H = state.srcCanvas.height;
+        let cw = W * 0.8, ch = H * 0.8;
+        if (state.ratio > 0) {
+          if (cw / ch > state.ratio) cw = ch * state.ratio;
+          else ch = cw / state.ratio;
+        }
+        state.crop = { x: (W - cw) / 2, y: (H - ch) / 2, w: cw, h: ch };
+        render();
+      }
+
+      function loadFile(file) {
+        if (!file || !file.type.startsWith("image/")) return;
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          state.fileName = (file.name || "image").replace(/\.[^.]+$/, "");
+          state.srcCanvas.width = img.naturalWidth;
+          state.srcCanvas.height = img.naturalHeight;
+          state.srcCanvas.getContext("2d").drawImage(img, 0, 0);
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          $("dropzone").classList.add("hidden");
+          $("stageWrap").classList.add("active");
+          ["btnRotL","btnRotR","btnFlipH","btnResetCrop","btnDownload","btnCopy"].forEach(id => $(id).disabled = false);
+          $("metaOrig").textContent = `${img.naturalWidth} × ${img.naturalHeight}`;
+          initCropBox();
+          showToast(I18N[state.lang].toastLoaded);
+        };
+        img.src = url;
+      }
+
+      function transformSource(mode) {
+        const old = state.srcCanvas;
+        const next = document.createElement("canvas");
+        if (mode === "flipH") {
+          next.width = old.width; next.height = old.height;
+          const c = next.getContext("2d");
+          c.translate(next.width, 0); c.scale(-1, 1); c.drawImage(old, 0, 0);
+        } else {
+          next.width = old.height; next.height = old.width;
+          const c = next.getContext("2d");
+          c.translate(next.width / 2, next.height / 2);
+          c.rotate((mode === "rotR" ? 90 : -90) * Math.PI / 180);
+          c.drawImage(old, -old.width / 2, -old.height / 2);
+        }
+        state.srcCanvas = next;
+        canvas.width = next.width; canvas.height = next.height;
+        $("metaOrig").textContent = `${next.width} × ${next.height}`;
+        initCropBox();
+      }
+
+      function render() {
+        const W = canvas.width, H = canvas.height;
+        const { x, y, w, h } = state.crop;
+        ctx.clearRect(0, 0, W, H);
+        ctx.drawImage(state.srcCanvas, 0, 0);
+
+        // Darken outside crop
+        ctx.fillStyle = "rgba(0,0,0,0.58)";
+        ctx.fillRect(0, 0, W, y);
+        ctx.fillRect(0, y + h, W, H - (y + h));
+        ctx.fillRect(0, y, x, h);
+        ctx.fillRect(x + w, y, W - (x + w), h);
+
+        // Crop border & rule-of-thirds grid
+        const scale = Math.max(1, W / (canvas.getBoundingClientRect().width || W));
+        ctx.strokeStyle = "#3b82f6";
+        ctx.lineWidth = 2 * scale;
+        ctx.strokeRect(x, y, w, h);
+
+        ctx.strokeStyle = "rgba(255,255,255,0.35)";
+        ctx.lineWidth = 1 * scale;
+        ctx.beginPath();
+        ctx.moveTo(x + w / 3, y); ctx.lineTo(x + w / 3, y + h);
+        ctx.moveTo(x + 2 * w / 3, y); ctx.lineTo(x + 2 * w / 3, y + h);
+        ctx.moveTo(x, y + h / 3); ctx.lineTo(x + w, y + h / 3);
+        ctx.moveTo(x, y + 2 * h / 3); ctx.lineTo(x + w, y + 2 * h / 3);
+        ctx.stroke();
+
+        // Corner handles
+        const hs = 9 * scale;
+        ctx.fillStyle = "#ffffff";
+        [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].forEach(([hx, hy]) => {
+          ctx.fillRect(hx - hs / 2, hy - hs / 2, hs, hs);
+          ctx.strokeStyle = "#3b82f6"; ctx.lineWidth = 1.5 * scale;
+          ctx.strokeRect(hx - hs / 2, hy - hs / 2, hs, hs);
+        });
+
+        $("metaCrop").textContent = `${Math.round(w)} × ${Math.round(h)}`;
+      }
+
+      function getPt(e) {
+        const r = canvas.getBoundingClientRect();
+        return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) };
+      }
+
+      function hitTest(pt) {
+        const { x, y, w, h } = state.crop;
+        const tol = 18 * Math.max(1, canvas.width / (canvas.getBoundingClientRect().width || canvas.width));
+        if (Math.hypot(pt.x - x, pt.y - y) < tol) return "tl";
+        if (Math.hypot(pt.x - (x + w), pt.y - y) < tol) return "tr";
+        if (Math.hypot(pt.x - x, pt.y - (y + h)) < tol) return "bl";
+        if (Math.hypot(pt.x - (x + w), pt.y - (y + h)) < tol) return "br";
+        if (pt.x >= x && pt.x <= x + w && pt.y >= y && pt.y <= y + h) return "move";
+        return null;
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (!state.srcCanvas.width) return;
+        const pt = getPt(e);
+        const mode = hitTest(pt);
+        if (!mode) return;
+        state.dragMode = mode;
+        state.dragStart = pt;
+        state.startCrop = { ...state.crop };
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (!state.dragMode) return;
+        const pt = getPt(e);
+        const dx = pt.x - state.dragStart.x, dy = pt.y - state.dragStart.y;
+        const W = canvas.width, H = canvas.height;
+        const s = state.startCrop;
+        let { x, y, w, h } = s;
+
+        if (state.dragMode === "move") {
+          x = Math.max(0, Math.min(W - w, s.x + dx));
+          y = Math.max(0, Math.min(H - h, s.y + dy));
+        } else {
+          const minS = 30;
+          if (state.dragMode.includes("r")) w = Math.max(minS, Math.min(W - s.x, s.w + dx));
+          if (state.dragMode.includes("b")) h = Math.max(minS, Math.min(H - s.y, s.h + dy));
+          if (state.dragMode.includes("l")) {
+            const nx = Math.max(0, Math.min(s.x + s.w - minS, s.x + dx));
+            w = s.x + s.w - nx; x = nx;
+          }
+          if (state.dragMode.includes("t")) {
+            const ny = Math.max(0, Math.min(s.y + s.h - minS, s.y + dy));
+            h = s.y + s.h - ny; y = ny;
+          }
+          if (state.ratio > 0) {
+            h = w / state.ratio;
+            if (y + h > H) { h = H - y; w = h * state.ratio; }
+          }
+        }
+        state.crop = { x, y, w, h };
+        render();
+      });
+
+      canvas.addEventListener("pointerup", () => state.dragMode = null);
+
+      function getCroppedCanvas() {
+        const { x, y, w, h } = state.crop;
+        const out = document.createElement("canvas");
+        out.width = Math.max(1, Math.round(w));
+        out.height = Math.max(1, Math.round(h));
+        const oCtx = out.getContext("2d");
+        if (state.format === "image/jpeg") { oCtx.fillStyle = "#fff"; oCtx.fillRect(0, 0, out.width, out.height); }
+        oCtx.drawImage(state.srcCanvas, x, y, w, h, 0, 0, out.width, out.height);
+        return out;
+      }
+
+      $("btnLang").addEventListener("click", () => { state.lang = state.lang === "zh" ? "en" : "zh"; applyLang(); });
+      $("btnOpen").addEventListener("click", () => $("fileInput").click());
+      $("dropzone").addEventListener("click", () => $("fileInput").click());
+      $("fileInput").addEventListener("change", e => { if (e.target.files[0]) loadFile(e.target.files[0]); e.target.value = ""; });
+      ["dragenter","dragover"].forEach(ev => $("viewport").addEventListener(ev, e => { e.preventDefault(); $("dropzone").classList.add("dragover"); }));
+      ["dragleave","drop"].forEach(ev => $("viewport").addEventListener(ev, e => { e.preventDefault(); $("dropzone").classList.remove("dragover"); }));
+      $("viewport").addEventListener("drop", e => { if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]); });
+      window.addEventListener("paste", e => {
+        for (const it of (e.clipboardData?.items || [])) if (it.type.startsWith("image/")) { loadFile(it.getAsFile()); break; }
+      });
+
+      $("ratioGrid").addEventListener("click", e => {
+        const btn = e.target.closest(".ratio-btn"); if (!btn) return;
+        $("ratioGrid").querySelectorAll(".ratio-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.ratio = Number(btn.dataset.ratio);
+        if (state.srcCanvas.width) initCropBox();
+      });
+
+      $("btnRotL").addEventListener("click", () => transformSource("rotL"));
+      $("btnRotR").addEventListener("click", () => transformSource("rotR"));
+      $("btnFlipH").addEventListener("click", () => transformSource("flipH"));
+      $("btnResetCrop").addEventListener("click", initCropBox);
+
+      $("formatGroup").addEventListener("click", e => {
+        const btn = e.target.closest(".seg-btn"); if (!btn) return;
+        $("formatGroup").querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.format = btn.dataset.format;
+        $("qualitySlider").disabled = state.format === "image/png";
+      });
+
+      $("qualitySlider").addEventListener("input", e => {
+        state.quality = Number(e.target.value) / 100;
+        $("qualityVal").textContent = `${e.target.value}%`;
+      });
+
+      $("btnDownload").addEventListener("click", () => {
+        const ext = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" }[state.format];
+        getCroppedCanvas().toBlob(blob => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a"); a.href = url; a.download = `${state.fileName}_crop.${ext}`; a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast(I18N[state.lang].toastDl);
+        }, state.format, state.format === "image/png" ? undefined : state.quality);
+      });
+
+      $("btnCopy").addEventListener("click", () => {
+        getCroppedCanvas().toBlob(async blob => {
+          try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); showToast(I18N[state.lang].toastCopy); } catch (_) {}
+        }, "image/png");
+      });
+
+      applyLang();
+    })();
+  </script>
+</body>
+</html>
