@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 04 · LocalPDF 本機 PDF 合併與拆分器</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.2/jszip.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d1015;
+      --panel: #151922;
+      --panel-elev: #1c222e;
+      --border: #272f3f;
+      --border-strong: #374157;
+      --text: #e8edf5;
+      --text-dim: #8b95a8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.12);
+      --danger: #ef4444;
+      --radius: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      height: 52px;
+      flex-shrink: 0;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .tool-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-dim);
+      border-left: 1px solid var(--border);
+      padding-left: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .pill-local {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--green);
+      background: var(--green-bg);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .pill-local::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .btn-ghost {
+      background: var(--panel-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: #242c3b;
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-lang {
+      font-family: var(--mono);
+      font-weight: 600;
+      min-width: 58px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Workspace */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      overflow: hidden;
+    }
+
+    aside.controls {
+      width: 288px;
+      flex-shrink: 0;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-group.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      padding: 7px 4px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-family: inherit;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .seg-btn:hover { color: var(--text); }
+
+    .seg-btn.active {
+      background: var(--panel-elev);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-strong);
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .summary-card {
+      margin-top: auto;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .meta-row .val {
+      font-family: var(--mono);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Main Stage */
+    main.stage {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background-color: #0a0c10;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 18px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dropzone-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .dropzone {
+      width: 100%;
+      max-width: 480px;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 14px;
+      background: rgba(21, 25, 34, 0.82);
+      padding: 44px 28px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dropzone:hover, main.stage.dragover .dropzone {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    .drop-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background: var(--panel-elev);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #60a5fa;
+    }
+
+    .drop-title { font-size: 15px; font-weight: 600; }
+    .drop-desc { font-size: 12px; color: var(--text-dim); line-height: 1.6; }
+
+    /* Grid View */
+    .grid-shell {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .grid-toolbar {
+      height: 44px;
+      flex-shrink: 0;
+      padding: 0 16px;
+      background: rgba(21, 25, 34, 0.9);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .grid-hint {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .grid-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+      align-content: start;
+      gap: 14px;
+    }
+
+    .page-card {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: grab;
+      position: relative;
+      transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+    }
+
+    .page-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .page-card.selected {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.08);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+    }
+
+    .page-card.dragging {
+      opacity: 0.4;
+      transform: scale(0.96);
+    }
+
+    .page-card.drag-target {
+      border-color: #60a5fa;
+      box-shadow: -3px 0 0 var(--accent);
+    }
+
+    .thumb-box {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: #0a0c10;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .thumb-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      transition: transform 0.2s ease;
+      pointer-events: none;
+    }
+
+    .page-num {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: rgba(13, 16, 21, 0.82);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .select-check {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      border: 1.5px solid var(--border-strong);
+      background: rgba(13, 16, 21, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: transparent;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .page-card.selected .select-check {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .page-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .page-source {
+      font-size: 11px;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .page-btns {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--panel-elev);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+
+    .mini-btn:hover { background: #263042; border-color: var(--border-strong); }
+    .mini-btn.del:hover { border-color: rgba(239, 68, 68, 0.55); color: #f87171; }
+
+    .drag-overlay {
+      position: absolute;
+      inset: 12px;
+      border: 2px dashed var(--accent);
+      border-radius: 12px;
+      background: rgba(13, 16, 21, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 600;
+      color: #93c5fd;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    main.stage.dragover .drag-overlay { display: flex; }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid var(--border-strong);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+
+    @media (max-width: 860px) {
+      html, body { height: auto; overflow: auto; }
+      .workspace { flex-direction: column; overflow: visible; }
+      aside.controls { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="tool-tag">TOOL 04</span>
+      <span class="brand-title">LocalPDF</span>
+      <span class="brand-sub" data-i18n="subtitle">本機 PDF 合併與拆分器</span>
+    </div>
+    <div class="header-right">
+      <span class="pill-local" data-i18n="localBadge">100% 本機運算</span>
+      <button class="btn-ghost" id="btnAddTop" data-i18n="addFiles">加入 PDF / 圖片</button>
+      <button class="btn-ghost btn-lang" id="btnLang">EN</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- Left Controls -->
+    <aside class="controls">
+      <div class="section">
+        <div class="section-label" data-i18n="batchOps">選取頁面操作</div>
+        <div class="action-grid">
+          <button class="btn-ghost" id="btnSelectAll" disabled data-i18n="selectAll">全選</button>
+          <button class="btn-ghost" id="btnDeselectAll" disabled data-i18n="deselectAll">取消選取</button>
+          <button class="btn-ghost" id="btnRotateSel" disabled data-i18n="rotateSel">旋轉 90°</button>
+          <button class="btn-ghost" id="btnDeleteSel" disabled data-i18n="deleteSel">刪除選取</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label" data-i18n="pdfExportTitle">匯出為 PDF</div>
+        <button class="btn-primary" id="btnMergeAll" disabled data-i18n="mergeAll">合併全部為單一 PDF</button>
+        <button class="btn-ghost" id="btnExtractSel" disabled style="width:100%;padding:8px;" data-i18n="extractSel">拆分選取頁面為 PDF</button>
+      </div>
+
+      <div class="section">
+        <div class="section-label" data-i18n="imgExportTitle">匯出為高解析度圖片</div>
+        <div class="seg-group" id="imgFmtGroup">
+          <button class="seg-btn active" data-fmt="image/png">PNG</button>
+          <button class="seg-btn" data-fmt="image/jpeg">JPEG</button>
+        </div>
+        <div class="seg-group cols-3" id="scaleGroup">
+          <button class="seg-btn" data-scale="1.5">1.5x</button>
+          <button class="seg-btn active" data-scale="2">2x HD</button>
+          <button class="seg-btn" data-scale="3">3x 超清</button>
+        </div>
+        <button class="btn-ghost" id="btnExportImgs" disabled style="width:100%;padding:8px;" data-i18n="exportImgs">匯出圖片（選取或全部）</button>
+      </div>
+
+      <div class="summary-card">
+        <div class="meta-row">
+          <span data-i18n="totalPages">總頁數</span>
+          <span class="val" id="sumPages">0</span>
+        </div>
+        <div class="meta-row">
+          <span data-i18n="selectedPages">已選取</span>
+          <span class="val" id="sumSelected">0</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Stage -->
+    <main class="stage" id="stage">
+      <input type="file" id="fileInput" accept="application/pdf,image/*" multiple class="hidden" />
+      <div class="drag-overlay" data-i18n="dropMore">放開以加入更多 PDF 或圖片</div>
+
+      <div class="dropzone-wrap" id="dropzoneWrap">
+        <div class="dropzone" id="dropzone">
+          <div class="drop-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="12" y1="18" x2="12" y2="12"></line>
+              <line x1="9" y1="15" x2="15" y2="15"></line>
+            </svg>
+          </div>
+          <div class="drop-title" data-i18n="dropTitle">拖放多個 PDF 或圖片至此，或點擊選擇檔案</div>
+          <div class="drop-desc" data-i18n="dropDesc">
+            支援拖曳縮圖自由排序、單頁旋轉與拆分<br />
+            合約與證件 100% 留在瀏覽器本機處理，絕不上傳雲端
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-shell hidden" id="gridShell">
+        <div class="grid-toolbar">
+          <span class="grid-hint" data-i18n="gridHint">點擊縮圖選取頁面，拖曳卡片調整順序</span>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-ghost" id="btnAddMore" data-i18n="addMore">+ 加入檔案</button>
+            <button class="btn-ghost" id="btnClearAll" data-i18n="clearAll">清空全部</button>
+          </div>
+        </div>
+        <div class="grid-scroll" id="gridScroll"></div>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      }
+
+      const I18N = {
+        zh: {
+          subtitle: "本機 PDF 合併與拆分器",
+          localBadge: "100% 本機運算",
+          addFiles: "加入 PDF / 圖片",
+          batchOps: "選取頁面操作",
+          selectAll: "全選",
+          deselectAll: "取消選取",
+          rotateSel: "旋轉 90°",
+          deleteSel: "刪除選取",
+          pdfExportTitle: "匯出為 PDF",
+          mergeAll: "合併全部為單一 PDF",
+          extractSel: "拆分選取頁面為 PDF",
+          imgExportTitle: "匯出為高解析度圖片",
+          exportImgs: "匯出圖片（選取或全部）",
+          totalPages: "總頁數",
+          selectedPages: "已選取",
+          dropMore: "放開以加入更多 PDF 或圖片",
+          dropTitle: "拖放多個 PDF 或圖片至此，或點擊選擇檔案",
+          dropDesc: "支援拖曳縮圖自由排序、單頁旋轉與拆分<br />合約與證件 100% 留在瀏覽器本機處理，絕不上傳雲端",
+          gridHint: "點擊縮圖選取頁面，拖曳卡片調整順序",
+          addMore: "+ 加入檔案",
+          clearAll: "清空全部",
+          toastLoading: "正在本機解析檔案...",
+          toastLoaded: "已載入所有頁面",
+          toastExporting: "正在本機產生檔案...",
+          toastPdfDone: "已匯出 PDF：",
+          toastImgDone: "已匯出圖片",
+          toastNoSel: "請先點選至少一個頁面",
+          toastCleared: "已清空所有頁面",
+          toastLibErr: "無法載入 PDF 函式庫，請檢查網路連線"
+        },
+        en: {
+          subtitle: "LOCAL PDF STUDIO",
+          localBadge: "100% Local Processing",
+          addFiles: "Add PDF / Images",
+          batchOps: "Selection Actions",
+          selectAll: "Select All",
+          deselectAll: "Deselect",
+          rotateSel: "Rotate 90°",
+          deleteSel: "Delete",
+          pdfExportTitle: "Export as PDF",
+          mergeAll: "Merge All into 1 PDF",
+          extractSel: "Extract Selected to PDF",
+          imgExportTitle: "Export as High-Res Images",
+          exportImgs: "Export Images (Sel / All)",
+          totalPages: "Total Pages",
+          selectedPages: "Selected",
+          dropMore: "Drop to add more PDFs or images",
+          dropTitle: "Drop PDFs or images here, or click to browse",
+          dropDesc: "Drag thumbnails to reorder, rotate, split, or merge<br />Sensitive documents stay 100% local in your browser",
+          gridHint: "Click to select pages, drag cards to reorder",
+          addMore: "+ Add Files",
+          clearAll: "Clear All",
+          toastLoading: "Parsing files locally...",
+          toastLoaded: "Pages loaded",
+          toastExporting: "Generating output locally...",
+          toastPdfDone: "Exported PDF: ",
+          toastImgDone: "Images exported",
+          toastNoSel: "Please select at least one page",
+          toastCleared: "All pages cleared",
+          toastLibErr: "PDF libraries unavailable; check connection"
+        }
+      };
+
+      // sourceDocs holds raw bytes & pdf.js proxies keyed by docId
+      const sourceDocs = new Map();
+      const state = {
+        lang: "zh",
+        imgFmt: "image/png",
+        imgScale: 2,
+        pages: [], // { id, type: 'pdf'|'image', docId, pageIdx, fileName, thumbUrl, rotation, selected, imgDataUrl, imgW, imgH }
+        dragId: null
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const fileInput = $("fileInput");
+      const stage = $("stage");
+      const dropzoneWrap = $("dropzoneWrap");
+      const gridShell = $("gridShell");
+      const gridScroll = $("gridScroll");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+
+      function applyLanguage() {
+        const dict = I18N[state.lang];
+        document.documentElement.lang = state.lang === "zh" ? "zh-Hant" : "en";
+        $("btnLang").textContent = state.lang === "zh" ? "EN" : "繁中";
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.dataset.i18n;
+          if (!dict[key]) return;
+          if (key === "dropDesc") el.innerHTML = dict[key];
+          else el.textContent = dict[key];
+        });
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // ===== File Ingestion =====
+      async function addFiles(fileList) {
+        if (!window.PDFLib || !window.pdfjsLib) {
+          showToast(I18N[state.lang].toastLibErr);
+          return;
+        }
+        const files = Array.from(fileList).filter(
+          (f) => f.type === "application/pdf" || f.type.startsWith("image/")
+        );
+        if (!files.length) return;
+
+        showToast(I18N[state.lang].toastLoading);
+
+        for (const file of files) {
+          const docId = crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random());
+          if (file.type === "application/pdf") {
+            const arrayBuf = await file.arrayBuffer();
+            const pdfBytes = new Uint8Array(arrayBuf);
+            // Copy buffer for pdf.js since it may transfer ownership
+            const pdfjsDoc = await pdfjsLib.getDocument({ data: pdfBytes.slice() }).promise;
+            sourceDocs.set(docId, { bytes: pdfBytes, pdfjsDoc });
+
+            for (let i = 1; i <= pdfjsDoc.numPages; i++) {
+              const page = await pdfjsDoc.getPage(i);
+              const vp = page.getViewport({ scale: 0.45 });
+              const c = document.createElement("canvas");
+              c.width = vp.width;
+              c.height = vp.height;
+              await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+
+              state.pages.push({
+                id: `${docId}_p${i}`,
+                type: "pdf",
+                docId,
+                pageIdx: i - 1,
+                fileName: `${file.name} (P.${i})`,
+                thumbUrl: c.toDataURL("image/jpeg", 0.78),
+                rotation: 0,
+                selected: false
+              });
+            }
+          } else if (file.type.startsWith("image/")) {
+            const url = URL.createObjectURL(file);
+            const img = await new Promise((res) => {
+              const el = new Image();
+              el.onload = () => res(el);
+              el.onerror = () => res(null);
+              el.src = url;
+            });
+            URL.revokeObjectURL(url);
+            if (!img) continue;
+
+            // Normalize to PNG data URL for lossless embedding
+            const c = document.createElement("canvas");
+            c.width = img.naturalWidth;
+            c.height = img.naturalHeight;
+            c.getContext("2d").drawImage(img, 0, 0);
+            const pngDataUrl = c.toDataURL("image/png");
+
+            state.pages.push({
+              id: docId,
+              type: "image",
+              docId,
+              pageIdx: 0,
+              fileName: file.name,
+              thumbUrl: pngDataUrl,
+              rotation: 0,
+              selected: false,
+              imgDataUrl: pngDataUrl,
+              imgW: img.naturalWidth,
+              imgH: img.naturalHeight
+            });
+          }
+        }
+
+        renderGrid();
+        showToast(I18N[state.lang].toastLoaded);
+      }
+
+      // ===== Render Grid =====
+      function renderGrid() {
+        const total = state.pages.length;
+        const selectedCount = state.pages.filter((p) => p.selected).length;
+
+        dropzoneWrap.classList.toggle("hidden", total > 0);
+        gridShell.classList.toggle("hidden", total === 0);
+
+        $("sumPages").textContent = total;
+        $("sumSelected").textContent = selectedCount;
+
+        $("btnSelectAll").disabled = total === 0;
+        $("btnDeselectAll").disabled = selectedCount === 0;
+        $("btnRotateSel").disabled = selectedCount === 0;
+        $("btnDeleteSel").disabled = selectedCount === 0;
+        $("btnMergeAll").disabled = total === 0;
+        $("btnExtractSel").disabled = selectedCount === 0;
+        $("btnExportImgs").disabled = total === 0;
+
+        gridScroll.innerHTML = "";
+        state.pages.forEach((p, idx) => {
+          const card = document.createElement("div");
+          card.className = "page-card" + (p.selected ? " selected" : "");
+          card.draggable = true;
+          card.dataset.id = p.id;
+          card.innerHTML = `
+            <div class="thumb-box">
+              <img src="${p.thumbUrl}" style="transform: rotate(${p.rotation}deg);" alt="" />
+              <span class="page-num">${idx + 1}</span>
+              <span class="select-check">✓</span>
+            </div>
+            <div class="page-footer">
+              <span class="page-source" title="${p.fileName}">${p.fileName}</span>
+              <div class="page-btns">
+                <button class="mini-btn rot" data-id="${p.id}" title="Rotate 90°">↻</button>
+                <button class="mini-btn del" data-id="${p.id}" title="Delete">✕</button>
+              </div>
+            </div>
+          `;
+
+          // Drag & drop reorder
+          card.addEventListener("dragstart", (e) => {
+            state.dragId = p.id;
+            card.classList.add("dragging");
+            e.dataTransfer.effectAllowed = "move";
+          });
+          card.addEventListener("dragend", () => {
+            state.dragId = null;
+            card.classList.remove("dragging");
+            document.querySelectorAll(".drag-target").forEach((el) => el.classList.remove("drag-target"));
+          });
+          card.addEventListener("dragover", (e) => {
+            if (!state.dragId || state.dragId === p.id) return;
+            e.preventDefault();
+            card.classList.add("drag-target");
+          });
+          card.addEventListener("dragleave", () => card.classList.remove("drag-target"));
+          card.addEventListener("drop", (e) => {
+            if (!state.dragId || state.dragId === p.id) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const fromIdx = state.pages.findIndex((x) => x.id === state.dragId);
+            const toIdx = state.pages.findIndex((x) => x.id === p.id);
+            if (fromIdx > -1 && toIdx > -1) {
+              const [moved] = state.pages.splice(fromIdx, 1);
+              state.pages.splice(toIdx, 0, moved);
+              renderGrid();
+            }
+          });
+
+          gridScroll.appendChild(card);
+        });
+      }
+
+      // ===== PDF Export =====
+      async function buildAndDownloadPdf(targetPages, outFilename) {
+        if (!targetPages.length) return;
+        showToast(I18N[state.lang].toastExporting);
+
+        const { PDFDocument, degrees } = PDFLib;
+        const outDoc = await PDFDocument.create();
+        const loadedCache = new Map();
+
+        for (const item of targetPages) {
+          if (item.type === "pdf") {
+            let srcDoc = loadedCache.get(item.docId);
+            if (!srcDoc) {
+              srcDoc = await PDFDocument.load(sourceDocs.get(item.docId).bytes);
+              loadedCache.set(item.docId, srcDoc);
+            }
+            const [copied] = await outDoc.copyPages(srcDoc, [item.pageIdx]);
+            if (item.rotation !== 0) {
+              const cur = copied.getRotation().angle || 0;
+              copied.setRotation(degrees((cur + item.rotation) % 360));
+            }
+            outDoc.addPage(copied);
+          } else if (item.type === "image") {
+            const embedded = await outDoc.embedPng(item.imgDataUrl);
+            const page = outDoc.addPage([item.imgW, item.imgH]);
+            page.drawImage(embedded, { x: 0, y: 0, width: item.imgW, height: item.imgH });
+            if (item.rotation !== 0) {
+              page.setRotation(degrees(item.rotation % 360));
+            }
+          }
+        }
+
+        const pdfBytes = await outDoc.save();
+        downloadBlob(new Blob([pdfBytes], { type: "application/pdf" }), outFilename);
+        showToast(I18N[state.lang].toastPdfDone + outFilename);
+      }
+
+      // ===== High-Res Image Export =====
+      async function renderPageToBlob(item, scale, format) {
+        let baseCanvas;
+        if (item.type === "pdf") {
+          const pdfjsDoc = sourceDocs.get(item.docId).pdfjsDoc;
+          const page = await pdfjsDoc.getPage(item.pageIdx + 1);
+          const vp = page.getViewport({ scale });
+          baseCanvas = document.createElement("canvas");
+          baseCanvas.width = vp.width;
+          baseCanvas.height = vp.height;
+          await page.render({ canvasContext: baseCanvas.getContext("2d"), viewport: vp }).promise;
+        } else {
+          const img = await new Promise((res) => {
+            const el = new Image();
+            el.onload = () => res(el);
+            el.src = item.imgDataUrl;
+          });
+          baseCanvas = document.createElement("canvas");
+          baseCanvas.width = img.naturalWidth;
+          baseCanvas.height = img.naturalHeight;
+          baseCanvas.getContext("2d").drawImage(img, 0, 0);
+        }
+
+        // Apply rotation if needed
+        let finalCanvas = baseCanvas;
+        const rot = ((item.rotation % 360) + 360) % 360;
+        if (rot !== 0) {
+          finalCanvas = document.createElement("canvas");
+          const swap = rot === 90 || rot === 270;
+          finalCanvas.width = swap ? baseCanvas.height : baseCanvas.width;
+          finalCanvas.height = swap ? baseCanvas.width : baseCanvas.height;
+          const ctx = finalCanvas.getContext("2d");
+          if (format === "image/jpeg") {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+          }
+          ctx.translate(finalCanvas.width / 2, finalCanvas.height / 2);
+          ctx.rotate((rot * Math.PI) / 180);
+          ctx.drawImage(baseCanvas, -baseCanvas.width / 2, -baseCanvas.height / 2);
+        } else if (format === "image/jpeg") {
+          finalCanvas = document.createElement("canvas");
+          finalCanvas.width = baseCanvas.width;
+          finalCanvas.height = baseCanvas.height;
+          const ctx = finalCanvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+          ctx.drawImage(baseCanvas, 0, 0);
+        }
+
+        return new Promise((res) => finalCanvas.toBlob(res, format, 0.92));
+      }
+
+      // ===== Event Listeners =====
+      $("btnLang").addEventListener("click", () => {
+        state.lang = state.lang === "zh" ? "en" : "zh";
+        applyLanguage();
+      });
+
+      $("btnAddTop").addEventListener("click", () => fileInput.click());
+      $("btnAddMore").addEventListener("click", () => fileInput.click());
+      $("dropzone").addEventListener("click", () => fileInput.click());
+
+      fileInput.addEventListener("change", (e) => {
+        if (e.target.files.length) addFiles(e.target.files);
+        fileInput.value = "";
+      });
+
+      ["dragenter", "dragover"].forEach((ev) => {
+        stage.addEventListener(ev, (e) => {
+          if (state.dragId) return; // Ignore internal card drag
+          e.preventDefault();
+          stage.classList.add("dragover");
+        });
+      });
+      ["dragleave", "drop"].forEach((ev) => {
+        stage.addEventListener(ev, (e) => {
+          if (state.dragId) return;
+          e.preventDefault();
+          stage.classList.remove("dragover");
+        });
+      });
+      stage.addEventListener("drop", (e) => {
+        if (state.dragId) return;
+        if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+      });
+
+      gridScroll.addEventListener("click", (e) => {
+        const rotBtn = e.target.closest(".rot");
+        if (rotBtn) {
+          const item = state.pages.find((p) => p.id === rotBtn.dataset.id);
+          if (item) {
+            item.rotation = (item.rotation + 90) % 360;
+            renderGrid();
+          }
+          return;
+        }
+        const delBtn = e.target.closest(".del");
+        if (delBtn) {
+          state.pages = state.pages.filter((p) => p.id !== delBtn.dataset.id);
+          renderGrid();
+          return;
+        }
+        const card = e.target.closest(".page-card");
+        if (card) {
+          const item = state.pages.find((p) => p.id === card.dataset.id);
+          if (item) {
+            item.selected = !item.selected;
+            renderGrid();
+          }
+        }
+      });
+
+      $("btnSelectAll").addEventListener("click", () => {
+        state.pages.forEach((p) => (p.selected = true));
+        renderGrid();
+      });
+
+      $("btnDeselectAll").addEventListener("click", () => {
+        state.pages.forEach((p) => (p.selected = false));
+        renderGrid();
+      });
+
+      $("btnRotateSel").addEventListener("click", () => {
+        state.pages.forEach((p) => {
+          if (p.selected) p.rotation = (p.rotation + 90) % 360;
+        });
+        renderGrid();
+      });
+
+      $("btnDeleteSel").addEventListener("click", () => {
+        state.pages = state.pages.filter((p) => !p.selected);
+        renderGrid();
+      });
+
+      $("btnClearAll").addEventListener("click", () => {
+        state.pages = [];
+        sourceDocs.clear();
+        renderGrid();
+        showToast(I18N[state.lang].toastCleared);
+      });
+
+      $("btnMergeAll").addEventListener("click", () => {
+        buildAndDownloadPdf(state.pages, `localpdf_merged_${state.pages.length}p.pdf`);
+      });
+
+      $("btnExtractSel").addEventListener("click", () => {
+        const sel = state.pages.filter((p) => p.selected);
+        if (!sel.length) return showToast(I18N[state.lang].toastNoSel);
+        buildAndDownloadPdf(sel, `localpdf_extracted_${sel.length}p.pdf`);
+      });
+
+      $("imgFmtGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        $("imgFmtGroup").querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.imgFmt = btn.dataset.fmt;
+      });
+
+      $("scaleGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        $("scaleGroup").querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.imgScale = Number(btn.dataset.scale);
+      });
+
+      $("btnExportImgs").addEventListener("click", async () => {
+        const sel = state.pages.filter((p) => p.selected);
+        const targets = sel.length ? sel : state.pages;
+        if (!targets.length) return;
+
+        showToast(I18N[state.lang].toastExporting);
+        const ext = state.imgFmt === "image/jpeg" ? "jpg" : "png";
+
+        if (targets.length === 1) {
+          const blob = await renderPageToBlob(targets[0], state.imgScale, state.imgFmt);
+          downloadBlob(blob, `page_1.${ext}`);
+          showToast(I18N[state.lang].toastImgDone);
+          return;
+        }
+
+        const zip = new JSZip();
+        for (let i = 0; i < targets.length; i++) {
+          const blob = await renderPageToBlob(targets[i], state.imgScale, state.imgFmt);
+          zip.file(`page_${String(i + 1).padStart(2, "0")}.${ext}`, blob);
+        }
+        const zipBlob = await zip.generateAsync({ type: "blob" });
+        downloadBlob(zipBlob, `localpdf_pages_${targets.length}.zip`);
+        showToast(I18N[state.lang].toastImgDone);
+      });
+
+      applyLanguage();
+    })();
+  </script>
+</body>
+</html>
