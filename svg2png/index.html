@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 11 · SVG2PNG 向量轉點陣與圖示工坊</title>
+  <style>
+    :root { --bg: #0d1015; --panel: #151922; --panel-elev: #1c222e; --border: #272f3f; --border-strong: #374157; --text: #e8edf5; --text-dim: #8b95a8; --accent: #3b82f6; --accent-hover: #2563eb; --green: #10b981; --green-bg: rgba(16, 185, 129, 0.12); --radius: 8px; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100vh; width: 100vw; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 13px; user-select: none; }
+    body { display: flex; flex-direction: column; }
+    header { height: 52px; flex-shrink: 0; background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tool-tag { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 5px; background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--text-dim); border-left: 1px solid var(--border); padding-left: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .pill-local { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--green); background: var(--green-bg); border: 1px solid rgba(16, 185, 129, 0.25); padding: 4px 9px; border-radius: 999px; }
+    .pill-local::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    .btn-ghost { background: var(--panel-elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 12px; font-family: inherit; cursor: pointer; }
+    .btn-ghost:hover:not(:disabled) { background: #242c3b; border-color: var(--border-strong); }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 56px; }
+    .btn-primary { width: 100%; background: var(--accent); color: #fff; border: none; border-radius: var(--radius); padding: 10px 12px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .workspace { flex: 1; min-height: 0; display: flex; overflow: hidden; }
+    aside.left { width: 340px; flex-shrink: 0; background: var(--panel); border-right: 1px solid var(--border); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    aside.right { width: 268px; flex-shrink: 0; background: var(--panel); border-left: 1px solid var(--border); padding: 14px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+    .section { display: flex; flex-direction: column; gap: 8px; }
+    .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); display: flex; justify-content: space-between; align-items: center; }
+    textarea.svg-code { flex: 1; width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; color: #93c5fd; font-family: var(--mono); font-size: 11.5px; line-height: 1.5; resize: none; outline: none; user-select: text; }
+    .size-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .chip { background: var(--bg); border: 1px solid var(--border); color: var(--text-dim); border-radius: 6px; padding: 6px 4px; font-family: var(--mono); font-size: 11.5px; cursor: pointer; text-align: center; }
+    .chip.active { background: rgba(59,130,246,0.16); border-color: var(--accent); color: #93c5fd; font-weight: 600; }
+    .dim-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .num-in { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; color: #fff; font-family: var(--mono); font-size: 12px; outline: none; user-select: text; }
+    .seg-group { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 3px; gap: 3px; }
+    .seg-btn { background: transparent; border: none; color: var(--text-dim); padding: 6px; border-radius: 5px; font-size: 12px; cursor: pointer; }
+    .seg-btn.active { background: var(--panel-elev); color: #fff; border: 1px solid var(--border-strong); }
+    main.stage { flex: 1; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 24px; background: #0a0c10; background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px); background-size: 18px 18px; }
+    .preview-box { max-width: 100%; max-height: 100%; border-radius: 10px; overflow: hidden; border: 1px solid var(--border-strong); box-shadow: 0 12px 40px rgba(0,0,0,0.65); background: repeating-conic-gradient(#1f2430 0% 25%, #161a24 0% 50%) 50% / 16px 16px; display: flex; align-items: center; justify-content: center; }
+    #outCanvas { display: block; max-width: calc(100vw - 660px); max-height: calc(100vh - 110px); width: auto; height: auto; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #f8fafc; border: 1px solid var(--border-strong); padding: 8px 14px; border-radius: 999px; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 100; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+    @media (max-width: 920px) { html, body { height: auto; overflow: auto; } .workspace { flex-direction: column; overflow: visible; } aside.left, aside.right { width: 100%; border: none; border-bottom: 1px solid var(--border); } textarea.svg-code { min-height: 160px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="tool-tag">TOOL 11</span><span class="brand-title">SVG2PNG</span><span class="brand-sub" data-i18n="subtitle">向量轉點陣與圖示工坊</span></div>
+    <div class="header-right"><span class="pill-local" data-i18n="localBadge">100% 本機渲染</span><button class="btn-ghost" id="btnUpload" data-i18n="uploadSvg">載入 .svg 檔</button><button class="btn-ghost btn-lang" id="btnLang">EN</button></div>
+  </header>
+  <div class="workspace">
+    <input type="file" id="fileInput" accept=".svg,image/svg+xml" class="hidden" />
+    <aside class="left">
+      <div class="section-label"><span data-i18n="codeLabel">SVG 原始碼（可拖放檔案）</span><button class="btn-ghost" id="btnSample" style="padding:2px 7px;font-size:11px;" data-i18n="sample">範例</button></div>
+      <textarea id="svgInput" class="svg-code" spellcheck="false"></textarea>
+    </aside>
+    <main class="stage" id="stage"><div class="preview-box"><canvas id="outCanvas" width="512" height="512"></canvas></div></main>
+    <aside class="right">
+      <div class="section">
+        <div class="section-label" data-i18n="sizePreset">常用圖示尺寸 (px)</div>
+        <div class="size-grid" id="sizeGrid"><button class="chip" data-s="32">32</button><button class="chip" data-s="64">64</button><button class="chip" data-s="180">180</button><button class="chip" data-s="256">256</button><button class="chip active" data-s="512">512</button><button class="chip" data-s="1024">1024</button></div>
+        <div class="dim-row"><input type="number" id="inW" class="num-in" value="512" min="16" max="4096" /><input type="number" id="inH" class="num-in" value="512" min="16" max="4096" /></div>
+      </div>
+      <div class="section">
+        <div class="section-label" data-i18n="bgLabel">背景填色</div>
+        <div class="seg-group" id="bgGroup"><button class="seg-btn active" data-bg="transparent" data-i18n="bgTrans">透明底</button><button class="seg-btn" data-bg="solid" data-i18n="bgSolid">純色底</button></div>
+        <input type="color" id="bgColor" value="#ffffff" class="hidden" style="width:100%;height:30px;border:none;background:transparent;cursor:pointer;" />
+      </div>
+      <div class="section"><div class="section-label" data-i18n="fmtLabel">匯出格式</div><div class="seg-group" id="fmtGroup"><button class="seg-btn active" data-fmt="image/png">PNG</button><button class="seg-btn" data-fmt="image/webp">WebP</button></div></div>
+      <div class="section" style="margin-top:auto;"><button class="btn-primary" id="btnDl" data-i18n="dlBtn">下載高解析圖片</button><button class="btn-ghost" id="btnCopy" style="width:100%;padding:8px;" data-i18n="copyBtn">複製 PNG 至剪貼簿</button></div>
+    </aside>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+    (() => {
+      const SAMPLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect x="10" y="10" width="100" height="100" rx="24" fill="url(#g)"/><path d="M40 62 L54 76 L82 44" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      const I18N = {
+        zh: { subtitle: "向量轉點陣與圖示工坊", localBadge: "100% 本機渲染", uploadSvg: "載入 .svg 檔", codeLabel: "SVG 原始碼（可拖放檔案）", sample: "範例", sizePreset: "常用圖示尺寸 (px)", bgLabel: "背景填色", bgTrans: "透明底", bgSolid: "純色底", fmtLabel: "匯出格式", dlBtn: "下載高解析圖片", copyBtn: "複製 PNG 至剪貼簿", toastDl: "已匯出圖片", toastCopy: "已複製到剪貼簿" },
+        en: { subtitle: "VECTOR TO RASTER STUDIO", localBadge: "100% Local Render", uploadSvg: "Load .svg", codeLabel: "SVG Source (or drop file)", sample: "Sample", sizePreset: "Icon Presets (px)", bgLabel: "Background", bgTrans: "Transparent", bgSolid: "Solid", fmtLabel: "Format", dlBtn: "Download Image", copyBtn: "Copy PNG to Clipboard", toastDl: "Image exported", toastCopy: "Copied to clipboard" }
+      };
+      const state = { lang: "zh", w: 512, h: 512, bgMode: "transparent", bgColor: "#ffffff", fmt: "image/png" }, $ = id => document.getElementById(id), canvas = $("outCanvas"), ctx = canvas.getContext("2d");
+      let toastTimer;
+      function showToast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 1800); }
+      function renderSvg() {
+        const raw = $("svgInput").value.trim(); canvas.width = state.w; canvas.height = state.h; ctx.clearRect(0, 0, state.w, state.h);
+        if (state.bgMode === "solid") { ctx.fillStyle = state.bgColor; ctx.fillRect(0, 0, state.w, state.h); }
+        if (!raw) return;
+        const blob = new Blob([raw], { type: "image/svg+xml;charset=utf-8" }), url = URL.createObjectURL(blob), img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); ctx.drawImage(img, 0, 0, state.w, state.h); }; img.onerror = () => URL.revokeObjectURL(url); img.src = url;
+      }
+      $("svgInput").value = SAMPLE_SVG; $("svgInput").addEventListener("input", renderSvg);
+      $("btnSample").addEventListener("click", () => { $("svgInput").value = SAMPLE_SVG; renderSvg(); });
+      $("btnUpload").addEventListener("click", () => $("fileInput").click());
+      $("fileInput").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { $("svgInput").value = r.result; renderSvg(); }; r.readAsText(f); e.target.value = ""; });
+      ["dragenter","dragover"].forEach(ev => document.body.addEventListener(ev, e => e.preventDefault()));
+      document.body.addEventListener("drop", e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f && (f.name.endsWith(".svg") || f.type.includes("svg"))) { const r = new FileReader(); r.onload = () => { $("svgInput").value = r.result; renderSvg(); }; r.readAsText(f); } });
+      $("sizeGrid").addEventListener("click", e => { const c = e.target.closest(".chip"); if (!c) return; $("sizeGrid").querySelectorAll(".chip").forEach(x => x.classList.remove("active")); c.classList.add("active"); state.w = state.h = Number(c.dataset.s); $("inW").value = state.w; $("inH").value = state.h; renderSvg(); });
+      $("inW").addEventListener("input", e => { state.w = Math.max(16, Math.min(4096, Number(e.target.value) || 512)); renderSvg(); });
+      $("inH").addEventListener("input", e => { state.h = Math.max(16, Math.min(4096, Number(e.target.value) || 512)); renderSvg(); });
+      $("bgGroup").addEventListener("click", e => { const b = e.target.closest(".seg-btn"); if (!b) return; $("bgGroup").querySelectorAll(".seg-btn").forEach(x => x.classList.remove("active")); b.classList.add("active"); state.bgMode = b.dataset.bg; $("bgColor").classList.toggle("hidden", state.bgMode !== "solid"); renderSvg(); });
+      $("bgColor").addEventListener("input", e => { state.bgColor = e.target.value; renderSvg(); });
+      $("fmtGroup").addEventListener("click", e => { const b = e.target.closest(".seg-btn"); if (!b) return; $("fmtGroup").querySelectorAll(".seg-btn").forEach(x => x.classList.remove("active")); b.classList.add("active"); state.fmt = b.dataset.fmt; });
+      $("btnDl").addEventListener("click", () => { const ext = state.fmt === "image/webp" ? "webp" : "png"; canvas.toBlob(blob => { const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = `icon_${state.w}x${state.h}.${ext}`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); showToast(I18N[state.lang].toastDl); }, state.fmt, 0.95); });
+      $("btnCopy").addEventListener("click", () => { canvas.toBlob(async blob => { try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); showToast(I18N[state.lang].toastCopy); } catch (_) {} }, "image/png"); });
+      function applyLang() { const d = I18N[state.lang]; $("btnLang").textContent = state.lang === "zh" ? "EN" : "繁中"; document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; }); }
+      $("btnLang").addEventListener("click", () => { state.lang = state.lang === "zh" ? "en" : "zh"; applyLang(); });
+      applyLang(); renderSvg();
+    })();
+  </script>
+</body>
+</html>
