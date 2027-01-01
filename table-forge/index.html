@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 12 · TableForge 表格資料互轉與編輯器</title>
+  <style>
+    :root { --bg: #0d1015; --panel: #151922; --panel-elev: #1c222e; --border: #272f3f; --border-strong: #374157; --text: #e8edf5; --text-dim: #8b95a8; --accent: #3b82f6; --accent-hover: #2563eb; --green: #10b981; --green-bg: rgba(16, 185, 129, 0.12); --radius: 8px; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100vh; width: 100vw; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 13px; }
+    body { display: flex; flex-direction: column; }
+    header { height: 52px; flex-shrink: 0; background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; user-select: none; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tool-tag { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 5px; background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--text-dim); border-left: 1px solid var(--border); padding-left: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .pill-local { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--green); background: var(--green-bg); border: 1px solid rgba(16, 185, 129, 0.25); padding: 4px 9px; border-radius: 999px; }
+    .pill-local::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    .btn-ghost { background: var(--panel-elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 12px; font-family: inherit; cursor: pointer; }
+    .btn-ghost:hover { background: #242c3b; border-color: var(--border-strong); }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 56px; }
+    .btn-primary { background: var(--accent); color: #fff; border: none; border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600; font-family: inherit; cursor: pointer; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1.2fr; gap: 12px; padding: 12px 16px; overflow: hidden; }
+    .pane { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+    .pane-head { height: 40px; flex-shrink: 0; background: var(--panel-elev); border-bottom: 1px solid var(--border); padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; user-select: none; }
+    .pane-title { font-size: 11.5px; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; }
+    .seg-group { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 2px; gap: 2px; }
+    .seg-btn { background: transparent; border: none; color: var(--text-dim); padding: 4px 8px; border-radius: 4px; font-size: 11.5px; font-family: var(--mono); cursor: pointer; }
+    .seg-btn.active { background: var(--panel-elev); color: #93c5fd; font-weight: 700; }
+    textarea.raw-in { flex: 1; width: 100%; background: transparent; border: none; outline: none; resize: none; padding: 12px; color: var(--text); font-family: var(--mono); font-size: 12px; line-height: 1.6; }
+    .out-scroll { flex: 1; min-height: 0; overflow: auto; padding: 12px; }
+    table.preview-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.preview-tbl th, table.preview-tbl td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; }
+    table.preview-tbl th { background: var(--panel-elev); color: #93c5fd; font-weight: 700; position: sticky; top: 0; }
+    table.preview-tbl tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+    pre.code-out { font-family: var(--mono); font-size: 12px; line-height: 1.55; white-space: pre-wrap; word-break: break-all; color: #cbd5e1; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #f8fafc; border: 1px solid var(--border-strong); padding: 8px 14px; border-radius: 999px; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 100; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 860px) { html, body { height: auto; overflow: auto; } .workspace { grid-template-columns: 1fr; overflow: visible; } textarea.raw-in { min-height: 200px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="tool-tag">TOOL 12</span><span class="brand-title">TableForge</span><span class="brand-sub" data-i18n="subtitle">表格資料互轉與編輯器</span></div>
+    <div class="header-right"><span class="pill-local" data-i18n="localBadge">自動辨識 CSV / TSV / JSON</span><button class="btn-ghost btn-lang" id="btnLang">EN</button></div>
+  </header>
+  <div class="workspace">
+    <div class="pane">
+      <div class="pane-head"><span class="pane-title" data-i18n="inTitle">輸入資料（貼上 CSV / Excel / JSON）</span><span id="metaRows" style="font-family:var(--mono);font-size:11px;color:#60a5fa;">0 rows</span></div>
+      <textarea id="rawInput" class="raw-in" spellcheck="false"></textarea>
+    </div>
+    <div class="pane">
+      <div class="pane-head">
+        <div class="seg-group" id="outGroup"><button class="seg-btn active" data-out="table">TABLE</button><button class="seg-btn" data-out="md">MD</button><button class="seg-btn" data-out="json">JSON</button><button class="seg-btn" data-out="csv">CSV</button><button class="seg-btn" data-out="html">HTML</button></div>
+        <div style="display:flex;gap:6px;"><button class="btn-ghost" id="btnCopy" style="padding:4px 9px;font-size:11.5px;" data-i18n="copy">複製</button><button class="btn-primary" id="btnDl" style="padding:4px 10px;font-size:11.5px;" data-i18n="dl">匯出檔案</button></div>
+      </div>
+      <div class="out-scroll" id="outScroll"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+    (() => {
+      const SAMPLE = `Name,Category,LocalOnly,Formats\nPrivacyMask,Privacy,Yes,PNG/JPG/WebP\nPixelSqueeze,Image,Yes,WebP/JPG/ZIP\nLocalPDF,Document,Yes,PDF/PNG\nCleanQR,Utility,Yes,PNG/SVG`;
+      const I18N = {
+        zh: { subtitle: "表格資料互轉與編輯器", localBadge: "自動辨識 CSV / TSV / JSON", inTitle: "輸入資料（貼上 CSV / Excel / JSON）", copy: "複製", dl: "匯出檔案", toastCopy: "已複製轉換結果", toastDl: "已匯出檔案" },
+        en: { subtitle: "CSV / JSON / MARKDOWN TABLE CONVERTER", localBadge: "Auto-Detect CSV / TSV / JSON", inTitle: "Input (Paste CSV / Excel / JSON)", copy: "Copy", dl: "Export", toastCopy: "Copied to clipboard", toastDl: "File exported" }
+      };
+      const state = { lang: "zh", out: "table", headers: [], rows: [] }, $ = id => document.getElementById(id);
+      let toastTimer;
+      function showToast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 1800); }
+      function parseInput(raw) {
+        const text = raw.trim(); if (!text) { state.headers = []; state.rows = []; return; }
+        if (text.startsWith("[") || text.startsWith("{")) {
+          try { let arr = JSON.parse(text); if (!Array.isArray(arr)) arr = [arr]; const keys = Array.from(new Set(arr.flatMap(o => Object.keys(o || {})))); state.headers = keys; state.rows = arr.map(o => keys.map(k => o?.[k] ?? "")); return; } catch (_) {}
+        }
+        const lines = text.split(/\r?\n/).filter(l => l.trim() !== ""), delim = lines[0].includes("\t") ? "\t" : ",";
+        const splitLine = l => l.split(delim).map(c => c.trim().replace(/^"|"$/g, ""));
+        state.headers = splitLine(lines[0]); state.rows = lines.slice(1).map(splitLine);
+      }
+      function buildOutputString(fmt) {
+        const { headers, rows } = state; if (!headers.length) return "";
+        if (fmt === "md") { const esc = s => String(s).replace(/\|/g, "\\|"); return [`| ${headers.map(esc).join(" | ")} |`, `| ${headers.map(() => "---").join(" | ")} |`, ...rows.map(r => `| ${headers.map((_, i) => esc(r[i] ?? "")).join(" | ")} |`)].join("\n"); }
+        if (fmt === "json") return JSON.stringify(rows.map(r => Object.fromEntries(headers.map((h, i) => [h, r[i] ?? ""]))), null, 2);
+        if (fmt === "csv") { const esc = s => /[",\n]/.test(String(s)) ? `"${String(s).replace(/"/g, '""')}"` : String(s); return [headers.map(esc).join(","), ...rows.map(r => headers.map((_, i) => esc(r[i] ?? "")).join(","))].join("\n"); }
+        if (fmt === "html") { const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); return `<table>\n  <thead><tr>${headers.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead>\n  <tbody>\n${rows.map(r => `    <tr>${headers.map((_, i) => `<td>${esc(r[i] ?? "")}</td>`).join("")}</tr>`).join("\n")}\n  </tbody>\n</table>`; }
+        return buildOutputString("md");
+      }
+      function render() {
+        parseInput($("rawInput").value); $("metaRows").textContent = `${state.rows.length} rows × ${state.headers.length} cols`;
+        const box = $("outScroll"); if (!state.headers.length) { box.innerHTML = ""; return; }
+        if (state.out === "table") { const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); box.innerHTML = `<table class="preview-tbl"><thead><tr>${state.headers.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${state.rows.map(r => `<tr>${state.headers.map((_, i) => `<td>${esc(r[i] ?? "")}</td>`).join("")}</tr>`).join("")}</tbody></table>`; }
+        else { const pre = document.createElement("pre"); pre.className = "code-out"; pre.textContent = buildOutputString(state.out); box.innerHTML = ""; box.appendChild(pre); }
+      }
+      $("rawInput").value = SAMPLE; $("rawInput").addEventListener("input", render);
+      $("outGroup").addEventListener("click", e => { const b = e.target.closest(".seg-btn"); if (!b) return; $("outGroup").querySelectorAll(".seg-btn").forEach(x => x.classList.remove("active")); b.classList.add("active"); state.out = b.dataset.out; render(); });
+      $("btnCopy").addEventListener("click", () => { const txt = buildOutputString(state.out === "table" ? "md" : state.out); if (txt) { navigator.clipboard?.writeText(txt); showToast(I18N[state.lang].toastCopy); } });
+      $("btnDl").addEventListener("click", () => { const fmt = state.out === "table" ? "csv" : state.out, txt = buildOutputString(fmt); if (!txt) return; const url = URL.createObjectURL(new Blob([txt], { type: "text/plain;charset=utf-8" })), a = document.createElement("a"); a.href = url; a.download = `tableforge_export.${fmt}`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); showToast(I18N[state.lang].toastDl); });
+      function applyLang() { const d = I18N[state.lang]; $("btnLang").textContent = state.lang === "zh" ? "EN" : "繁中"; document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; }); }
+      $("btnLang").addEventListener("click", () => { state.lang = state.lang === "zh" ? "en" : "zh"; applyLang(); });
+      applyLang(); render();
+    })();
+  </script>
+</body>
+</html>
