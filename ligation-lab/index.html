@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 36 · LigationLab DNA 連接與 Gibson 組裝計算器</title>
+  <style>
+    :root {
+      --bg: #0d1015; --panel: #151922; --elev: #1c222e;
+      --border: #272f3f; --border2: #374157;
+      --text: #e8edf5; --dim: #8b95a8; --accent: #3b82f6; --green: #10b981; --amber: #f59e0b; --red: #ef4444;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; background: var(--bg); color: var(--text); font: 13px/1.5 var(--font); display: flex; flex-direction: column; }
+    header { height: 54px; background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tool-tag { font: 700 11px var(--mono); padding: 3px 7px; border-radius: 5px; background: rgba(59,130,246,.15); color: #60a5fa; border: 1px solid rgba(59,130,246,.3); }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--dim); border-left: 1px solid var(--border); padding-left: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .btn { background: var(--elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font: 500 12px var(--font); cursor: pointer; }
+    .btn:hover { background: #242c3b; border-color: var(--border2); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 54px; }
+
+    .container { max-width: 1180px; width: 100%; margin: 0 auto; padding: 18px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; flex: 1; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 13px; }
+    .card h2 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); display: flex; justify-content: space-between; align-items: center; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11px; color: var(--dim); }
+    input, select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; font: 12.5px var(--mono); outline: none; }
+    input:focus, select:focus { border-color: var(--accent); }
+    .frag-row { display: grid; grid-template-columns: 1.1fr 1fr 1fr 0.8fr 28px; gap: 6px; align-items: center; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 7px; }
+    .frag-row input { background: var(--panel); padding: 5px 7px; }
+    .ratio-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill { background: var(--bg); border: 1px solid var(--border); color: var(--dim); border-radius: 999px; padding: 4px 10px; font: 600 11.5px var(--mono); cursor: pointer; }
+    .pill.active { background: rgba(59,130,246,.16); border-color: var(--accent); color: #93c5fd; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: .04em; }
+    td.num { font-family: var(--mono); text-align: right; color: #34d399; font-weight: 600; }
+    .warn { background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.35); color: #fca5a5; padding: 8px 10px; border-radius: 7px; font-size: 12px; display: none; }
+    .warn.show { display: block; }
+    .stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+    .stat-box .k { font-size: 11px; color: var(--dim); }
+    .stat-box .v { font: 700 16px var(--mono); color: #60a5fa; margin-top: 2px; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #f8fafc; border: 1px solid var(--border2); padding: 8px 14px; border-radius: 999px; font-size: 12px; opacity: 0; pointer-events: none; transition: .2s; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 900px) { .container { grid-template-columns: 1fr; } .brand-sub { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="tool-tag">TOOL 36</span>
+      <span class="brand-title">LigationLab</span>
+      <span class="brand-sub" data-i18n="sub">DNA 連接與 Gibson 組裝摩爾比計算器</span>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-primary" id="btnCopy" data-i18n="copy">複製配製表</button>
+      <button class="btn btn-lang" id="btnLang">EN</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2 data-i18n="vecTitle">1. 載體與反應體系 (Vector & Reaction)</h2>
+      <div class="grid-3">
+        <div class="field"><label data-i18n="vecBp">載體長度 (bp)</label><input type="number" id="vecBp" value="3000" min="100" /></div>
+        <div class="field"><label data-i18n="vecNg">載體用量 (ng)</label><input type="number" id="vecNg" value="50" min="1" step="5" /></div>
+        <div class="field"><label data-i18n="vecConc">載體濃度 (ng/µL)</label><input type="number" id="vecConc" value="50" min="0.1" step="1" /></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label data-i18n="totVol">總反應體積 (µL)</label><input type="number" id="totVol" value="20" min="5" step="1" /></div>
+        <div class="field"><label data-i18n="mmVol">緩衝液 + 酵素 / 2× Master Mix (µL)</label><input type="number" id="mmVol" value="10" min="0" step="0.5" /></div>
+      </div>
+
+      <h2>
+        <span data-i18n="insTitle">2. 插入片段 (Inserts · 支援多片段 Gibson)</span>
+        <button class="btn" id="btnAddFrag" data-i18n="addFrag">+ 新增片段</button>
+      </h2>
+      <div class="ratio-pills" id="ratioPills">
+        <button class="pill" data-r="1">1:1</button>
+        <button class="pill" data-r="2">2:1</button>
+        <button class="pill active" data-r="3">3:1</button>
+        <button class="pill" data-r="5">5:1</button>
+        <button class="pill" data-r="7">7:1</button>
+      </div>
+      <div id="fragList" style="display:flex;flex-direction:column;gap:7px;"></div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="resTitle">3. 吸取體積配製表 (Pipetting Recipe)</h2>
+      <div class="warn" id="volWarn"></div>
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="thComp">成分</th>
+            <th style="text-align:right;" data-i18n="thPm">pmol</th>
+            <th style="text-align:right;" data-i18n="thNg">質量 (ng)</th>
+            <th style="text-align:right;" data-i18n="thUl">體積 (µL)</th>
+          </tr>
+        </thead>
+        <tbody id="recipeBody"></tbody>
+      </table>
+
+      <h2 style="margin-top:8px;" data-i18n="convTitle">4. DNA 濃度快速換算 (ng/µL ↔ nM ↔ Copies)</h2>
+      <div class="grid-3">
+        <div class="field"><label data-i18n="cLen">長度 (bp/nt)</label><input type="number" id="cLen" value="1000" min="1" /></div>
+        <div class="field"><label data-i18n="cNg">濃度 (ng/µL)</label><input type="number" id="cNg" value="50" min="0" step="1" /></div>
+        <div class="field">
+          <label data-i18n="cType">核酸類型</label>
+          <select id="cType"><option value="ds">dsDNA</option><option value="ss">ssDNA</option></select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="stat-box"><div class="k" data-i18n="outNm">摩爾濃度 (nM)</div><div class="v" id="outNm">0</div></div>
+        <div class="stat-box"><div class="k" data-i18n="outCopy">分子數 (copies / µL)</div><div class="v" id="outCopy">0</div></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const I18N = {
+        zh: { sub: "DNA 連接與 Gibson 組裝摩爾比計算器", copy: "複製配製表", vecTitle: "1. 載體與反應體系 (Vector & Reaction)", vecBp: "載體長度 (bp)", vecNg: "載體用量 (ng)", vecConc: "載體濃度 (ng/µL)", totVol: "總反應體積 (µL)", mmVol: "緩衝液 + 酵素 / 2× Master Mix (µL)", insTitle: "2. 插入片段 (Inserts · 支援多片段 Gibson)", addFrag: "+ 新增片段", resTitle: "3. 吸取體積配製表 (Pipetting Recipe)", thComp: "成分", thPm: "pmol", thNg: "質量 (ng)", thUl: "體積 (µL)", convTitle: "4. DNA 濃度快速換算 (ng/µL ↔ nM ↔ Copies)", cLen: "長度 (bp/nt)", cNg: "濃度 (ng/µL)", cType: "核酸類型", outNm: "摩爾濃度 (nM)", outCopy: "分子數 (copies / µL)", warnOver: "警告：各組分總體積已超過目標反應體積，請濃縮 DNA 或增大總體積。", water: "無核酸酶水 (ddH₂O)", mm: "Master Mix / 緩衝液與酵素", total: "總計 (Total)", copied: "已複製配製表到剪貼簿" },
+        en: { sub: "DNA LIGATION & GIBSON ASSEMBLY CALCULATOR", copy: "Copy Recipe", vecTitle: "1. Vector & Reaction Setup", vecBp: "Vector Length (bp)", vecNg: "Vector Mass (ng)", vecConc: "Vector Conc (ng/µL)", totVol: "Total Volume (µL)", mmVol: "Buffer + Ligase / 2× Master Mix (µL)", insTitle: "2. Insert Fragments (Multi-Fragment Gibson)", addFrag: "+ Add Fragment", resTitle: "3. Pipetting Recipe", thComp: "Component", thPm: "pmol", thNg: "Mass (ng)", thUl: "Volume (µL)", convTitle: "4. DNA Concentration Converter", cLen: "Length (bp/nt)", cNg: "Conc (ng/µL)", cType: "Type", outNm: "Molarity (nM)", outCopy: "Copies / µL", warnOver: "Warning: Component volume exceeds total reaction volume. Concentrate DNA or increase total volume.", water: "Nuclease-Free Water", mm: "Master Mix / Buffer & Enzyme", total: "Total", copied: "Recipe copied to clipboard" }
+      };
+      const $ = id => document.getElementById(id);
+      let lang = "zh", defaultRatio = 3, toastTimer, lastText = "";
+      let frags = [{ name: "Insert 1", bp: 1000, conc: 40, ratio: 3 }];
+
+      function showToast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1800); }
+
+      function renderFrags() {
+        const box = $("fragList"); box.innerHTML = "";
+        frags.forEach((f, idx) => {
+          const row = document.createElement("div"); row.className = "frag-row";
+          row.innerHTML = `<input value="${f.name}" data-k="name" placeholder="Name" />
+            <input type="number" value="${f.bp}" data-k="bp" min="20" title="bp" />
+            <input type="number" value="${f.conc}" data-k="conc" min="0.1" step="1" title="ng/uL" />
+            <input type="number" value="${f.ratio}" data-k="ratio" min="0.5" step="0.5" title="ratio" />
+            <button class="btn" style="padding:4px 0;" ${frags.length <= 1 ? "disabled" : ""}>✕</button>`;
+          row.querySelectorAll("input").forEach(inp => inp.addEventListener("input", () => {
+            const k = inp.dataset.k;
+            frags[idx][k] = k === "name" ? inp.value : Math.max(0.01, Number(inp.value) || 0);
+            calc();
+          }));
+          row.querySelector("button").addEventListener("click", () => { if (frags.length > 1) { frags.splice(idx, 1); renderFrags(); calc(); } });
+          box.appendChild(row);
+        });
+      }
+
+      function calc() {
+        const d = I18N[lang];
+        const vBp = Math.max(1, Number($("vecBp").value) || 3000);
+        const vNg = Math.max(0, Number($("vecNg").value) || 50);
+        const vConc = Math.max(0.01, Number($("vecConc").value) || 50);
+        const totVol = Math.max(1, Number($("totVol").value) || 20);
+        const mmVol = Math.max(0, Number($("mmVol").value) || 10);
+
+        const vPmol = (vNg * 1000) / (vBp * 650);
+        const vUl = vNg / vConc;
+
+        const rows = [{ name: `Vector (${vBp} bp)`, pmol: vPmol, ng: vNg, ul: vUl }];
+        let usedUl = vUl + mmVol;
+
+        frags.forEach(f => {
+          const reqNg = vNg * (f.bp / vBp) * f.ratio;
+          const pmol = (reqNg * 1000) / (f.bp * 650);
+          const ul = reqNg / Math.max(0.01, f.conc);
+          usedUl += ul;
+          rows.push({ name: `${f.name} (${f.bp} bp · ${f.ratio}:1)`, pmol, ng: reqNg, ul });
+        });
+
+        const waterUl = totVol - usedUl;
+        const warn = $("volWarn");
+        if (waterUl < 0) { warn.textContent = d.warnOver; warn.classList.add("show"); }
+        else { warn.classList.remove("show"); }
+
+        const tbody = $("recipeBody"); tbody.innerHTML = "";
+        const txtLines = ["Component\tpmol\tng\tuL"];
+        const addRow = (name, pmol, ng, ul, bold) => {
+          const tr = document.createElement("tr");
+          if (bold) tr.style.fontWeight = "700";
+          tr.innerHTML = `<td>${name}</td><td class="num">${pmol}</td><td class="num">${ng}</td><td class="num">${ul}</td>`;
+          tbody.appendChild(tr);
+          txtLines.push(`${name}\t${pmol}\t${ng}\t${ul}`);
+        };
+        rows.forEach(r => addRow(r.name, r.pmol.toFixed(4), r.ng.toFixed(1), r.ul.toFixed(2), false));
+        addRow(d.mm, "—", "—", mmVol.toFixed(2), false);
+        addRow(d.water, "—", "—", Math.max(0, waterUl).toFixed(2), false);
+        addRow(d.total, "—", "—", Math.max(totVol, usedUl).toFixed(2), true);
+        lastText = txtLines.join("\n");
+
+        // Converter
+        const cLen = Math.max(1, Number($("cLen").value) || 1000);
+        const cNg = Math.max(0, Number($("cNg").value) || 0);
+        const mwFactor = $("cType").value === "ds" ? 650 : 330;
+        const nM = (cNg * 1e6) / (cLen * mwFactor);
+        const copies = (cNg * 1e-9 / (cLen * mwFactor)) * 6.022e23;
+        $("outNm").textContent = nM.toFixed(2);
+        $("outCopy").textContent = copies > 0 ? copies.toExponential(2) : "0";
+      }
+
+      $("ratioPills").addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        $("ratioPills").querySelectorAll("button").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        defaultRatio = Number(b.dataset.r);
+        frags.forEach(f => f.ratio = defaultRatio);
+        renderFrags(); calc();
+      });
+      $("btnAddFrag").addEventListener("click", () => {
+        if (frags.length >= 6) return;
+        frags.push({ name: `Insert ${frags.length + 1}`, bp: 800, conc: 35, ratio: defaultRatio });
+        renderFrags(); calc();
+      });
+      ["vecBp","vecNg","vecConc","totVol","mmVol","cLen","cNg","cType"].forEach(id => $(id).addEventListener("input", calc));
+      $("btnCopy").addEventListener("click", () => { navigator.clipboard?.writeText(lastText); showToast(I18N[lang].copied); });
+
+      function applyLang() {
+        const d = I18N[lang]; $("btnLang").textContent = lang === "zh" ? "EN" : "繁中";
+        document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
+        calc();
+      }
+      $("btnLang").addEventListener("click", () => { lang = lang === "zh" ? "en" : "zh"; applyLang(); });
+      renderFrags(); applyLang();
+    })();
+  </script>
+</body>
+</html>
