@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 41 · PingZe 格律詩平仄與押韻檢核器</title>
+  <style>
+    :root {
+      --bg: #0d1015; --panel: #151922; --elev: #1c222e;
+      --border: #272f3f; --border2: #374157;
+      --text: #e8edf5; --dim: #8b95a8; --accent: #3b82f6; --green: #10b981; --amber: #f59e0b; --red: #ef4444;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      --serif: "Noto Serif TC", "Songti TC", Georgia, serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; background: var(--bg); color: var(--text); font: 13px/1.55 var(--font); display: flex; flex-direction: column; }
+    header { height: 54px; background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tool-tag { font: 700 11px var(--mono); padding: 3px 7px; border-radius: 5px; background: rgba(59,130,246,.15); color: #60a5fa; border: 1px solid rgba(59,130,246,.3); }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--dim); border-left: 1px solid var(--border); padding-left: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .btn { background: var(--elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font: 500 12px var(--font); cursor: pointer; }
+    .btn:hover { background: #242c3b; border-color: var(--border2); }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 54px; }
+
+    .container { max-width: 1180px; width: 100%; margin: 0 auto; padding: 18px; display: grid; grid-template-columns: 380px 1fr; gap: 16px; flex: 1; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 15px; display: flex; flex-direction: column; gap: 12px; }
+    .card h2 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); display: flex; justify-content: space-between; align-items: center; }
+    textarea { width: 100%; min-height: 220px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font: 16px/2 var(--serif); outline: none; resize: vertical; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+    .chip:hover { border-color: var(--accent); color: #93c5fd; }
+
+    .grid-lines { display: flex; flex-direction: column; gap: 10px; }
+    .p-line { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; flex-wrap: wrap; }
+    .ln-idx { font: 11px var(--mono); color: var(--dim); width: 24px; }
+    .cell { display: flex; flex-direction: column; align-items: center; width: 42px; padding: 4px 2px; border-radius: 6px; background: var(--panel); border: 1px solid var(--border); }
+    .cell .ch { font: 700 18px var(--serif); }
+    .cell .tn { font: 700 11px var(--mono); margin-top: 2px; }
+    .cell.ping .tn { color: #60a5fa; }
+    .cell.ze .tn { color: #f59e0b; }
+    .cell.both .tn { color: #a78bfa; }
+    .cell.unk .tn { color: var(--dim); }
+    .cell.err { border-color: var(--red); background: rgba(239,68,68,.12); }
+    .cell.rhyme { box-shadow: inset 0 -2px 0 var(--green); }
+    .tpl-row { font: 11.5px var(--mono); color: var(--dim); margin-left: auto; }
+    .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--dim); }
+    .badge { font: 700 12px var(--mono); color: #34d399; }
+    @media (max-width: 900px) { .container { grid-template-columns: 1fr; } .brand-sub { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="tool-tag">TOOL 41</span>
+      <span class="brand-title">PingZe</span>
+      <span class="brand-sub" data-i18n="sub">格律詩平仄、押韻與模板檢核器</span>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-lang" id="btnLang">EN</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2 data-i18n="preLbl">唐詩經典示範</h2>
+      <div class="chips" id="presetBar">
+        <button class="chip" data-p="wang">王維《山居秋暝》</button>
+        <button class="chip" data-p="du">杜甫《春望》</button>
+        <button class="chip" data-p="li">李白《早發白帝城》</button>
+      </div>
+      <h2 data-i18n="inLbl">輸入五言／七言近體詩</h2>
+      <textarea id="poemIn">空山新雨後
+天氣晚來秋
+明月松間照
+清泉石上流
+竹喧歸浣女
+蓮動下漁舟
+隨意春芳歇
+王孫自可留</textarea>
+      <div class="legend">
+        <span><b style="color:#60a5fa;">○ 平</b> (Ping)</span>
+        <span><b style="color:#f59e0b;">● 仄</b> (Ze)</span>
+        <span><b style="color:#a78bfa;">◐ 多音</b> (Both)</span>
+        <span><b style="color:#ef4444;">紅框</b> 出律提示</span>
+        <span><b style="color:#10b981;">綠底線</b> 韻腳位</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span data-i18n="resLbl">格律比對結果</span>
+        <span class="badge" id="formBadge">—</span>
+      </h2>
+      <div class="grid-lines" id="gridLines"></div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      // Compact offline Ping/Ze lexicon covering core classical poetic vocabulary
+      const PING = new Set(Array.from("空山新來秋明松間清泉流喧歸蓮漁舟隨春芳王孫留國破深城草木花時濺驚鳥別心烽火連家書抵萬金頭更短渾欲不勝簪朝辭白帝彩雲千里江陵還兩岸猿聲啼輕過重黃河之水天上奔海東風無力殘初長煙青楓霜葉紅孤帆遠影碧盡唯見長江流雲生煙波江愁客心孤舟蓑笠翁獨釣寒江雪床前光疑地上霜舉頭望低思故鄉春眠曉處聞啼夜風雨知多少紅豆生南國春來發幾枝願君多采擷此物最相思移舟泊煙渚日暮客愁新野曠天低樹江清月近人孤山寺北賈亭西水面初平雲腳低幾處早鶯爭暖樹誰家新燕啄春泥亂花漸欲迷人眼淺草才能沒馬蹄最愛湖東行不足綠楊陰裡白沙堤錦瑟無端五十弦一弦一柱思華年莊生曉夢迷蝴蝶望帝春心託杜鵑滄海月明珠有淚藍田日暖玉生煙此情可待成追憶只是當時已惘然君不見高堂明鏡悲白髮朝如青絲暮成雪人生得意須盡歡莫使金樽空對月天生我材必有用千金散盡還復來烹羊宰牛且為樂會須一飲三百杯岑夫子丹丘生將進酒杯莫停與君歌一曲請君為我傾耳聽鐘鼓饌玉不足貴但願長醉不復醒古來聖賢皆寂寞惟有飲者留其名陳王昔時宴平樂斗酒十千恣歡謔主人何為言少錢徑須沽取對君酌五花馬千金裘呼兒將出換美酒與爾同銷萬古愁"));
+      const ZE = new Set(Array.from("雨後氣晚月照石上竹浣女動下意歇自可國破在草木感濺淚恨別鳥驚火萬抵白頭短欲不勝簪帝彩里日岸不住已萬重水上海力百葉遠影盡見客笠獨釣雪地舉望低故曉處夜雨少豆發幾願采擷此物最泊渚暮曠樹近寺北面腳早暖燕啄亂漸眼淺沒愛足綠裡堤瑟五十一柱夢蝶帝託杜海淚玉暖待憶只是已惘見鏡髮暮得盡莫對必用散復宰且樂飲百子酒曲請耳鼓玉貴但願醉醒古聖寂寞飲宴樂斗恣謔少徑取酌馬出換美爾萬"));
+      // Precise overrides for characters appearing in the sample classics & common poems
+      const EXACT_PING = new Set(Array.from("空山新來秋明松間清泉流喧歸蓮漁舟隨春芳王孫留城深花時驚心烽連家書金頭渾簪朝辭雲千江陵還猿聲啼輕過重河天東風無煙青霜孤帆長生波愁翁寒床前光疑舉低思鄉眠聞知多南枝君思移煙新天清人孤西平低鶯爭誰家新泥花迷才能沙堤錦無端弦年莊生迷蝶春心鵑滄明珠藍煙情成時然高堂悲絲生歡金空天材金來烹羊牛為須三岑夫丹丘將停歌君傾聽鐘貴長名陳王時千歡何言錢須沽君花千裘呼兒將銷愁"));
+      const EXACT_ZE = new Set(Array.from("雨後氣晚月照石上竹浣女動下意歇自可國破在草木感濺淚恨別鳥萬抵白短欲不勝帝彩里日岸住已重水上海力百葉遠影盡見客笠獨釣雪地望故曉處夜少豆發幾願采擷此物最泊渚暮曠樹近寺北面腳早暖燕啄亂漸眼淺沒愛足綠裡瑟五十柱夢託杜海玉暖待憶只是惘見鏡髮暮得盡莫對必用散復宰且樂飲百子酒曲請耳鼓玉但願醉醒古聖寂寞宴斗恣謔少徑取酌馬出換美爾萬"));
+      const BOTH = new Set(Array.from("間重看過長還相思為更教中正少好惡應當分難量聽望"));
+
+      const PRESETS = {
+        wang: "空山新雨後\n天氣晚來秋\n明月松間照\n清泉石上流\n竹喧歸浣女\n蓮動下漁舟\n隨意春芳歇\n王孫自可留",
+        du: "國破山河在\n城春草木深\n感時花濺淚\n恨別鳥驚心\n烽火連三月\n家書抵萬金\n白頭搔更短\n渾欲不勝簪",
+        li: "朝辭白帝彩雲間\n千里江陵一日還\n兩岸猿聲啼不住\n輕舟已過萬重山"
+      };
+
+      // Standard templates (P=Ping, Z=Ze, X=Flexible)
+      const TPL5 = {
+        "五律·仄起首句不入韻": ["XZZPP","PPZZP","XPPZZ","XZZPP","XZZPP","PPZZP","XPPZZ","XZZPP"],
+        "五律·平起首句不入韻": ["XPPZZ","XZZPP","XZZPP","PPZZP","XPPZZ","XZZPP","XZZPP","PPZZP"]
+      };
+      const TPL7 = {
+        "七絕·平起首句入韻": ["XPPZZPP","XZZPPZP","XZZPPZZ","XPPZZPP"],
+        "七絕·仄起首句入韻": ["XZZPPZP","XPPZZPP","XPPZZPZ","XZZPPZP"]
+      };
+
+      const I18N = {
+        zh: { sub: "格律詩平仄、押韻與模板檢核器", preLbl: "唐詩經典示範", inLbl: "輸入五言／七言近體詩", resLbl: "格律比對結果" },
+        en: { sub: "CLASSICAL CHINESE TONAL METER (PING-ZE) CHECKER", preLbl: "Tang Dynasty Classics", inLbl: "Enter 5- or 7-Char Classical Poem", resLbl: "Tonal Meter Analysis" }
+      };
+      const $ = id => document.getElementById(id);
+      let lang = "zh";
+
+      function getTone(ch) {
+        if (BOTH.has(ch)) return "both";
+        if (EXACT_PING.has(ch)) return "ping";
+        if (EXACT_ZE.has(ch)) return "ze";
+        if (PING.has(ch) && !ZE.has(ch)) return "ping";
+        if (ZE.has(ch) && !PING.has(ch)) return "ze";
+        return "unk";
+      }
+
+      function analyze() {
+        const lines = $("poemIn").value.split(/\r?\n/).map(l => l.replace(/[^\u4e00-\u9fff]/g, "")).filter(Boolean);
+        const box = $("gridLines"); box.innerHTML = "";
+        if (!lines.length) { $("formBadge").textContent = "—"; return; }
+        const len = lines[0].length;
+        let tpl = null, formName = `${len}言 · ${lines.length}句`;
+        const pool = len === 5 ? TPL5 : len === 7 ? TPL7 : null;
+        if (pool) {
+          let bestScore = -1;
+          Object.entries(pool).forEach(([name, pat]) => {
+            let sc = 0;
+            lines.forEach((l, li) => {
+              const p = pat[li % pat.length];
+              Array.from(l).forEach((ch, ci) => {
+                const t = getTone(ch);
+                if (p[ci] === "X" || t === "both" || (p[ci] === "P" && t === "ping") || (p[ci] === "Z" && t === "ze")) sc++;
+              });
+            });
+            if (sc > bestScore) { bestScore = sc; tpl = pat; formName = name; }
+          });
+        }
+        $("formBadge").textContent = formName;
+
+        lines.forEach((line, li) => {
+          const row = document.createElement("div"); row.className = "p-line";
+          const pat = tpl ? tpl[li % tpl.length] : "";
+          let html = `<span class="ln-idx">${li + 1}</span>`;
+          Array.from(line).forEach((ch, ci) => {
+            const t = getTone(ch);
+            const sym = t === "ping" ? "○" : t === "ze" ? "●" : t === "both" ? "◐" : "?";
+            const expected = pat[ci];
+            const isErr = expected && expected !== "X" && t !== "both" && t !== "unk" && ((expected === "P" && t !== "ping") || (expected === "Z" && t !== "ze"));
+            const isRhyme = (li % 2 === 1 || (li === 0 && len === 7)) && ci === line.length - 1;
+            html += `<div class="cell ${t}${isErr ? " err" : ""}${isRhyme ? " rhyme" : ""}"><span class="ch">${ch}</span><span class="tn">${sym}</span></div>`;
+          });
+          if (pat) html += `<span class="tpl-row">${pat.replace(/P/g,"平").replace(/Z/g,"仄").replace(/X/g,"中")}</span>`;
+          row.innerHTML = html;
+          box.appendChild(row);
+        });
+      }
+
+      $("presetBar").addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        $("poemIn").value = PRESETS[b.dataset.p]; analyze();
+      });
+      $("poemIn").addEventListener("input", analyze);
+      function applyLang() {
+        const d = I18N[lang]; $("btnLang").textContent = lang === "zh" ? "EN" : "繁中";
+        document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
+      }
+      $("btnLang").addEventListener("click", () => { lang = lang === "zh" ? "en" : "zh"; applyLang(); });
+      applyLang(); analyze();
+    })();
+  </script>
+</body>
+</html>
