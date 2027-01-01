@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 30 · SeqCraft 生物序列快速工坊</title>
+  <style>
+    :root {
+      --bg: #0d1015; --panel: #151922; --elev: #1c222e;
+      --border: #272f3f; --border2: #374157;
+      --text: #e8edf5; --dim: #8b95a8;
+      --accent: #3b82f6; --green: #10b981; --amber: #f59e0b; --pink: #ec4899;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; background: var(--bg); color: var(--text); font: 13px/1.55 var(--font); display: flex; flex-direction: column; }
+    header { height: 54px; background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 20; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tool-tag { font: 700 11px var(--mono); padding: 3px 7px; border-radius: 5px; background: rgba(59,130,246,.15); color: #60a5fa; border: 1px solid rgba(59,130,246,.3); }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--dim); border-left: 1px solid var(--border); padding-left: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .pill-local { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--green); background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.25); padding: 4px 9px; border-radius: 999px; }
+    .pill-local::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    .btn { background: var(--elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font: 500 12px var(--font); cursor: pointer; }
+    .btn:hover { background: #242c3b; border-color: var(--border2); }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 54px; }
+
+    .container { max-width: 1160px; width: 100%; margin: 0 auto; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .card-head h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); }
+    textarea { width: 100%; min-height: 110px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font: 12.5px/1.6 var(--mono); resize: vertical; outline: none; }
+    textarea:focus { border-color: var(--accent); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .stat { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+    .stat .k { font-size: 11px; color: var(--dim); }
+    .stat .v { font: 700 18px var(--mono); color: #60a5fa; margin-top: 2px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .mono-out { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font: 12px/1.65 var(--mono); word-break: break-all; max-height: 220px; overflow-y: auto; white-space: pre-wrap; }
+    .site-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 6px; font: 11.5px var(--mono); background: rgba(236,72,153,.14); border: 1px solid rgba(236,72,153,.35); color: #f472b6; margin: 3px; }
+    .site-pill.rfc { background: rgba(245,158,11,.15); border-color: rgba(245,158,11,.4); color: #fbbf24; }
+    .orf-hl { color: #34d399; font-weight: 700; }
+    .stop-hl { color: #f87171; font-weight: 700; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #f8fafc; border: 1px solid var(--border2); padding: 8px 14px; border-radius: 999px; font-size: 12px; opacity: 0; pointer-events: none; transition: .2s; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } .brand-sub, .pill-local { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="tool-tag">TOOL 30</span>
+      <span class="brand-title">SeqCraft</span>
+      <span class="brand-sub" data-i18n="sub">DNA／蛋白質序列快速工坊</span>
+    </div>
+    <div class="header-right">
+      <span class="pill-local" data-i18n="local">100% 本機運算</span>
+      <button class="btn" id="btnSample" data-i18n="sample">載入範例 (BioBrick)</button>
+      <button class="btn btn-lang" id="btnLang">EN</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="card">
+      <div class="card-head">
+        <h2 data-i18n="inLbl">DNA / FASTA 序列輸入 (5' → 3')</h2>
+        <div style="display:flex;gap:6px;">
+          <button class="btn" id="btnClean" data-i18n="cleanBtn">清理非鹼基字元</button>
+          <button class="btn" id="btnClear" data-i18n="clearBtn">清空</button>
+        </div>
+      </div>
+      <textarea id="seqIn" placeholder=">BBa_E0040 GFP&#10;GAATTCGCGGCCGCTTCTAGAGATGCGTAAAGGAGAAGAACTTTTCACTGGAGTTG..."></textarea>
+      <div class="stats">
+        <div class="stat"><div class="k" data-i18n="stLen">序列長度</div><div class="v" id="stLen">0 bp</div></div>
+        <div class="stat"><div class="k">GC %</div><div class="v" id="stGc">0.0%</div></div>
+        <div class="stat"><div class="k" data-i18n="stTm">估算引子 Tm</div><div class="v" id="stTm">—</div></div>
+        <div class="stat"><div class="k" data-i18n="stMw">單股 DNA MW</div><div class="v" id="stMw">0 Da</div></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <h2 data-i18n="rcLbl">反向互補序列 (Reverse Complement 5'→3')</h2>
+          <button class="btn" id="btnCopyRc" data-i18n="copy">複製</button>
+        </div>
+        <div class="mono-out" id="rcOut">—</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 data-i18n="reLbl">限制酶切位點掃描（含 iGEM RFC10 黃標）</h2>
+          <span id="reCount" style="font:11.5px var(--mono);color:var(--dim);">0 sites</span>
+        </div>
+        <div class="mono-out" id="reOut">—</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 data-i18n="trLbl">六框蛋白質翻譯 (6-Frame Translation · 綠=M 紅=*)</h2>
+        <button class="btn" id="btnCopyTr" data-i18n="copy">複製 Frame +1</button>
+      </div>
+      <div class="mono-out" id="trOut">—</div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const I18N = {
+        zh: { sub: "DNA／蛋白質序列快速工坊", local: "100% 本機運算", sample: "載入範例 (BioBrick)", inLbl: "DNA / FASTA 序列輸入 (5' → 3')", cleanBtn: "清理非鹼基字元", clearBtn: "清空", stLen: "序列長度", stTm: "估算引子 Tm", stMw: "單股 DNA MW", rcLbl: "反向互補序列 (Reverse Complement 5'→3')", reLbl: "限制酶切位點掃描（含 iGEM RFC10 黃標）", trLbl: "六框蛋白質翻譯 (6-Frame Translation · 綠=M 紅=*)", copy: "複製", copied: "已複製到剪貼簿" },
+        en: { sub: "QUICK BIO-SEQUENCE WORKBENCH", local: "100% Local Processing", sample: "Load BioBrick Sample", inLbl: "DNA / FASTA Sequence Input (5' → 3')", cleanBtn: "Strip Non-Bases", clearBtn: "Clear", stLen: "Length", stTm: "Est. Primer Tm", stMw: "ssDNA MW", rcLbl: "Reverse Complement (5'→3')", reLbl: "Restriction Sites (Yellow = iGEM RFC10)", trLbl: "6-Frame Translation (Green=M, Red=*)", copy: "Copy", copied: "Copied to clipboard" }
+      };
+
+      const CODONS = {
+        TTT:"F",TTC:"F",TTA:"L",TTG:"L",CTT:"L",CTC:"L",CTA:"L",CTG:"L",ATT:"I",ATC:"I",ATA:"I",ATG:"M",
+        GTT:"V",GTC:"V",GTA:"V",GTG:"V",TCT:"S",TCC:"S",TCA:"S",TCG:"S",CCT:"P",CCC:"P",CCA:"P",CCG:"P",
+        ACT:"T",ACC:"T",ACA:"T",ACG:"T",GCT:"A",GCC:"A",GCA:"A",GCG:"A",TAT:"Y",TAC:"Y",TAA:"*",TAG:"*",
+        CAT:"H",CAC:"H",CAA:"Q",CAG:"Q",AAT:"N",AAC:"N",AAA:"K",AAG:"K",GAT:"D",GAC:"D",GAA:"E",GAG:"E",
+        TGT:"C",TGC:"C",TGA:"*",TGG:"W",CGT:"R",CGC:"R",CGA:"R",CGG:"R",AGT:"S",AGC:"S",AGA:"R",AGG:"R",
+        GGT:"G",GGC:"G",GGA:"G",GGG:"G"
+      };
+      const ENZYMES = [
+        { name: "EcoRI", seq: "GAATTC", rfc: true },
+        { name: "XbaI", seq: "TCTAGA", rfc: true },
+        { name: "SpeI", seq: "ACTAGT", rfc: true },
+        { name: "PstI", seq: "CTGCAG", rfc: true },
+        { name: "NotI", seq: "GCGGCCGC", rfc: true },
+        { name: "BamHI", seq: "GGATCC", rfc: false },
+        { name: "HindIII", seq: "AAGCTT", rfc: false },
+        { name: "NdeI", seq: "CATATG", rfc: false },
+        { name: "XhoI", seq: "CTCGAG", rfc: false },
+        { name: "BsaI", seq: "GGTCTC", rfc: false },
+        { name: "BsmBI", seq: "CGTCTC", rfc: false },
+        { name: "SapI", seq: "GCTCTTC", rfc: false }
+      ];
+      const COMP = { A: "T", T: "A", C: "G", G: "C", N: "N" };
+      const $ = id => document.getElementById(id);
+      let lang = "zh", lastRc = "", lastF1 = "", toastTimer;
+
+      function showToast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1800); }
+      function parseSeq(raw) {
+        return raw.split(/\r?\n/).filter(l => !l.trim().startsWith(">")).join("").toUpperCase().replace(/[^ATCGN]/g, "");
+      }
+      function revComp(s) { let o = ""; for (let i = s.length - 1; i >= 0; i--) o += COMP[s[i]] || "N"; return o; }
+      function translate(s, offset) {
+        let aa = "";
+        for (let i = offset; i + 2 < s.length; i += 3) {
+          aa += CODONS[s.slice(i, i + 3)] || "X";
+        }
+        return aa;
+      }
+      function colorAA(aa) {
+        return aa.replace(/M/g, '<span class="orf-hl">M</span>').replace(/\*/g, '<span class="stop-hl">*</span>');
+      }
+
+      function analyze() {
+        const s = parseSeq($("seqIn").value);
+        const len = s.length;
+        $("stLen").textContent = `${len} bp`;
+        if (!len) {
+          $("stGc").textContent = "0.0%"; $("stTm").textContent = "—"; $("stMw").textContent = "0 Da";
+          $("rcOut").textContent = "—"; $("reOut").textContent = "—"; $("trOut").textContent = "—"; $("reCount").textContent = "0 sites";
+          lastRc = ""; lastF1 = ""; return;
+        }
+        let a = 0, t = 0, c = 0, g = 0;
+        for (const ch of s) { if (ch === "A") a++; else if (ch === "T") t++; else if (ch === "C") c++; else if (ch === "G") g++; }
+        const gc = ((g + c) / len) * 100;
+        $("stGc").textContent = `${gc.toFixed(1)}%`;
+        const tm = len < 14 ? (2 * (a + t) + 4 * (g + c)) : (64.9 + 41 * (g + c - 16.4) / len);
+        $("stTm").textContent = len <= 60 ? `${tm.toFixed(1)} °C` : `~${tm.toFixed(1)} °C (long)`;
+        const mw = a * 313.21 + t * 304.2 + c * 289.18 + g * 329.21 - 61.96;
+        $("stMw").textContent = mw > 1e4 ? `${(mw / 1e3).toFixed(2)} kDa` : `${mw.toFixed(1)} Da`;
+
+        lastRc = revComp(s);
+        $("rcOut").textContent = lastRc;
+
+        // Restriction sites
+        const hits = [];
+        ENZYMES.forEach(ez => {
+          let idx = s.indexOf(ez.seq);
+          while (idx !== -1) {
+            hits.push({ name: ez.name, pos: idx + 1, seq: ez.seq, rfc: ez.rfc });
+            idx = s.indexOf(ez.seq, idx + 1);
+          }
+        });
+        hits.sort((x, y) => x.pos - y.pos);
+        $("reCount").textContent = `${hits.length} sites`;
+        $("reOut").innerHTML = hits.length
+          ? hits.map(h => `<span class="site-pill ${h.rfc ? "rfc" : ""}">${h.name} @ ${h.pos} (${h.seq})</span>`).join("")
+          : (lang === "zh" ? "未偵測到常見限制酶切位點" : "No common restriction sites found");
+
+        // 6-Frame translation
+        const f1 = translate(s, 0), f2 = translate(s, 1), f3 = translate(s, 2);
+        const r1 = translate(lastRc, 0), r2 = translate(lastRc, 1), r3 = translate(lastRc, 2);
+        lastF1 = f1;
+        $("trOut").innerHTML = [
+          `Frame +1: ${colorAA(f1)}`,
+          `Frame +2: ${colorAA(f2)}`,
+          `Frame +3: ${colorAA(f3)}`,
+          `Frame -1: ${colorAA(r1)}`,
+          `Frame -2: ${colorAA(r2)}`,
+          `Frame -3: ${colorAA(r3)}`
+        ].join("\n");
+      }
+
+      function applyLang() {
+        const d = I18N[lang];
+        $("btnLang").textContent = lang === "zh" ? "EN" : "繁中";
+        document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
+        analyze();
+      }
+
+      $("seqIn").addEventListener("input", analyze);
+      $("btnSample").addEventListener("click", () => {
+        $("seqIn").value = ">iGEM_BioBrick_Demo (Prefix + GFP N-term + Suffix)\nGAATTCGCGGCCGCTTCTAGAGATGCGTAAAGGAGAAGAACTTTTCACTGGAGTTGTCCCAATTCTTGTTGAATTAGATGGTGATGTTAATGGGCACAAATTTTCTGTCAGTGGAGAGGGTGAAGGTGATGCAACATACGGAAAACTTACCCTTAAATTTATTTGCACTACTGGAAAACTACCTGTTCCATGGCCAACACTTGTCACTACTTTCGGTTATGGTGTTCAATGCTTTGCGAGATACCCAGATCATATGAAACAGCATGACTTTTTCAAGAGTGCCATGCCCGAAGGTTATGTACAGGAAAGAACTATATTTTTCAAAGATGACGGGAACTACAAGACACGTTAATACTAGTAGCGGCCGCTGCAG";
+        analyze();
+      });
+      $("btnClean").addEventListener("click", () => { $("seqIn").value = parseSeq($("seqIn").value); analyze(); });
+      $("btnClear").addEventListener("click", () => { $("seqIn").value = ""; analyze(); });
+      $("btnCopyRc").addEventListener("click", () => { if (lastRc) { navigator.clipboard?.writeText(lastRc); showToast(I18N[lang].copied); } });
+      $("btnCopyTr").addEventListener("click", () => { if (lastF1) { navigator.clipboard?.writeText(lastF1); showToast(I18N[lang].copied); } });
+      $("btnLang").addEventListener("click", () => { lang = lang === "zh" ? "en" : "zh"; applyLang(); });
+
+      applyLang();
+    })();
+  </script>
+</body>
+</html>
