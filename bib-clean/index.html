@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL 32 · BibClean 論文與 Wiki 引用格式化器</title>
+  <style>
+    :root {
+      --bg: #0d1015; --panel: #151922; --elev: #1c222e;
+      --border: #272f3f; --border2: #374157;
+      --text: #e8edf5; --dim: #8b95a8; --accent: #3b82f6; --green: #10b981;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; background: var(--bg); color: var(--text); font: 13px/1.55 var(--font); display: flex; flex-direction: column; }
+    header { height: 54px; background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tool-tag { font: 700 11px var(--mono); padding: 3px 7px; border-radius: 5px; background: rgba(59,130,246,.15); color: #60a5fa; border: 1px solid rgba(59,130,246,.3); }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--dim); border-left: 1px solid var(--border); padding-left: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .btn { background: var(--elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 11px; font: 500 12px var(--font); cursor: pointer; }
+    .btn:hover { background: #242c3b; border-color: var(--border2); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .btn-lang { font-family: var(--mono); font-weight: 600; min-width: 54px; }
+
+    .container { max-width: 1120px; width: 100%; margin: 0 auto; padding: 18px; display: grid; grid-template-columns: 380px 1fr; gap: 16px; flex: 1; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
+    .card h2 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); display: flex; justify-content: space-between; align-items: center; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11.5px; color: var(--dim); }
+    input, textarea, select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; font: 12.5px var(--font); outline: none; }
+    input:focus, textarea:focus { border-color: var(--accent); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+    .seg button { background: var(--bg); border: 1px solid var(--border); color: var(--dim); padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+    .seg button.active { background: rgba(59,130,246,.16); border-color: var(--accent); color: #93c5fd; font-weight: 600; }
+    .out-box { flex: 1; min-height: 280px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font: 12.5px/1.65 var(--mono); white-space: pre-wrap; overflow-y: auto; }
+    .ref-list { display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow-y: auto; }
+    .ref-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; font-size: 12px; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #f8fafc; border: 1px solid var(--border2); padding: 8px 14px; border-radius: 999px; font-size: 12px; opacity: 0; pointer-events: none; transition: .2s; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 860px) { .container { grid-template-columns: 1fr; } .brand-sub { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="tool-tag">TOOL 32</span>
+      <span class="brand-title">BibClean</span>
+      <span class="brand-sub" data-i18n="sub">論文與 iGEM Wiki 引用格式化器</span>
+    </div>
+    <div class="header-right">
+      <button class="btn" id="btnSample" data-i18n="sample">載入範例書目</button>
+      <button class="btn btn-lang" id="btnLang">EN</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2 data-i18n="doiTitle">透過 DOI 自動查詢 (Crossref)</h2>
+      <div style="display:flex;gap:6px;">
+        <input id="doiIn" placeholder="10.1038/nature12373" />
+        <button class="btn btn-primary" id="btnFetch" data-i18n="fetch">查詢</button>
+      </div>
+
+      <h2 style="margin-top:6px;" data-i18n="manualTitle">或手動新增書目</h2>
+      <div class="field"><label data-i18n="fAuthor">作者 (如 Yuen JM, Chan A)</label><input id="fAuthor" /></div>
+      <div class="field"><label data-i18n="fTitle">論文標題</label><input id="fTitle" /></div>
+      <div class="row">
+        <div class="field"><label data-i18n="fJournal">期刊名稱</label><input id="fJournal" /></div>
+        <div class="field"><label data-i18n="fYear">年份</label><input id="fYear" type="number" value="2026" /></div>
+      </div>
+      <div class="row">
+        <div class="field"><label data-i18n="fVol">卷(期)：頁碼</label><input id="fVol" placeholder="12(3):45-58" /></div>
+        <div class="field"><label>DOI</label><input id="fDoi" placeholder="10.xxxx/..." /></div>
+      </div>
+      <button class="btn btn-primary" id="btnAdd" data-i18n="addBtn">+ 加入引用清單</button>
+
+      <h2 style="margin-top:6px;"><span data-i18n="listTitle">已收錄文獻</span> <span id="refCount">0</span></h2>
+      <div class="ref-list" id="refList"></div>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span data-i18n="fmtTitle">輸出引用格式</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn" id="btnSort" data-i18n="sortBtn">依作者排序</button>
+          <button class="btn btn-primary" id="btnCopy" data-i18n="copyBtn">複製全部</button>
+        </div>
+      </h2>
+      <div class="seg" id="styleSeg">
+        <button class="active" data-st="apa">APA 7</button>
+        <button data-st="vancouver">Vancouver</button>
+        <button data-st="nature">Nature</button>
+        <button data-st="bibtex">BibTeX</button>
+        <button data-st="wiki">iGEM Wiki HTML</button>
+      </div>
+      <div class="out-box" id="outBox">—</div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const I18N = {
+        zh: { sub: "論文與 iGEM Wiki 引用格式化器", sample: "載入範例書目", doiTitle: "透過 DOI 自動查詢 (Crossref)", fetch: "查詢", manualTitle: "或手動新增書目", fAuthor: "作者 (如 Yuen JM, Chan A)", fTitle: "論文標題", fJournal: "期刊名稱", fYear: "年份", fVol: "卷(期)：頁碼", addBtn: "+ 加入引用清單", listTitle: "已收錄文獻", fmtTitle: "輸出引用格式", sortBtn: "依作者排序", copyBtn: "複製全部", copied: "已複製到剪貼簿", fetched: "已自動帶入 DOI 書目", fetchErr: "找不到此 DOI 或無法連線" },
+        en: { sub: "CITATION & iGEM WIKI FORMATTER", sample: "Load Sample Refs", doiTitle: "Lookup by DOI (Crossref)", fetch: "Lookup", manualTitle: "Or Add Reference Manually", fAuthor: "Authors (e.g. Yuen JM, Chan A)", fTitle: "Title", fJournal: "Journal", fYear: "Year", fVol: "Vol(Issue):Pages", addBtn: "+ Add Reference", listTitle: "Saved References", fmtTitle: "Formatted Output", sortBtn: "Sort A–Z", copyBtn: "Copy All", copied: "Copied to clipboard", fetched: "DOI metadata fetched", fetchErr: "DOI not found or offline" }
+      };
+
+      let lang = "zh", style = "apa", refs = [], toastTimer;
+      const $ = id => document.getElementById(id);
+      function showToast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2000); }
+
+      function formatOne(r, idx) {
+        const doiLink = r.doi ? `https://doi.org/${r.doi.replace(/^https?:\/\/doi\.org\//, "")}` : "";
+        if (style === "apa") return `${r.authors} (${r.year}). ${r.title}. ${r.journal}${r.vol ? `, ${r.vol}` : ""}.${doiLink ? " " + doiLink : ""}`;
+        if (style === "vancouver") return `${idx + 1}. ${r.authors}. ${r.title}. ${r.journal}. ${r.year}${r.vol ? `;${r.vol}` : ""}.${r.doi ? ` doi:${r.doi}` : ""}`;
+        if (style === "nature") return `${idx + 1}. ${r.authors} ${r.title}. ${r.journal} ${r.vol || ""} (${r.year}).${doiLink ? " " + doiLink : ""}`;
+        if (style === "bibtex") {
+          const key = (r.authors.split(/[\s,]+/)[0] || "ref").toLowerCase() + r.year;
+          return `@article{${key},\n  author = {${r.authors}},\n  title = {${r.title}},\n  journal = {${r.journal}},\n  year = {${r.year}},\n  volume = {${r.vol || ""}},\n  doi = {${r.doi || ""}}\n}`;
+        }
+        return `<li id="ref-${idx + 1}">${r.authors} (${r.year}). <em>${r.title}</em>. ${r.journal} ${r.vol || ""}. ${doiLink ? `<a href="${doiLink}" target="_blank" rel="noopener">DOI</a>` : ""}</li>`;
+      }
+
+      function render() {
+        $("refCount").textContent = String(refs.length);
+        const list = $("refList"); list.innerHTML = "";
+        refs.forEach((r, i) => {
+          const div = document.createElement("div"); div.className = "ref-item";
+          div.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${i + 1}. ${r.authors} (${r.year})</span><button class="btn" style="padding:2px 6px;" data-del="${i}">✕</button>`;
+          div.querySelector("button").onclick = () => { refs.splice(i, 1); render(); };
+          list.appendChild(div);
+        });
+        if (!refs.length) { $("outBox").textContent = "—"; return; }
+        const lines = refs.map((r, i) => formatOne(r, i));
+        $("outBox").textContent = style === "wiki" ? `<ol class="igem-references">\n  ${lines.join("\n  ")}\n</ol>` : lines.join("\n\n");
+      }
+
+      $("btnFetch").addEventListener("click", async () => {
+        const doi = $("doiIn").value.trim().replace(/^https?:\/\/doi\.org\//, "");
+        if (!doi) return;
+        try {
+          const res = await fetch(`https://api.crossref.org/works/${encodeURIComponent(doi)}`);
+          if (!res.ok) throw new Error();
+          const m = (await res.json()).message;
+          const authors = (m.author || []).slice(0, 6).map(a => `${a.family || ""} ${(a.given || "").split(" ").map(x => x[0] || "").join("")}`.trim()).join(", ");
+          const year = m.issued?.["date-parts"]?.[0]?.[0] || "";
+          const vol = [m.volume, m.issue ? `(${m.issue})` : "", m.page ? `:${m.page}` : ""].join("");
+          refs.push({ authors: authors || "Unknown", title: (m.title && m.title[0]) || doi, journal: (m["container-title"] && m["container-title"][0]) || "", year: String(year), vol, doi });
+          $("doiIn").value = ""; render(); showToast(I18N[lang].fetched);
+        } catch {
+          showToast(I18N[lang].fetchErr);
+        }
+      });
+
+      $("btnAdd").addEventListener("click", () => {
+        const authors = $("fAuthor").value.trim(), title = $("fTitle").value.trim();
+        if (!authors || !title) return;
+        refs.push({ authors, title, journal: $("fJournal").value.trim(), year: $("fYear").value.trim(), vol: $("fVol").value.trim(), doi: $("fDoi").value.trim() });
+        ["fAuthor","fTitle","fJournal","fVol","fDoi"].forEach(id => $(id).value = "");
+        render();
+      });
+
+      $("btnSample").addEventListener("click", () => {
+        refs = [
+          { authors: "Elowitz MB, Leibler S", title: "A synthetic oscillatory network of transcriptional regulators", journal: "Nature", year: "2000", vol: "403(6767):335-338", doi: "10.1038/35002125" },
+          { authors: "Gardner TS, Cantor CR, Collins JJ", title: "Construction of a genetic toggle switch in Escherichia coli", journal: "Nature", year: "2000", vol: "403(6767):339-342", doi: "10.1038/35002131" },
+          { authors: "Shetty RP, Endy D, Knight TF", title: "Engineering BioBrick vectors from BioBrick parts", journal: "Journal of Biological Engineering", year: "2008", vol: "2:5", doi: "10.1186/1754-1611-2-5" }
+        ];
+        render();
+      });
+
+      $("styleSeg").addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        $("styleSeg").querySelectorAll("button").forEach(x => x.classList.remove("active"));
+        b.classList.add("active"); style = b.dataset.st; render();
+      });
+      $("btnSort").addEventListener("click", () => { refs.sort((a, b) => a.authors.localeCompare(b.authors)); render(); });
+      $("btnCopy").addEventListener("click", () => { navigator.clipboard?.writeText($("outBox").textContent); showToast(I18N[lang].copied); });
+      function applyLang() {
+        const d = I18N[lang]; $("btnLang").textContent = lang === "zh" ? "EN" : "繁中";
+        document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
+      }
+      $("btnLang").addEventListener("click", () => { lang = lang === "zh" ? "en" : "zh"; applyLang(); });
+      applyLang(); render();
+    })();
+  </script>
+</body>
+</html>
