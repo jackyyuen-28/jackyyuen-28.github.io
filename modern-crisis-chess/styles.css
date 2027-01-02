@@ -1230,13 +1230,28 @@ body.era-coldwar .hud-corner { border-color: rgba(251, 191, 36, 0.72); }
     overflow: visible;
   }
   .main-workspace {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 6px 8px 14px;
     gap: 8px;
     overflow: visible;
     flex: none;
+    width: 100%;
+    max-width: 100vw;
   }
-  .board-stage { order: 1; }
+  .board-stage,
+  .side-panel,
+  .mobile-panel-tabs,
+  .board-toolbar,
+  .board-footer-bar,
+  .canvas-wrap {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .board-stage { order: 1; width: 100%; }
+  #boardCanvas {
+    max-width: 100%;
+    height: auto;
+  }
   .mobile-panel-tabs {
     order: 2;
     display: flex;

@@ -1273,9 +1273,10 @@
       if (!wrap || !this.canvas) return;
       let side;
       if (window.innerWidth <= 1040) {
-        const maxW = Math.max(272, (wrap.clientWidth || window.innerWidth) - 12);
+        const vw = Math.min(wrap.clientWidth || window.innerWidth, window.innerWidth);
+        const maxW = Math.max(256, vw - 16);
         const maxH = Math.floor(window.innerHeight * 0.56);
-        side = Math.max(272, Math.min(maxW, maxH, 560));
+        side = Math.max(256, Math.min(maxW, maxH, 560));
       } else {
         side = Math.max(280, Math.floor(Math.min(wrap.clientWidth - 8, wrap.clientHeight - 8, 660)));
       }
