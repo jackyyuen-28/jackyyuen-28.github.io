@@ -152,30 +152,13 @@ const DeductionEngine = (() => {
   }
 
   function renderSuspectSilhouetteSVG(mood) {
-    const eyeColor = mood === 'broken' ? '#facc15' : mood === 'sweating' ? '#38bdf8' : '#f43f5e';
-    const rim = mood === 'broken' ? '#facc15' : mood === 'sweating' ? '#38bdf8' : '#f43f5e';
-    return `
-      <svg viewBox="0 0 120 120" class="w-full h-full bg-slate-950 rounded-2xl">
-        <defs>
-          <radialGradient id="silBg" cx="50%" cy="40%" r="65%">
-            <stop offset="0%" stop-color="${rim}" stop-opacity="0.28"/>
-            <stop offset="100%" stop-color="#050814" stop-opacity="1"/>
-          </radialGradient>
-        </defs>
-        <rect width="120" height="120" fill="url(#silBg)"/>
-        ${mood === 'broken' ? `<g stroke="#facc15" stroke-width="1.5" opacity="0.6"><line x1="10" y1="15" x2="35" y2="40"/><line x1="110" y1="15" x2="85" y2="40"/><line x1="8" y1="70" x2="30" y2="65"/><line x1="112" y1="70" x2="90" y2="65"/></g>` : ''}
-        <!-- Anime Silhouette -->
-        <path d="M24 120 L34 84 L50 76 L60 88 L70 76 L86 84 L96 120 Z" fill="#0f172a" stroke="${rim}" stroke-opacity="0.55" stroke-width="1.5"/>
-        <ellipse cx="60" cy="48" rx="22" ry="26" fill="#0f172a" stroke="${rim}" stroke-opacity="0.65" stroke-width="1.5"/>
-        <!-- Glowing Anime Eyes -->
-        <path d="M46 46 Q52 43 56 46 Q52 49 46 46 Z" fill="${eyeColor}"/>
-        <path d="M64 46 Q68 43 74 46 Q68 49 64 46 Z" fill="${eyeColor}"/>
-        <!-- Mouth expression -->
-        ${mood === 'confident' ? `<path d="M52 60 Q60 65 69 58" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>` : ''}
-        ${mood === 'sweating' ? `<path d="M52 62 Q60 58 68 62" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/><path d="M84 32 Q89 40 84 44 Q79 40 84 32 Z" fill="#38bdf8" class="animate-bounce"/>` : ''}
-        ${mood === 'broken' ? `<ellipse cx="60" cy="61" rx="7" ry="5" fill="#1e293b" stroke="#facc15" stroke-width="1.5"/><path d="M84 28 Q89 36 84 40 Q79 36 84 28 Z" fill="#38bdf8"/>` : ''}
-      </svg>
-    `;
+    const imgMap = {
+      confident: 'assets/suspect_confident.jpg',
+      sweating: 'assets/suspect_sweating.jpg',
+      broken: 'assets/suspect_broken.jpg'
+    };
+    const src = imgMap[mood] || imgMap.confident;
+    return `<img src="${src}" alt="Suspect (${mood})" class="w-full h-full object-cover transition-all duration-300"/>`;
   }
 
   function attachKeys() {

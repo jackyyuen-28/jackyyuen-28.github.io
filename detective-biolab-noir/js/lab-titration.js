@@ -133,18 +133,20 @@ const LabTitration = (() => {
             <span class="text-xs font-mono-sci text-amber-300 font-bold">0.100 M NaOH</span>
           </div>
 
-          <svg viewBox="0 0 220 310" class="w-56 h-72 my-1">
-            <rect x="28" y="15" width="8" height="280" rx="3" fill="#334155"/>
-            <rect x="12" y="290" width="180" height="10" rx="3" fill="#475569"/>
-            <rect x="34" y="65" width="66" height="6" fill="#64748b"/>
-            <rect x="98" y="18" width="24" height="150" rx="3" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
-            <rect x="100" y="${20 + (146 * (100 - buretteFillPct) / 100)}" width="20" height="${146 * buretteFillPct / 100}" fill="#38bdf8" opacity="0.55"/>
-            <rect x="90" y="172" width="40" height="8" rx="3" fill="#f59e0b"/>
-            <line x1="110" y1="168" x2="110" y2="192" stroke="#94a3b8" stroke-width="3"/>
-            <path d="M98 205 L122 205 L122 222 L156 282 C158 287 154 290 148 290 L72 290 C66 290 62 287 64 282 L98 222 Z" fill="rgba(15,23,42,0.75)" stroke="#cbd5e1" stroke-width="2.2"/>
-            <path d="M84 250 L136 250 L153 282 C155 286 151 288 146 288 L74 288 C69 288 65 286 67 282 Z" fill="${flask.fill}" class="transition-all duration-300"/>
-            <text x="110" y="274" text-anchor="middle" fill="#ffffff" font-size="10" font-family="monospace" font-weight="bold">pH ${curPH.toFixed(2)}</text>
-          </svg>
+          <!-- Anime Titration Burette & Reactive pH Flask Glow -->
+          <div class="relative w-52 sm:w-56 h-72 my-2 rounded-2xl overflow-hidden border-2 border-slate-700/80 shadow-xl bg-slate-950">
+            <img src="assets/lab_burette.jpg" alt="Titration Burette" class="w-full h-full object-cover"/>
+            <!-- Dynamic pH Color Glow Overlay on Conical Flask Zone -->
+            <div class="absolute inset-x-0 bottom-0 h-[44%] pointer-events-none transition-all duration-300" style="background: radial-gradient(circle at 50% 62%, ${flask.fill} 0%, transparent 72%);"></div>
+            <!-- Live Burette Remaining Gauge -->
+            <div class="absolute top-2.5 right-2.5 w-2.5 h-28 rounded-full bg-slate-950/80 border border-slate-600 overflow-hidden flex flex-col justify-end" title="NaOH Remaining">
+              <div class="w-full bg-sky-400 transition-all duration-300" style="height: ${buretteFillPct}%;"></div>
+            </div>
+            <!-- Live Digital pH Meter Badge -->
+            <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-slate-950/90 border border-slate-600 text-xs font-mono-sci font-bold text-white shadow-lg">
+              pH ${curPH.toFixed(2)}
+            </div>
+          </div>
 
           <div class="w-full text-center text-xs font-bold mb-3 ${curPH >= 8.2 && curPH <= 10.3 && indicatorAdded ? 'text-pink-300' : 'text-slate-300'}">
             ${I18n.t('錐形瓶狀態', 'Flask')}: ${flask.label}

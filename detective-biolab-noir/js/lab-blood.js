@@ -67,15 +67,24 @@ const LabBlood = (() => {
 
   function renderWellSVG(hasSerum, agglutinated, serumTint) {
     if (!slide.bloodAdded) {
-      return `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="50" cy="50" r="42" fill="#0f172a" stroke="#334155" stroke-width="2" stroke-dasharray="4 3"/><text x="50" y="54" text-anchor="middle" fill="#475569" font-size="10">Empty</text></svg>`;
+      return `<div class="w-full h-full rounded-full bg-slate-950 border-2 border-dashed border-slate-700 flex items-center justify-center text-[10px] text-slate-500 font-mono-sci">Empty</div>`;
     }
     if (!slide.stirred) {
-      return `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="50" cy="50" r="42" fill="#991b1b" opacity="0.88"/>${hasSerum ? `<circle cx="58" cy="42" r="16" fill="${serumTint}" opacity="0.55"/>` : ''}<text x="50" y="54" text-anchor="middle" fill="#fecaca" font-size="9" font-weight="bold">${hasSerum ? 'Ready' : 'Blood'}</text></svg>`;
+      return `
+        <div class="relative w-full h-full rounded-full overflow-hidden border-2 border-rose-500/50 shadow-inner">
+          <img src="assets/blood_smooth.jpg" alt="Unmixed Blood" class="w-full h-full object-cover opacity-85"/>
+          ${hasSerum ? `<div class="absolute inset-0" style="background: radial-gradient(circle at 65% 35%, ${serumTint}88 0%, transparent 62%);"></div>` : ''}
+          <span class="absolute bottom-1.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-slate-950/85 text-[9px] font-bold text-rose-200 whitespace-nowrap">${hasSerum ? 'Ready' : 'Blood'}</span>
+        </div>
+      `;
     }
-    if (agglutinated) {
-      return `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="50" cy="50" r="42" fill="#fee2e2" opacity="0.22"/><g fill="#dc2626" stroke="#7f1d1d" stroke-width="1"><circle cx="32" cy="34" r="9"/><circle cx="38" cy="30" r="7"/><circle cx="28" cy="40" r="6"/><circle cx="66" cy="36" r="10"/><circle cx="72" cy="44" r="7"/><circle cx="60" cy="30" r="6"/><circle cx="48" cy="64" r="11"/><circle cx="58" cy="68" r="8"/><circle cx="38" cy="66" r="7"/></g></svg>`;
-    }
-    return `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="50" cy="50" r="42" fill="#b91c1c"/><circle cx="36" cy="34" r="8" fill="#ffffff" opacity="0.16"/></svg>`;
+    const imgSrc = agglutinated ? 'assets/blood_clump.jpg' : 'assets/blood_smooth.jpg';
+    const borderCol = agglutinated ? 'border-rose-400 shadow-[0_0_16px_rgba(244,63,94,0.45)]' : 'border-slate-500';
+    return `
+      <div class="w-full h-full rounded-full overflow-hidden border-2 ${borderCol} transition-all duration-300">
+        <img src="${imgSrc}" alt="${agglutinated ? 'Agglutination' : 'Smooth'}" class="w-full h-full object-cover scale-110"/>
+      </div>
+    `;
   }
 
   function render() {
