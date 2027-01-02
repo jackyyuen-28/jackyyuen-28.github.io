@@ -2730,20 +2730,18 @@
       // Full-screen cinematic Super backdrop spectacle behind fighters
       global.BioVfx.drawBackdropSpectacles(ctx);
 
-      // Mendel Punnett floor zones
+      // Mendel Punnett floor zones (perspective-projected raster VFX art)
       for (const z of this.zones) {
         ctx.save();
-        ctx.fillStyle = "rgba(16, 185, 129, 0.16)";
-        ctx.strokeStyle = "#10b981";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.ellipse(z.x, GROUND_Y + 4, z.radius, 22, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        ctx.translate(z.x, GROUND_Y + 4);
+        ctx.scale(1, 0.24);
+        global.BioVfx.drawSprite(ctx, "pea_punnett", 0, 0, z.radius * 2.1, this.timeSec * 0.8, 0.88, 1);
+        ctx.restore();
+        ctx.save();
         ctx.fillStyle = "#047857";
         ctx.font = "800 12px 'JetBrains Mono', monospace";
         ctx.textAlign = "center";
-        ctx.fillText("ZONE +16% ATK", z.x, GROUND_Y + 34);
+        ctx.fillText("ZONE +24% ATK", z.x, GROUND_Y + 34);
         ctx.restore();
       }
 
